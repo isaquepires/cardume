@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
+from django.utils.translation import gettext_lazy as _
 
 from .models import Usuario
 
@@ -11,8 +12,8 @@ class UsuarioAdmin(UserAdmin):
     search_fields = ["email", "nome"]
     fieldsets = [
         (None, {"fields": ["email", "password"]}),
-        ("Dados", {"fields": ["nome"]}),
-        ("Permissões", {"fields": ["is_active", "is_staff", "is_superuser", "groups", "user_permissions"]}),
-        ("Datas", {"fields": ["last_login", "date_joined"]}),
+        (_("Dados"), {"fields": ["nome"]}),
+        (_("Permissões"), {"fields": ["is_active", "is_staff", "is_superuser", "groups", "user_permissions"]}),
+        (_("Datas"), {"fields": ["last_login", "date_joined"]}),
     ]
     add_fieldsets = [(None, {"classes": ["wide"], "fields": ["email", "nome", "password1", "password2"]})]

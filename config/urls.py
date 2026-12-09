@@ -10,5 +10,6 @@ urlpatterns = [
     path("o/<slug:slug>/membros/<int:pk>/", organizacoes.alterar_membro, name="alterar_membro"),
     path("o/<slug:slug>/", include("trabalho.urls")),
     path("contas/", include("allauth.urls")),
+    path("idioma/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),
 ]

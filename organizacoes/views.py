@@ -3,6 +3,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
 from . import servicos
@@ -11,12 +13,12 @@ from .models import Membro
 
 
 class OrganizacaoForm(forms.Form):
-    nome = forms.CharField(label="Nome da organização", max_length=120)
+    nome = forms.CharField(label=gettext_lazy("Nome da organização"), max_length=120)
 
 
 class NovoMembroForm(forms.Form):
-    email = forms.EmailField(label="E-mail da pessoa")
-    papel = forms.ChoiceField(label="Papel", choices=Membro.Papel.choices, initial=Membro.Papel.MEMBRO)
+    email = forms.EmailField(label=gettext_lazy("E-mail da pessoa"))
+    papel = forms.ChoiceField(label=gettext_lazy("Papel"), choices=Membro.Papel.choices, initial=Membro.Papel.MEMBRO)
 
 
 @login_required
@@ -36,7 +38,7 @@ def nova_organizacao(request):
     form = OrganizacaoForm(request.POST or None)
     if form.is_valid():
         organizacao = servicos.criar_organizacao(form.cleaned_data["nome"], request.user)
-        messages.success(request, f"Organização {organizacao} criada. Comece criando um fluxo.")
+        messages.success(request, _("Organização %(nome)s criada. Comece criando um fluxo.") % {"nome": organizacao})
         return redirect("trabalho:painel", slug=organizacao.slug)
     return render(request, "organizacoes/nova.html", {"form": form})
 
@@ -46,7 +48,7 @@ def membros(request, organizacao, membro):
     form = NovoMembroForm()
     if request.method == "POST":
         if not membro.e_admin:
-            raise PermissionDenied("Só administradores gerenciam membros.")
+            raise PermissionDenied(_("Só administradores gerenciam membros."))
         form = NovoMembroForm(request.POST)
         if form.is_valid():
             try:
@@ -54,7 +56,7 @@ def membros(request, organizacao, membro):
             except ValidationError as erro:
                 form.add_error("email", erro)
             else:
-                messages.success(request, f"{novo.usuario} entrou na organização.")
+                messages.success(request, _("%(pessoa)s entrou na organização.") % {"pessoa": novo.usuario})
                 return redirect("membros", slug=organizacao.slug)
     lista = organizacao.membros.select_related("usuario").order_by("usuario__nome", "usuario__email")
     return render(
@@ -69,10 +71,13 @@ def alterar_membro(request, organizacao, membro, pk):
     try:
         if request.POST.get("acao") == "remover":
             servicos.remover_membro(alvo)
-            messages.success(request, f"{alvo.usuario} saiu da organização.")
+            messages.success(request, _("%(pessoa)s saiu da organização.") % {"pessoa": alvo.usuario})
         else:
             servicos.alterar_papel(alvo, request.POST.get("papel", ""))
-            messages.success(request, f"{alvo.usuario} agora é {alvo.get_papel_display().lower()}.")
+            messages.success(
+                request,
+                _("%(pessoa)s agora é %(papel)s.") % {"pessoa": alvo.usuario, "papel": alvo.get_papel_display().lower()},
+            )
     except ValidationError as erro:
         messages.error(request, " ".join(erro.messages))
     return redirect("membros", slug=organizacao.slug)

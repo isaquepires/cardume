@@ -5,6 +5,7 @@ from functools import wraps
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
+from django.utils.translation import gettext as _
 
 from .models import Membro
 
@@ -27,11 +28,11 @@ def com_organizacao(edicao=False, admin=False):
                 .first()
             )
             if membro is None:
-                raise Http404("Organização não encontrada.")
+                raise Http404(_("Organização não encontrada."))
             if admin and not membro.e_admin:
-                raise PermissionDenied("Só administradores podem fazer isso.")
+                raise PermissionDenied(_("Só administradores podem fazer isso."))
             if edicao and not membro.pode_editar:
-                raise PermissionDenied("Convidados não podem editar.")
+                raise PermissionDenied(_("Convidados não podem editar."))
             request.organizacao = membro.organizacao
             request.membro = membro
             return view(request, *args, organizacao=membro.organizacao, membro=membro, **kwargs)

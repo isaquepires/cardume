@@ -1,5 +1,5 @@
-{% load static django_htmx %}<!DOCTYPE html>
-<html lang="pt-BR">
+{% load static i18n django_htmx %}{% get_current_language as idioma %}<!DOCTYPE html>
+<html lang="{{ idioma }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,7 +11,7 @@
   {% block extra_head %}{% endblock %}
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+  <a class="pular" href="#conteudo">{% translate "Pular para o conteúdo" %}</a>
   <header class="topo">
     <a class="marca" href="{% url 'inicio' %}">
       <img src="{% static 'cardume/icone.svg' %}" alt="" width="26" height="26">
@@ -23,23 +23,33 @@
       {% url 'trabalho:cards' organizacao.slug as url_cards %}
       {% url 'trabalho:tarefas' organizacao.slug as url_tarefas %}
       {% url 'membros' organizacao.slug as url_membros %}
-      <nav class="navegacao" aria-label="Seções">
-        <a href="{{ url_painel }}" {% if request.path == url_painel %}aria-current="page"{% endif %}>Painel</a>
-        <a href="{{ url_fluxos }}" {% if request.path == url_fluxos %}aria-current="page"{% endif %}>Fluxos</a>
-        <a href="{{ url_cards }}" {% if request.path == url_cards %}aria-current="page"{% endif %}>Cards</a>
-        <a href="{{ url_tarefas }}" {% if request.path == url_tarefas %}aria-current="page"{% endif %}>Minhas tarefas</a>
-        <a href="{{ url_membros }}" {% if request.path == url_membros %}aria-current="page"{% endif %}>Pessoas</a>
+      <nav class="navegacao" aria-label="{% translate 'Seções' %}">
+        <a href="{{ url_painel }}" {% if request.path == url_painel %}aria-current="page"{% endif %}>{% translate "Painel" %}</a>
+        <a href="{{ url_fluxos }}" {% if request.path == url_fluxos %}aria-current="page"{% endif %}>{% translate "Fluxos" %}</a>
+        <a href="{{ url_cards }}" {% if request.path == url_cards %}aria-current="page"{% endif %}>{% translate "Cards" %}</a>
+        <a href="{{ url_tarefas }}" {% if request.path == url_tarefas %}aria-current="page"{% endif %}>{% translate "Minhas tarefas" %}</a>
+        <a href="{{ url_membros }}" {% if request.path == url_membros %}aria-current="page"{% endif %}>{% translate "Pessoas" %}</a>
       </nav>
       <form class="busca-rapida" action="{{ url_cards }}" method="get" role="search">
-        <label class="oculto" for="busca-topo">Buscar cards</label>
-        <input id="busca-topo" type="search" name="q" placeholder="Buscar card ou #número">
+        <label class="oculto" for="busca-topo">{% translate "Buscar cards" %}</label>
+        <input id="busca-topo" type="search" name="q" placeholder="{% translate 'Buscar card ou #número' %}">
       </form>
     {% endif %}
+    {# the other language, named in itself, so anyone can find their own #}
+    <form class="idioma" action="{% url 'set_language' %}" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if idioma == "en" %}
+        <button type="submit" name="language" value="pt-br" lang="pt-BR" class="botao-texto">Português</button>
+      {% else %}
+        <button type="submit" name="language" value="en" lang="en" class="botao-texto">English</button>
+      {% endif %}
+    </form>
     {% if user.is_authenticated %}
       <form class="sair" action="{% url 'account_logout' %}" method="post">
         {% csrf_token %}
         <span class="avatar" title="{{ user.nome_de_exibicao }}">{{ user.iniciais }}</span>
-        <button type="submit" class="botao-texto">Sair</button>
+        <button type="submit" class="botao-texto">{% translate "Sair" %}</button>
       </form>
     {% endif %}
   </header>

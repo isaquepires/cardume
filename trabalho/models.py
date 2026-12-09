@@ -1,7 +1,9 @@
 from django.conf import settings
+from django.core.exceptions import FieldDoesNotExist
 from django.db import models
 from django.db.models import Exists, F, OuterRef, Q
-from django.utils import timezone
+from django.utils import timezone, translation
+from django.utils.translation import gettext_lazy as _
 
 from organizacoes.models import Membro, Organizacao
 
@@ -25,15 +27,15 @@ class Fluxo(models.Model):
     """A board of columns. Cards join it through a Vinculo (flow link), and a card can be in several flows."""
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="fluxos")
-    nome = models.CharField(max_length=120)
-    descricao = models.TextField("descrição", blank=True)
+    nome = models.CharField(_("nome"), max_length=120)
+    descricao = models.TextField(_("descrição"), blank=True)
     privado = models.BooleanField(
-        default=False, help_text="Só administradores e os membros do fluxo veem um fluxo privado."
+        _("privado"), default=False, help_text=_("Só administradores e os membros do fluxo veem um fluxo privado.")
     )
     membros = models.ManyToManyField(
-        settings.AUTH_USER_MODEL, blank=True, related_name="fluxos", verbose_name="membros do fluxo"
+        settings.AUTH_USER_MODEL, blank=True, related_name="fluxos", verbose_name=_("membros do fluxo")
     )
-    arquivado = models.BooleanField(default=False)
+    arquivado = models.BooleanField(_("arquivado"), default=False)
     criado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
@@ -50,19 +52,22 @@ class Fluxo(models.Model):
 
 class Coluna(models.Model):
     class Tipo(models.TextChoices):
-        ENTRADA = "entrada", "Entrada"
-        ANDAMENTO = "andamento", "Andamento"
-        FINALIZADO = "finalizado", "Finalizado"
+        ENTRADA = "entrada", _("Entrada")
+        ANDAMENTO = "andamento", _("Andamento")
+        FINALIZADO = "finalizado", _("Finalizado")
 
     fluxo = models.ForeignKey(Fluxo, on_delete=models.CASCADE, related_name="colunas")
-    nome = models.CharField(max_length=80)
-    tipo = models.CharField(max_length=12, choices=Tipo.choices, default=Tipo.ANDAMENTO)
-    ordem = models.PositiveIntegerField(default=0)
+    nome = models.CharField(_("nome"), max_length=80)
+    tipo = models.CharField(_("tipo"), max_length=12, choices=Tipo.choices, default=Tipo.ANDAMENTO)
+    ordem = models.PositiveIntegerField(_("ordem"), default=0)
     limite_wip = models.PositiveSmallIntegerField(
-        "limite de WIP", null=True, blank=True, help_text="Quantos cards cabem na coluna ao mesmo tempo."
+        _("limite de WIP"), null=True, blank=True, help_text=_("Quantos cards cabem na coluna ao mesmo tempo.")
     )
     tempo_estimado_horas = models.PositiveIntegerField(
-        "tempo estimado (horas)", null=True, blank=True, help_text="Quanto tempo um card deve ficar na coluna."
+        _("tempo estimado (horas)"),
+        null=True,
+        blank=True,
+        help_text=_("Quanto tempo um card deve ficar na coluna."),
     )
 
     class Meta:
@@ -74,18 +79,18 @@ class Coluna(models.Model):
 
 class Tag(models.Model):
     class Cor(models.TextChoices):
-        CINZA = "cinza", "Cinza"
-        AZUL = "azul", "Azul"
-        VERDE = "verde", "Verde"
-        AMARELO = "amarelo", "Amarelo"
-        LARANJA = "laranja", "Laranja"
-        VERMELHO = "vermelho", "Vermelho"
-        ROXO = "roxo", "Roxo"
-        ROSA = "rosa", "Rosa"
+        CINZA = "cinza", _("Cinza")
+        AZUL = "azul", _("Azul")
+        VERDE = "verde", _("Verde")
+        AMARELO = "amarelo", _("Amarelo")
+        LARANJA = "laranja", _("Laranja")
+        VERMELHO = "vermelho", _("Vermelho")
+        ROXO = "roxo", _("Roxo")
+        ROSA = "rosa", _("Rosa")
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="tags")
-    nome = models.CharField(max_length=40)
-    cor = models.CharField(max_length=10, choices=Cor.choices, default=Cor.CINZA)
+    nome = models.CharField(_("nome"), max_length=40)
+    cor = models.CharField(_("cor"), max_length=10, choices=Cor.choices, default=Cor.CINZA)
 
     class Meta:
         ordering = ["nome"]
@@ -117,31 +122,35 @@ class Card(models.Model):
     """The unit of work: a project, client, ticket or request."""
 
     class Status(models.TextChoices):
-        ATIVO = "ativo", "Ativo"
-        FINALIZADO = "finalizado", "Finalizado"
-        CANCELADO = "cancelado", "Cancelado"
+        ATIVO = "ativo", _("Ativo")
+        FINALIZADO = "finalizado", _("Finalizado")
+        CANCELADO = "cancelado", _("Cancelado")
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="cards")
-    numero = models.PositiveIntegerField("número", editable=False)
-    titulo = models.CharField("título", max_length=200)
-    descricao = models.TextField("descrição", blank=True)
-    status = models.CharField(max_length=12, choices=Status.choices, default=Status.ATIVO)
+    numero = models.PositiveIntegerField(_("número"), editable=False)
+    titulo = models.CharField(_("título"), max_length=200)
+    descricao = models.TextField(_("descrição"), blank=True)
+    status = models.CharField(_("status"), max_length=12, choices=Status.choices, default=Status.ATIVO)
     secreto = models.BooleanField(
-        default=False, help_text="Só administradores e quem participa do card (líder, equipe, quem criou) o veem."
+        _("secreto"),
+        default=False,
+        help_text=_("Só administradores e quem participa do card (líder, equipe, quem criou) o veem."),
     )
     lider = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        verbose_name="líder",
+        verbose_name=_("líder"),
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
         related_name="cards_liderados",
     )
-    equipe = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="cards_em_equipe")
-    tags = models.ManyToManyField(Tag, blank=True, related_name="cards")
-    prazo = models.DateField(null=True, blank=True)
+    equipe = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, verbose_name=_("equipe"), blank=True, related_name="cards_em_equipe"
+    )
+    tags = models.ManyToManyField(Tag, verbose_name=_("tags"), blank=True, related_name="cards")
+    prazo = models.DateField(_("prazo"), null=True, blank=True)
     card_pai = models.ForeignKey(
-        "self", verbose_name="card pai", null=True, blank=True, on_delete=models.SET_NULL, related_name="filhos"
+        "self", verbose_name=_("card pai"), null=True, blank=True, on_delete=models.SET_NULL, related_name="filhos"
     )
     criado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="cards_criados"
@@ -178,18 +187,18 @@ class Vinculo(models.Model):
     fluxo = models.ForeignKey(Fluxo, on_delete=models.CASCADE, related_name="vinculos")
     # RESTRICT: a column holding cards cannot be deleted on its own, but goes away with the whole flow
     coluna = models.ForeignKey(Coluna, on_delete=models.RESTRICT, related_name="vinculos")
-    posicao = models.PositiveIntegerField("posição", default=0)
+    posicao = models.PositiveIntegerField(_("posição"), default=0)
     entrou_no_fluxo_em = models.DateTimeField(default=timezone.now)
     entrou_na_coluna_em = models.DateTimeField(default=timezone.now)
 
     class Meta:
-        verbose_name = "vínculo"
+        verbose_name = _("vínculo")
         ordering = ["posicao", "id"]
         constraints = [models.UniqueConstraint(fields=["card", "fluxo"], name="um_vinculo_por_fluxo")]
         indexes = [models.Index(fields=["coluna", "posicao"])]
 
     def __str__(self):
-        return f"{self.card} em {self.coluna}"
+        return _("%(card)s em %(coluna)s") % {"card": self.card, "coluna": self.coluna}
 
     @property
     def tempo_estourado(self):
@@ -201,26 +210,28 @@ class Vinculo(models.Model):
 
 class Tarefa(models.Model):
     class Prioridade(models.IntegerChoices):
-        BAIXA = 1, "Baixa"
-        NORMAL = 2, "Normal"
-        ALTA = 3, "Alta"
-        URGENTE = 4, "Urgente"
+        BAIXA = 1, _("Baixa")
+        NORMAL = 2, _("Normal")
+        ALTA = 3, _("Alta")
+        URGENTE = 4, _("Urgente")
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="tarefas")
     card = models.ForeignKey(Card, null=True, blank=True, on_delete=models.CASCADE, related_name="tarefas")
-    titulo = models.CharField("título", max_length=200)
-    descricao = models.TextField("descrição", blank=True)
+    titulo = models.CharField(_("título"), max_length=200)
+    descricao = models.TextField(_("descrição"), blank=True)
     responsavel = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        verbose_name="responsável",
+        verbose_name=_("responsável"),
         null=True,
         blank=True,
         on_delete=models.SET_NULL,
         related_name="tarefas",
     )
-    prazo = models.DateField(null=True, blank=True)
-    prioridade = models.PositiveSmallIntegerField(choices=Prioridade.choices, default=Prioridade.NORMAL)
-    concluida_em = models.DateTimeField("concluída em", null=True, blank=True)
+    prazo = models.DateField(_("prazo"), null=True, blank=True)
+    prioridade = models.PositiveSmallIntegerField(
+        _("prioridade"), choices=Prioridade.choices, default=Prioridade.NORMAL
+    )
+    concluida_em = models.DateTimeField(_("concluída em"), null=True, blank=True)
     concluida_por = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
@@ -248,17 +259,17 @@ class Evento(models.Model):
     """One line in the card's timeline. Move events also feed the reports."""
 
     class Tipo(models.TextChoices):
-        CRIADO = "criado", "Card criado"
-        COMENTARIO = "comentario", "Comentário"
-        MOVIDO = "movido", "Movido de coluna"
-        VINCULADO = "vinculado", "Entrou num fluxo"
-        DESVINCULADO = "desvinculado", "Saiu de um fluxo"
-        STATUS = "status", "Status alterado"
-        EDITADO = "editado", "Card editado"
-        CARD_FILHO = "card_filho", "Card filho criado"
-        TAREFA_CRIADA = "tarefa_criada", "Tarefa criada"
-        TAREFA_CONCLUIDA = "tarefa_concluida", "Tarefa concluída"
-        TAREFA_REABERTA = "tarefa_reaberta", "Tarefa reaberta"
+        CRIADO = "criado", _("Card criado")
+        COMENTARIO = "comentario", _("Comentário")
+        MOVIDO = "movido", _("Movido de coluna")
+        VINCULADO = "vinculado", _("Entrou num fluxo")
+        DESVINCULADO = "desvinculado", _("Saiu de um fluxo")
+        STATUS = "status", _("Status alterado")
+        EDITADO = "editado", _("Card editado")
+        CARD_FILHO = "card_filho", _("Card filho criado")
+        TAREFA_CRIADA = "tarefa_criada", _("Tarefa criada")
+        TAREFA_CONCLUIDA = "tarefa_concluida", _("Tarefa concluída")
+        TAREFA_REABERTA = "tarefa_reaberta", _("Tarefa reaberta")
 
     card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="eventos")
     tipo = models.CharField(max_length=20, choices=Tipo.choices)
@@ -280,7 +291,7 @@ class Evento(models.Model):
         ]
 
     def __str__(self):
-        return f"{self.get_tipo_display()} em {self.card}"
+        return _("%(tipo)s em %(card)s") % {"tipo": self.get_tipo_display(), "card": self.card}
 
     @staticmethod
     def _rotulo_de_status(valor):
@@ -293,3 +304,23 @@ class Evento(models.Model):
     @property
     def status_para(self):
         return self._rotulo_de_status(self.dados.get("para"))
+
+    @property
+    def campos_editados(self):
+        """The edited fields' names in the current language. Older events stored the Portuguese names; newer ones
+        store the field names."""
+        with translation.override("pt-br"):
+            por_nome_antigo = {
+                str(campo.verbose_name): campo.name
+                for campo in Card._meta.get_fields()
+                if getattr(campo, "verbose_name", None)
+            }
+        nomes = []
+        for item in self.dados.get("campos", []):
+            try:
+                campo = Card._meta.get_field(por_nome_antigo.get(item, item))
+            except FieldDoesNotExist:
+                nomes.append(item)
+            else:
+                nomes.append(str(campo.verbose_name))
+        return nomes

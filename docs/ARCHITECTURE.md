@@ -10,7 +10,7 @@ This document describes the concepts, the architecture decisions and the roadmap
 - **A modular monolith:** a single Django project, with one app per area of the domain. Simpler to install, test and maintain than several services.
 - **Every state change goes through a service:** the pages, the API and the automations call the same functions in `servicos.py`, which validate, write the event to the timeline and notify whoever needs to react.
 - **Minimal data (LGPD, Brazil's data protection law):** the system keeps only what the work needs; no third-party tracking.
-- **Portuguese first:** the interface and the domain are in Brazilian Portuguese, with translations planned through Django's i18n.
+- **Portuguese first, translatable:** the domain and the source texts of the interface are in Brazilian Portuguese; Django's i18n translates the interface (English today), and Portuguese stays the fallback.
 
 ## Glossary
 
@@ -96,6 +96,7 @@ browser (HTML + HTMX)          mobile app / integrations (phase 5)
 | Sign-in | django-allauth (email and password) | Sign-up, password reset and email verification out of the box; social login (Microsoft, Google, OIDC) is only a matter of configuration in phase 5. |
 | Configuration | Environment variables (`python-decouple`, `DATABASE_URL`) | The twelve-factor pattern, easy on any host. |
 | Static files | whitenoise | No separate web server needed to get started. |
+| Translations | Django's i18n: `{% translate %}` and `gettext` in the code, catalogs in `locale/`, date formats in `config/formatos/` | The language comes from the switch in the top bar (a cookie) or from the browser. Stored data is never translated: events keep field names and statuses as codes, and the screen shows them in the reader's language. |
 | Deployment | `Dockerfile` and `compose.yaml` (PostgreSQL, the app, and Caddy for HTTPS) | Self-hosting in a few commands, and CI boots the same setup a server would. |
 | Queue and scheduling *(phase 2)* | `django.tasks` (Django's tasks API) with a backend that stores jobs in PostgreSQL | Delayed automations need scheduling; using the database avoids requiring Redis. |
 | Real time *(phase 6)* | First, periodic refresh through HTMX; later, Server-Sent Events | Starts simple and needs no extra infrastructure. |

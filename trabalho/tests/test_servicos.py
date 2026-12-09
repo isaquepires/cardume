@@ -38,7 +38,7 @@ class FluxoTestes(TestCase):
     def test_colunas_padrao(self):
         organizacao, ana = organizacao_com_admin()
         quadro = servicos.criar_fluxo(organizacao, "Padrão", ana)
-        self.assertEqual(list(quadro.colunas.values_list("nome", flat=True)), servicos.COLUNAS_PADRAO)
+        self.assertEqual(list(quadro.colunas.values_list("nome", flat=True)), servicos.colunas_padrao())
 
 
 class CardTestes(TestCase):
@@ -101,7 +101,8 @@ class CardTestes(TestCase):
         )
         self.assertEqual(alterados, ["titulo", "lider", "equipe", "tags"])
         evento = card.eventos.get(tipo=Evento.Tipo.EDITADO)
-        self.assertEqual(evento.dados["campos"], ["título", "líder", "equipe", "tags"])
+        self.assertEqual(evento.dados["campos"], ["titulo", "lider", "equipe", "tags"])
+        self.assertEqual(evento.campos_editados, ["título", "líder", "equipe", "tags"])
         self.assertEqual(servicos.editar_card(card, self.ana, titulo="Site novo"), [])
 
     def test_editar_recusa_quem_nao_e_da_organizacao(self):

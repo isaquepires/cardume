@@ -88,7 +88,9 @@ p { margin: 0 0 0.75em; }
 }
 .busca-rapida input::placeholder { color: #667085; }
 .sair { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
-.topo .sair:first-of-type:last-child { margin-left: auto; }
+/* the language switch sits right after the search; with no organization open there is no search, so it pushes right */
+.idioma { margin: 0; }
+.marca + .idioma { margin-left: auto; }
 .topo .botao-texto { color: var(--tinta-suave); }
 
 .avatar {

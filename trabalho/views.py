@@ -9,6 +9,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from organizacoes.acesso import com_organizacao
@@ -165,7 +166,7 @@ def tarefas(request, organizacao, membro):
                 prazo=dados["prazo"],
                 prioridade=dados["prioridade"],
             )
-            messages.success(request, "Tarefa criada.")
+            messages.success(request, _("Tarefa criada."))
             return redirect("trabalho:tarefas", slug=organizacao.slug)
     hoje = timezone.localdate()
     abertas = list(
@@ -173,10 +174,10 @@ def tarefas(request, organizacao, membro):
         .select_related("card")
     )
     grupos = [
-        ("Atrasadas", [t for t in abertas if t.prazo and t.prazo < hoje]),
-        ("Hoje", [t for t in abertas if t.prazo == hoje]),
-        ("Próximos dias", [t for t in abertas if t.prazo and t.prazo > hoje]),
-        ("Sem prazo", [t for t in abertas if not t.prazo]),
+        (_("Atrasadas"), [t for t in abertas if t.prazo and t.prazo < hoje]),
+        (_("Hoje"), [t for t in abertas if t.prazo == hoje]),
+        (_("Próximos dias"), [t for t in abertas if t.prazo and t.prazo > hoje]),
+        (_("Sem prazo"), [t for t in abertas if not t.prazo]),
     ]
     concluidas = Tarefa.objects.filter(
         organizacao=organizacao,
@@ -199,7 +200,7 @@ def tags(request, organizacao, membro):
         form = TagForm(request.POST)
         if form.is_valid():
             servicos.criar_tag(organizacao, form.cleaned_data["nome"], form.cleaned_data["cor"])
-            messages.success(request, "Tag criada.")
+            messages.success(request, _("Tag criada."))
             return redirect("trabalho:tags", slug=organizacao.slug)
     lista = Tag.objects.filter(organizacao=organizacao).annotate(total_de_cards=Count("cards"))
     return render(request, "trabalho/tags.html", {"form": form, "tags": lista})
@@ -210,7 +211,7 @@ def tags(request, organizacao, membro):
 def apagar_tag(request, organizacao, membro, pk):
     tag = get_object_or_404(Tag, pk=pk, organizacao=organizacao)
     tag.delete()
-    messages.success(request, f"Tag {tag.nome} apagada.")
+    messages.success(request, _("Tag %(nome)s apagada.") % {"nome": tag.nome})
     return redirect("trabalho:tags", slug=organizacao.slug)
 
 
@@ -287,7 +288,7 @@ def configurar_fluxo(request, organizacao, membro, pk):
     if request.method == "POST" and form.is_valid() and colunas.is_valid():
         form.save()
         colunas.save()
-        messages.success(request, "Fluxo salvo.")
+        messages.success(request, _("Fluxo salvo."))
         return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
     return render(request, "trabalho/configurar_fluxo.html", {"fluxo": fluxo, "form": form, "colunas": colunas})
 
@@ -330,7 +331,7 @@ def mover(request, organizacao, membro, pk):
 def desvincular(request, organizacao, membro, pk):
     vinculo = _vinculo_visivel(membro, pk)
     servicos.desvincular_card(vinculo, request.user)
-    messages.success(request, f"O card saiu do fluxo {vinculo.fluxo}.")
+    messages.success(request, _("O card saiu do fluxo %(fluxo)s.") % {"fluxo": vinculo.fluxo})
     return redirect("trabalho:card", slug=organizacao.slug, numero=vinculo.card.numero)
 
 
@@ -373,10 +374,10 @@ def editar_card(request, organizacao, membro, numero):
     form = CardForm(request.POST, organizacao=organizacao, card=card)
     if form.is_valid():
         servicos.editar_card(card, request.user, **form.cleaned_data)
-        messages.success(request, "Card salvo.")
+        messages.success(request, _("Card salvo."))
     else:
         erros = [f"{form.fields[campo].label or campo}: {' '.join(lista)}" for campo, lista in form.errors.items()]
-        messages.error(request, "Não deu para salvar. " + " ".join(erros))
+        messages.error(request, _("Não deu para salvar. %(erros)s") % {"erros": " ".join(erros)})
     return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
 
 
@@ -415,9 +416,11 @@ def vincular(request, organizacao, membro, numero):
     coluna = fluxo.colunas.first()
     try:
         if coluna is None:
-            raise ValidationError(f"O fluxo {fluxo} não tem colunas.")
+            raise ValidationError(_("O fluxo %(fluxo)s não tem colunas.") % {"fluxo": fluxo})
         servicos.vincular_card(card, coluna, request.user)
-        messages.success(request, f"O card entrou no fluxo {fluxo}, na coluna {coluna.nome}.")
+        messages.success(
+            request, _("O card entrou no fluxo %(fluxo)s, na coluna %(coluna)s.") % {"fluxo": fluxo, "coluna": coluna.nome}
+        )
     except ValidationError as erro:
         messages.error(request, _mensagem(erro))
     return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
@@ -432,7 +435,7 @@ def novo_filho(request, organizacao, membro, numero):
     except ValidationError as erro:
         messages.error(request, _mensagem(erro))
         return redirect("trabalho:card", slug=organizacao.slug, numero=pai.numero)
-    messages.success(request, f"Card filho #{filho.numero} criado.")
+    messages.success(request, _("Card filho #%(numero)s criado.") % {"numero": filho.numero})
     return redirect("trabalho:card", slug=organizacao.slug, numero=pai.numero)
 
 
@@ -453,7 +456,7 @@ def nova_tarefa(request, organizacao, membro, numero):
             prioridade=dados["prioridade"],
         )
     else:
-        messages.error(request, "Escreva o título da tarefa.")
+        messages.error(request, _("Escreva o título da tarefa."))
     return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
 
 

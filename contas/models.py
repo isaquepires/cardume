@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 
 class GerenteDeUsuarios(BaseUserManager):
@@ -28,11 +29,11 @@ class GerenteDeUsuarios(BaseUserManager):
 class Usuario(AbstractBaseUser, PermissionsMixin):
     """A person who signs in to Cardume. Sign-in is by email, and the name is a single field."""
 
-    email = models.EmailField("e-mail", unique=True)
-    nome = models.CharField("nome", max_length=150, blank=True)
-    is_staff = models.BooleanField("acessa o admin", default=False)
-    is_active = models.BooleanField("ativo", default=True)
-    date_joined = models.DateTimeField("cadastrado em", default=timezone.now)
+    email = models.EmailField(_("e-mail"), unique=True)
+    nome = models.CharField(_("nome"), max_length=150, blank=True)
+    is_staff = models.BooleanField(_("acessa o admin"), default=False)
+    is_active = models.BooleanField(_("ativo"), default=True)
+    date_joined = models.DateTimeField(_("cadastrado em"), default=timezone.now)
 
     objects = GerenteDeUsuarios()
 
@@ -41,8 +42,8 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = []
 
     class Meta:
-        verbose_name = "usuário"
-        verbose_name_plural = "usuários"
+        verbose_name = _("usuário")
+        verbose_name_plural = _("usuários")
         ordering = ["nome", "email"]
 
     def __str__(self):

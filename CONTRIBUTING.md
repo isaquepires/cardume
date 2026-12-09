@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest! Cardume is built for Brazilian teams, so its interface is in Portuguese, but contributors from anywhere are welcome: code, tests, documentation, translations, ideas and bug reports.
+Thanks for your interest! Cardume is built for Brazilian teams, so its interface is written in Portuguese and translated to English, and contributors from anywhere are welcome: code, tests, documentation, translations, ideas and bug reports.
 
 ## Before you start
 
@@ -10,7 +10,20 @@ Thanks for your interest! Cardume is built for Brazilian teams, so its interface
 ## Languages
 
 - **English** for documentation, code comments, docstrings and commit messages, so anyone can follow along.
-- **Portuguese** for the domain and the interface: model, function and variable names, and every text people see on screen. Use whole words, no abbreviations (`criar_card`, `entrou_na_coluna_em`). Well-known technical terms can stay in English (`WIP`, `lead time`).
+- **Portuguese** for the domain and the interface: model, function and variable names, and the source of every text people see on screen. Use whole words, no abbreviations (`criar_card`, `entrou_na_coluna_em`). Well-known technical terms can stay in English (`WIP`, `lead time`).
+
+## Translations
+
+Every text on screen is written in Portuguese and marked for translation: `{% translate %}` or `{% blocktranslate %}` in templates, `gettext` (`_`) in views and services, `gettext_lazy` in models and forms. Texts with values use named placeholders (`_("Card %(numero)s salvo.") % {...}`), never f-strings, so translators can move the words around. Dates use the formats `MONTH_DAY_FORMAT`, `SHORT_DATE_FORMAT` and `SHORT_DATETIME_FORMAT`, not fixed patterns.
+
+After adding or changing texts, update the catalog and compile it. This needs GNU gettext (`sudo apt install gettext` on Debian and Ubuntu):
+
+```bash
+.venv/bin/python manage.py makemessages -l en --no-wrap --no-location --ignore=docs --ignore=estaticos --ignore=.venv
+.venv/bin/python manage.py compilemessages --ignore=.venv
+```
+
+Then fill in the new entries in `locale/en/LC_MESSAGES/django.po`, remove any `fuzzy` flag after checking the text, compile again and commit both `django.po` and `django.mo`. The tests fail while an entry is missing, fuzzy or not compiled, and CI fails if the catalog is out of date with the code. To add a language, add it to `LANGUAGES` in `config/settings.py`, run `makemessages -l <code>` and, if its date formats differ, add a module to `config/formatos/`.
 
 ## Conventions
 

@@ -1,36 +1,37 @@
 {% extends "base.html" %}
-{% block titulo %}Configurar {{ fluxo.nome }}{% endblock %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with nome=fluxo.nome %}Configurar {{ nome }}{% endblocktranslate %}{% endblock %}
 {% block conteudo %}
 <div class="cabecalho">
-  <h1>Configurar {{ fluxo.nome }}</h1>
-  <div class="acoes"><a class="botao-texto" href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}">Voltar ao quadro</a></div>
+  <h1>{% blocktranslate with nome=fluxo.nome %}Configurar {{ nome }}{% endblocktranslate %}</h1>
+  <div class="acoes"><a class="botao-texto" href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}">{% translate "Voltar ao quadro" %}</a></div>
 </div>
 <form method="post" class="formulario">
   {% csrf_token %}
   {{ form.as_p }}
 
-  <h2>Colunas</h2>
-  <p class="suave">A ordem vai do menor número para o maior. O tipo Entrada marca onde os cards começam, e Finalizado conta como concluído nos indicadores. O limite de WIP e as horas previstas são opcionais: o quadro avisa quando passam.</p>
+  <h2>{% translate "Colunas" %}</h2>
+  <p class="suave">{% translate "A ordem vai do menor número para o maior. O tipo Entrada marca onde os cards começam, e Finalizado conta como concluído nos indicadores. O limite de WIP e as horas previstas são opcionais: o quadro avisa quando passam." %}</p>
   {{ colunas.management_form }}
   {{ colunas.non_form_errors }}
   <table>
     <thead>
-      <tr><th scope="col">Nome</th><th scope="col">Tipo</th><th scope="col">Ordem</th><th scope="col">Limite de WIP</th><th scope="col">Horas previstas</th><th scope="col">Apagar</th></tr>
+      <tr><th scope="col">{% translate "Nome" %}</th><th scope="col">{% translate "Tipo" %}</th><th scope="col">{% translate "Ordem" %}</th><th scope="col">{% translate "Limite de WIP" %}</th><th scope="col">{% translate "Horas previstas" %}</th><th scope="col">{% translate "Apagar" %}</th></tr>
     </thead>
     <tbody>
       {% for f in colunas %}
         <tr>
-          <td>{{ f.id }}{{ f.nome.errors }}<label class="oculto" for="{{ f.nome.id_for_label }}">Nome</label>{{ f.nome }}</td>
-          <td><label class="oculto" for="{{ f.tipo.id_for_label }}">Tipo</label>{{ f.tipo }}</td>
-          <td><label class="oculto" for="{{ f.ordem.id_for_label }}">Ordem</label>{{ f.ordem }}</td>
-          <td><label class="oculto" for="{{ f.limite_wip.id_for_label }}">Limite de WIP</label>{{ f.limite_wip }}</td>
-          <td><label class="oculto" for="{{ f.tempo_estimado_horas.id_for_label }}">Horas previstas</label>{{ f.tempo_estimado_horas }}</td>
-          <td>{% if f.instance.pk %}<label class="oculto" for="{{ f.DELETE.id_for_label }}">Apagar</label>{{ f.DELETE }}{% else %}<span class="suave pequeno">nova</span>{% endif %}</td>
+          <td>{{ f.id }}{{ f.nome.errors }}<label class="oculto" for="{{ f.nome.id_for_label }}">{% translate "Nome" %}</label>{{ f.nome }}</td>
+          <td><label class="oculto" for="{{ f.tipo.id_for_label }}">{% translate "Tipo" %}</label>{{ f.tipo }}</td>
+          <td><label class="oculto" for="{{ f.ordem.id_for_label }}">{% translate "Ordem" %}</label>{{ f.ordem }}</td>
+          <td><label class="oculto" for="{{ f.limite_wip.id_for_label }}">{% translate "Limite de WIP" %}</label>{{ f.limite_wip }}</td>
+          <td><label class="oculto" for="{{ f.tempo_estimado_horas.id_for_label }}">{% translate "Horas previstas" %}</label>{{ f.tempo_estimado_horas }}</td>
+          <td>{% if f.instance.pk %}<label class="oculto" for="{{ f.DELETE.id_for_label }}">{% translate "Apagar" %}</label>{{ f.DELETE }}{% else %}<span class="suave pequeno">{% translate "nova" context "coluna" %}</span>{% endif %}</td>
         </tr>
       {% endfor %}
     </tbody>
   </table>
-  <p class="ajuda">A última linha em branco cria uma coluna nova. Para mais de uma, salve e repita.</p>
-  <p><button type="submit">Salvar fluxo</button></p>
+  <p class="ajuda">{% translate "A última linha em branco cria uma coluna nova. Para mais de uma, salve e repita." %}</p>
+  <p><button type="submit">{% translate "Salvar fluxo" %}</button></p>
 </form>
 {% endblock %}

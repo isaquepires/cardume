@@ -8,13 +8,20 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
 from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from organizacoes.models import Membro
 
 from . import sinais
 from .models import Card, Coluna, Evento, Fluxo, Tag, Tarefa, Vinculo
 
-COLUNAS_PADRAO = ["Entrada", "A fazer", "Fazendo", "Concluído"]
+COLUNAS_PADRAO = [gettext_lazy("Entrada"), gettext_lazy("A fazer"), gettext_lazy("Fazendo"), gettext_lazy("Concluído")]
+
+
+def colunas_padrao():
+    """The columns a new flow gets, in the current language."""
+    return [str(nome) for nome in COLUNAS_PADRAO]
 
 
 def _avisar_depois_do_commit(sinal, **dados):
@@ -28,7 +35,7 @@ def _registrar(card, tipo, autor, **campos):
 def _exigir_mesma_organizacao(organizacao_id, *objetos):
     for objeto in objetos:
         if objeto is not None and objeto.organizacao_id != organizacao_id:
-            raise ValidationError("Os itens precisam ser da mesma organização.")
+            raise ValidationError(_("Os itens precisam ser da mesma organização."))
 
 
 def _exigir_membros(organizacao_id, usuarios):
@@ -39,7 +46,7 @@ def _exigir_membros(organizacao_id, usuarios):
         Membro.objects.filter(organizacao_id=organizacao_id, usuario_id__in=ids).values_list("usuario_id", flat=True)
     )
     if membros != ids:
-        raise ValidationError("Só membros da organização podem participar.")
+        raise ValidationError(_("Só membros da organização podem participar."))
 
 
 # Flows
@@ -48,9 +55,9 @@ def _exigir_membros(organizacao_id, usuarios):
 @transaction.atomic
 def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado=False):
     """Creates the flow with the columns in the given order: the first is the intake column and the last, the done one."""
-    nomes = [n.strip() for n in (colunas or COLUNAS_PADRAO) if n.strip()]
+    nomes = [n.strip() for n in (colunas or colunas_padrao()) if n.strip()]
     if not nomes:
-        raise ValidationError("O fluxo precisa de pelo menos uma coluna.")
+        raise ValidationError(_("O fluxo precisa de pelo menos uma coluna."))
     fluxo = Fluxo.objects.create(
         organizacao=organizacao, nome=nome.strip(), descricao=descricao, privado=privado, criado_por=autor
     )
@@ -75,7 +82,7 @@ def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pa
     """Creates the card with the organization's next number and, when a column is given, puts it in that column's flow."""
     titulo = titulo.strip()
     if not titulo:
-        raise ValidationError("O card precisa de um título.")
+        raise ValidationError(_("O card precisa de um título."))
     _exigir_mesma_organizacao(organizacao.pk, card_pai, coluna.fluxo if coluna else None)
     card = Card.objects.create(
         organizacao=organizacao,
@@ -107,7 +114,7 @@ def editar_card(card, autor, **valores):
     if "titulo" in valores:
         valores["titulo"] = valores["titulo"].strip()
         if not valores["titulo"]:
-            raise ValidationError("O card precisa de um título.")
+            raise ValidationError(_("O card precisa de um título."))
     _exigir_membros(card.organizacao_id, [valores.get("lider"), *valores.get("equipe", [])])
     _exigir_mesma_organizacao(card.organizacao_id, *valores.get("tags", []))
 
@@ -124,15 +131,15 @@ def editar_card(card, autor, **valores):
                 alterados.append(campo)
     if alterados:
         card.save()
-        nomes = [str(Card._meta.get_field(campo).verbose_name) for campo in alterados]
-        _registrar(card, Evento.Tipo.EDITADO, autor, dados={"campos": nomes})
+        # field names, not labels, so the timeline shows them in the reader's language (Evento.campos_editados)
+        _registrar(card, Evento.Tipo.EDITADO, autor, dados={"campos": alterados})
     return alterados
 
 
 @transaction.atomic
 def alterar_status(card, status, autor):
     if status not in Card.Status.values:
-        raise ValidationError("Status inválido.")
+        raise ValidationError(_("Status inválido."))
     antigo = card.status
     if antigo == status:
         return False
@@ -147,7 +154,7 @@ def alterar_status(card, status, autor):
 def comentar(card, autor, texto):
     texto = texto.strip()
     if not texto:
-        raise ValidationError("O comentário está vazio.")
+        raise ValidationError(_("O comentário está vazio."))
     return _registrar(card, Evento.Tipo.COMENTARIO, autor, texto=texto)
 
 
@@ -160,7 +167,7 @@ def vincular_card(card, coluna, autor):
     fluxo = coluna.fluxo
     _exigir_mesma_organizacao(card.organizacao_id, fluxo)
     if Vinculo.objects.filter(card=card, fluxo=fluxo).exists():
-        raise ValidationError(f"O card já está no fluxo {fluxo}.")
+        raise ValidationError(_("O card já está no fluxo %(fluxo)s.") % {"fluxo": fluxo})
     ultima = Vinculo.objects.filter(coluna=coluna).aggregate(ultima=Max("posicao"))["ultima"]
     agora = timezone.now()
     vinculo = Vinculo.objects.create(
@@ -188,7 +195,7 @@ def mover_card(vinculo, coluna, autor, antes_de=None):
     """
     vinculo = Vinculo.objects.select_for_update().select_related("coluna").get(pk=vinculo.pk)
     if coluna.fluxo_id != vinculo.fluxo_id:
-        raise ValidationError("A coluna é de outro fluxo.")
+        raise ValidationError(_("A coluna é de outro fluxo."))
     irmaos = list(
         Vinculo.objects.select_for_update()
         .filter(coluna=coluna)
@@ -235,7 +242,7 @@ def criar_tarefa(
 ):
     titulo = titulo.strip()
     if not titulo:
-        raise ValidationError("A tarefa precisa de um título.")
+        raise ValidationError(_("A tarefa precisa de um título."))
     _exigir_mesma_organizacao(organizacao.pk, card)
     _exigir_membros(organizacao.pk, [responsavel])
     tarefa = Tarefa.objects.create(
@@ -281,6 +288,6 @@ def reabrir_tarefa(tarefa, autor):
 def criar_tag(organizacao, nome, cor=Tag.Cor.CINZA):
     nome = nome.strip()
     if not nome:
-        raise ValidationError("A tag precisa de um nome.")
-    tag, _ = Tag.objects.get_or_create(organizacao=organizacao, nome__iexact=nome, defaults={"nome": nome, "cor": cor})
+        raise ValidationError(_("A tag precisa de um nome."))
+    tag, _criada = Tag.objects.get_or_create(organizacao=organizacao, nome__iexact=nome, defaults={"nome": nome, "cor": cor})
     return tag

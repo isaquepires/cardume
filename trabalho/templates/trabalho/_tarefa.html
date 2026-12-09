@@ -1,18 +1,18 @@
-<li class="tarefa{% if tarefa.concluida %} feita{% endif %}" id="tarefa-{{ tarefa.pk }}">
+{% load i18n %}<li class="tarefa{% if tarefa.concluida %} feita{% endif %}" id="tarefa-{{ tarefa.pk }}">
   {% url 'trabalho:alternar_tarefa' organizacao.slug tarefa.pk as url_alternar %}
   <form method="post" action="{{ url_alternar }}" hx-post="{{ url_alternar }}" hx-target="#tarefa-{{ tarefa.pk }}" hx-swap="outerHTML">
     {% csrf_token %}
     <input type="hidden" name="voltar" value="{{ voltar|default:request.get_full_path }}">
     {% if esconder_card %}<input type="hidden" name="na_pagina_do_card" value="1">{% endif %}
     <button type="submit" class="marcar" aria-pressed="{{ tarefa.concluida|yesno:'true,false' }}"
-            aria-label="{% if tarefa.concluida %}Reabrir{% else %}Concluir{% endif %} a tarefa {{ tarefa.titulo }}">✓</button>
+            aria-label="{% if tarefa.concluida %}{% blocktranslate with titulo=tarefa.titulo %}Reabrir a tarefa {{ titulo }}{% endblocktranslate %}{% else %}{% blocktranslate with titulo=tarefa.titulo %}Concluir a tarefa {{ titulo }}{% endblocktranslate %}{% endif %}">✓</button>
   </form>
   <div>
     <span class="tarefa-titulo">{{ tarefa.titulo }}</span>
     <div class="pequeno suave">
       {% if tarefa.card and not esconder_card %}<a href="{% url 'trabalho:card' organizacao.slug tarefa.card.numero %}">#{{ tarefa.card.numero }} {{ tarefa.card.titulo }}</a>{% endif %}
       {% if tarefa.responsavel and mostrar_responsavel %}{{ tarefa.responsavel.nome_de_exibicao }}{% endif %}
-      {% if tarefa.prazo %}<span {% if tarefa.atrasada %}class="atrasado"{% endif %}>prazo {{ tarefa.prazo|date:"d/m" }}</span>{% endif %}
+      {% if tarefa.prazo %}<span {% if tarefa.atrasada %}class="atrasado"{% endif %}>{% blocktranslate with data=tarefa.prazo|date:"MONTH_DAY_FORMAT" %}prazo {{ data }}{% endblocktranslate %}</span>{% endif %}
       {% if tarefa.prioridade >= 3 %}<span class="prioridade-{{ tarefa.prioridade }}">{{ tarefa.get_prioridade_display }}</span>{% endif %}
     </div>
   </div>

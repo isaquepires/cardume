@@ -13,7 +13,7 @@
 
 In Cardume, every project, client, ticket or request is a **card**, and the same card can live in **several flows at once**: a client's project moves through the sales flow, the production flow and the billing flow, each at its own stage, with no copies. Everything that happens to a card is kept in its timeline.
 
-The interface is in Brazilian Portuguese.
+The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
 > Status: **phase 1 (core)**. It is already usable by a small team. Automations, contacts, forms, reports and an API come in the next phases (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
@@ -27,6 +27,7 @@ The interface is in Brazilian Portuguese.
 - **Tasks** with an assignee, due date and priority, inside a card or on their own, plus a "My tasks" page (overdue, today, upcoming).
 - A **timeline** on every card, with comments and an automatic record of each change: creation, moves, flow links, status, edits and tasks.
 - A personal **dashboard** and card **search** by text or number.
+- The whole interface in **Portuguese and English**, dates included, ready for more languages.
 
 ## Screenshots
 
@@ -125,6 +126,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `contas/` | The user, with email sign-in (django-allauth) |
 | `organizacoes/` | Organizations, members, roles and access control (`acesso.py`) |
 | `trabalho/` | Flows, columns, cards, flow links, tasks, tags and the timeline |
+| `locale/` | The translations of the interface (the texts are written in Portuguese in the code) |
 | `deploy/` | The container entrypoint and the Caddyfile, used by the `Dockerfile` and `compose.yaml` |
 | `docs/ARCHITECTURE.md` | Concepts, decisions, the roadmap and a glossary of the Portuguese names in the code |
 

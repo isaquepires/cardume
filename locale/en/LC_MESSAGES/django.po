@@ -1,0 +1,940 @@
+# English texts of Cardume's interface.
+# This file is distributed under the same license as Cardume (AGPL-3.0).
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cardume\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-09 10:14-0300\n"
+"PO-Revision-Date: 2026-12-09 10:14-0300\n"
+"Last-Translator: Cardume contributors\n"
+"Language-Team: English\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Dados"
+msgstr "Details"
+
+msgid "Permissões"
+msgstr "Permissions"
+
+msgid "Datas"
+msgstr "Dates"
+
+msgid "Seu nome"
+msgstr "Your name"
+
+msgid "e-mail"
+msgstr "email"
+
+msgid "nome"
+msgstr "name"
+
+msgid "acessa o admin"
+msgstr "can use the admin"
+
+msgid "ativo"
+msgstr "active"
+
+msgid "cadastrado em"
+msgstr "signed up on"
+
+msgid "usuário"
+msgstr "user"
+
+msgid "usuários"
+msgstr "users"
+
+msgid "Organização não encontrada."
+msgstr "Organization not found."
+
+msgid "Só administradores podem fazer isso."
+msgstr "Only admins can do this."
+
+msgid "Convidados não podem editar."
+msgstr "Guests can't edit."
+
+msgid "endereço"
+msgstr "address"
+
+msgid "organização"
+msgstr "organization"
+
+msgid "organizações"
+msgstr "organizations"
+
+msgid "Administrador"
+msgstr "Admin"
+
+msgid "Membro"
+msgstr "Member"
+
+msgid "Convidado"
+msgstr "Guest"
+
+msgid "papel"
+msgstr "role"
+
+msgid "membro"
+msgstr "member"
+
+msgid "membros"
+msgstr "members"
+
+#, python-format
+msgid "%(pessoa)s em %(organizacao)s (%(papel)s)"
+msgstr "%(pessoa)s in %(organizacao)s (%(papel)s)"
+
+msgid "A organização precisa de um nome."
+msgstr "The organization needs a name."
+
+msgid "Ninguém com esse e-mail tem conta no Cardume. Peça para a pessoa se cadastrar antes."
+msgstr "No one with this email has a Cardume account. Ask them to sign up first."
+
+#, python-format
+msgid "%(pessoa)s já faz parte da organização."
+msgstr "%(pessoa)s is already in the organization."
+
+msgid "Papel inválido."
+msgstr "Invalid role."
+
+msgid "A organização precisa de pelo menos um administrador."
+msgstr "The organization needs at least one admin."
+
+msgid "Suas organizações"
+msgstr "Your organizations"
+
+msgid "Criar organização"
+msgstr "Create organization"
+
+msgid "Pessoas"
+msgstr "People"
+
+msgid "Pessoa"
+msgstr "Person"
+
+msgid "Papel"
+msgstr "Role"
+
+msgid "Ações"
+msgstr "Actions"
+
+msgid "você"
+msgstr "you"
+
+#, python-format
+msgid "Papel de %(nome)s"
+msgstr "%(nome)s's role"
+
+msgid "Salvar"
+msgstr "Save"
+
+msgid "Tirar da organização"
+msgstr "Remove from organization"
+
+msgid "Adicionar pessoa"
+msgstr "Add a person"
+
+msgid "A pessoa precisa ter se cadastrado no Cardume com este e-mail."
+msgstr "They need to have signed up to Cardume with this email."
+
+msgid "Adicionar"
+msgstr "Add"
+
+msgid "O que cada papel faz"
+msgstr "What each role can do"
+
+msgid "Gerencia as pessoas e vê todos os fluxos e cards, mesmo os privados e secretos."
+msgstr "Manages people and sees every flow and card, private and secret ones included."
+
+msgid "Cria e edita fluxos, cards e tarefas. Vê os fluxos públicos e os privados de que participa."
+msgstr "Creates and edits flows, cards and tasks. Sees public flows and the private ones they belong to."
+
+msgid "Vê só os fluxos em que foi incluído, comenta e conclui as próprias tarefas."
+msgstr "Sees only the flows they were added to, comments and completes their own tasks."
+
+msgid "Nova organização"
+msgstr "New organization"
+
+msgid "Crie a sua organização"
+msgstr "Create your organization"
+
+msgid "A organização junta as pessoas, os fluxos e os cards da sua empresa ou equipe. Você será o administrador e poderá chamar as outras pessoas depois."
+msgstr "An organization brings together the people, flows and cards of your company or team. You will be its admin and can invite everyone else later."
+
+msgid "Nome da organização"
+msgstr "Organization name"
+
+msgid "E-mail da pessoa"
+msgstr "Their email"
+
+#, python-format
+msgid "Organização %(nome)s criada. Comece criando um fluxo."
+msgstr "Organization %(nome)s created. Start by creating a flow."
+
+msgid "Só administradores gerenciam membros."
+msgstr "Only admins manage members."
+
+#, python-format
+msgid "%(pessoa)s entrou na organização."
+msgstr "%(pessoa)s joined the organization."
+
+#, python-format
+msgid "%(pessoa)s saiu da organização."
+msgstr "%(pessoa)s left the organization."
+
+#, python-format
+msgid "%(pessoa)s agora é %(papel)s."
+msgstr "%(pessoa)s's role is now %(papel)s."
+
+msgid "Pular para o conteúdo"
+msgstr "Skip to content"
+
+msgid "Seções"
+msgstr "Sections"
+
+msgid "Painel"
+msgstr "Dashboard"
+
+msgid "Fluxos"
+msgstr "Flows"
+
+msgid "Cards"
+msgstr "Cards"
+
+msgid "Minhas tarefas"
+msgstr "My tasks"
+
+msgid "Buscar cards"
+msgstr "Search cards"
+
+msgid "Buscar card ou #número"
+msgstr "Search cards or #number"
+
+msgid "Sair"
+msgstr "Sign out"
+
+msgid "Nome"
+msgstr "Name"
+
+msgid "Descrição"
+msgstr "Description"
+
+msgid "Privado"
+msgstr "Private"
+
+msgid "Só administradores e as pessoas que você incluir no fluxo vão vê-lo."
+msgstr "Only admins and the people you add to the flow will see it."
+
+msgid "Colunas"
+msgstr "Columns"
+
+msgid "Uma coluna por linha. A primeira recebe os cards novos e a última junta os finalizados."
+msgstr "One column per line. The first one gets new cards and the last one gathers the finished ones."
+
+msgid "Escreva pelo menos uma coluna."
+msgstr "Write at least one column."
+
+msgid "Um fluxo arquivado some da lista, mas os cards continuam nele."
+msgstr "An archived flow leaves the list, but its cards stay in it."
+
+msgid "Limite"
+msgstr "Limit"
+
+msgid "Horas previstas"
+msgstr "Expected hours"
+
+#, python-format
+msgid "A coluna %(nome)s tem cards. Mova os cards antes de apagá-la."
+msgstr "The column %(nome)s has cards. Move them before deleting it."
+
+msgid "O fluxo precisa de pelo menos uma coluna."
+msgstr "The flow needs at least one column."
+
+msgid "Título"
+msgstr "Title"
+
+msgid "Líder"
+msgstr "Lead"
+
+msgid "Sem líder"
+msgstr "No lead"
+
+msgid "Equipe"
+msgstr "Team"
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "Prazo"
+msgstr "Due date"
+
+msgid "Secreto"
+msgstr "Secret"
+
+msgid "Só administradores e quem participa do card (líder, equipe, quem criou) vão vê-lo."
+msgstr "Only admins and the people on the card (lead, team, whoever created it) will see it."
+
+msgid "Ninguém"
+msgstr "No one"
+
+msgid "descrição"
+msgstr "description"
+
+msgid "privado"
+msgstr "private"
+
+msgid "Só administradores e os membros do fluxo veem um fluxo privado."
+msgstr "Only admins and the flow's members see a private flow."
+
+msgid "membros do fluxo"
+msgstr "flow members"
+
+msgid "arquivado"
+msgstr "archived"
+
+msgid "Entrada"
+msgstr "Intake"
+
+msgid "Andamento"
+msgstr "In progress"
+
+msgid "Finalizado"
+msgstr "Done"
+
+msgid "tipo"
+msgstr "type"
+
+msgid "ordem"
+msgstr "order"
+
+msgid "limite de WIP"
+msgstr "WIP limit"
+
+msgid "Quantos cards cabem na coluna ao mesmo tempo."
+msgstr "How many cards fit in the column at once."
+
+msgid "tempo estimado (horas)"
+msgstr "expected time (hours)"
+
+msgid "Quanto tempo um card deve ficar na coluna."
+msgstr "How long a card should stay in the column."
+
+msgid "Cinza"
+msgstr "Gray"
+
+msgid "Azul"
+msgstr "Blue"
+
+msgid "Verde"
+msgstr "Green"
+
+msgid "Amarelo"
+msgstr "Yellow"
+
+msgid "Laranja"
+msgstr "Orange"
+
+msgid "Vermelho"
+msgstr "Red"
+
+msgid "Roxo"
+msgstr "Purple"
+
+msgid "Rosa"
+msgstr "Pink"
+
+msgid "cor"
+msgstr "color"
+
+msgid "Ativo"
+msgstr "Active"
+
+msgid "Cancelado"
+msgstr "Canceled"
+
+msgid "número"
+msgstr "number"
+
+msgid "título"
+msgstr "title"
+
+msgid "status"
+msgstr "status"
+
+msgid "secreto"
+msgstr "secret"
+
+msgid "Só administradores e quem participa do card (líder, equipe, quem criou) o veem."
+msgstr "Only admins and the people on the card (lead, team, whoever created it) see it."
+
+msgid "líder"
+msgstr "lead"
+
+msgid "equipe"
+msgstr "team"
+
+msgid "tags"
+msgstr "tags"
+
+msgid "prazo"
+msgstr "due date"
+
+msgid "card pai"
+msgstr "parent card"
+
+msgid "posição"
+msgstr "position"
+
+msgid "vínculo"
+msgstr "flow link"
+
+#, python-format
+msgid "%(card)s em %(coluna)s"
+msgstr "%(card)s in %(coluna)s"
+
+msgid "Baixa"
+msgstr "Low"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Alta"
+msgstr "High"
+
+msgid "Urgente"
+msgstr "Urgent"
+
+msgid "responsável"
+msgstr "assignee"
+
+msgid "prioridade"
+msgstr "priority"
+
+msgid "concluída em"
+msgstr "completed on"
+
+msgid "Card criado"
+msgstr "Card created"
+
+msgid "Comentário"
+msgstr "Comment"
+
+msgid "Movido de coluna"
+msgstr "Moved to another column"
+
+msgid "Entrou num fluxo"
+msgstr "Added to a flow"
+
+msgid "Saiu de um fluxo"
+msgstr "Removed from a flow"
+
+msgid "Status alterado"
+msgstr "Status changed"
+
+msgid "Card editado"
+msgstr "Card edited"
+
+msgid "Card filho criado"
+msgstr "Child card created"
+
+msgid "Tarefa criada"
+msgstr "Task created"
+
+msgid "Tarefa concluída"
+msgstr "Task completed"
+
+msgid "Tarefa reaberta"
+msgstr "Task reopened"
+
+#, python-format
+msgid "%(tipo)s em %(card)s"
+msgstr "%(tipo)s on %(card)s"
+
+msgid "A fazer"
+msgstr "To do"
+
+msgid "Fazendo"
+msgstr "Doing"
+
+msgid "Concluído"
+msgstr "Done"
+
+msgid "Os itens precisam ser da mesma organização."
+msgstr "The items must belong to the same organization."
+
+msgid "Só membros da organização podem participar."
+msgstr "Only members of the organization can take part."
+
+msgid "O card precisa de um título."
+msgstr "The card needs a title."
+
+msgid "Status inválido."
+msgstr "Invalid status."
+
+msgid "O comentário está vazio."
+msgstr "The comment is empty."
+
+#, python-format
+msgid "O card já está no fluxo %(fluxo)s."
+msgstr "The card is already in the flow %(fluxo)s."
+
+msgid "A coluna é de outro fluxo."
+msgstr "The column belongs to another flow."
+
+msgid "A tarefa precisa de um título."
+msgstr "The task needs a title."
+
+msgid "A tag precisa de um nome."
+msgstr "The tag needs a name."
+
+#, python-format
+msgid "Atrasado, %(data)s"
+msgstr "Overdue, %(data)s"
+
+msgid "Tarefas concluídas"
+msgstr "Completed tasks"
+
+#, python-format
+msgid "%(feitas)s/%(total)s tarefas"
+msgstr "%(feitas)s/%(total)s tasks"
+
+msgid "O card também está em outros fluxos"
+msgstr "The card is in other flows too"
+
+#, python-format
+msgid "em %(total)s fluxos"
+msgstr "in %(total)s flows"
+
+msgid "Passou do tempo previsto para a coluna"
+msgstr "Past the column's expected time"
+
+msgid "Tempo estourado"
+msgstr "Over time"
+
+#, python-format
+msgid "Líder: %(nome)s"
+msgstr "Lead: %(nome)s"
+
+msgid "O sistema"
+msgstr "The system"
+
+msgid "uma coluna apagada"
+msgstr "a deleted column"
+
+msgid "um fluxo apagado"
+msgstr "a deleted flow"
+
+msgid "comentou"
+msgstr "commented"
+
+msgid "criou o card."
+msgstr "created the card."
+
+#, python-format
+msgid "moveu de %(de)s para %(para)s em %(fluxo)s."
+msgstr "moved it from %(de)s to %(para)s in %(fluxo)s."
+
+#, python-format
+msgid "colocou o card em %(fluxo)s, na coluna %(coluna)s."
+msgstr "added the card to %(fluxo)s, in the column %(coluna)s."
+
+#, python-format
+msgid "tirou o card de %(fluxo)s."
+msgstr "removed the card from %(fluxo)s."
+
+#, python-format
+msgid "mudou o status de %(de)s para %(para)s."
+msgstr "changed the status from %(de)s to %(para)s."
+
+#, python-format
+msgid "alterou %(campos)s."
+msgstr "changed %(campos)s."
+
+#, python-format
+msgid "criou o card filho #%(numero)s %(titulo)s."
+msgstr "created the child card #%(numero)s %(titulo)s."
+
+#, python-format
+msgid "criou a tarefa %(titulo)s."
+msgstr "created the task %(titulo)s."
+
+#, python-format
+msgid "concluiu a tarefa %(titulo)s."
+msgstr "completed the task %(titulo)s."
+
+#, python-format
+msgid "reabriu a tarefa %(titulo)s."
+msgstr "reopened the task %(titulo)s."
+
+#, python-format
+msgid "%(total)s card"
+msgid_plural "%(total)s cards"
+msgstr[0] "%(total)s card"
+msgstr[1] "%(total)s cards"
+
+#, python-format
+msgid "Reabrir a tarefa %(titulo)s"
+msgstr "Reopen the task %(titulo)s"
+
+#, python-format
+msgid "Concluir a tarefa %(titulo)s"
+msgstr "Complete the task %(titulo)s"
+
+#, python-format
+msgid "prazo %(data)s"
+msgstr "due %(data)s"
+
+msgid "ninguém"
+msgstr "no one"
+
+#, python-format
+msgid "Card filho de <a href=\"%(url)s\">#%(numero)s %(titulo)s</a>"
+msgstr "Child card of <a href=\"%(url)s\">#%(numero)s %(titulo)s</a>"
+
+msgid "Sem descrição."
+msgstr "No description."
+
+msgid "Use \"Editar card\" para contar do que se trata."
+msgstr "Use \"Edit card\" to say what it is about."
+
+msgid "Editar card"
+msgstr "Edit card"
+
+#, python-format
+msgid "Para usar tags, crie-as antes em <a href=\"%(url)s\">Tags</a>."
+msgstr "To use tags, first create them in <a href=\"%(url)s\">Tags</a>."
+
+msgid "Salvar card"
+msgstr "Save card"
+
+msgid "Tarefas"
+msgstr "Tasks"
+
+msgid "Nenhuma tarefa neste card."
+msgstr "No tasks on this card."
+
+msgid "Adicionar tarefa"
+msgstr "Add task"
+
+msgid "Linha do tempo"
+msgstr "Timeline"
+
+msgid "Escreva uma atualização, uma dúvida ou uma decisão"
+msgstr "Write an update, a question or a decision"
+
+msgid "Comentar"
+msgstr "Comment"
+
+msgid "Detalhes do card"
+msgstr "Card details"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Mudar"
+msgstr "Change"
+
+msgid "Líder:"
+msgstr "Lead:"
+
+msgid "Equipe:"
+msgstr "Team:"
+
+msgid "Prazo:"
+msgstr "Due date:"
+
+#, python-format
+msgid "desde %(data)s em %(coluna)s"
+msgstr "in %(coluna)s since %(data)s"
+
+#, python-format
+msgid "Coluna em %(fluxo)s"
+msgstr "Column in %(fluxo)s"
+
+msgid "Mover"
+msgstr "Move"
+
+msgid "Tirar deste fluxo"
+msgstr "Remove from this flow"
+
+msgid "O card não está em nenhum fluxo."
+msgstr "The card is not in any flow."
+
+msgid "Colocar também em"
+msgstr "Also add to"
+
+msgid "Colocar"
+msgstr "Add"
+
+msgid "Cards filhos"
+msgstr "Child cards"
+
+msgid "Nenhum card filho."
+msgstr "No child cards."
+
+msgid "Novo card filho"
+msgstr "New child card"
+
+msgid "Criar"
+msgstr "Create"
+
+msgid "alguém que saiu"
+msgstr "someone who left"
+
+#, python-format
+msgid "Criado por %(nome)s em %(data)s."
+msgstr "Created by %(nome)s on %(data)s."
+
+msgid "Buscar"
+msgstr "Search"
+
+msgid "Título, descrição ou #número"
+msgstr "Title, description or #number"
+
+msgid "Todos"
+msgstr "All"
+
+msgid "Card"
+msgstr "Card"
+
+msgid "Onde está"
+msgstr "Where it is"
+
+msgid "fora dos fluxos"
+msgstr "not in any flow"
+
+msgid "Páginas"
+msgstr "Pages"
+
+msgid "Anterior"
+msgstr "Previous"
+
+#, python-format
+msgid "Página %(numero)s de %(total)s"
+msgstr "Page %(numero)s of %(total)s"
+
+msgid "Próxima"
+msgstr "Next"
+
+#, python-format
+msgid "Nenhum card encontrado para \"%(busca)s\"."
+msgstr "No cards found for \"%(busca)s\"."
+
+msgid "Nenhum card com esse status."
+msgstr "No cards with this status."
+
+#, python-format
+msgid "Configurar %(nome)s"
+msgstr "Set up %(nome)s"
+
+msgid "Voltar ao quadro"
+msgstr "Back to the board"
+
+msgid "A ordem vai do menor número para o maior. O tipo Entrada marca onde os cards começam, e Finalizado conta como concluído nos indicadores. O limite de WIP e as horas previstas são opcionais: o quadro avisa quando passam."
+msgstr "Columns go from the lowest order number to the highest. The Intake type marks where cards start, and Done counts as finished in the reports. The WIP limit and the expected hours are optional: the board warns when they are exceeded."
+
+msgid "Tipo"
+msgstr "Type"
+
+msgid "Ordem"
+msgstr "Order"
+
+msgid "Limite de WIP"
+msgstr "WIP limit"
+
+msgid "Apagar"
+msgstr "Delete"
+
+msgctxt "coluna"
+msgid "nova"
+msgstr "new"
+
+msgid "A última linha em branco cria uma coluna nova. Para mais de uma, salve e repita."
+msgstr "The blank last row creates a new column. For more than one, save and repeat."
+
+msgid "Salvar fluxo"
+msgstr "Save flow"
+
+msgid "Criar fluxo"
+msgstr "Create flow"
+
+msgid "Nenhum fluxo ativo."
+msgstr "No active flows."
+
+msgid "Arquivados"
+msgstr "Archived"
+
+msgid "Novo fluxo"
+msgstr "New flow"
+
+msgid "Um fluxo é um quadro com as etapas por onde os cards passam. Um mesmo card pode estar em vários fluxos, cada um na sua etapa."
+msgstr "A flow is a board with the stages cards go through. One card can be in several flows, at its own stage in each."
+
+#, python-format
+msgid "Olá, %(nome)s"
+msgstr "Hi, %(nome)s"
+
+msgid "Suas tarefas abertas"
+msgstr "Your open tasks"
+
+msgid "Ver todas as suas tarefas"
+msgstr "See all your tasks"
+
+msgid "Nenhuma tarefa com você. As tarefas que alguém passar para você aparecem aqui."
+msgstr "No tasks assigned to you. Tasks someone gives you show up here."
+
+msgid "Cards em que você está"
+msgstr "Cards you are on"
+
+msgid "Você ainda não lidera nem está na equipe de nenhum card ativo."
+msgstr "You don't lead or belong to the team of any active card yet."
+
+#, python-format
+msgid "Nenhum fluxo ainda. Um fluxo é um quadro com as etapas do seu trabalho, como Entrada, Fazendo e Concluído. <a href=\"%(url)s\">Crie o primeiro</a>."
+msgstr "No flows yet. A flow is a board with the stages of your work, like Intake, Doing and Done. <a href=\"%(url)s\">Create the first one</a>."
+
+msgid "Você ainda não foi incluído em nenhum fluxo."
+msgstr "You haven't been added to any flow yet."
+
+msgid "Arquivado"
+msgstr "Archived"
+
+msgid "Configurar fluxo"
+msgstr "Set up flow"
+
+msgid "Filtrar cards do fluxo"
+msgstr "Filter the flow's cards"
+
+msgid "Buscar no fluxo"
+msgstr "Search the flow"
+
+msgid "Buscar neste fluxo"
+msgstr "Search this flow"
+
+msgid "Tag"
+msgstr "Tag"
+
+msgid "Todas as tags"
+msgstr "All tags"
+
+msgid "Liderados por mim"
+msgstr "Led by me"
+
+msgid "Mostrar cancelados"
+msgstr "Show canceled"
+
+msgid "Filtrar"
+msgstr "Filter"
+
+msgid "Limpar"
+msgstr "Clear"
+
+msgid "Arraste para mover. Pelo teclado, Alt e as setas para os lados trocam de coluna; Alt e as setas para cima e para baixo mudam a ordem."
+msgstr "Drag to move. From the keyboard, Alt with the left and right arrows changes the column; Alt with the up and down arrows changes the order."
+
+#, python-format
+msgid "%(total)s de %(limite)s"
+msgstr "%(total)s of %(limite)s"
+
+#, python-format
+msgid "%(card)s está em %(coluna)s."
+msgstr "%(card)s is in %(coluna)s."
+
+msgid "Não deu para mover o card. A página vai recarregar com a posição salva."
+msgstr "The card could not be moved. The page will reload with the saved position."
+
+msgid "Cards na coluna e o limite de WIP"
+msgstr "Cards in the column and the WIP limit"
+
+msgid "Cards na coluna"
+msgstr "Cards in the column"
+
+#, python-format
+msgid "Novo card em %(coluna)s"
+msgstr "New card in %(coluna)s"
+
+msgid "Novo card"
+msgstr "New card"
+
+#, python-format
+msgid "Apagar a tag %(nome)s"
+msgstr "Delete the tag %(nome)s"
+
+msgid "Nenhuma tag ainda. As tags ajudam a separar os cards por tipo, cliente ou urgência."
+msgstr "No tags yet. Tags help sort cards by type, client or urgency."
+
+msgid "Nova tag"
+msgstr "New tag"
+
+msgid "Criar tag"
+msgstr "Create tag"
+
+msgid "Nada pendente com você."
+msgstr "Nothing pending for you."
+
+msgid "Concluídas nos últimos 7 dias"
+msgstr "Completed in the last 7 days"
+
+msgid "Nova tarefa"
+msgstr "New task"
+
+msgid "Tarefas soltas, sem card. Para uma tarefa de um card, crie-a na página do card."
+msgstr "Standalone tasks, with no card. For a card's task, create it on the card's page."
+
+msgid "Criar tarefa"
+msgstr "Create task"
+
+msgid "Tarefa criada."
+msgstr "Task created."
+
+msgid "Atrasadas"
+msgstr "Overdue"
+
+msgid "Hoje"
+msgstr "Today"
+
+msgid "Próximos dias"
+msgstr "Coming up"
+
+msgid "Sem prazo"
+msgstr "No due date"
+
+msgid "Tag criada."
+msgstr "Tag created."
+
+#, python-format
+msgid "Tag %(nome)s apagada."
+msgstr "Tag %(nome)s deleted."
+
+msgid "Fluxo salvo."
+msgstr "Flow saved."
+
+#, python-format
+msgid "O card saiu do fluxo %(fluxo)s."
+msgstr "The card was removed from the flow %(fluxo)s."
+
+msgid "Card salvo."
+msgstr "Card saved."
+
+#, python-format
+msgid "Não deu para salvar. %(erros)s"
+msgstr "Could not save. %(erros)s"
+
+#, python-format
+msgid "O fluxo %(fluxo)s não tem colunas."
+msgstr "The flow %(fluxo)s has no columns."
+
+#, python-format
+msgid "O card entrou no fluxo %(fluxo)s, na coluna %(coluna)s."
+msgstr "The card was added to the flow %(fluxo)s, in the column %(coluna)s."
+
+#, python-format
+msgid "Card filho #%(numero)s criado."
+msgstr "Child card #%(numero)s created."
+
+msgid "Escreva o título da tarefa."
+msgstr "Write the task's title."

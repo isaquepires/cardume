@@ -19,13 +19,18 @@
     if (aviso) aviso.textContent = texto;
   }
 
+  // the page's texts come translated in data-texto-* attributes, with {placeholders} to fill in
+  function texto(nome, valores = {}) {
+    return quadro.dataset[nome].replace(/\{(\w+)\}/g, (_, chave) => valores[chave] ?? "");
+  }
+
   function atualizarNiveis() {
     for (const lista of listas()) {
       const raia = lista.closest(".raia");
       const total = capasDe(lista).length;
       const limite = Number(lista.dataset.limite) || 0;
       const contagem = raia.querySelector("[data-contagem]");
-      contagem.textContent = limite ? `${total} de ${limite}` : String(total);
+      contagem.textContent = limite ? texto("textoContagem", { total, limite }) : String(total);
       raia.classList.toggle("excedida", limite > 0 && total > limite);
       raia.style.setProperty("--nivel", limite ? `${Math.min(100, (total / limite) * 100)}%` : "0%");
     }
@@ -46,9 +51,9 @@
         credentials: "same-origin",
       });
       if (!resposta.ok) throw new Error(String(resposta.status));
-      anunciar(`${capa.dataset.titulo} está em ${lista.dataset.nome}.`);
+      anunciar(texto("textoMovido", { card: capa.dataset.titulo, coluna: lista.dataset.nome }));
     } catch {
-      anunciar("Não deu para mover o card. A página vai recarregar com a posição salva.");
+      anunciar(texto("textoErro"));
       window.location.reload();
     }
   }

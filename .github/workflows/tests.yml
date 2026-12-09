@@ -48,6 +48,11 @@ jobs:
       - run: ruff check .
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
+      - name: Translation catalog up to date with the code
+        run: |
+          command -v xgettext >/dev/null || (sudo apt-get update && sudo apt-get install -y gettext)
+          python manage.py makemessages -l en --no-wrap --no-location --ignore=docs --ignore=estaticos --ignore=.venv
+          git diff --exit-code -I POT-Creation-Date -- locale/
       - run: python manage.py collectstatic --noinput
       - name: Deployment check
         env:

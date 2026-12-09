@@ -1,8 +1,9 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.utils.translation import gettext_lazy as _
 
 from .models import Coluna, Fluxo, Tag, Tarefa
-from .servicos import COLUNAS_PADRAO
+from .servicos import colunas_padrao
 
 
 def pessoas_da_organizacao(organizacao):
@@ -17,21 +18,28 @@ class CampoDeData(forms.DateInput):
 
 
 class NovoFluxoForm(forms.Form):
-    nome = forms.CharField(max_length=120)
-    descricao = forms.CharField(label="Descrição", required=False, widget=forms.Textarea(attrs={"rows": 2}))
+    nome = forms.CharField(label=_("Nome"), max_length=120)
+    descricao = forms.CharField(label=_("Descrição"), required=False, widget=forms.Textarea(attrs={"rows": 2}))
     privado = forms.BooleanField(
-        required=False, help_text="Só administradores e as pessoas que você incluir no fluxo vão vê-lo."
+        label=_("Privado"),
+        required=False,
+        help_text=_("Só administradores e as pessoas que você incluir no fluxo vão vê-lo."),
     )
     colunas = forms.CharField(
+        label=_("Colunas"),
         widget=forms.Textarea(attrs={"rows": 5}),
-        initial="\n".join(COLUNAS_PADRAO),
-        help_text="Uma coluna por linha. A primeira recebe os cards novos e a última junta os finalizados.",
+        help_text=_("Uma coluna por linha. A primeira recebe os cards novos e a última junta os finalizados."),
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # the suggested columns follow the language of whoever opens the form
+        self.fields["colunas"].initial = "\n".join(colunas_padrao())
 
     def clean_colunas(self):
         nomes = [linha.strip() for linha in self.cleaned_data["colunas"].splitlines() if linha.strip()]
         if not nomes:
-            raise forms.ValidationError("Escreva pelo menos uma coluna.")
+            raise forms.ValidationError(_("Escreva pelo menos uma coluna."))
         return nomes
 
 
@@ -43,7 +51,7 @@ class FluxoForm(forms.ModelForm):
             "descricao": forms.Textarea(attrs={"rows": 2}),
             "membros": forms.CheckboxSelectMultiple,
         }
-        help_texts = {"arquivado": "Um fluxo arquivado some da lista, mas os cards continuam nele."}
+        help_texts = {"arquivado": _("Um fluxo arquivado some da lista, mas os cards continuam nele.")}
 
     def __init__(self, *args, organizacao, **kwargs):
         super().__init__(*args, **kwargs)
@@ -54,7 +62,7 @@ class ColunaForm(forms.ModelForm):
     class Meta:
         model = Coluna
         fields = ["nome", "tipo", "ordem", "limite_wip", "tempo_estimado_horas"]
-        labels = {"limite_wip": "Limite", "tempo_estimado_horas": "Horas previstas"}
+        labels = {"limite_wip": _("Limite"), "tempo_estimado_horas": _("Horas previstas")}
 
 
 class ColunasBaseFormSet(forms.BaseInlineFormSet):
@@ -67,12 +75,12 @@ class ColunasBaseFormSet(forms.BaseInlineFormSet):
             if self.can_delete and self._should_delete_form(form):
                 if form.instance.pk and form.instance.vinculos.exists():
                     raise forms.ValidationError(
-                        f"A coluna {form.instance.nome} tem cards. Mova os cards antes de apagá-la."
+                        _("A coluna %(nome)s tem cards. Mova os cards antes de apagá-la.") % {"nome": form.instance.nome}
                     )
                 continue
             restantes += 1
         if restantes == 0:
-            raise forms.ValidationError("O fluxo precisa de pelo menos uma coluna.")
+            raise forms.ValidationError(_("O fluxo precisa de pelo menos uma coluna."))
 
 
 ColunasFormSet = forms.inlineformset_factory(
@@ -81,14 +89,20 @@ ColunasFormSet = forms.inlineformset_factory(
 
 
 class CardForm(forms.Form):
-    titulo = forms.CharField(label="Título", max_length=200)
-    descricao = forms.CharField(label="Descrição", required=False, widget=forms.Textarea(attrs={"rows": 6}))
-    lider = forms.ModelChoiceField(label="Líder", queryset=None, required=False, empty_label="Sem líder")
-    equipe = forms.ModelMultipleChoiceField(queryset=None, required=False, widget=forms.CheckboxSelectMultiple)
-    tags = forms.ModelMultipleChoiceField(queryset=None, required=False, widget=forms.CheckboxSelectMultiple)
-    prazo = forms.DateField(required=False, widget=CampoDeData)
+    titulo = forms.CharField(label=_("Título"), max_length=200)
+    descricao = forms.CharField(label=_("Descrição"), required=False, widget=forms.Textarea(attrs={"rows": 6}))
+    lider = forms.ModelChoiceField(label=_("Líder"), queryset=None, required=False, empty_label=_("Sem líder"))
+    equipe = forms.ModelMultipleChoiceField(
+        label=_("Equipe"), queryset=None, required=False, widget=forms.CheckboxSelectMultiple
+    )
+    tags = forms.ModelMultipleChoiceField(
+        label=_("Tags"), queryset=None, required=False, widget=forms.CheckboxSelectMultiple
+    )
+    prazo = forms.DateField(label=_("Prazo"), required=False, widget=CampoDeData)
     secreto = forms.BooleanField(
-        required=False, help_text="Só administradores e quem participa do card (líder, equipe, quem criou) vão vê-lo."
+        label=_("Secreto"),
+        required=False,
+        help_text=_("Só administradores e quem participa do card (líder, equipe, quem criou) vão vê-lo."),
     )
 
     def __init__(self, *args, organizacao, card=None, **kwargs):
@@ -118,7 +132,7 @@ class TarefaForm(forms.ModelForm):
     def __init__(self, *args, organizacao, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["responsavel"].queryset = pessoas_da_organizacao(organizacao)
-        self.fields["responsavel"].empty_label = "Ninguém"
+        self.fields["responsavel"].empty_label = _("Ninguém")
 
 
 class TagForm(forms.ModelForm):

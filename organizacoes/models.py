@@ -1,19 +1,20 @@
 from django.conf import settings
 from django.db import models, transaction
 from django.utils.text import slugify
+from django.utils.translation import gettext_lazy as _
 
 
 class Organizacao(models.Model):
     """The workspace of a company or team. All domain data belongs to an organization."""
 
-    nome = models.CharField(max_length=120)
-    slug = models.SlugField("endereço", max_length=60, unique=True)
+    nome = models.CharField(_("nome"), max_length=120)
+    slug = models.SlugField(_("endereço"), max_length=60, unique=True)
     ultimo_numero_de_card = models.PositiveIntegerField(default=0, editable=False)
     criada_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "organização"
-        verbose_name_plural = "organizações"
+        verbose_name = _("organização")
+        verbose_name_plural = _("organizações")
         ordering = ["nome"]
 
     def __str__(self):
@@ -39,24 +40,28 @@ class Organizacao(models.Model):
 
 class Membro(models.Model):
     class Papel(models.TextChoices):
-        ADMIN = "admin", "Administrador"
-        MEMBRO = "membro", "Membro"
-        CONVIDADO = "convidado", "Convidado"
+        ADMIN = "admin", _("Administrador")
+        MEMBRO = "membro", _("Membro")
+        CONVIDADO = "convidado", _("Convidado")
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="membros")
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="participacoes")
-    papel = models.CharField(max_length=12, choices=Papel.choices, default=Papel.MEMBRO)
+    papel = models.CharField(_("papel"), max_length=12, choices=Papel.choices, default=Papel.MEMBRO)
     entrou_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        verbose_name = "membro"
-        verbose_name_plural = "membros"
+        verbose_name = _("membro")
+        verbose_name_plural = _("membros")
         constraints = [
             models.UniqueConstraint(fields=["organizacao", "usuario"], name="membro_unico_por_organizacao"),
         ]
 
     def __str__(self):
-        return f"{self.usuario} em {self.organizacao} ({self.get_papel_display()})"
+        return _("%(pessoa)s em %(organizacao)s (%(papel)s)") % {
+            "pessoa": self.usuario,
+            "organizacao": self.organizacao,
+            "papel": self.get_papel_display(),
+        }
 
     @property
     def e_admin(self):

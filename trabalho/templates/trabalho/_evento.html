@@ -1,24 +1,25 @@
-{% with autor=evento.autor.nome_de_exibicao|default:"O sistema" %}
+{% load i18n %}{% translate "O sistema" as o_sistema %}{% translate "uma coluna apagada" as coluna_apagada %}{% translate "um fluxo apagado" as fluxo_apagado %}
+{% with autor=evento.autor.nome_de_exibicao|default:o_sistema %}
 <li class="evento evento-{{ evento.tipo }}">
   {% if evento.tipo == "comentario" %}
-    <strong>{{ autor }}</strong> comentou <time datetime="{{ evento.quando|date:'c' }}">{{ evento.quando|date:"d/m/Y H:i" }}</time>
+    <strong>{{ autor }}</strong> {% translate "comentou" %} <time datetime="{{ evento.quando|date:'c' }}">{{ evento.quando|date:"SHORT_DATETIME_FORMAT" }}</time>
     <div class="texto">{{ evento.texto }}</div>
   {% else %}
     <div>
       <strong>{{ autor }}</strong>
-      {% if evento.tipo == "criado" %}criou o card.
-      {% elif evento.tipo == "movido" %}moveu de {{ evento.de_coluna.nome|default:"uma coluna apagada" }} para {{ evento.para_coluna.nome|default:"uma coluna apagada" }} em {{ evento.fluxo.nome|default:"um fluxo apagado" }}.
-      {% elif evento.tipo == "vinculado" %}colocou o card em {{ evento.fluxo.nome|default:"um fluxo apagado" }}, na coluna {{ evento.para_coluna.nome|default:"apagada" }}.
-      {% elif evento.tipo == "desvinculado" %}tirou o card de {{ evento.fluxo.nome|default:"um fluxo apagado" }}.
-      {% elif evento.tipo == "status" %}mudou o status de {{ evento.status_de }} para {{ evento.status_para }}.
-      {% elif evento.tipo == "editado" %}alterou {{ evento.dados.campos|join:", " }}.
-      {% elif evento.tipo == "card_filho" %}criou o card filho #{{ evento.dados.numero }} {{ evento.dados.titulo }}.
-      {% elif evento.tipo == "tarefa_criada" %}criou a tarefa {{ evento.dados.titulo }}.
-      {% elif evento.tipo == "tarefa_concluida" %}concluiu a tarefa {{ evento.dados.titulo }}.
-      {% elif evento.tipo == "tarefa_reaberta" %}reabriu a tarefa {{ evento.dados.titulo }}.
+      {% if evento.tipo == "criado" %}{% translate "criou o card." %}
+      {% elif evento.tipo == "movido" %}{% blocktranslate with de=evento.de_coluna.nome|default:coluna_apagada para=evento.para_coluna.nome|default:coluna_apagada fluxo=evento.fluxo.nome|default:fluxo_apagado %}moveu de {{ de }} para {{ para }} em {{ fluxo }}.{% endblocktranslate %}
+      {% elif evento.tipo == "vinculado" %}{% blocktranslate with fluxo=evento.fluxo.nome|default:fluxo_apagado coluna=evento.para_coluna.nome|default:coluna_apagada %}colocou o card em {{ fluxo }}, na coluna {{ coluna }}.{% endblocktranslate %}
+      {% elif evento.tipo == "desvinculado" %}{% blocktranslate with fluxo=evento.fluxo.nome|default:fluxo_apagado %}tirou o card de {{ fluxo }}.{% endblocktranslate %}
+      {% elif evento.tipo == "status" %}{% blocktranslate with de=evento.status_de para=evento.status_para %}mudou o status de {{ de }} para {{ para }}.{% endblocktranslate %}
+      {% elif evento.tipo == "editado" %}{% blocktranslate with campos=evento.campos_editados|join:", " %}alterou {{ campos }}.{% endblocktranslate %}
+      {% elif evento.tipo == "card_filho" %}{% blocktranslate with numero=evento.dados.numero titulo=evento.dados.titulo %}criou o card filho #{{ numero }} {{ titulo }}.{% endblocktranslate %}
+      {% elif evento.tipo == "tarefa_criada" %}{% blocktranslate with titulo=evento.dados.titulo %}criou a tarefa {{ titulo }}.{% endblocktranslate %}
+      {% elif evento.tipo == "tarefa_concluida" %}{% blocktranslate with titulo=evento.dados.titulo %}concluiu a tarefa {{ titulo }}.{% endblocktranslate %}
+      {% elif evento.tipo == "tarefa_reaberta" %}{% blocktranslate with titulo=evento.dados.titulo %}reabriu a tarefa {{ titulo }}.{% endblocktranslate %}
       {% else %}{{ evento.get_tipo_display|lower }}.{% endif %}
     </div>
-    <time datetime="{{ evento.quando|date:'c' }}">{{ evento.quando|date:"d/m/Y H:i" }}</time>
+    <time datetime="{{ evento.quando|date:'c' }}">{{ evento.quando|date:"SHORT_DATETIME_FORMAT" }}</time>
   {% endif %}
 </li>
 {% endwith %}

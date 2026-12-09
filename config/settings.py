@@ -35,6 +35,8 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    # picks the language from the language cookie, then from the browser's Accept-Language header
+    "django.middleware.locale.LocaleMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -109,7 +111,12 @@ if _ENVIO_DE_EMAIL.endswith("smtp.EmailBackend"):
 MAILERS = {"default": {"BACKEND": _ENVIO_DE_EMAIL, "OPTIONS": _OPCOES_DE_EMAIL}}
 DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="Cardume <nao-responda@localhost>")
 
+# Interface texts are written in Brazilian Portuguese and translated through locale/; pt-br is the fallback
 LANGUAGE_CODE = "pt-br"
+LANGUAGES = [("pt-br", "Português"), ("en", "English")]
+LOCALE_PATHS = [BASE_DIR / "locale"]
+# date formats that differ from Django's defaults for each language (see config/formatos/)
+FORMAT_MODULE_PATH = ["config.formatos"]
 TIME_ZONE = config("TIME_ZONE", default="America/Sao_Paulo")
 USE_I18N = True
 USE_TZ = True
