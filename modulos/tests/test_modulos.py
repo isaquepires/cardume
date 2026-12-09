@@ -5,17 +5,19 @@ from unittest import mock
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.db.models import ProtectedError
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
 from modulos import Modulo, ligado
 from modulos.checks import conferir_modulos
 from modulos.instalacao import apps_dos_modulos
-from modulos.registro import instalados, obter
+from modulos.registro import disponiveis, instalados, obter
 from organizacoes import servicos as organizacoes
-from organizacoes.models import Membro
+from organizacoes.admin import PlanoForm
+from organizacoes.models import Membro, Plano
 from trabalho import servicos
-from trabalho.tests.fabrica import membro, organizacao_com_admin
+from trabalho.tests.fabrica import membro, organizacao_com_admin, pessoa
 
 COM_O_EXEMPLO = override_settings(
     INSTALLED_APPS=[*settings.INSTALLED_APPS, "modulos.tests.exemplo"],
@@ -116,3 +118,107 @@ class ModuloNaOrganizacaoTestes(TestCase):
         resposta = self.client.get(reverse("configuracoes", args=[self.slug]))
         self.assertContains(resposta, "Um módulo que só existe nos testes.")
         self.assertContains(resposta, 'value="exemplo"')
+
+
+@COM_O_EXEMPLO
+class PlanosTestes(TestCase):
+    """The installation sets which modules each organization may use; the organization turns on or off only those."""
+
+    def setUp(self):
+        self.organizacao, self.ana = organizacao_com_admin()
+        self.slug = self.organizacao.slug
+        self.card = servicos.criar_card(self.organizacao, "Site da padaria", self.ana)
+        self.client.force_login(self.ana)
+        organizacoes.escolher_modulos(self.organizacao, ["exemplo"])
+        self.basico = Plano.objects.create(nome="Básico")
+        self.completo = Plano.objects.create(nome="Completo", modulos=["exemplo"])
+
+    def no_plano(self, plano):
+        self.organizacao.plano = plano
+        self.organizacao.save()
+
+    def test_sem_plano_tudo_que_esta_instalado(self):
+        self.assertEqual([modulo.codigo for modulo in disponiveis(self.organizacao)], ["exemplo"])
+        self.assertTrue(ligado(self.organizacao, "exemplo"))
+
+    def test_fora_do_plano_o_modulo_some(self):
+        self.no_plano(self.basico)
+        self.assertEqual(disponiveis(self.organizacao), [])
+        self.assertFalse(ligado(self.organizacao, "exemplo"))
+        self.assertEqual(self.client.get(reverse("exemplo:inicio", args=[self.slug])).status_code, 404)
+        self.assertNotContains(self.client.get(reverse("trabalho:painel", args=[self.slug])), ">Exemplo</a>")
+        self.assertNotContains(
+            self.client.get(reverse("trabalho:card", args=[self.slug, self.card.numero])), "painel-de-exemplo"
+        )
+
+    def test_no_plano_o_modulo_funciona(self):
+        self.no_plano(self.completo)
+        self.assertTrue(ligado(self.organizacao, "exemplo"))
+        self.assertEqual(self.client.get(reverse("exemplo:inicio", args=[self.slug])).status_code, 200)
+
+    def test_organizacao_nao_liga_o_que_esta_fora_do_plano(self):
+        self.no_plano(self.basico)
+        with self.assertRaisesMessage(ValidationError, "Fora do plano da organização: exemplo."):
+            organizacoes.escolher_modulos(self.organizacao, ["exemplo"])
+        resposta = self.client.post(reverse("configuracoes", args=[self.slug]), {"secao": "modulos", "modulos": ["exemplo"]})
+        self.assertRedirects(resposta, reverse("configuracoes", args=[self.slug]))
+        self.assertFalse(ligado(self.organizacao, "exemplo"))
+
+    def test_escolha_fora_do_plano_fica_guardada(self):
+        self.no_plano(self.basico)
+        organizacoes.escolher_modulos(self.organizacao, [])
+        self.assertEqual(self.organizacao.estado_dos_modulos, {"exemplo": True})
+        self.no_plano(self.completo)
+        self.assertTrue(ligado(self.organizacao, "exemplo"))
+
+    def test_pagina_de_configuracoes_mostra_o_plano(self):
+        self.no_plano(self.basico)
+        resposta = self.client.get(reverse("configuracoes", args=[self.slug]))
+        self.assertContains(resposta, "A organização está no plano Básico.")
+        self.assertContains(resposta, "Fora do plano")
+        self.assertContains(resposta, 'value="exemplo" disabled>', html=False)
+        self.assertNotContains(resposta, "Salvar módulos")
+        self.no_plano(self.completo)
+        resposta = self.client.get(reverse("configuracoes", args=[self.slug]))
+        self.assertContains(resposta, 'value="exemplo" checked>', html=False)
+        self.assertNotContains(resposta, "Fora do plano")
+        self.assertContains(resposta, "Salvar módulos")
+
+    def test_organizacoes_novas_recebem_o_plano_padrao(self):
+        self.assertIsNone(organizacoes.criar_organizacao("Sem padrão", self.ana).plano)
+        self.basico.padrao = True
+        self.basico.save()
+        self.assertEqual(organizacoes.criar_organizacao("Nova", self.ana).plano, self.basico)
+
+    def test_um_so_plano_padrao(self):
+        self.basico.padrao = True
+        self.basico.save()
+        self.completo.padrao = True
+        with self.assertRaisesMessage(ValidationError, "Já existe um plano padrão."):
+            self.completo.full_clean()
+
+    def test_plano_em_uso_nao_e_apagado(self):
+        self.no_plano(self.basico)
+        with self.assertRaises(ProtectedError):
+            self.basico.delete()
+
+    def test_admin_escolhe_entre_os_modulos_instalados(self):
+        plano = Plano.objects.create(nome="Antigo", modulos=["exemplo", "relatorios"])
+        form = PlanoForm({"nome": "Antigo", "modulos": []}, instance=plano)
+        self.assertEqual(list(form.fields["modulos"].choices), [("exemplo", "Exemplo")])
+        self.assertTrue(form.is_valid(), form.errors)
+        # "relatorios" is not installed now, and stays in the plan for when it comes back
+        self.assertEqual(form.save().modulos, ["relatorios"])
+        self.assertFalse(PlanoForm({"nome": "Outro", "modulos": ["relatorios"]}).is_valid())
+
+    def test_lista_de_planos_no_admin(self):
+        self.no_plano(self.completo)
+        dono = pessoa("dono@example.com")
+        dono.is_staff = dono.is_superuser = True
+        dono.save()
+        self.client.force_login(dono)
+        resposta = self.client.get(reverse("admin:organizacoes_plano_changelist"))
+        self.assertContains(resposta, "Completo")
+        self.assertContains(resposta, '<td class="field-lista_de_modulos">Exemplo</td>', html=True)
+        self.assertContains(resposta, '<td class="field-organizacoes">1</td>', html=True)
+        self.assertEqual(self.client.get(reverse("admin:organizacoes_plano_add")).status_code, 200)

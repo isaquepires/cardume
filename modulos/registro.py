@@ -1,4 +1,5 @@
-"""The module registry: which modules the installation has and which ones each organization has turned on."""
+"""The module registry: which modules the installation has, which ones each organization may use (its plan) and which
+ones it has turned on."""
 
 import re
 from dataclasses import dataclass, field
@@ -44,15 +45,25 @@ def obter(codigo):
     return next((modulo for modulo in instalados() if modulo.codigo == codigo), None)
 
 
+def disponiveis(organizacao):
+    """The installed modules the organization may use: those of its plan, or all of them when it has no plan."""
+    return [modulo for modulo in instalados() if _disponivel(organizacao, modulo)]
+
+
 def ligado(organizacao, codigo):
-    """Whether the module is installed and turned on in the organization."""
+    """Whether the module is installed, in the organization's plan and turned on by it."""
     modulo = obter(codigo)
-    return modulo is not None and _ligado(organizacao, modulo)
+    return modulo is not None and _disponivel(organizacao, modulo) and _ligado(organizacao, modulo)
 
 
 def ligados(organizacao):
     """The modules turned on in the organization."""
-    return [modulo for modulo in instalados() if _ligado(organizacao, modulo)]
+    return [modulo for modulo in disponiveis(organizacao) if _ligado(organizacao, modulo)]
+
+
+def _disponivel(organizacao, modulo):
+    plano = organizacao.plano
+    return plano is None or modulo.codigo in plano.modulos
 
 
 def _ligado(organizacao, modulo):

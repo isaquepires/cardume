@@ -8,6 +8,35 @@ from django.utils.translation import gettext_lazy as _
 from .marca import validar_cor, validar_dominio
 
 
+class Plano(models.Model):
+    """The modules an organization may use, set by whoever runs the installation, so it can offer plans. The
+    organization's admins then turn on or off only those (see docs/ARCHITECTURE.md, "Modules")."""
+
+    nome = models.CharField(_("nome"), max_length=60, unique=True)
+    modulos = models.JSONField(_("módulos"), default=list, blank=True)
+    padrao = models.BooleanField(
+        _("plano padrão"),
+        default=False,
+        help_text=_("Organizações novas recebem este plano. Sem plano padrão, elas podem usar todos os módulos."),
+    )
+
+    class Meta:
+        verbose_name = _("plano")
+        verbose_name_plural = _("planos")
+        ordering = ["nome"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["padrao"],
+                condition=models.Q(padrao=True),
+                name="um_so_plano_padrao",
+                violation_error_message=_("Já existe um plano padrão."),
+            )
+        ]
+
+    def __str__(self):
+        return self.nome
+
+
 class Organizacao(models.Model):
     """The workspace of a company or team. All domain data belongs to an organization."""
 
@@ -20,6 +49,15 @@ class Organizacao(models.Model):
     versao_do_logo = models.PositiveIntegerField(default=0, editable=False)  # 0: no logo; changes with each new logo
     # which modules the admins turned on or off ({code: true/false}); a module left out follows its default
     estado_dos_modulos = models.JSONField(default=dict, blank=True, editable=False)
+    plano = models.ForeignKey(
+        Plano,
+        verbose_name=_("plano"),
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="organizacoes",
+        help_text=_("Os módulos que a organização pode usar. Sem plano, ela pode usar todos os módulos instalados."),
+    )
     # the organization's own address (DOMINIOS_PROPRIOS); set by whoever runs the installation, in the admin
     dominio = models.CharField(
         _("domínio próprio"),

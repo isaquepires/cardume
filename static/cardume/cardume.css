@@ -290,7 +290,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
   font-size: var(--t-1); font-weight: 600; background: var(--agua-clara); color: var(--agua-funda);
 }
 .selo-finalizado { background: var(--ok-claro); color: var(--ok); box-shadow: inset 0 0 0 1px #d0ead9; }
-.selo-cancelado { background: var(--fundo); color: var(--tinta-suave); }
+.selo-cancelado, .selo-neutro { background: var(--fundo); color: var(--tinta-suave); }
 .selo-secreto { background: var(--agua-funda); color: #fff; }
 
 .descricao { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.1rem; white-space: pre-wrap; }

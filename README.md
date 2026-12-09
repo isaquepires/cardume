@@ -114,6 +114,7 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `CODIGO_FONTE` is the address of the source code, linked in the footer of every page. If you change the code, point it to your repository: the AGPL requires offering the source to everyone who uses your version over the network.
 - `DOMINIOS_PROPRIOS=True` lets an organization answer at its own address, with its brand from the sign-in page on. Point the domain's DNS at the server, set it on the organization in the admin (`/admin/`) and, with Caddy (`--profile https`), its HTTPS certificate comes on the first visit. Keep your own hosts in `ALLOWED_HOSTS`: the others are only accepted if an organization owns them.
 - `MODULOS` lists the installation's modules; each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
+- **Plans:** to offer different packages, create plans in the admin, each with the modules it includes, and put organizations on them. An organization without a plan can use every installed module; the default plan, if you mark one, goes to new organizations.
 
 You may run Cardume under another name; keep the license notices and the source code link, and don't present a modified version as the official Cardume.
 

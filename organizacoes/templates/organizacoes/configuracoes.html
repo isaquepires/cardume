@@ -31,21 +31,25 @@
     <h2 id="titulo-modulos">{% translate "Módulos" %}</h2>
     {% if modulos %}
       <p class="suave">{% translate "Um módulo desligado some do menu e das páginas. Os dados dele ficam guardados e voltam se ele for ligado de novo." %}</p>
+      {% if organizacao.plano %}
+        <p class="suave">{% blocktranslate with plano=organizacao.plano.nome %}A organização está no plano {{ plano }}. Quem cuida da instalação pode mudar o plano para liberar outros módulos.{% endblocktranslate %}</p>
+      {% endif %}
       <form method="post" class="formulario">
         {% csrf_token %}
         <input type="hidden" name="secao" value="modulos">
         <ul class="lista-de-modulos">
-          {% for modulo, ligado in modulos %}
+          {% for modulo, no_plano, ligado in modulos %}
             <li>
               <label>
-                <input type="checkbox" name="modulos" value="{{ modulo.codigo }}" {% if ligado %}checked{% endif %}>
+                <input type="checkbox" name="modulos" value="{{ modulo.codigo }}"{% if ligado %} checked{% endif %}{% if not no_plano %} disabled{% endif %}>
                 <strong>{{ modulo.titulo }}</strong>
+                {% if not no_plano %}<span class="selo selo-neutro">{% translate "Fora do plano" %}</span>{% endif %}
               </label>
               {% if modulo.descricao %}<p class="ajuda">{{ modulo.descricao }}</p>{% endif %}
             </li>
           {% endfor %}
         </ul>
-        <button type="submit">{% translate "Salvar módulos" %}</button>
+        {% if algum_no_plano %}<button type="submit">{% translate "Salvar módulos" %}</button>{% endif %}
       </form>
     {% else %}
       <p class="vazio">{% translate "Nenhum módulo instalado. Quem cuida da instalação adiciona módulos pela variável MODULOS." %}</p>

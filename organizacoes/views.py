@@ -9,7 +9,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
-from modulos.registro import instalados, ligado
+from modulos.registro import disponiveis, instalados, ligado
 
 from . import servicos
 from .acesso import com_organizacao
@@ -160,8 +160,14 @@ def configuracoes(request, organizacao, membro):
             )
             messages.success(request, _("Marca salva."))
             return redirect("configuracoes", slug=organizacao.slug)
-    modulos = [(modulo, ligado(organizacao, modulo.codigo)) for modulo in instalados()]
-    contexto = {"form": form, "modulos": modulos, "dominios_proprios": settings.DOMINIOS_PROPRIOS}
+    do_plano = disponiveis(organizacao)
+    modulos = [(modulo, modulo in do_plano, ligado(organizacao, modulo.codigo)) for modulo in instalados()]
+    contexto = {
+        "form": form,
+        "modulos": modulos,
+        "algum_no_plano": bool(do_plano),
+        "dominios_proprios": settings.DOMINIOS_PROPRIOS,
+    }
     return render(request, "organizacoes/configuracoes.html", contexto)
 
 

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:00-0300\n"
+"POT-Creation-Date: 2026-12-09 12:23-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -60,6 +60,18 @@ msgstr "Only admins can do this."
 msgid "Convidados não podem editar."
 msgstr "Guests can't edit."
 
+msgid "Módulos"
+msgstr "Modules"
+
+msgid "Os módulos instalados (variável MODULOS) que as organizações deste plano podem ligar."
+msgstr "The installed modules (MODULOS variable) that organizations on this plan can turn on."
+
+msgid "módulos"
+msgstr "modules"
+
+msgid "organizações"
+msgstr "organizations"
+
 msgid "Use uma cor no formato #rrggbb, como #1961da."
 msgstr "Use a color in the #rrggbb format, like #1961da."
 
@@ -75,11 +87,29 @@ msgstr "The logo can be up to 256 KB."
 msgid "Envie o logo em PNG, JPEG, WebP ou SVG."
 msgstr "Upload the logo as PNG, JPEG, WebP or SVG."
 
+msgid "plano padrão"
+msgstr "default plan"
+
+msgid "Organizações novas recebem este plano. Sem plano padrão, elas podem usar todos os módulos."
+msgstr "New organizations get this plan. Without a default plan, they can use every module."
+
+msgid "plano"
+msgstr "plan"
+
+msgid "planos"
+msgstr "plans"
+
+msgid "Já existe um plano padrão."
+msgstr "There is already a default plan."
+
 msgid "endereço"
 msgstr "address"
 
 msgid "cor principal"
 msgstr "main color"
+
+msgid "Os módulos que a organização pode usar. Sem plano, ela pode usar todos os módulos instalados."
+msgstr "The modules the organization can use. Without a plan, it can use every installed module."
 
 msgid "domínio próprio"
 msgstr "own domain"
@@ -89,9 +119,6 @@ msgstr "Like projects.yourcompany.com. Its DNS must point at this server."
 
 msgid "organização"
 msgstr "organization"
-
-msgid "organizações"
-msgstr "organizations"
 
 msgid "Esse é um endereço da própria instalação."
 msgstr "That is an address of the installation itself."
@@ -142,6 +169,10 @@ msgstr "The organization needs at least one admin."
 msgid "Módulo desconhecido: %(codigos)s."
 msgstr "Unknown module: %(codigos)s."
 
+#, python-format
+msgid "Fora do plano da organização: %(codigos)s."
+msgstr "Not in the organization's plan: %(codigos)s."
+
 msgid "Configurações"
 msgstr "Settings"
 
@@ -168,11 +199,15 @@ msgstr "People can also come in through <a href=\"https://%(dominio)s/\">%(domin
 msgid "A organização pode ter um endereço próprio, como projetos.suaempresa.com.br. Peça a quem cuida da instalação."
 msgstr "The organization can have its own address, like projects.yourcompany.com. Ask whoever runs the installation."
 
-msgid "Módulos"
-msgstr "Modules"
-
 msgid "Um módulo desligado some do menu e das páginas. Os dados dele ficam guardados e voltam se ele for ligado de novo."
 msgstr "A module that is off leaves the menu and the pages. Its data is kept and comes back if it is turned on again."
+
+#, python-format
+msgid "A organização está no plano %(plano)s. Quem cuida da instalação pode mudar o plano para liberar outros módulos."
+msgstr "The organization is on the %(plano)s plan. Whoever runs the installation can change the plan to unlock other modules."
+
+msgid "Fora do plano"
+msgstr "Not in the plan"
 
 msgid "Salvar módulos"
 msgstr "Save modules"

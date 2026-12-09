@@ -6,10 +6,10 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext as _
 
-from modulos.registro import instalados
+from modulos.registro import disponiveis, instalados
 
 from .marca import validar_cor, validar_logo
-from .models import Logo, Membro, Organizacao
+from .models import Logo, Membro, Organizacao, Plano
 
 
 @transaction.atomic
@@ -18,7 +18,8 @@ def criar_organizacao(nome, usuario):
     nome = nome.strip()
     if not nome:
         raise ValidationError(_("A organização precisa de um nome."))
-    organizacao = Organizacao.objects.create(nome=nome, slug=Organizacao.slug_livre(nome))
+    plano = Plano.objects.filter(padrao=True).first()
+    organizacao = Organizacao.objects.create(nome=nome, slug=Organizacao.slug_livre(nome), plano=plano)
     Membro.objects.create(organizacao=organizacao, usuario=usuario, papel=Membro.Papel.ADMIN)
     return organizacao
 
@@ -88,10 +89,17 @@ def alterar_marca(organizacao, *, nome=None, cor=None, logo=None, remover_logo=F
 
 
 def escolher_modulos(organizacao, codigos):
-    """Turns on the given installed modules and turns off the others."""
-    instalados_ = {modulo.codigo for modulo in instalados()}
-    desconhecidos = set(codigos) - instalados_
+    """Turns on the given modules of the organization's plan and turns off its other ones. The choices about modules
+    outside the plan stay stored, for when the plan includes them again."""
+    codigos = set(codigos)
+    desconhecidos = codigos - {modulo.codigo for modulo in instalados()}
     if desconhecidos:
         raise ValidationError(_("Módulo desconhecido: %(codigos)s.") % {"codigos": ", ".join(sorted(desconhecidos))})
-    organizacao.estado_dos_modulos = {codigo: codigo in codigos for codigo in sorted(instalados_)}
+    do_plano = {modulo.codigo for modulo in disponiveis(organizacao)}
+    if codigos - do_plano:
+        raise ValidationError(
+            _("Fora do plano da organização: %(codigos)s.") % {"codigos": ", ".join(sorted(codigos - do_plano))}
+        )
+    estado = {**organizacao.estado_dos_modulos, **{codigo: codigo in codigos for codigo in do_plano}}
+    organizacao.estado_dos_modulos = dict(sorted(estado.items()))
     organizacao.save(update_fields=["estado_dos_modulos"])

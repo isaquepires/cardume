@@ -30,7 +30,7 @@ def com_organizacao(edicao=False, admin=False, modulo=None):
             if do_dominio is not None and do_dominio.slug != slug:
                 raise Http404(_("Organização não encontrada."))
             membro = (
-                Membro.objects.select_related("organizacao", "usuario")
+                Membro.objects.select_related("organizacao__plano", "usuario")
                 .filter(organizacao__slug=slug, usuario=request.user)
                 .first()
             )

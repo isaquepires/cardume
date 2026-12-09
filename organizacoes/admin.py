@@ -1,6 +1,52 @@
+from django import forms
 from django.contrib import admin
+from django.db.models import Count
+from django.utils.translation import gettext_lazy as _
 
-from .models import Membro, Organizacao
+from modulos.registro import instalados
+
+from .models import Membro, Organizacao, Plano
+
+
+def _modulos_instalados():
+    return [(modulo.codigo, modulo.titulo) for modulo in instalados()]
+
+
+class PlanoForm(forms.ModelForm):
+    modulos = forms.MultipleChoiceField(
+        label=_("Módulos"),
+        required=False,
+        choices=_modulos_instalados,
+        widget=forms.CheckboxSelectMultiple,
+        help_text=_("Os módulos instalados (variável MODULOS) que as organizações deste plano podem ligar."),
+    )
+
+    class Meta:
+        model = Plano
+        fields = ["nome", "modulos", "padrao"]
+
+    def clean_modulos(self):
+        # a module taken out of MODULOS stays in the plan, for when it comes back
+        instalados_ = {codigo for codigo, _titulo in _modulos_instalados()}
+        guardados = [codigo for codigo in self.instance.modulos if codigo not in instalados_]
+        return [*self.cleaned_data["modulos"], *guardados]
+
+
+@admin.register(Plano)
+class PlanoAdmin(admin.ModelAdmin):
+    form = PlanoForm
+    list_display = ["nome", "padrao", "lista_de_modulos", "organizacoes"]
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).annotate(quantas_organizacoes=Count("organizacoes"))
+
+    @admin.display(description=_("módulos"))
+    def lista_de_modulos(self, plano):
+        return ", ".join(titulo for codigo, titulo in _modulos_instalados() if codigo in plano.modulos) or "—"
+
+    @admin.display(description=_("organizações"), ordering="quantas_organizacoes")
+    def organizacoes(self, plano):
+        return plano.quantas_organizacoes
 
 
 class MembroInline(admin.TabularInline):
@@ -11,6 +57,7 @@ class MembroInline(admin.TabularInline):
 
 @admin.register(Organizacao)
 class OrganizacaoAdmin(admin.ModelAdmin):
-    list_display = ["nome", "slug", "dominio", "criada_em"]
+    list_display = ["nome", "slug", "plano", "dominio", "criada_em"]
+    list_filter = ["plano"]
     search_fields = ["nome", "slug", "dominio"]
     inlines = [MembroInline]
