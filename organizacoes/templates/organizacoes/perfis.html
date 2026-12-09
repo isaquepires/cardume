@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Perfis de acesso" %}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>{% translate "Perfis de acesso" %}</h1>
+  <div class="acoes"><a class="botao" href="{% url 'novo_perfil' organizacao.slug %}">{% translate "Criar perfil" %}</a></div>
+</div>
+{% url 'membros' organizacao.slug as url %}
+<p class="suave">{% blocktranslate %}O perfil diz o que cada pessoa pode fazer na organização. Você escolhe o perfil de cada uma em <a href="{{ url }}">Pessoas</a>. Administradores podem tudo e são os únicos que cuidam das pessoas, dos perfis e das configurações.{% endblocktranslate %}</p>
+
+<div class="tabela-rolavel">
+  <table class="tabela-de-perfis">
+    <thead>
+      <tr>
+        <th scope="col"><span class="oculto">{% translate "Permissão" %}</span></th>
+        {% for nome, _pode, perfil in colunas %}
+          <th scope="col">
+            {% if perfil %}<a href="{% url 'perfil' organizacao.slug perfil.pk %}">{{ nome }}</a>
+              <span class="suave pequeno">{% blocktranslate count total=perfil.total %}{{ total }} pessoa{% plural %}{{ total }} pessoas{% endblocktranslate %}</span>
+            {% else %}{{ nome }}{% endif %}
+          </th>
+        {% endfor %}
+      </tr>
+    </thead>
+    {% for titulo, linhas in grupos %}
+      <tbody>
+        <tr class="grupo"><th scope="rowgroup" colspan="{{ colunas|length|add:1 }}">{{ titulo }}</th></tr>
+        {% for permissao, marcas in linhas %}
+          <tr>
+            <th scope="row">{{ permissao.titulo }}</th>
+            {% for pode in marcas %}
+              <td>{% if pode %}<span aria-hidden="true">✓</span><span class="oculto">{% translate "sim" %}</span>{% else %}<span class="suave" aria-hidden="true">–</span><span class="oculto">{% translate "não" %}</span>{% endif %}</td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

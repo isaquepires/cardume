@@ -4,7 +4,7 @@
 {% block conteudo %}
 <div class="cabecalho">
   <h1>{% blocktranslate with nome=user.get_short_name %}Olá, {{ nome }}{% endblocktranslate %}</h1>
-  {% if membro.pode_editar %}<div class="acoes"><a class="botao" href="{% url 'trabalho:novo_fluxo' organizacao.slug %}">{% translate "Criar fluxo" %}</a></div>{% endif %}
+  {% if membro.permite.fluxos.criar %}<div class="acoes"><a class="botao" href="{% url 'trabalho:novo_fluxo' organizacao.slug %}">{% translate "Criar fluxo" %}</a></div>{% endif %}
 </div>
 
 <div class="colunas-do-painel">
@@ -40,7 +40,7 @@
   <h2>{% translate "Fluxos" %}</h2>
   {% if fluxos %}
     {% include "trabalho/_fluxos.html" with lista=fluxos %}
-  {% elif membro.pode_editar %}
+  {% elif membro.permite.fluxos.criar %}
     {% url 'trabalho:novo_fluxo' organizacao.slug as url_novo_fluxo %}
     <p class="vazio">{% blocktranslate trimmed with url=url_novo_fluxo %}
       Nenhum fluxo ainda. Um fluxo é um quadro com as etapas do seu trabalho, como Entrada, Fazendo e Concluído.

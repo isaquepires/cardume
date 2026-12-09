@@ -8,7 +8,7 @@
   <h1>{{ fluxo.nome }}</h1>
   {% if fluxo.privado %}<span class="selo selo-secreto">{% translate "Privado" %}</span>{% endif %}
   {% if fluxo.arquivado %}<span class="selo">{% translate "Arquivado" %}</span>{% endif %}
-  {% if membro.pode_editar %}
+  {% if membro.permite.fluxos.configurar %}
     <a class="botao-texto" href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% translate "Configurar fluxo" %}</a>
   {% endif %}
 
@@ -48,7 +48,7 @@
       <ol class="raia-lista" id="lista-{{ coluna.pk }}" data-coluna="{{ coluna.pk }}" data-nome="{{ coluna.nome }}" data-limite="{{ coluna.limite_wip|default:'' }}">
         {% for vinculo in coluna.lista %}{% include "trabalho/_capa.html" %}{% endfor %}
       </ol>
-      {% if membro.pode_editar %}
+      {% if membro.permite.cards.criar %}
         {% url 'trabalho:novo_card' organizacao.slug fluxo.pk coluna.pk as url_novo %}
         <form class="novo-card" method="post" action="{{ url_novo }}"
               hx-post="{{ url_novo }}" hx-target="#lista-{{ coluna.pk }}" hx-swap="beforeend">

@@ -11,7 +11,7 @@
           <li>
             <span class="tag tag-{{ tag.cor }}">{{ tag.nome }}</span>
             <span class="suave pequeno">{% blocktranslate count total=tag.total_de_cards %}{{ total }} card{% plural %}{{ total }} cards{% endblocktranslate %}</span>
-            {% if membro.pode_editar %}
+            {% if membro.permite.tags.gerenciar %}
               <form class="direita" method="post" action="{% url 'trabalho:apagar_tag' organizacao.slug tag.pk %}">
                 {% csrf_token %}
                 <button type="submit" class="botao-texto botao-perigo" aria-label="{% blocktranslate with nome=tag.nome %}Apagar a tag {{ nome }}{% endblocktranslate %}">{% translate "Apagar" %}</button>
@@ -24,7 +24,7 @@
       <p class="vazio">{% translate "Nenhuma tag ainda. As tags ajudam a separar os cards por tipo, cliente ou urgência." %}</p>
     {% endif %}
   </section>
-  {% if membro.pode_editar %}
+  {% if membro.permite.tags.gerenciar %}
     <section class="secao">
       <h2>{% translate "Nova tag" %}</h2>
       <form method="post" class="formulario">

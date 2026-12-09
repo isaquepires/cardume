@@ -18,12 +18,27 @@ class ItemDeMenu:
 
 
 @dataclass(frozen=True)
+class Permissao:
+    """Something a member may do. Admins can do everything; the built-in member and guest profiles get the permissions
+    marked for them (`membros`, `convidados`); custom profiles get the ones the organization's admins tick.
+
+    The code is `<area>.<action>`, such as `cards.editar`; a module's codes start with the module's code
+    (`horas.registrar`)."""
+
+    codigo: str
+    titulo: str
+    membros: bool = True
+    convidados: bool = False
+
+
+@dataclass(frozen=True)
 class Modulo:
     """What a module tells the core about itself. Set it as the `modulo` attribute of the app's AppConfig.
 
     - `codigo`: short and unique, also the start of its URLs (`/o/<slug>/<codigo>/`) and their namespace;
     - `paineis`: places in the core's pages (`card`) and the template the module renders in each one;
     - `urls`: path of the module's URL module, if it has pages;
+    - `permissoes`: what members may do in the module, checked with `membro.pode(codigo)`;
     - `ligado_por_padrao`: whether organizations that never chose start with it on.
     """
 
@@ -33,6 +48,7 @@ class Modulo:
     menu: tuple[ItemDeMenu, ...] = ()
     paineis: dict[str, str] = field(default_factory=dict, hash=False)
     urls: str | None = None
+    permissoes: tuple[Permissao, ...] = ()
     ligado_por_padrao: bool = True
 
 

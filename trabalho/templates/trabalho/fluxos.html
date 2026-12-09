@@ -6,7 +6,7 @@
   <h1>{% translate "Fluxos" %}</h1>
   <div class="acoes">
     <a class="botao-texto" href="{% url 'trabalho:tags' organizacao.slug %}">{% translate "Tags" %}</a>
-    {% if membro.pode_editar %}<a class="botao" href="{% url 'trabalho:novo_fluxo' organizacao.slug %}">{% translate "Criar fluxo" %}</a>{% endif %}
+    {% if membro.permite.fluxos.criar %}<a class="botao" href="{% url 'trabalho:novo_fluxo' organizacao.slug %}">{% translate "Criar fluxo" %}</a>{% endif %}
   </div>
 </div>
 {% if ativos %}

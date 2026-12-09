@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% if perfil %}{{ perfil.nome }}{% else %}{% translate "Novo perfil" %}{% endif %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'perfis' organizacao.slug %}">{% translate "Perfis de acesso" %}</a></p>
+<h1>{% if perfil %}{{ perfil.nome }}{% else %}{% translate "Novo perfil" %}{% endif %}</h1>
+
+<form method="post" class="formulario">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <p>{{ form.nome.errors }}{{ form.nome.label_tag }} {{ form.nome }}</p>
+  {% for titulo, lista in form.grupos %}
+    <fieldset class="grupo-de-permissoes">
+      <legend>{{ titulo }}</legend>
+      {% for permissao in lista %}
+        <label><input type="checkbox" name="permissoes" value="{{ permissao.codigo }}"{% if permissao.codigo in marcadas %} checked{% endif %}> {{ permissao.titulo }}</label>
+      {% endfor %}
+    </fieldset>
+  {% endfor %}
+  <button type="submit">{% translate "Salvar perfil" %}</button>
+</form>
+
+{% if perfil %}
+  <section class="secao espaco-acima">
+    <h2>{% translate "Apagar o perfil" %}</h2>
+    {% if pessoas_com_o_perfil %}
+      <p class="suave">{% blocktranslate count total=pessoas_com_o_perfil %}{{ total }} pessoa tem este perfil. Mude o perfil dela em Pessoas antes de apagar.{% plural %}{{ total }} pessoas têm este perfil. Mude o perfil delas em Pessoas antes de apagar.{% endblocktranslate %}</p>
+    {% else %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="acao" value="apagar">
+        <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o perfil" %}</button>
+      </form>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,9 +1,13 @@
 """System checks for the modules: they run on `manage.py check`, on every `runserver` and before the tests."""
 
+import re
+
 from django.core.checks import Error, Tags, register
 from django.urls import Resolver404, resolve
 
 from .registro import CODIGO_VALIDO, instalados
+
+PERMISSAO_VALIDA = re.compile(r"^[a-z][a-z0-9-]{1,30}\.[a-z][a-z0-9_]{1,40}$")
 
 
 @register(Tags.urls)
@@ -23,6 +27,18 @@ def conferir_modulos(app_configs, **kwargs):
         if modulo.codigo in vistos:
             erros.append(Error(f"Two modules use the code {modulo.codigo!r}.", id="modulos.E002"))
         vistos.add(modulo.codigo)
+        codigos = [permissao.codigo for permissao in modulo.permissoes]
+        for codigo in codigos:
+            if not PERMISSAO_VALIDA.match(codigo) or not codigo.startswith(f"{modulo.codigo}."):
+                erros.append(
+                    Error(
+                        f"Permission code {codigo!r} of module {modulo.codigo!r} is not valid.",
+                        hint=f"Start it with the module's code and a dot, as in {modulo.codigo}.ver.",
+                        id="modulos.E004",
+                    )
+                )
+        if len(set(codigos)) != len(codigos):
+            erros.append(Error(f"Module {modulo.codigo!r} declares a permission twice.", id="modulos.E005"))
         # a core route answering at /o/<slug>/<code>/ would hide the module's pages
         try:
             rota = resolve(f"/o/conferencia/{modulo.codigo}/")

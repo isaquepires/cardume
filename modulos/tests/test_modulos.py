@@ -9,7 +9,7 @@ from django.db.models import ProtectedError
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
-from modulos import Modulo, ligado
+from modulos import Modulo, Permissao, ligado
 from modulos.checks import conferir_modulos
 from modulos.instalacao import apps_dos_modulos
 from modulos.registro import disponiveis, instalados, obter
@@ -46,6 +46,16 @@ class ConferenciasTestes(SimpleTestCase):
         self.assertEqual(self.conferir(Modulo("Horas!", "Horas")), ["modulos.E001"])
         self.assertEqual(self.conferir(Modulo("h", "Horas")), ["modulos.E001"])
         self.assertEqual(self.conferir(Modulo("horas", "Horas"), Modulo("horas", "Outro")), ["modulos.E002"])
+
+    def test_permissoes_comecam_pelo_codigo_do_modulo(self):
+        def horas(*codigos):
+            return Modulo("horas", "Horas", permissoes=tuple(Permissao(codigo, codigo) for codigo in codigos))
+
+        self.assertEqual(self.conferir(horas("horas.registrar", "horas.ver_todas")), [])
+        self.assertEqual(self.conferir(horas("cards.editar")), ["modulos.E004"])
+        self.assertEqual(self.conferir(horas("horas")), ["modulos.E004"])
+        self.assertEqual(self.conferir(horas("horas.Registrar!")), ["modulos.E004"])
+        self.assertEqual(self.conferir(horas("horas.registrar", "horas.registrar")), ["modulos.E005"])
 
     def test_codigo_nao_pode_esconder_rotas_do_nucleo(self):
         self.assertEqual(self.conferir(Modulo("fluxos", "Fluxos")), ["modulos.E003"])
@@ -222,3 +232,44 @@ class PlanosTestes(TestCase):
         self.assertContains(resposta, '<td class="field-lista_de_modulos">Exemplo</td>', html=True)
         self.assertContains(resposta, '<td class="field-organizacoes">1</td>', html=True)
         self.assertEqual(self.client.get(reverse("admin:organizacoes_plano_add")).status_code, 200)
+
+
+@COM_O_EXEMPLO
+class PermissoesDeModuloTestes(TestCase):
+    """A module declares its permissions; the built-in profiles and the custom ones get them like the core's."""
+
+    def setUp(self):
+        self.organizacao, self.ana = organizacao_com_admin()
+        self.slug = self.organizacao.slug
+        organizacoes.escolher_modulos(self.organizacao, ["exemplo"])
+        self.url = reverse("exemplo:inicio", args=[self.slug])
+
+    def test_perfis_prontos(self):
+        bia = membro(self.organizacao, "bia@example.com")
+        caio = membro(self.organizacao, "caio@example.com", papel=Membro.Papel.CONVIDADO)
+        for usuario, status in ((self.ana, 200), (bia, 200), (caio, 403)):
+            with self.subTest(usuario=usuario.email):
+                self.client.force_login(usuario)
+                self.assertEqual(self.client.get(self.url).status_code, status)
+
+    def test_perfil_personalizado_e_tabela(self):
+        perfil = organizacoes.criar_perfil(self.organizacao, "Só o exemplo", ["exemplo.ver"])
+        dora = membro(self.organizacao, "dora@example.com")
+        organizacoes.alterar_papel(Membro.objects.get(usuario=dora), f"perfil:{perfil.pk}")
+        self.client.force_login(dora)
+        self.assertEqual(self.client.get(self.url).status_code, 200)
+        self.client.force_login(self.ana)
+        tabela = self.client.get(reverse("perfis", args=[self.slug]))
+        self.assertContains(tabela, "Ver a página do exemplo")
+        self.assertContains(self.client.get(reverse("novo_perfil", args=[self.slug])), 'value="exemplo.ver"')
+
+    def test_permissao_de_modulo_fora_do_plano_fica_guardada(self):
+        perfil = organizacoes.criar_perfil(self.organizacao, "Só o exemplo", ["exemplo.ver"])
+        self.organizacao.plano = Plano.objects.create(nome="Básico")
+        self.organizacao.save()
+        self.client.force_login(self.ana)
+        formulario = self.client.get(reverse("perfil", args=[self.slug, perfil.pk]))
+        self.assertNotContains(formulario, 'value="exemplo.ver"')
+        organizacoes.alterar_perfil(perfil, "Leitura", ["fluxos.ver_publicos"])
+        perfil.refresh_from_db()
+        self.assertEqual(perfil.permissoes, ["exemplo.ver", "fluxos.ver_publicos"])

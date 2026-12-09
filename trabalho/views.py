@@ -59,7 +59,7 @@ def _tarefa_visivel(membro, pk):
     if tarefa.card_id:
         if not Card.objects.visiveis_para(membro).filter(pk=tarefa.card_id).exists():
             raise Http404
-    elif not membro.e_admin and membro.usuario_id not in (tarefa.criada_por_id, tarefa.responsavel_id):
+    elif not membro.pode("organizacao.ver_tudo") and membro.usuario_id not in (tarefa.criada_por_id, tarefa.responsavel_id):
         raise Http404
     return tarefa
 
@@ -195,7 +195,7 @@ def tarefas(request, organizacao, membro):
 def tags(request, organizacao, membro):
     form = TagForm()
     if request.method == "POST":
-        if not membro.pode_editar:
+        if not membro.pode("tags.gerenciar"):
             raise PermissionDenied
         form = TagForm(request.POST)
         if form.is_valid():
@@ -207,7 +207,7 @@ def tags(request, organizacao, membro):
 
 
 @require_POST
-@com_organizacao(edicao=True)
+@com_organizacao(permissao="tags.gerenciar")
 def apagar_tag(request, organizacao, membro, pk):
     tag = get_object_or_404(Tag, pk=pk, organizacao=organizacao)
     tag.delete()
@@ -218,7 +218,7 @@ def apagar_tag(request, organizacao, membro, pk):
 # Flows and board
 
 
-@com_organizacao(edicao=True)
+@com_organizacao(permissao="fluxos.criar")
 def novo_fluxo(request, organizacao, membro):
     form = NovoFluxoForm(request.POST or None)
     if form.is_valid():
@@ -273,14 +273,14 @@ def quadro(request, organizacao, membro, pk):
             "colunas": colunas,
             "filtros": filtros,
             "filtrando": filtrando,
-            "pode_arrastar": membro.pode_editar,
+            "pode_arrastar": membro.pode("cards.editar"),
             "tags": Tag.objects.filter(organizacao=organizacao),
             "hoje": timezone.localdate(),
         },
     )
 
 
-@com_organizacao(edicao=True)
+@com_organizacao(permissao="fluxos.configurar")
 def configurar_fluxo(request, organizacao, membro, pk):
     fluxo = _fluxo_visivel(membro, pk)
     form = FluxoForm(request.POST or None, instance=fluxo, organizacao=organizacao, prefix="fluxo")
@@ -294,7 +294,7 @@ def configurar_fluxo(request, organizacao, membro, pk):
 
 
 @require_POST
-@com_organizacao(edicao=True)
+@com_organizacao(permissao="cards.criar")
 def novo_card(request, organizacao, membro, pk, coluna_pk):
     fluxo = _fluxo_visivel(membro, pk)
     coluna = get_object_or_404(Coluna, pk=coluna_pk, fluxo=fluxo)
@@ -312,7 +312,7 @@ def novo_card(request, organizacao, membro, pk, coluna_pk):
 
 
 @require_POST
-@com_organizacao(edicao=True)
+@com_organizacao(permissao="cards.editar")
 def mover(request, organizacao, membro, pk):
     """Moves a card to another column or position. The board calls it from JavaScript; the card page, from a form."""
     vinculo = _vinculo_visivel(membro, pk)
@@ -327,7 +327,7 @@ def mover(request, organizacao, membro, pk):
 
 
 @require_POST
-@com_organizacao(edicao=True)
+@com_organizacao(permissao="cards.editar")
 def desvincular(request, organizacao, membro, pk):
     vinculo = _vinculo_visivel(membro, pk)
     servicos.desvincular_card(vinculo, request.user)
@@ -368,7 +368,7 @@ def card(request, organizacao, membro, numero):
 
 
 @require_POST
-@com_organizacao(edicao=True)
+@com_organizacao(permissao="cards.editar")
 def editar_card(request, organizacao, membro, numero):
     card = _card_visivel(membro, numero)
     form = CardForm(request.POST, organizacao=organizacao, card=card)
@@ -382,7 +382,7 @@ def editar_card(request, organizacao, membro, numero):
 
 
 @require_POST
-@com_organizacao(edicao=True)
+@com_organizacao(permissao="cards.editar")
 def alterar_status(request, organizacao, membro, numero):
     card = _card_visivel(membro, numero)
     try:
@@ -393,7 +393,7 @@ def alterar_status(request, organizacao, membro, numero):
 
 
 @require_POST
-@com_organizacao()
+@com_organizacao(permissao="cards.comentar")
 def comentar(request, organizacao, membro, numero):
     card = _card_visivel(membro, numero)
     try:
@@ -409,7 +409,7 @@ def comentar(request, organizacao, membro, numero):
 
 
 @require_POST
-@com_organizacao(edicao=True)
+@com_organizacao(permissao="cards.editar")
 def vincular(request, organizacao, membro, numero):
     card = _card_visivel(membro, numero)
     fluxo = _fluxo_visivel(membro, _id(request.POST.get("fluxo")))
@@ -427,7 +427,7 @@ def vincular(request, organizacao, membro, numero):
 
 
 @require_POST
-@com_organizacao(edicao=True)
+@com_organizacao(permissao="cards.criar")
 def novo_filho(request, organizacao, membro, numero):
     pai = _card_visivel(membro, numero)
     try:
@@ -440,7 +440,7 @@ def novo_filho(request, organizacao, membro, numero):
 
 
 @require_POST
-@com_organizacao(edicao=True)
+@com_organizacao(permissao="tarefas.gerenciar")
 def nova_tarefa(request, organizacao, membro, numero):
     card = _card_visivel(membro, numero)
     form = TarefaForm(request.POST, organizacao=organizacao, prefix="tarefa")
@@ -463,9 +463,9 @@ def nova_tarefa(request, organizacao, membro, numero):
 @require_POST
 @com_organizacao()
 def alternar_tarefa(request, organizacao, membro, pk):
-    """Completes or reopens the task. Guests can only change the tasks assigned to them."""
+    """Completes or reopens the task. Without "tarefas.gerenciar", only the tasks assigned to the member."""
     tarefa = _tarefa_visivel(membro, pk)
-    if not membro.pode_editar and tarefa.responsavel_id != request.user.pk:
+    if not membro.pode("tarefas.gerenciar") and tarefa.responsavel_id != request.user.pk:
         raise PermissionDenied
     if tarefa.concluida:
         servicos.reabrir_tarefa(tarefa, request.user)

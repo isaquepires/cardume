@@ -1,8 +1,8 @@
-"""A module that exists only in the tests, with a page, a menu item and a panel on the card page."""
+"""A module that exists only in the tests, with a page, a menu item, a panel on the card page and a permission."""
 
 from django.apps import AppConfig
 
-from modulos import ItemDeMenu, Modulo
+from modulos import ItemDeMenu, Modulo, Permissao
 
 
 class ExemploConfig(AppConfig):
@@ -15,5 +15,6 @@ class ExemploConfig(AppConfig):
         menu=(ItemDeMenu("Exemplo", "exemplo:inicio"),),
         paineis={"card": "exemplo/painel_do_card.html"},
         urls="modulos.tests.exemplo.urls",
+        permissoes=(Permissao("exemplo.ver", "Ver a página do exemplo"),),
         ligado_por_padrao=False,
     )

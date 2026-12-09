@@ -5,20 +5,20 @@ from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone, translation
 from django.utils.translation import gettext_lazy as _
 
-from organizacoes.models import Membro, Organizacao
+from organizacoes.models import Organizacao
 
 
 class FluxoQuerySet(models.QuerySet):
     def visiveis_para(self, membro):
-        """Flows the member can see: all of them for an admin; the public ones and their own for a member;
-        only their own for a guest."""
+        """Flows the member can see: all of them with "organizacao.ver_tudo" (admins); the public ones and their own
+        with "fluxos.ver_publicos" (members); otherwise only their own (guests)."""
         fluxos = self.filter(organizacao_id=membro.organizacao_id)
-        if membro.e_admin:
+        if membro.pode("organizacao.ver_tudo"):
             return fluxos
         participa = Exists(
             Fluxo.membros.through.objects.filter(fluxo_id=OuterRef("pk"), usuario_id=membro.usuario_id)
         )
-        if membro.papel == Membro.Papel.CONVIDADO:
+        if not membro.pode("fluxos.ver_publicos"):
             return fluxos.filter(participa)
         return fluxos.filter(Q(privado=False) | participa)
 
@@ -105,7 +105,7 @@ class CardQuerySet(models.QuerySet):
         """Cards the member can see. Whoever takes part in a card (lead, team, creator) always sees it. Everyone else
         sees the non-secret cards that are in some flow visible to them, or in no flow at all."""
         cards = self.filter(organizacao_id=membro.organizacao_id)
-        if membro.e_admin:
+        if membro.pode("organizacao.ver_tudo"):
             return cards
         usuario_id = membro.usuario_id
         na_equipe = Exists(Card.equipe.through.objects.filter(card_id=OuterRef("pk"), usuario_id=usuario_id))
@@ -113,7 +113,7 @@ class CardQuerySet(models.QuerySet):
         fluxos_visiveis = Fluxo.objects.visiveis_para(membro)
         em_fluxo_visivel = Exists(Vinculo.objects.filter(card_id=OuterRef("pk"), fluxo__in=fluxos_visiveis))
         sem_fluxo = ~Exists(Vinculo.objects.filter(card_id=OuterRef("pk")))
-        if membro.papel == Membro.Papel.CONVIDADO:
+        if not membro.pode("fluxos.ver_publicos"):
             return cards.filter(participa | (Q(secreto=False) & em_fluxo_visivel))
         return cards.filter(participa | (Q(secreto=False) & (em_fluxo_visivel | sem_fluxo)))
 

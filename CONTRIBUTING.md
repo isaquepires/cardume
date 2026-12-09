@@ -40,7 +40,7 @@ A feature that not every team needs is a module (see [Modules](docs/ARCHITECTURE
 1. Create a Django app and give its `AppConfig` a `modulo`:
 
    ```python
-   from modulos import ItemDeMenu, Modulo
+   from modulos import ItemDeMenu, Modulo, Permissao
 
    class HorasConfig(AppConfig):
        name = "horas"
@@ -51,10 +51,11 @@ A feature that not every team needs is a module (see [Modules](docs/ARCHITECTURE
            menu=(ItemDeMenu(_("Horas"), "horas:inicio"),),
            paineis={"card": "horas/painel_do_card.html"},
            urls="horas.urls",
+           permissoes=(Permissao("horas.registrar", _("Registrar horas nos cards")),),
        )
    ```
 
-2. Its views use `@com_organizacao(modulo="horas")`, and its URLs only need the part after `/o/<slug>/horas/`.
+2. Its views use `@com_organizacao(modulo="horas", permissao="horas.registrar")`, and its URLs only need the part after `/o/<slug>/horas/`. Its permissions start with its code; members get them like the core's (by default the built-in member profile has them and the guest one does not), and elsewhere it checks `membro.pode("horas.registrar")`.
 3. To react to the work, connect to the signals in `trabalho/sinais.py` in `ready()` and check `ligado(organizacao, "horas")` first.
 4. Import the core, never another module, and change the core's data only through its services.
 5. Add it to `MODULOS_EMBUTIDOS` in `config/settings.py` if it comes with Cardume, or publish it as a package with a `cardume.modulos` entry point (`horas = "horas"`) and list it in `MODULOS`.

@@ -142,7 +142,7 @@ class InterfaceEmInglesTestes(TestCase):
             self.url("cards"): "Where it is",
             self.url("tarefas"): "No due date",
             self.url("tags"): "1 card<",
-            reverse("membros", args=[self.slug]): "What each role can do",
+            reverse("membros", args=[self.slug]): "Access profiles",
         }
         for pagina, texto in paginas.items():
             with self.subTest(pagina=pagina):

@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db.models import Count
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
@@ -11,10 +12,10 @@ from django.views.decorators.http import require_POST
 
 from modulos.registro import disponiveis, instalados, ligado
 
-from . import servicos
+from . import permissoes, servicos
 from .acesso import com_organizacao
 from .marca import validar_cor, validar_logo
-from .models import Logo, Membro
+from .models import Logo, Membro, Perfil
 
 # the color of Cardume's own palette (--agua in cardume.css), suggested when nothing else is set
 COR_PADRAO = "#1961da"
@@ -26,7 +27,23 @@ class OrganizacaoForm(forms.Form):
 
 class NovoMembroForm(forms.Form):
     email = forms.EmailField(label=gettext_lazy("E-mail da pessoa"))
-    papel = forms.ChoiceField(label=gettext_lazy("Papel"), choices=Membro.Papel.choices, initial=Membro.Papel.MEMBRO)
+    papel = forms.ChoiceField(label=gettext_lazy("Perfil de acesso"), initial=Membro.Papel.MEMBRO)
+
+    def __init__(self, *args, organizacao, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["papel"].choices = servicos.opcoes_de_acesso(organizacao)
+
+
+class PerfilForm(forms.Form):
+    nome = forms.CharField(label=gettext_lazy("Nome do perfil"), max_length=60)
+    permissoes = forms.MultipleChoiceField(required=False)
+
+    def __init__(self, *args, organizacao, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.grupos = permissoes.grupos(organizacao)
+        self.fields["permissoes"].choices = [
+            (permissao.codigo, permissao.titulo) for _titulo, lista in self.grupos for permissao in lista
+        ]
 
 
 @login_required
@@ -60,11 +77,11 @@ def nova_organizacao(request):
 
 @com_organizacao()
 def membros(request, organizacao, membro):
-    form = NovoMembroForm()
+    form = NovoMembroForm(organizacao=organizacao)
     if request.method == "POST":
         if not membro.e_admin:
             raise PermissionDenied(_("Só administradores gerenciam membros."))
-        form = NovoMembroForm(request.POST)
+        form = NovoMembroForm(request.POST, organizacao=organizacao)
         if form.is_valid():
             try:
                 novo = servicos.adicionar_membro(organizacao, form.cleaned_data["email"], form.cleaned_data["papel"])
@@ -73,10 +90,9 @@ def membros(request, organizacao, membro):
             else:
                 messages.success(request, _("%(pessoa)s entrou na organização.") % {"pessoa": novo.usuario})
                 return redirect("membros", slug=organizacao.slug)
-    lista = organizacao.membros.select_related("usuario").order_by("usuario__nome", "usuario__email")
-    return render(
-        request, "organizacoes/membros.html", {"membros": lista, "form": form, "papeis": Membro.Papel.choices}
-    )
+    lista = organizacao.membros.select_related("usuario", "perfil").order_by("usuario__nome", "usuario__email")
+    contexto = {"membros": lista, "form": form, "papeis": servicos.opcoes_de_acesso(organizacao)}
+    return render(request, "organizacoes/membros.html", contexto)
 
 
 @require_POST
@@ -90,12 +106,61 @@ def alterar_membro(request, organizacao, membro, pk):
         else:
             servicos.alterar_papel(alvo, request.POST.get("papel", ""))
             messages.success(
-                request,
-                _("%(pessoa)s agora é %(papel)s.") % {"pessoa": alvo.usuario, "papel": alvo.get_papel_display().lower()},
+                request, _("%(pessoa)s agora tem o perfil %(perfil)s.") % {"pessoa": alvo.usuario, "perfil": alvo.acesso}
             )
     except ValidationError as erro:
         messages.error(request, " ".join(erro.messages))
     return redirect("membros", slug=organizacao.slug)
+
+
+def _tabela_de_perfis(organizacao):
+    """What each profile may do: the columns are the profiles, the rows the permissions, by group."""
+    perfis = list(organizacao.perfis.annotate(total=Count("membros")))
+    prontos = [(papel.label, permissoes.do_papel(papel.value), None) for papel in servicos.PAPEIS_PRONTOS]
+    colunas = [*prontos, *((perfil.nome, set(perfil.permissoes), perfil) for perfil in perfis)]
+    grupos = [
+        (titulo, [(permissao, [permissao.codigo in pode for _nome, pode, _perfil in colunas]) for permissao in lista])
+        for titulo, lista in permissoes.grupos(organizacao)
+    ]
+    return colunas, grupos
+
+
+@com_organizacao(admin=True)
+def perfis(request, organizacao, membro):
+    colunas, grupos = _tabela_de_perfis(organizacao)
+    return render(request, "organizacoes/perfis.html", {"colunas": colunas, "grupos": grupos})
+
+
+@com_organizacao(admin=True)
+def perfil(request, organizacao, membro, pk=None):
+    """Creates (without `pk`), edits or deletes a custom profile."""
+    atual = get_object_or_404(Perfil, pk=pk, organizacao=organizacao) if pk else None
+    inicial = {"nome": atual.nome, "permissoes": atual.permissoes} if atual else {}
+    form = PerfilForm(initial=inicial, organizacao=organizacao)
+    if request.method == "POST":
+        try:
+            if atual and request.POST.get("acao") == "apagar":
+                servicos.apagar_perfil(atual)
+                messages.success(request, _("Perfil %(nome)s apagado.") % {"nome": atual.nome})
+                return redirect("perfis", slug=organizacao.slug)
+            form = PerfilForm(request.POST, organizacao=organizacao)
+            if form.is_valid():
+                nome, codigos = form.cleaned_data["nome"], form.cleaned_data["permissoes"]
+                if atual:
+                    servicos.alterar_perfil(atual, nome, codigos)
+                else:
+                    atual = servicos.criar_perfil(organizacao, nome, codigos)
+                messages.success(request, _("Perfil %(nome)s salvo.") % {"nome": atual.nome})
+                return redirect("perfis", slug=organizacao.slug)
+        except ValidationError as erro:
+            if form.is_bound:
+                form.add_error("nome", erro)
+            else:
+                messages.error(request, " ".join(erro.messages))
+    marcadas = set(form["permissoes"].value() or [])
+    total = atual.membros.count() if atual else 0
+    contexto = {"form": form, "perfil": atual, "marcadas": marcadas, "pessoas_com_o_perfil": total}
+    return render(request, "organizacoes/perfil.html", contexto)
 
 
 class MarcaForm(forms.Form):

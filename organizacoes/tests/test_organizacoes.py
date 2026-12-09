@@ -24,7 +24,7 @@ class OrganizacaoTestes(TestCase):
         bia = pessoa("Bia@Example.com")
         novo = servicos.adicionar_membro(organizacao, " bia@example.com ")
         self.assertEqual((novo.usuario, novo.papel), (bia, Membro.Papel.MEMBRO))
-        self.assertTrue(novo.pode_editar)
+        self.assertTrue(novo.pode("cards.editar"))
         with self.assertRaises(ValidationError):
             servicos.adicionar_membro(organizacao, "bia@example.com")
         with self.assertRaises(ValidationError):
@@ -44,7 +44,7 @@ class OrganizacaoTestes(TestCase):
         servicos.alterar_papel(outro, Membro.Papel.ADMIN)
         servicos.alterar_papel(admin, Membro.Papel.CONVIDADO)
         admin.refresh_from_db()
-        self.assertFalse(admin.pode_editar)
+        self.assertFalse(admin.pode("cards.editar"))
         servicos.remover_membro(admin)
         self.assertFalse(Membro.objects.filter(pk=admin.pk).exists())
 

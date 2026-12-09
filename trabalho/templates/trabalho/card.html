@@ -23,11 +23,11 @@
       {% if card.descricao %}
         <div class="descricao">{{ card.descricao }}</div>
       {% else %}
-        <p class="vazio">{% translate "Sem descrição." %}{% if membro.pode_editar %} {% translate 'Use "Editar card" para contar do que se trata.' %}{% endif %}</p>
+        <p class="vazio">{% translate "Sem descrição." %}{% if membro.permite.cards.editar %} {% translate 'Use "Editar card" para contar do que se trata.' %}{% endif %}</p>
       {% endif %}
     </section>
 
-    {% if membro.pode_editar %}
+    {% if membro.permite.cards.editar %}
       <details class="edicao secao" {% if not card.descricao and not card.lider %}open{% endif %}>
         <summary>{% translate "Editar card" %}</summary>
         <form method="post" action="{% url 'trabalho:editar_card' organizacao.slug card.numero %}" class="formulario bloco">
@@ -49,7 +49,7 @@
       {% else %}
         <p class="vazio">{% translate "Nenhuma tarefa neste card." %}</p>
       {% endif %}
-      {% if membro.pode_editar %}
+      {% if membro.permite.tarefas.gerenciar %}
         <form method="post" action="{% url 'trabalho:nova_tarefa' organizacao.slug card.numero %}" class="linha-form">
           {% csrf_token %}
           <div>{{ form_tarefa.titulo.label_tag }}{{ form_tarefa.titulo }}</div>
@@ -63,14 +63,16 @@
 
     <section class="secao">
       <h2>{% translate "Linha do tempo" %}</h2>
-      {% url 'trabalho:comentar' organizacao.slug card.numero as url_comentar %}
-      <form method="post" action="{{ url_comentar }}" hx-post="{{ url_comentar }}" hx-target="#linha-do-tempo" hx-swap="afterbegin"
-            hx-on::after-request="if (event.detail.successful) this.reset()">
-        {% csrf_token %}
-        <label for="comentario">{% translate "Comentário" %}</label>
-        <textarea id="comentario" name="texto" rows="3" required placeholder="{% translate 'Escreva uma atualização, uma dúvida ou uma decisão' %}"></textarea>
-        <p><button type="submit">{% translate "Comentar" %}</button></p>
-      </form>
+      {% if membro.permite.cards.comentar %}
+        {% url 'trabalho:comentar' organizacao.slug card.numero as url_comentar %}
+        <form method="post" action="{{ url_comentar }}" hx-post="{{ url_comentar }}" hx-target="#linha-do-tempo" hx-swap="afterbegin"
+              hx-on::after-request="if (event.detail.successful) this.reset()">
+          {% csrf_token %}
+          <label for="comentario">{% translate "Comentário" %}</label>
+          <textarea id="comentario" name="texto" rows="3" required placeholder="{% translate 'Escreva uma atualização, uma dúvida ou uma decisão' %}"></textarea>
+          <p><button type="submit">{% translate "Comentar" %}</button></p>
+        </form>
+      {% endif %}
       <ol class="linha-do-tempo" id="linha-do-tempo">
         {% for evento in eventos %}{% include "trabalho/_evento.html" %}{% endfor %}
       </ol>
@@ -80,7 +82,7 @@
   <aside class="lateral" aria-label="{% translate 'Detalhes do card' %}">
     <section class="bloco">
       <h2>{% translate "Status" %}</h2>
-      {% if membro.pode_editar %}
+      {% if membro.permite.cards.editar %}
         <form method="post" action="{% url 'trabalho:alterar_status' organizacao.slug card.numero %}" class="linha-form">
           {% csrf_token %}
           <label class="oculto" for="status">{% translate "Status" %}</label>
@@ -111,7 +113,7 @@
             <li>
               <a href="{% url 'trabalho:quadro' organizacao.slug vinculo.fluxo.pk %}">{{ vinculo.fluxo.nome }}</a>
               <span class="pequeno suave">{% blocktranslate with data=vinculo.entrou_na_coluna_em|date:"MONTH_DAY_FORMAT" coluna=vinculo.coluna.nome %}desde {{ data }} em {{ coluna }}{% endblocktranslate %}</span>
-              {% if membro.pode_editar %}
+              {% if membro.permite.cards.editar %}
                 <form method="post" action="{% url 'trabalho:mover' organizacao.slug vinculo.pk %}">
                   {% csrf_token %}
                   <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
@@ -132,7 +134,7 @@
       {% else %}
         <p class="vazio">{% translate "O card não está em nenhum fluxo." %}</p>
       {% endif %}
-      {% if membro.pode_editar and para_vincular %}
+      {% if membro.permite.cards.editar and para_vincular %}
         <form method="post" action="{% url 'trabalho:vincular' organizacao.slug card.numero %}" class="linha-form espaco-acima">
           {% csrf_token %}
           <div>
@@ -157,7 +159,7 @@
       {% else %}
         <p class="vazio">{% translate "Nenhum card filho." %}</p>
       {% endif %}
-      {% if membro.pode_editar %}
+      {% if membro.permite.cards.criar %}
         <form method="post" action="{% url 'trabalho:novo_filho' organizacao.slug card.numero %}" class="linha-form">
           {% csrf_token %}
           <div>

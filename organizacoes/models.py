@@ -2,9 +2,11 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.http.request import validate_host
+from django.utils.functional import cached_property
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
+from . import permissoes
 from .marca import validar_cor, validar_dominio
 
 
@@ -118,15 +120,39 @@ class Logo(models.Model):
         verbose_name = _("logo")
 
 
+class Perfil(models.Model):
+    """A custom access profile: a named set of permissions (organizacoes.permissoes) the admins give to members."""
+
+    organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="perfis")
+    nome = models.CharField(_("nome"), max_length=60)
+    permissoes = models.JSONField(_("permissões"), default=list, blank=True)
+
+    class Meta:
+        verbose_name = _("perfil de acesso")
+        verbose_name_plural = _("perfis de acesso")
+        ordering = ["nome"]
+        constraints = [
+            models.UniqueConstraint(fields=["organizacao", "nome"], name="perfil_unico_por_organizacao"),
+        ]
+
+    def __str__(self):
+        return self.nome
+
+
 class Membro(models.Model):
     class Papel(models.TextChoices):
         ADMIN = "admin", _("Administrador")
         MEMBRO = "membro", _("Membro")
         CONVIDADO = "convidado", _("Convidado")
+        PERSONALIZADO = "perfil", _("Perfil personalizado")
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="membros")
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="participacoes")
     papel = models.CharField(_("papel"), max_length=12, choices=Papel.choices, default=Papel.MEMBRO)
+    # with papel "perfil", the custom profile whose permissions the member has
+    perfil = models.ForeignKey(
+        Perfil, verbose_name=_("perfil"), null=True, blank=True, on_delete=models.PROTECT, related_name="membros"
+    )
     entrou_em = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -134,19 +160,54 @@ class Membro(models.Model):
         verbose_name_plural = _("membros")
         constraints = [
             models.UniqueConstraint(fields=["organizacao", "usuario"], name="membro_unico_por_organizacao"),
+            models.CheckConstraint(
+                condition=models.Q(papel="perfil", perfil__isnull=False)
+                | (~models.Q(papel="perfil") & models.Q(perfil__isnull=True)),
+                name="perfil_so_com_papel_personalizado",
+                violation_error_message=_("Escolha o perfil personalizado, e só com o papel Perfil personalizado."),
+            ),
         ]
 
     def __str__(self):
         return _("%(pessoa)s em %(organizacao)s (%(papel)s)") % {
             "pessoa": self.usuario,
             "organizacao": self.organizacao,
-            "papel": self.get_papel_display(),
+            "papel": self.acesso,
         }
+
+    def clean(self):
+        if self.perfil_id and self.perfil.organizacao_id != self.organizacao_id:
+            raise ValidationError({"perfil": _("Esse perfil é de outra organização.")})
+
+    @property
+    def acesso(self):
+        """The name of the member's profile: a custom one's, or the built-in role's."""
+        return self.perfil.nome if self.perfil_id else self.get_papel_display()
+
+    @property
+    def valor_do_acesso(self):
+        """How the member's profile is written in the forms: a role, or "perfil:<id>"."""
+        return f"perfil:{self.perfil_id}" if self.perfil_id else self.papel
 
     @property
     def e_admin(self):
         return self.papel == self.Papel.ADMIN
 
-    @property
-    def pode_editar(self):
-        return self.papel in (self.Papel.ADMIN, self.Papel.MEMBRO)
+    @cached_property
+    def permissoes(self):
+        """The codes of what the member may do (admins: everything the installation has)."""
+        if self.perfil_id:
+            return frozenset(self.perfil.permissoes)
+        return frozenset(permissoes.do_papel(self.papel))
+
+    def pode(self, codigo):
+        return codigo in self.permissoes
+
+    @cached_property
+    def permite(self):
+        """The permissions as nested dicts, for templates: `{% if membro.permite.cards.editar %}`."""
+        arvore = {}
+        for codigo in self.permissoes:
+            area, _ponto, acao = codigo.partition(".")
+            arvore.setdefault(area, {})[acao] = True
+        return arvore

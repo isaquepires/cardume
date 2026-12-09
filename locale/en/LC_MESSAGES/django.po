@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:23-0300\n"
+"POT-Creation-Date: 2026-12-09 12:41-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -57,8 +57,8 @@ msgstr "This module is not turned on in the organization."
 msgid "Só administradores podem fazer isso."
 msgstr "Only admins can do this."
 
-msgid "Convidados não podem editar."
-msgstr "Guests can't edit."
+msgid "Seu perfil de acesso não permite fazer isso."
+msgstr "Your access profile does not allow this."
 
 msgid "Módulos"
 msgstr "Modules"
@@ -126,6 +126,15 @@ msgstr "That is an address of the installation itself."
 msgid "logo"
 msgstr "logo"
 
+msgid "permissões"
+msgstr "permissions"
+
+msgid "perfil de acesso"
+msgstr "access profile"
+
+msgid "perfis de acesso"
+msgstr "access profiles"
+
 msgid "Administrador"
 msgstr "Admin"
 
@@ -135,8 +144,14 @@ msgstr "Member"
 msgid "Convidado"
 msgstr "Guest"
 
+msgid "Perfil personalizado"
+msgstr "Custom profile"
+
 msgid "papel"
 msgstr "role"
+
+msgid "perfil"
+msgstr "profile"
 
 msgid "membro"
 msgstr "member"
@@ -144,12 +159,60 @@ msgstr "member"
 msgid "membros"
 msgstr "members"
 
+msgid "Escolha o perfil personalizado, e só com o papel Perfil personalizado."
+msgstr "Choose the custom profile, and only with the Custom profile role."
+
 #, python-format
 msgid "%(pessoa)s em %(organizacao)s (%(papel)s)"
 msgstr "%(pessoa)s in %(organizacao)s (%(papel)s)"
 
+msgid "Esse perfil é de outra organização."
+msgstr "That profile belongs to another organization."
+
+msgid "Fluxos"
+msgstr "Flows"
+
+msgid "Ver os fluxos públicos da organização"
+msgstr "See the organization's public flows"
+
+msgid "Criar fluxos"
+msgstr "Create flows"
+
+msgid "Configurar os fluxos que vê: nome, colunas, privacidade e membros"
+msgstr "Configure the flows they see: name, columns, privacy and members"
+
+msgid "Cards"
+msgstr "Cards"
+
+msgid "Criar cards"
+msgstr "Create cards"
+
+msgid "Editar, mover, vincular e mudar o status dos cards"
+msgstr "Edit, move, link and change the status of cards"
+
+msgid "Comentar nos cards"
+msgstr "Comment on cards"
+
+msgid "Tarefas e tags"
+msgstr "Tasks and tags"
+
+msgid "Criar tarefas nos cards e concluir as de outras pessoas"
+msgstr "Create tasks on cards and complete other people's tasks"
+
+msgid "Criar e apagar tags"
+msgstr "Create and delete tags"
+
+msgid "Visibilidade"
+msgstr "Visibility"
+
+msgid "Ver todos os fluxos, cards e tarefas, inclusive os privados"
+msgstr "See every flow, card and task, private ones included"
+
 msgid "A organização precisa de um nome."
 msgstr "The organization needs a name."
+
+msgid "Perfil de acesso inválido."
+msgstr "Invalid access profile."
 
 #, python-format
 msgid "Ninguém com esse e-mail tem conta no %(produto)s. Peça para a pessoa se cadastrar antes."
@@ -159,11 +222,29 @@ msgstr "No one with this email has a %(produto)s account. Ask them to sign up fi
 msgid "%(pessoa)s já faz parte da organização."
 msgstr "%(pessoa)s is already in the organization."
 
-msgid "Papel inválido."
-msgstr "Invalid role."
-
 msgid "A organização precisa de pelo menos um administrador."
 msgstr "The organization needs at least one admin."
+
+msgid "O perfil precisa de um nome."
+msgstr "The profile needs a name."
+
+#, python-format
+msgid "%(nome)s é o nome de um perfil pronto. Escolha outro."
+msgstr "%(nome)s is the name of a built-in profile. Choose another one."
+
+#, python-format
+msgid "Já existe um perfil chamado %(nome)s."
+msgstr "There is already a profile called %(nome)s."
+
+#, python-format
+msgid "Permissão desconhecida: %(codigos)s."
+msgstr "Unknown permission: %(codigos)s."
+
+#, python-format
+msgid "%(total)s pessoa tem este perfil. Mude o perfil dela antes de apagar."
+msgid_plural "%(total)s pessoas têm este perfil. Mude o perfil delas antes de apagar."
+msgstr[0] "%(total)s person has this profile. Change their profile before deleting it."
+msgstr[1] "%(total)s people have this profile. Change their profile before deleting it."
 
 #, python-format
 msgid "Módulo desconhecido: %(codigos)s."
@@ -227,8 +308,8 @@ msgstr "People"
 msgid "Pessoa"
 msgstr "Person"
 
-msgid "Papel"
-msgstr "Role"
+msgid "Perfil de acesso"
+msgstr "Access profile"
 
 msgid "Ações"
 msgstr "Actions"
@@ -237,8 +318,8 @@ msgid "você"
 msgstr "you"
 
 #, python-format
-msgid "Papel de %(nome)s"
-msgstr "%(nome)s's role"
+msgid "Perfil de acesso de %(nome)s"
+msgstr "%(nome)s's access profile"
 
 msgid "Salvar"
 msgstr "Save"
@@ -256,17 +337,20 @@ msgstr "They need to have signed up to %(produto)s with this email."
 msgid "Adicionar"
 msgstr "Add"
 
-msgid "O que cada papel faz"
-msgstr "What each role can do"
+msgid "Perfis de acesso"
+msgstr "Access profiles"
 
-msgid "Gerencia as pessoas e vê todos os fluxos e cards, mesmo os privados e secretos."
-msgstr "Manages people and sees every flow and card, private and secret ones included."
+msgid "Cuida das pessoas, dos perfis e das configurações, e vê todos os fluxos e cards, mesmo os privados e secretos."
+msgstr "Manages people, profiles and settings, and sees every flow and card, private and secret ones included."
 
 msgid "Cria e edita fluxos, cards e tarefas. Vê os fluxos públicos e os privados de que participa."
 msgstr "Creates and edits flows, cards and tasks. Sees public flows and the private ones they belong to."
 
 msgid "Vê só os fluxos em que foi incluído, comenta e conclui as próprias tarefas."
 msgstr "Sees only the flows they were added to, comments and completes their own tasks."
+
+msgid "Ver o que cada perfil pode fazer e criar perfis personalizados"
+msgstr "See what each profile can do and create custom profiles"
 
 msgid "Nova organização"
 msgstr "New organization"
@@ -276,6 +360,43 @@ msgstr "Create your organization"
 
 msgid "A organização junta as pessoas, os fluxos e os cards da sua empresa ou equipe. Você será o administrador e poderá chamar as outras pessoas depois."
 msgstr "An organization brings together the people, flows and cards of your company or team. You will be its admin and can invite everyone else later."
+
+msgid "Novo perfil"
+msgstr "New profile"
+
+msgid "Salvar perfil"
+msgstr "Save profile"
+
+msgid "Apagar o perfil"
+msgstr "Delete the profile"
+
+#, python-format
+msgid "%(total)s pessoa tem este perfil. Mude o perfil dela em Pessoas antes de apagar."
+msgid_plural "%(total)s pessoas têm este perfil. Mude o perfil delas em Pessoas antes de apagar."
+msgstr[0] "%(total)s person has this profile. Change their profile under People before deleting it."
+msgstr[1] "%(total)s people have this profile. Change their profile under People before deleting it."
+
+msgid "Criar perfil"
+msgstr "Create profile"
+
+#, python-format
+msgid "O perfil diz o que cada pessoa pode fazer na organização. Você escolhe o perfil de cada uma em <a href=\"%(url)s\">Pessoas</a>. Administradores podem tudo e são os únicos que cuidam das pessoas, dos perfis e das configurações."
+msgstr "A profile says what each person can do in the organization. You choose each person's profile under <a href=\"%(url)s\">People</a>. Admins can do everything and are the only ones who manage people, profiles and settings."
+
+msgid "Permissão"
+msgstr "Permission"
+
+#, python-format
+msgid "%(total)s pessoa"
+msgid_plural "%(total)s pessoas"
+msgstr[0] "%(total)s person"
+msgstr[1] "%(total)s people"
+
+msgid "sim"
+msgstr "yes"
+
+msgid "não"
+msgstr "no"
 
 msgid "Sem acesso"
 msgstr "No access"
@@ -293,6 +414,9 @@ msgstr "Organization name"
 msgid "E-mail da pessoa"
 msgstr "Their email"
 
+msgid "Nome do perfil"
+msgstr "Profile name"
+
 #, python-format
 msgid "Organização %(nome)s criada. Comece criando um fluxo."
 msgstr "Organization %(nome)s created. Start by creating a flow."
@@ -309,8 +433,16 @@ msgid "%(pessoa)s saiu da organização."
 msgstr "%(pessoa)s left the organization."
 
 #, python-format
-msgid "%(pessoa)s agora é %(papel)s."
-msgstr "%(pessoa)s's role is now %(papel)s."
+msgid "%(pessoa)s agora tem o perfil %(perfil)s."
+msgstr "%(pessoa)s now has the %(perfil)s profile."
+
+#, python-format
+msgid "Perfil %(nome)s apagado."
+msgstr "Profile %(nome)s deleted."
+
+#, python-format
+msgid "Perfil %(nome)s salvo."
+msgstr "Profile %(nome)s saved."
 
 msgid "Cor principal"
 msgstr "Main color"
@@ -344,12 +476,6 @@ msgstr "Sections"
 
 msgid "Painel"
 msgstr "Dashboard"
-
-msgid "Fluxos"
-msgstr "Flows"
-
-msgid "Cards"
-msgstr "Cards"
 
 msgid "Minhas tarefas"
 msgstr "My tasks"

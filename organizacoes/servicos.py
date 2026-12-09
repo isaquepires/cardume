@@ -5,11 +5,15 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from modulos.registro import disponiveis, instalados
 
+from . import permissoes
 from .marca import validar_cor, validar_logo
-from .models import Logo, Membro, Organizacao, Plano
+from .models import Logo, Membro, Organizacao, Perfil, Plano
+
+PAPEIS_PRONTOS = (Membro.Papel.ADMIN, Membro.Papel.MEMBRO, Membro.Papel.CONVIDADO)
 
 
 @transaction.atomic
@@ -24,7 +28,26 @@ def criar_organizacao(nome, usuario):
     return organizacao
 
 
-def adicionar_membro(organizacao, email, papel=Membro.Papel.MEMBRO):
+def opcoes_de_acesso(organizacao):
+    """The profiles a member can have, as (value, name): the built-in roles, then the organization's custom profiles
+    ("perfil:<id>")."""
+    prontos = [(papel.value, papel.label) for papel in PAPEIS_PRONTOS]
+    return [*prontos, *((f"perfil:{perfil.pk}", perfil.nome) for perfil in organizacao.perfis.all())]
+
+
+def _ler_acesso(organizacao, valor):
+    """(papel, perfil) from a value of opcoes_de_acesso."""
+    if valor in PAPEIS_PRONTOS:
+        return valor, None
+    numero = valor.removeprefix("perfil:")
+    if valor.startswith("perfil:") and numero.isdigit():
+        perfil = organizacao.perfis.filter(pk=int(numero)).first()
+        if perfil is not None:
+            return Membro.Papel.PERSONALIZADO, perfil
+    raise ValidationError(_("Perfil de acesso inválido."))
+
+
+def adicionar_membro(organizacao, email, acesso=Membro.Papel.MEMBRO):
     """Adds a person who already has a Cardume account to the organization (email invitations come in phase 3)."""
     usuario = get_user_model().objects.filter(email__iexact=email.strip()).first()
     if usuario is None:
@@ -32,7 +55,10 @@ def adicionar_membro(organizacao, email, papel=Membro.Papel.MEMBRO):
             _("Ninguém com esse e-mail tem conta no %(produto)s. Peça para a pessoa se cadastrar antes.")
             % {"produto": settings.MARCA_NOME}
         )
-    membro, criado = Membro.objects.get_or_create(organizacao=organizacao, usuario=usuario, defaults={"papel": papel})
+    papel, perfil = _ler_acesso(organizacao, acesso)
+    membro, criado = Membro.objects.get_or_create(
+        organizacao=organizacao, usuario=usuario, defaults={"papel": papel, "perfil": perfil}
+    )
     if not criado:
         raise ValidationError(_("%(pessoa)s já faz parte da organização.") % {"pessoa": usuario})
     return membro
@@ -45,13 +71,57 @@ def _sobra_um_admin(membro, novo_papel=None):
     return outros.exists()
 
 
-def alterar_papel(membro, papel):
-    if papel not in Membro.Papel.values:
-        raise ValidationError(_("Papel inválido."))
+def alterar_papel(membro, acesso):
+    """Gives the member a built-in role or a custom profile (a value of opcoes_de_acesso)."""
+    papel, perfil = _ler_acesso(membro.organizacao, acesso)
     if not _sobra_um_admin(membro, papel):
         raise ValidationError(_("A organização precisa de pelo menos um administrador."))
-    membro.papel = papel
-    membro.save(update_fields=["papel"])
+    membro.papel, membro.perfil = papel, perfil
+    membro.save(update_fields=["papel", "perfil"])
+
+
+def _dados_do_perfil(organizacao, nome, codigos, perfil=None):
+    """Checks a custom profile's name and permissions. The permissions the form does not show (of modules taken out
+    of the installation or of the plan) stay as they were."""
+    nome = nome.strip()
+    if not nome:
+        raise ValidationError(_("O perfil precisa de um nome."))
+    if nome.casefold() in {str(papel.label).casefold() for papel in PAPEIS_PRONTOS}:
+        raise ValidationError(_("%(nome)s é o nome de um perfil pronto. Escolha outro.") % {"nome": nome})
+    mesmos = organizacao.perfis.filter(nome__iexact=nome).exclude(pk=perfil.pk if perfil else None)
+    if mesmos.exists():
+        raise ValidationError(_("Já existe um perfil chamado %(nome)s.") % {"nome": nome})
+    mostradas = {permissao.codigo for _titulo, lista in permissoes.grupos(organizacao) for permissao in lista}
+    desconhecidas = set(codigos) - mostradas
+    if desconhecidas:
+        raise ValidationError(_("Permissão desconhecida: %(codigos)s.") % {"codigos": ", ".join(sorted(desconhecidas))})
+    guardadas = set(perfil.permissoes) - mostradas if perfil else set()
+    return nome, sorted(set(codigos) | guardadas)
+
+
+def criar_perfil(organizacao, nome, codigos):
+    nome, codigos = _dados_do_perfil(organizacao, nome, codigos)
+    return Perfil.objects.create(organizacao=organizacao, nome=nome, permissoes=codigos)
+
+
+def alterar_perfil(perfil, nome, codigos):
+    perfil.nome, perfil.permissoes = _dados_do_perfil(perfil.organizacao, nome, codigos, perfil)
+    perfil.save(update_fields=["nome", "permissoes"])
+
+
+def apagar_perfil(perfil):
+    """Deletes a custom profile nobody has."""
+    total = perfil.membros.count()
+    if total:
+        raise ValidationError(
+            ngettext(
+                "%(total)s pessoa tem este perfil. Mude o perfil dela antes de apagar.",
+                "%(total)s pessoas têm este perfil. Mude o perfil delas antes de apagar.",
+                total,
+            )
+            % {"total": total}
+        )
+    perfil.delete()
 
 
 def remover_membro(membro):
