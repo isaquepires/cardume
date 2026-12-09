@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 12:41-0300\n"
+"POT-Creation-Date: 2026-12-09 13:02-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -687,6 +687,12 @@ msgstr "Urgent"
 msgid "responsável"
 msgstr "assignee"
 
+msgid "privada"
+msgstr "private"
+
+msgid "Só quem criou, o responsável e quem vê tudo na organização enxergam a tarefa."
+msgstr "Only its creator, its assignee and whoever sees everything in the organization see the task."
+
 msgid "prioridade"
 msgstr "priority"
 
@@ -863,6 +869,9 @@ msgstr "Complete the task %(titulo)s"
 #, python-format
 msgid "prazo %(data)s"
 msgstr "due %(data)s"
+
+msgid "Privada"
+msgstr "Private"
 
 msgid "ninguém"
 msgstr "no one"

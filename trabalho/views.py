@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Prefetch, Q
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -15,8 +15,8 @@ from django.views.decorators.http import require_POST
 from organizacoes.acesso import com_organizacao
 
 from . import servicos
-from .forms import CardForm, ColunasFormSet, FluxoForm, NovoFluxoForm, TagForm, TarefaForm
-from .models import Card, Coluna, Fluxo, Tag, Tarefa, Vinculo
+from .forms import CardForm, ColunasFormSet, FluxoForm, NovoFluxoForm, TagForm, TarefaDoCardForm, TarefaForm
+from .models import Card, Coluna, Fluxo, Tag, Tarefa, Vinculo, privacidade_das_tarefas
 
 
 def _mensagem(erro):
@@ -55,25 +55,20 @@ def _vinculo_visivel(membro, pk):
 
 
 def _tarefa_visivel(membro, pk):
-    tarefa = get_object_or_404(Tarefa.objects.select_related("card", "responsavel"), pk=pk, organizacao=membro.organizacao)
-    if tarefa.card_id:
-        if not Card.objects.visiveis_para(membro).filter(pk=tarefa.card_id).exists():
-            raise Http404
-    elif not membro.pode("organizacao.ver_tudo") and membro.usuario_id not in (tarefa.criada_por_id, tarefa.responsavel_id):
-        raise Http404
-    return tarefa
+    return get_object_or_404(Tarefa.objects.visiveis_para(membro).select_related("card", "responsavel"), pk=pk)
 
 
 def _vinculos_do_quadro(fluxo, membro):
     """The flow links the member can see, with what the card face on the board shows."""
+    privacidade = privacidade_das_tarefas(membro, "card__tarefas__") or Q()
     return (
         Vinculo.objects.filter(fluxo=fluxo, card__in=Card.objects.visiveis_para(membro))
         .select_related("card", "card__lider", "coluna")
         .prefetch_related("card__tags")
         .annotate(
-            total_de_tarefas=Count("card__tarefas", distinct=True),
+            total_de_tarefas=Count("card__tarefas", filter=privacidade, distinct=True),
             tarefas_feitas=Count(
-                "card__tarefas", filter=Q(card__tarefas__concluida_em__isnull=False), distinct=True
+                "card__tarefas", filter=privacidade & Q(card__tarefas__concluida_em__isnull=False), distinct=True
             ),
             total_de_fluxos=Count("card__vinculos", distinct=True),
         )
@@ -355,12 +350,12 @@ def card(request, organizacao, membro, numero):
             "vinculos": vinculos,
             "para_vincular": para_vincular,
             "filhos": filhos,
-            "tarefas": card.tarefas.select_related("responsavel").order_by(
+            "tarefas": Tarefa.objects.visiveis_para(membro).filter(card=card).select_related("responsavel").order_by(
                 F("concluida_em").asc(nulls_first=True), F("prazo").asc(nulls_last=True)
             ),
             "eventos": card.eventos.select_related("autor", "fluxo", "de_coluna", "para_coluna")[:200],
             "form": CardForm(organizacao=organizacao, card=card),
-            "form_tarefa": TarefaForm(organizacao=organizacao, prefix="tarefa"),
+            "form_tarefa": TarefaDoCardForm(organizacao=organizacao, prefix="tarefa"),
             "status_opcoes": Card.Status.choices,
             "hoje": timezone.localdate(),
         },
@@ -443,7 +438,7 @@ def novo_filho(request, organizacao, membro, numero):
 @com_organizacao(permissao="tarefas.gerenciar")
 def nova_tarefa(request, organizacao, membro, numero):
     card = _card_visivel(membro, numero)
-    form = TarefaForm(request.POST, organizacao=organizacao, prefix="tarefa")
+    form = TarefaDoCardForm(request.POST, organizacao=organizacao, prefix="tarefa")
     if form.is_valid():
         dados = form.cleaned_data
         servicos.criar_tarefa(
@@ -454,6 +449,7 @@ def nova_tarefa(request, organizacao, membro, numero):
             responsavel=dados["responsavel"],
             prazo=dados["prazo"],
             prioridade=dados["prioridade"],
+            privada=dados["privada"],
         )
     else:
         messages.error(request, _("Escreva o título da tarefa."))

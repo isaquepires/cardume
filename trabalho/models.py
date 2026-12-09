@@ -208,6 +208,32 @@ class Vinculo(models.Model):
         return (timezone.now() - self.entrou_na_coluna_em).total_seconds() > horas * 3600
 
 
+def privacidade_das_tarefas(membro, prefixo=""):
+    """The condition (a Q) for the tasks the member may see among those of cards they see: the ones that are not
+    private, and the private ones they created or are assigned to. None with "organizacao.ver_tudo"."""
+    if membro.pode("organizacao.ver_tudo"):
+        return None
+    usuario_id = membro.usuario_id
+    return (
+        Q(**{f"{prefixo}privada": False})
+        | Q(**{f"{prefixo}criada_por_id": usuario_id})
+        | Q(**{f"{prefixo}responsavel_id": usuario_id})
+    )
+
+
+class TarefaQuerySet(models.QuerySet):
+    def visiveis_para(self, membro):
+        """Tasks the member can see: those of cards they see, except other people's private ones, and the tasks
+        without a card they created or are assigned to. Everything with "organizacao.ver_tudo"."""
+        tarefas = self.filter(organizacao_id=membro.organizacao_id)
+        privacidade = privacidade_das_tarefas(membro)
+        if privacidade is None:
+            return tarefas
+        usuario_id = membro.usuario_id
+        sem_card_dela = Q(card__isnull=True) & (Q(criada_por_id=usuario_id) | Q(responsavel_id=usuario_id))
+        return tarefas.filter((Q(card__in=Card.objects.visiveis_para(membro)) & privacidade) | sem_card_dela)
+
+
 class Tarefa(models.Model):
     class Prioridade(models.IntegerChoices):
         BAIXA = 1, _("Baixa")
@@ -228,6 +254,10 @@ class Tarefa(models.Model):
         related_name="tarefas",
     )
     prazo = models.DateField(_("prazo"), null=True, blank=True)
+    # seen only by its creator, its assignee and whoever sees everything; it leaves no trace in the card's timeline
+    privada = models.BooleanField(
+        _("privada"), default=False, help_text=_("Só quem criou, o responsável e quem vê tudo na organização enxergam a tarefa.")
+    )
     prioridade = models.PositiveSmallIntegerField(
         _("prioridade"), choices=Prioridade.choices, default=Prioridade.NORMAL
     )
@@ -239,6 +269,8 @@ class Tarefa(models.Model):
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
     criada_em = models.DateTimeField(auto_now_add=True)
+
+    objects = TarefaQuerySet.as_manager()
 
     class Meta:
         ordering = [F("prazo").asc(nulls_last=True), "-prioridade", "criada_em"]

@@ -135,6 +135,11 @@ class TarefaForm(forms.ModelForm):
         self.fields["responsavel"].empty_label = _("Ninguém")
 
 
+class TarefaDoCardForm(TarefaForm):
+    class Meta(TarefaForm.Meta):
+        fields = [*TarefaForm.Meta.fields, "privada"]
+
+
 class TagForm(forms.ModelForm):
     class Meta:
         model = Tag

@@ -50,7 +50,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | Column | A stage of the flow. It has a type (intake, in progress or done), a WIP limit and an expected time for a card to stay. |
 | Card | The work item: a project, client, ticket, request. It has a sequential number within the organization, description, lead, team, tags, due date, status (active, done, canceled), privacy (secret) and can have a parent card. |
 | Flow link | A card's presence in a flow: which column it is in, at what position and since when. A card has at most one link per flow, and as many links as it likes in different flows. |
-| Task | Something to do, with an assignee, due date and priority, attached to a card or not. |
+| Task | Something to do, with an assignee, due date and priority, attached to a card or not. It can be private. |
 | Tag | A colored label of the organization, used on cards for filtering and, later, as a condition for automations. |
 | Event | One line in the card's timeline: creation, comment, move, link, status change, completed task, edit. It is also the basis for the reports. |
 | Contact *(phase 3)* | A client, supplier or partner, linked to cards; gathers the history of all their cards. |
@@ -114,6 +114,7 @@ The **core** is what every installation has: organizations and people, flows, ca
 - Visibility:
   - **Private flow:** only admins and the flow's members see it. **Guests** only see the flows they are members of, even public ones.
   - **Secret card:** only admins and the people taking part (lead, team, creator) see it.
+  - **Private task:** only its creator, its assignee and whoever sees everything (`organizacao.ver_tudo`) see it, on the card page, on the board's task count and anywhere else; it leaves no trace in the card's timeline, which everyone who sees the card reads. A task without a card is only seen by its creator and its assignee.
   - A card that is only in flows the person cannot see is invisible to them, unless they take part in it.
 - Access profiles:
   - Every action checks a **permission**, a code such as `cards.editar` (`organizacoes/permissoes.py` lists the core's; modules declare theirs in `Modulo.permissoes`, starting with the module's code). Views ask for one with `@com_organizacao(permissao="cards.editar")`, code with `membro.pode("cards.editar")` and templates with `{% if membro.permite.cards.editar %}`.
@@ -154,7 +155,7 @@ From phase 2 on, each item is a [module](#modules), unless it changes the core. 
 
 1. **Core (done):** organizations and members; flows with columns (type, WIP limit, expected time); cards with number, description, lead, team, tags, due date, status, parent card and privacy; one card in several flows; kanban board with drag and drop and filters; tasks; timeline with comments; personal dashboard; card search; the interface in Portuguese and English.
    - **Platform (in progress):** modules (registry, installation, plans set by the installation, per-organization switches, routes, menu and card panels), brand (installation and organization) and each organization's own domain with automatic HTTPS are done; billing for plans stays out of the core, at most as a module. Next, once the first module exists, a CI run with every module on and another with the core alone.
-   - **Access and audit (in progress, before phase 2):** access profiles with fine-grained permissions, which modules also declare, are done. Next: private tasks; the organization's audit log; data subject requests (LGPD, GDPR), exporting and erasing a person's data; a security policy (`SECURITY.md`) and a backup guide. They come before the automations because every automation and module will check permissions and must leave a trail.
+   - **Access and audit (in progress, before phase 2):** access profiles with fine-grained permissions, which modules also declare, and private tasks are done. Next: the organization's audit log; data subject requests (LGPD, GDPR), exporting and erasing a person's data; a security policy (`SECURITY.md`) and a backup guide. They come before the automations because every automation and module will check permissions and must leave a trail.
 2. **Automations:** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card), color signals (due date, time in the column, time without activity), custom fields, recurring tasks and task groups, description versions, flow templates, a list view of the flow and bulk actions on cards (move, tag, assign, archive).
 3. **Relationships:** contacts and contact groups; forms that create cards; organization and card files, with a storage quota per organization; calendar and events, which can be private; email invitations and notifications; emails to the card's contacts; the service inbox, starting with email.
 4. **Reports and time:** the metrics above, flow report, custom dashboards, CSV and Excel export, Gantt view; time tracking on cards and timesheets.

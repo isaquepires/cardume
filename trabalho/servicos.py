@@ -238,7 +238,7 @@ def desvincular_card(vinculo, autor):
 
 @transaction.atomic
 def criar_tarefa(
-    organizacao, titulo, autor, *, card=None, responsavel=None, prazo=None, prioridade=None, descricao=""
+    organizacao, titulo, autor, *, card=None, responsavel=None, prazo=None, prioridade=None, descricao="", privada=False
 ):
     titulo = titulo.strip()
     if not titulo:
@@ -253,9 +253,11 @@ def criar_tarefa(
         responsavel=responsavel,
         prazo=prazo,
         prioridade=prioridade or Tarefa.Prioridade.NORMAL,
+        privada=privada,
         criada_por=autor,
     )
-    if card is not None:
+    # a private task's title would show in the card's timeline, which everyone who sees the card reads
+    if card is not None and not privada:
         _registrar(card, Evento.Tipo.TAREFA_CRIADA, autor, dados={"titulo": tarefa.titulo})
     return tarefa
 
@@ -267,7 +269,7 @@ def concluir_tarefa(tarefa, autor):
     tarefa.concluida_em = timezone.now()
     tarefa.concluida_por = autor
     tarefa.save(update_fields=["concluida_em", "concluida_por"])
-    if tarefa.card_id:
+    if tarefa.card_id and not tarefa.privada:
         _registrar(tarefa.card, Evento.Tipo.TAREFA_CONCLUIDA, autor, dados={"titulo": tarefa.titulo})
     _avisar_depois_do_commit(sinais.tarefa_concluida, tarefa=tarefa, autor=autor)
     return True
@@ -280,7 +282,7 @@ def reabrir_tarefa(tarefa, autor):
     tarefa.concluida_em = None
     tarefa.concluida_por = None
     tarefa.save(update_fields=["concluida_em", "concluida_por"])
-    if tarefa.card_id:
+    if tarefa.card_id and not tarefa.privada:
         _registrar(tarefa.card, Evento.Tipo.TAREFA_REABERTA, autor, dados={"titulo": tarefa.titulo})
     return True
 
