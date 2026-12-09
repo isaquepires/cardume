@@ -4,7 +4,7 @@ from django.utils.text import slugify
 
 
 class Organizacao(models.Model):
-    """O espaço de trabalho de uma empresa ou equipe. Todo dado do domínio pertence a uma organização."""
+    """The workspace of a company or team. All domain data belongs to an organization."""
 
     nome = models.CharField(max_length=120)
     slug = models.SlugField("endereço", max_length=60, unique=True)
@@ -28,7 +28,7 @@ class Organizacao(models.Model):
         return slug
 
     def proximo_numero_de_card(self):
-        """Reserva o próximo número de card da organização (a trava da linha evita números repetidos)."""
+        """Reserves the organization's next card number (the row lock prevents duplicate numbers)."""
         with transaction.atomic():
             travada = Organizacao.objects.select_for_update().get(pk=self.pk)
             travada.ultimo_numero_de_card += 1

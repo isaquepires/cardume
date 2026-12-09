@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/logo-escuro.svg">
-    <img src="docs/imagens/logo.svg" alt="Cardume" width="290">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.svg">
+    <img src="docs/images/logo.svg" alt="Cardume" width="290">
   </picture>
 </p>
 
@@ -9,13 +9,13 @@
 
 <p align="center"><em>Vibe coded, like fish in a river: it just goes with the flow.</em></p>
 
-![The Comercial flow board: each column is a stage, and the "Proposta enviada" column is yellow because it holds 4 cards against a limit of 3](docs/imagens/quadro.png)
+![The Comercial flow board: each column is a stage, and the "Proposta enviada" column is yellow because it holds 4 cards against a limit of 3](docs/images/board.png)
 
 In Cardume, every project, client, ticket or request is a **card**, and the same card can live in **several flows at once**: a client's project moves through the sales flow, the production flow and the billing flow, each at its own stage, with no copies. Everything that happens to a card is kept in its timeline.
 
 The interface is in Brazilian Portuguese.
 
-> Status: **phase 1 (core)**. It is already usable by a small team. Automations, contacts, forms, reports and an API come in the next phases (see the [roadmap](docs/ARQUITETURA.md#plano-por-fases), in Portuguese).
+> Status: **phase 1 (core)**. It is already usable by a small team. Automations, contacts, forms, reports and an API come in the next phases (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
@@ -34,19 +34,19 @@ These screens use the made-up data from the `criar_exemplo` command.
 
 **The same card in another flow.** The Produção flow holds some of the same cards as the Comercial flow, each at its own stage. Card #3 is yellow because it has stayed longer than expected in the "Revisão do cliente" column.
 
-![The Produção flow board with four columns, from Briefing to Entregue, and one card that is over its expected time](docs/imagens/producao.png)
+![The Produção flow board with four columns, from Briefing to Entregue, and one card that is over its expected time](docs/images/production.png)
 
 **The card page.** Tasks and a timeline with comments and every recorded change, with the status, people, flows and child cards alongside.
 
-![The page of card #1, with tasks, timeline and the two flows it belongs to](docs/imagens/card.png)
+![The page of card #1, with tasks, timeline and the two flows it belongs to](docs/images/card.png)
 
 **The dashboard.** The person's open tasks, the cards they are on and the organization's flows.
 
-![Dashboard with open tasks, the person's cards and the flows](docs/imagens/painel.png)
+![Dashboard with open tasks, the person's cards and the flows](docs/images/dashboard.png)
 
 **On a phone.** The columns scroll sideways and the menu wraps.
 
-<img src="docs/imagens/celular.png" alt="The Comercial flow board on a phone screen" width="320">
+<img src="docs/images/phone.png" alt="The Comercial flow board on a phone screen" width="320">
 
 ## Running it
 
@@ -118,7 +118,7 @@ The tests create and drop their own database, so the database user needs permiss
 
 A modular Django monolith with PostgreSQL, server-rendered pages with HTMX and a small hand-written JavaScript file for the board. Every state change goes through the services (`trabalho/servicos.py`), which write the timeline and fire domain signals; the automations, webhooks and reports of the next phases will listen to those signals.
 
-The code and its names are in Portuguese, like the interface.
+Names in the code are in Portuguese, like the interface; the [glossary](docs/ARCHITECTURE.md#glossary) translates them. Comments and documentation are in English.
 
 | Folder | What's inside |
 |---|---|
@@ -126,11 +126,11 @@ The code and its names are in Portuguese, like the interface.
 | `organizacoes/` | Organizations, members, roles and access control (`acesso.py`) |
 | `trabalho/` | Flows, columns, cards, flow links, tasks, tags and the timeline |
 | `deploy/` | The container entrypoint and the Caddyfile, used by the `Dockerfile` and `compose.yaml` |
-| `docs/ARQUITETURA.md` | Concepts, decisions and the roadmap (in Portuguese) |
+| `docs/ARCHITECTURE.md` | Concepts, decisions, the roadmap and a glossary of the Portuguese names in the code |
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) (in Portuguese). Ideas and bug reports are welcome in the repository's issues.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Ideas and bug reports are welcome in the repository's issues.
 
 ## License
 

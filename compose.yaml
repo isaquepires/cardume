@@ -1,5 +1,5 @@
-# Deploy do Cardume com Docker Compose: o app e o PostgreSQL. Com --profile https, sobe também o Caddy,
-# que pede e renova sozinho o certificado HTTPS do domínio. Passo a passo no README, em "Com Docker Compose".
+# Cardume with Docker Compose: the app and PostgreSQL. With --profile https, it also starts Caddy,
+# which gets and renews the domain's HTTPS certificate on its own. Step by step in the README, under "With Docker Compose".
 name: cardume
 
 services:
@@ -9,9 +9,9 @@ services:
     environment:
       POSTGRES_USER: cardume
       POSTGRES_DB: cardume
-      POSTGRES_PASSWORD: ${SENHA_DO_BANCO:?defina SENHA_DO_BANCO no .env}
+      POSTGRES_PASSWORD: ${SENHA_DO_BANCO:?set SENHA_DO_BANCO in .env}
     volumes:
-      # do PostgreSQL 18 em diante, o volume fica em /var/lib/postgresql, e não mais em .../data
+      # from PostgreSQL 18 on, the volume goes in /var/lib/postgresql, no longer in .../data
       - banco:/var/lib/postgresql
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "cardume", "-d", "cardume"]
@@ -25,13 +25,13 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      # o DATABASE_URL do .env vale fora do Docker; aqui o banco é o serviço acima
+      # the DATABASE_URL in .env is for running outside Docker; here the database is the service above
       DATABASE_URL: postgres://cardume:${SENHA_DO_BANCO}@banco:5432/cardume
     depends_on:
       banco:
         condition: service_healthy
     ports:
-      # só nesta máquina, para um proxy na frente; com o Caddy (--profile https) não precisa abrir mais nada
+      # this machine only, for a proxy in front; with Caddy (--profile https) nothing else needs to be opened
       - "127.0.0.1:${PORTA:-8000}:8000"
     healthcheck:
       test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8000), 2)"]

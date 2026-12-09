@@ -10,13 +10,13 @@ media/
 *.dump
 *.sql
 
-# resultado de testes e cobertura
+# test and coverage output
 .coverage
 .coverage.*
 htmlcov/
 .ruff_cache/
 
-# editores, ferramentas locais e registros
+# editors, local tools and logs
 .idea/
 .vscode/
 .claude/

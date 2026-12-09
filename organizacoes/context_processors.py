@@ -1,5 +1,5 @@
 def organizacao(request):
-    """Deixa a organização e o membro do pedido (postos por `com_organizacao`) à vista dos templates."""
+    """Makes the request's organization and member (set by `com_organizacao`) available to the templates."""
     return {
         "organizacao": getattr(request, "organizacao", None),
         "membro": getattr(request, "membro", None),

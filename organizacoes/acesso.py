@@ -1,4 +1,4 @@
-"""O único ponto que resolve a organização do pedido e o papel de quem pede."""
+"""The single place that resolves the request's organization and the role of whoever makes it."""
 
 from functools import wraps
 
@@ -10,11 +10,11 @@ from .models import Membro
 
 
 def com_organizacao(edicao=False, admin=False):
-    """Decorador de views com `slug` na URL.
+    """Decorator for views with a `slug` in the URL.
 
-    Exige login, confere que a pessoa é membro da organização (senão 404, para não revelar que ela existe)
-    e passa `organizacao` e `membro` para a view no lugar do slug. Com `edicao`, convidados recebem 403;
-    com `admin`, só administradores passam.
+    Requires sign-in, checks that the person is a member of the organization (otherwise 404, so as not to reveal
+    that it exists) and passes `organizacao` and `membro` to the view instead of the slug. With `edicao` (editing),
+    guests get a 403; with `admin`, only admins get through.
     """
 
     def decorador(view):

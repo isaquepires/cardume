@@ -1,27 +1,31 @@
-# Como contribuir
+# Contributing
 
-Obrigado pelo interesse! O Cardume é feito em português, para equipes brasileiras, e toda ajuda é bem-vinda: código, testes, documentação, tradução, ideias e relatos de erro.
+Thanks for your interest! Cardume is built for Brazilian teams, so its interface is in Portuguese, but contributors from anywhere are welcome: code, tests, documentation, translations, ideas and bug reports.
 
-## Antes de começar
+## Before you start
 
-- Leia o [docs/ARQUITETURA.md](docs/ARQUITETURA.md): ele explica os conceitos, as decisões e o plano por fases.
-- Para algo grande (uma funcionalidade nova, uma mudança no modelo de dados), abra uma issue antes, para combinarmos o caminho.
+- Read [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). It explains the concepts, the decisions and the roadmap, and has a [glossary](docs/ARCHITECTURE.md#glossary) of the Portuguese names you will find in the code.
+- For anything big (a new feature, a change to the data model), open an issue first so we can agree on the approach.
 
-## Convenções
+## Languages
 
-- **Português no domínio:** nomes de modelos, funções, variáveis e mensagens em português, sem abreviações (`criar_card`, `entrou_na_coluna_em`). Termos técnicos consagrados podem ficar em inglês (`WIP`, `lead time`).
-- **Mudanças de estado só pelos serviços:** views, comandos e automações chamam as funções de `servicos.py`, que validam, gravam o `Evento` e disparam os sinais. Não altere `Card`, `Vinculo` ou `Tarefa` direto numa view.
-- **Acesso sempre escopado:** toda view de organização usa `@com_organizacao`, e toda consulta parte de `visiveis_para(membro)`. Nada de buscar um objeto só pelo `id` da URL.
-- **Textos da interface:** frases curtas, na voz ativa, dizendo o que acontece ("Criar fluxo", não "Enviar"). Mensagens de erro dizem o que houve e como resolver.
-- **Acessibilidade:** tudo usável pelo teclado, com rótulos nos campos e foco visível.
-- **Sem dependências desnecessárias:** antes de adicionar uma biblioteca, veja se o Django ou algumas linhas resolvem.
+- **English** for documentation, code comments, docstrings and commit messages, so anyone can follow along.
+- **Portuguese** for the domain and the interface: model, function and variable names, and every text people see on screen. Use whole words, no abbreviations (`criar_card`, `entrou_na_coluna_em`). Well-known technical terms can stay in English (`WIP`, `lead time`).
 
-## Fluxo de trabalho
+## Conventions
 
-1. Crie um branch a partir da `main`.
-2. Escreva testes junto com o código (`<app>/tests/`). A cobertura mínima é de 95%.
-3. Rode `.venv/bin/ruff check .` e `.venv/bin/python manage.py test`.
-4. Se mudou modelos, gere a migração (`makemigrations`) e confira se ela está no commit.
-5. Abra o pull request explicando o que muda e por quê.
+- **State changes only through the services:** views, commands and automations call the functions in `servicos.py`, which validate, write the `Evento` and fire the signals. Never change a `Card`, `Vinculo` or `Tarefa` directly in a view.
+- **Access is always scoped:** every organization view uses `@com_organizacao`, and every query starts from `visiveis_para(membro)`. Never fetch an object by the `id` from the URL alone.
+- **Interface text:** short sentences, in the active voice, saying what happens ("Criar fluxo", not "Enviar"). Error messages say what went wrong and how to fix it.
+- **Accessibility:** everything works from the keyboard, with labeled fields and a visible focus.
+- **No needless dependencies:** before adding a library, check whether Django or a few lines of code will do.
 
-Ao contribuir, você concorda em licenciar a sua contribuição sob a AGPL-3.0-or-later, a mesma licença do projeto.
+## Workflow
+
+1. Create a branch from `main`.
+2. Write tests along with the code (`<app>/tests/`). The minimum coverage is 95%.
+3. Run `.venv/bin/ruff check .` and `.venv/bin/python manage.py test`.
+4. If you changed models, generate the migration (`makemigrations`) and make sure it is in the commit.
+5. Open the pull request explaining what changes and why.
+
+By contributing, you agree to license your contribution under AGPL-3.0-or-later, the same license as the project.

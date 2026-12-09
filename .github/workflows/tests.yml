@@ -1,4 +1,4 @@
-name: Testes
+name: Tests
 
 on:
   push:
@@ -8,13 +8,13 @@ on:
 permissions:
   contents: read
 
-# uma execução nova do mesmo pull request cancela a anterior
+# a new run for the same pull request cancels the previous one
 concurrency:
-  group: testes-${{ github.ref }}
+  group: tests-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  testes:
+  tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -32,10 +32,10 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      SECRET_KEY: chave-so-para-os-testes
+      SECRET_KEY: key-for-the-tests-only
       DATABASE_URL: postgres://cardume:cardume@localhost:5432/cardume
     steps:
-      # as ações ficam presas ao commit exato (o Dependabot propõe as versões novas); o comentário diz a versão
+      # actions are pinned to an exact commit (Dependabot proposes new versions); the comment gives the version
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -49,49 +49,49 @@ jobs:
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - run: python manage.py collectstatic --noinput
-      - name: Verificação de implantação
+      - name: Deployment check
         env:
-          SECRET_KEY: chave-de-implantacao-so-para-a-verificacao-0123456789-abcdefghij
+          SECRET_KEY: deployment-key-for-the-check-only-0123456789-abcdefghijklmnop
           ACESSO_POR_HTTPS: "True"
           EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
         run: python manage.py check --deploy --fail-level WARNING
-      - name: Testes com cobertura
+      - name: Tests with coverage
         run: |
           python -W error::DeprecationWarning -W error::PendingDeprecationWarning \
             -m coverage run manage.py test --noinput
           coverage report
 
-  # sobe o compose.yaml como no servidor e confere se o Cardume responde
+  # brings up compose.yaml as a server would and checks that Cardume answers
   docker:
-    name: Deploy com Docker Compose
+    name: Docker Compose deployment
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Arquivo .env
+      - name: .env file
         run: |
           cp .env.example .env
-          gerar() { python3 -c "import secrets; print(secrets.token_urlsafe($1))"; }
-          sed -i "s/^SECRET_KEY=.*/SECRET_KEY=$(gerar 50)/; s/^SENHA_DO_BANCO=.*/SENHA_DO_BANCO=$(gerar 24)/" .env
-      - name: Configuração do Compose e do Caddy
+          generate() { python3 -c "import secrets; print(secrets.token_urlsafe($1))"; }
+          sed -i "s/^SECRET_KEY=.*/SECRET_KEY=$(generate 50)/; s/^SENHA_DO_BANCO=.*/SENHA_DO_BANCO=$(generate 24)/" .env
+      - name: Compose and Caddy configuration
         run: |
           DOMINIO=cardume.exemplo.com.br docker compose --profile https config --quiet
           docker run --rm -e DOMINIO=cardume.exemplo.com.br -v ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro \
             caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-      - name: Subir
+      - name: Start
         run: docker compose up --build --detach --wait --wait-timeout 180
-      - name: Conferir
+      - name: Check
         run: |
           curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8000/contas/login/
           curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8000/static/cardume/cardume.css
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8000/)" = 302
           docker compose exec -T app python manage.py migrate --check
           test "$(docker compose exec -T app id -u)" != 0
-          # o app pode responder e ainda assim ter registrado um erro ao iniciar
+          # the app can answer and still have logged an error on startup
           if docker compose logs app | grep -F "[ERROR]"; then exit 1; fi
-      - name: Registros
+      - name: Logs
         if: always()
         run: docker compose logs
-      - name: Derrubar
+      - name: Tear down
         if: always()
         run: docker compose down --volumes

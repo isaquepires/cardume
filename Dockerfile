@@ -1,7 +1,7 @@
-# Imagem de produção do Cardume: o gunicorn serve o Django e o whitenoise serve os arquivos estáticos.
+# Cardume's production image: gunicorn serves Django and whitenoise serves the static files.
 FROM python:3.14-slim
 
-# WEB_CONCURRENCY é o número de processos do gunicorn; ajuste no .env conforme os núcleos do servidor
+# WEB_CONCURRENCY is the number of gunicorn workers; adjust it in .env to the server's cores
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
@@ -14,8 +14,8 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 
 COPY . .
-# a chave e o banco desta linha só existem para o comando rodar; os de verdade vêm do .env
-RUN SECRET_KEY=so-para-coletar-os-estaticos DATABASE_URL=postgres:///nenhum \
+# the key and database on this line only let the command run; the real ones come from .env
+RUN SECRET_KEY=only-for-collectstatic DATABASE_URL=postgres:///none \
         python manage.py collectstatic --noinput \
     && useradd --system --no-create-home cardume
 
@@ -23,7 +23,7 @@ USER cardume
 EXPOSE 8000
 
 ENTRYPOINT ["sh", "deploy/iniciar.sh"]
-# sem o socket de controle do gunicorn (o gunicornc): no contêiner quem reinicia e escala é o Docker,
-# e o usuário cardume não tem pasta pessoal para criar o socket
+# no gunicorn control socket (gunicornc): in a container, Docker restarts and scales the app,
+# and the cardume user has no home directory to create the socket in
 CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--worker-tmp-dir", "/dev/shm", "--no-control-socket", \
      "--access-logfile", "-"]

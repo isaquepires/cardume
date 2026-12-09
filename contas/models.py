@@ -26,7 +26,7 @@ class GerenteDeUsuarios(BaseUserManager):
 
 
 class Usuario(AbstractBaseUser, PermissionsMixin):
-    """Uma pessoa que entra no Cardume. O login é pelo e-mail, e o nome é um campo só."""
+    """A person who signs in to Cardume. Sign-in is by email, and the name is a single field."""
 
     email = models.EmailField("e-mail", unique=True)
     nome = models.CharField("nome", max_length=150, blank=True)

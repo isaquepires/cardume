@@ -1,7 +1,7 @@
-"""Configuração do Cardume.
+"""Cardume's settings.
 
-Tudo o que muda entre instalações vem de variáveis de ambiente (ou do arquivo .env no desenvolvimento);
-os nomes estão no .env.example.
+Everything that changes between installations comes from environment variables (or from the .env file in
+development); the names are listed in .env.example.
 """
 
 from pathlib import Path
@@ -64,8 +64,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# DATABASE_URL, por exemplo postgres://usuario:senha@localhost:5432/cardume
-# (ou postgres:///cardume para o usuário do sistema pelo socket local)
+# DATABASE_URL, for example postgres://user:password@localhost:5432/cardume
+# (or postgres:///cardume for the system user through the local socket)
 DATABASES = {
     "default": dj_database_url.parse(config("DATABASE_URL"), conn_max_age=60, conn_health_checks=True),
 }
@@ -83,7 +83,7 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
 
-# Login por e-mail e senha (o django-allauth cuida de cadastro, recuperação e verificação)
+# Sign-in with email and password (django-allauth handles sign-up, password reset and verification)
 LOGIN_URL = "account_login"
 LOGIN_REDIRECT_URL = "inicio"
 ACCOUNT_LOGIN_METHODS = {"email"}
@@ -94,7 +94,7 @@ ACCOUNT_EMAIL_VERIFICATION = config("VERIFICACAO_DE_EMAIL", default="optional")
 ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = False
 ACCOUNT_SESSION_REMEMBER = None
 
-# E-mail: sem EMAIL_BACKEND, os e-mails aparecem no terminal; com o SMTP, as opções vêm das variáveis EMAIL_*
+# Email: without EMAIL_BACKEND, emails are printed to the terminal; with SMTP, the options come from the EMAIL_* variables
 _ENVIO_DE_EMAIL = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
 _OPCOES_DE_EMAIL = {}
 if _ENVIO_DE_EMAIL.endswith("smtp.EmailBackend"):
@@ -119,8 +119,8 @@ STATIC_ROOT = BASE_DIR / "estaticos"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    # fora do desenvolvimento, os estáticos ganham um hash no nome (cache longo) e saem comprimidos;
-    # isso pede o collectstatic antes de subir o sistema ou de rodar os testes
+    # outside development, static files get a hash in their names (long caching) and are compressed;
+    # this needs collectstatic before starting the server or running the tests
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
         if DEBUG
@@ -128,7 +128,7 @@ STORAGES = {
     },
 }
 
-# Produção: ligue ACESSO_POR_HTTPS=True (e PROXY_COM_HTTPS=True se houver um proxy TLS na frente)
+# Production: set ACESSO_POR_HTTPS=True (and PROXY_COM_HTTPS=True when a TLS proxy sits in front)
 if config("PROXY_COM_HTTPS", default=False, cast=bool):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 if config("ACESSO_POR_HTTPS", default=False, cast=bool):

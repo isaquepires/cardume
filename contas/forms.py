@@ -2,7 +2,7 @@ from django import forms
 
 
 class CadastroForm(forms.Form):
-    """Campos a mais no cadastro do django-allauth."""
+    """Extra fields on the django-allauth sign-up form."""
 
     nome = forms.CharField(label="Seu nome", max_length=150)
 

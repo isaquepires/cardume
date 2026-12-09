@@ -1,5 +1,5 @@
-# só as dependências diretas; o requirements.txt traz estas e as que elas puxam, com a versão exata
-# para atualizar: instale estas num ambiente novo, rode os testes e regrave o requirements.txt com pip freeze
+# direct dependencies only; requirements.txt lists these and everything they pull in, with exact versions
+# to update: install these in a fresh environment, run the tests and rewrite requirements.txt with pip freeze
 Django
 django-allauth
 django-htmx

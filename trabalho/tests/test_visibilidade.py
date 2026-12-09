@@ -8,7 +8,7 @@ from .fabrica import fluxo, membro, membro_de, organizacao_com_admin
 
 
 class VisibilidadeTestes(TestCase):
-    """Quem vê o quê: fluxos privados, cards secretos e convidados."""
+    """Who sees what: private flows, secret cards and guests."""
 
     def setUp(self):
         self.organizacao, self.ana = organizacao_com_admin()

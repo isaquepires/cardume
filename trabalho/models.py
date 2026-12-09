@@ -8,8 +8,8 @@ from organizacoes.models import Membro, Organizacao
 
 class FluxoQuerySet(models.QuerySet):
     def visiveis_para(self, membro):
-        """Fluxos que o membro vê: todos para o administrador; os públicos e os seus para o membro;
-        só os seus para o convidado."""
+        """Flows the member can see: all of them for an admin; the public ones and their own for a member;
+        only their own for a guest."""
         fluxos = self.filter(organizacao_id=membro.organizacao_id)
         if membro.e_admin:
             return fluxos
@@ -22,7 +22,7 @@ class FluxoQuerySet(models.QuerySet):
 
 
 class Fluxo(models.Model):
-    """Um quadro de colunas. Os cards entram nele por um Vínculo, e um card pode estar em vários fluxos."""
+    """A board of columns. Cards join it through a Vinculo (flow link), and a card can be in several flows."""
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="fluxos")
     nome = models.CharField(max_length=120)
@@ -97,8 +97,8 @@ class Tag(models.Model):
 
 class CardQuerySet(models.QuerySet):
     def visiveis_para(self, membro):
-        """Cards que o membro vê. Quem participa do card (líder, equipe, quem criou) sempre vê. Os demais veem
-        os cards não secretos que estão em algum fluxo visível para eles ou em nenhum fluxo."""
+        """Cards the member can see. Whoever takes part in a card (lead, team, creator) always sees it. Everyone else
+        sees the non-secret cards that are in some flow visible to them, or in no flow at all."""
         cards = self.filter(organizacao_id=membro.organizacao_id)
         if membro.e_admin:
             return cards
@@ -114,7 +114,7 @@ class CardQuerySet(models.QuerySet):
 
 
 class Card(models.Model):
-    """A unidade de trabalho: um projeto, cliente, chamado ou pedido."""
+    """The unit of work: a project, client, ticket or request."""
 
     class Status(models.TextChoices):
         ATIVO = "ativo", "Ativo"
@@ -172,11 +172,11 @@ class Card(models.Model):
 
 
 class Vinculo(models.Model):
-    """A presença de um card num fluxo: a coluna, a posição nela e desde quando."""
+    """A card's presence in a flow: the column, its position in it and since when."""
 
     card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="vinculos")
     fluxo = models.ForeignKey(Fluxo, on_delete=models.CASCADE, related_name="vinculos")
-    # RESTRICT: uma coluna com cards não pode ser apagada sozinha, mas sai junto com o fluxo inteiro
+    # RESTRICT: a column holding cards cannot be deleted on its own, but goes away with the whole flow
     coluna = models.ForeignKey(Coluna, on_delete=models.RESTRICT, related_name="vinculos")
     posicao = models.PositiveIntegerField("posição", default=0)
     entrou_no_fluxo_em = models.DateTimeField(default=timezone.now)
@@ -245,7 +245,7 @@ class Tarefa(models.Model):
 
 
 class Evento(models.Model):
-    """Uma linha na linha do tempo do card. Os eventos de movimentação também alimentam os indicadores."""
+    """One line in the card's timeline. Move events also feed the reports."""
 
     class Tipo(models.TextChoices):
         CRIADO = "criado", "Card criado"

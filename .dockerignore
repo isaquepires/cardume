@@ -1,4 +1,4 @@
-# o que não entra na imagem: ambiente local, segredos, resultados de testes e o que só serve ao repositório
+# kept out of the image: the local environment, secrets, test output and what only the repository needs
 .git/
 .github/
 .venv/
@@ -18,4 +18,4 @@ htmlcov/
 .claude/
 .impeccable/
 *.log
-docs/imagens/
+docs/images/

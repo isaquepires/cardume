@@ -1,7 +1,7 @@
 [project]
 name = "cardume"
 version = "0.1.0"
-description = "Gestão do trabalho em fluxos, com cards que andam em vários quadros ao mesmo tempo."
+description = "Work management in flows, with cards that move through several boards at once."
 readme = "README.md"
 license = "AGPL-3.0-or-later"
 requires-python = ">=3.14"
@@ -12,7 +12,7 @@ line-length = 120
 extend-exclude = ["**/migrations/*.py"]
 
 [tool.ruff.lint]
-# erros de sintaxe, pyflakes, imports em ordem e as armadilhas mais comuns do bugbear
+# syntax errors, pyflakes, sorted imports and bugbear's most common pitfalls
 select = ["E9", "F", "I", "B"]
 
 [tool.coverage.run]

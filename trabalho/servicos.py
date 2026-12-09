@@ -1,7 +1,7 @@
-"""As regras do trabalho. Toda mudança de estado de fluxos, cards e tarefas passa por aqui.
+"""The rules of the work. Every state change to flows, cards and tasks goes through here.
 
-Cada função roda numa transação, grava o Evento na linha do tempo do card e, depois do commit, dispara o sinal
-de domínio correspondente (veja sinais.py). As telas, a futura API e as automações chamam estas mesmas funções.
+Each function runs in a transaction, writes the Evento to the card's timeline and, after the commit, fires the
+matching domain signal (see sinais.py). The pages, the future API and the automations all call these same functions.
 """
 
 from django.core.exceptions import ValidationError
@@ -42,12 +42,12 @@ def _exigir_membros(organizacao_id, usuarios):
         raise ValidationError("Só membros da organização podem participar.")
 
 
-# Fluxos
+# Flows
 
 
 @transaction.atomic
 def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado=False):
-    """Cria o fluxo com as colunas na ordem dada: a primeira é de entrada e a última, de finalizados."""
+    """Creates the flow with the columns in the given order: the first is the intake column and the last, the done one."""
     nomes = [n.strip() for n in (colunas or COLUNAS_PADRAO) if n.strip()]
     if not nomes:
         raise ValidationError("O fluxo precisa de pelo menos uma coluna.")
@@ -72,7 +72,7 @@ def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado
 
 @transaction.atomic
 def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pai=None):
-    """Cria o card com o próximo número da organização e, se vier uma coluna, já o põe no fluxo dela."""
+    """Creates the card with the organization's next number and, when a column is given, puts it in that column's flow."""
     titulo = titulo.strip()
     if not titulo:
         raise ValidationError("O card precisa de um título.")
@@ -100,7 +100,7 @@ CAMPOS_MULTIPLOS = {"equipe", "tags"}
 
 @transaction.atomic
 def editar_card(card, autor, **valores):
-    """Altera os campos dados e registra quais mudaram. Devolve a lista dos campos alterados."""
+    """Changes the given fields and records which ones changed. Returns the list of changed fields."""
     desconhecidos = set(valores) - CAMPOS_SIMPLES - CAMPOS_MULTIPLOS
     if desconhecidos:
         raise TypeError(f"Campos que não se editam por aqui: {', '.join(sorted(desconhecidos))}")
@@ -151,12 +151,12 @@ def comentar(card, autor, texto):
     return _registrar(card, Evento.Tipo.COMENTARIO, autor, texto=texto)
 
 
-# Vínculos com fluxos
+# Flow links
 
 
 @transaction.atomic
 def vincular_card(card, coluna, autor):
-    """Põe o card no fluxo da coluna, no fim dela. Um card só entra uma vez em cada fluxo."""
+    """Puts the card in the column's flow, at the end of the column. A card can only be in each flow once."""
     fluxo = coluna.fluxo
     _exigir_mesma_organizacao(card.organizacao_id, fluxo)
     if Vinculo.objects.filter(card=card, fluxo=fluxo).exists():
@@ -180,11 +180,11 @@ def vincular_card(card, coluna, autor):
 
 @transaction.atomic
 def mover_card(vinculo, coluna, autor, antes_de=None):
-    """Move o card para a coluna (do mesmo fluxo), logo antes do vínculo `antes_de` (um id); sem ele, ou se ele
-    não estiver na coluna, o card vai para o fim. Usar o vizinho, e não um índice, deixa a ordem certa mesmo
-    quando o quadro esconde cards por filtro.
+    """Moves the card to the column (in the same flow), right before the `antes_de` flow link (an id); without it,
+    or when it is not in the column, the card goes to the end. Using the neighbor rather than an index keeps the
+    order right even when the board hides cards with a filter.
 
-    Reordena os cards da coluna de destino. Devolve True se o card mudou de coluna.
+    Reorders the cards in the target column. Returns True if the card changed columns.
     """
     vinculo = Vinculo.objects.select_for_update().select_related("coluna").get(pk=vinculo.pk)
     if coluna.fluxo_id != vinculo.fluxo_id:
@@ -226,7 +226,7 @@ def desvincular_card(vinculo, autor):
     _avisar_depois_do_commit(sinais.card_saiu_do_fluxo, card=card, fluxo=fluxo, de_coluna=de_coluna, autor=autor)
 
 
-# Tarefas
+# Tasks
 
 
 @transaction.atomic

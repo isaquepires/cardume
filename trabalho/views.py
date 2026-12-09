@@ -23,7 +23,7 @@ def _mensagem(erro):
 
 
 def _voltar(request, padrao):
-    """Volta para a página indicada em `voltar` (se for deste site) ou para o endereço padrão."""
+    """Goes back to the page given in `voltar` (if it belongs to this site) or to the default address."""
     destino = request.POST.get("voltar") or request.GET.get("voltar")
     if destino and url_has_allowed_host_and_scheme(destino, {request.get_host()}, request.is_secure()):
         return redirect(destino)
@@ -31,7 +31,7 @@ def _voltar(request, padrao):
 
 
 def _id(valor):
-    """Um id vindo de formulário; o que não for número vira 0, que não existe (e dá 404)."""
+    """An id from a form; anything that is not a number becomes 0, which never exists (and gives a 404)."""
     return int(valor) if valor and valor.isdigit() else 0
 
 
@@ -64,7 +64,7 @@ def _tarefa_visivel(membro, pk):
 
 
 def _vinculos_do_quadro(fluxo, membro):
-    """Os vínculos do fluxo que o membro pode ver, com o que a capa do card mostra."""
+    """The flow links the member can see, with what the card face on the board shows."""
     return (
         Vinculo.objects.filter(fluxo=fluxo, card__in=Card.objects.visiveis_para(membro))
         .select_related("card", "card__lider", "coluna")
@@ -80,7 +80,7 @@ def _vinculos_do_quadro(fluxo, membro):
     )
 
 
-# Painel e listas
+# Dashboard and lists
 
 
 @com_organizacao()
@@ -214,7 +214,7 @@ def apagar_tag(request, organizacao, membro, pk):
     return redirect("trabalho:tags", slug=organizacao.slug)
 
 
-# Fluxos e quadro
+# Flows and board
 
 
 @com_organizacao(edicao=True)
@@ -313,7 +313,7 @@ def novo_card(request, organizacao, membro, pk, coluna_pk):
 @require_POST
 @com_organizacao(edicao=True)
 def mover(request, organizacao, membro, pk):
-    """Move um card de coluna ou de posição. O quadro chama por JavaScript; a página do card, por formulário."""
+    """Moves a card to another column or position. The board calls it from JavaScript; the card page, from a form."""
     vinculo = _vinculo_visivel(membro, pk)
     coluna = get_object_or_404(Coluna, pk=_id(request.POST.get("coluna")), fluxo_id=vinculo.fluxo_id)
     antes_de = request.POST.get("antes_de", "")
@@ -460,7 +460,7 @@ def nova_tarefa(request, organizacao, membro, numero):
 @require_POST
 @com_organizacao()
 def alternar_tarefa(request, organizacao, membro, pk):
-    """Conclui ou reabre a tarefa. Convidados só mexem nas tarefas de que são responsáveis."""
+    """Completes or reopens the task. Guests can only change the tasks assigned to them."""
     tarefa = _tarefa_visivel(membro, pk)
     if not membro.pode_editar and tarefa.responsavel_id != request.user.pk:
         raise PermissionDenied

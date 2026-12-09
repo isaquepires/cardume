@@ -1,6 +1,6 @@
-"""Cria uma organização de exemplo, com pessoas, fluxos, cards e tarefas inventados, para conhecer o Cardume.
+"""Creates an example organization, with made-up people, flows, cards and tasks, to explore Cardume.
 
-Só roda com DEBUG=True: as contas de exemplo têm uma senha conhecida e não podem existir numa instalação de verdade.
+Only runs with DEBUG=True: the example accounts have a known password and must never exist in a real installation.
 """
 
 from datetime import timedelta
@@ -27,7 +27,7 @@ PESSOAS = [
 
 TAGS = [("Cliente novo", Tag.Cor.VERDE), ("Urgente", Tag.Cor.VERMELHO), ("Recorrente", Tag.Cor.AZUL), ("Site", Tag.Cor.ROXO)]
 
-# título, coluna no Comercial (índice) ou None, coluna na Produção ou None, líder, tags, prazo em dias
+# title, column in Comercial (index) or None, column in Produção or None, lead, tags, due date in days
 CARDS = [
     ("Padaria Pão Quente: site novo", 3, 1, "Bia Lima", ["Cliente novo", "Site"], 12),
     ("Clínica Sorriso: campanha de verão", 2, None, "Ana Souza", ["Cliente novo"], 5),

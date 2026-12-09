@@ -1,5 +1,5 @@
 #!/bin/sh
-# Ponto de entrada do contêiner: aplica as migrações pendentes e entrega o processo ao comando (o gunicorn, por padrão).
+# Container entrypoint: applies pending migrations, then hands the process over to the command (gunicorn by default).
 set -e
 python manage.py migrate --noinput
 exec "$@"

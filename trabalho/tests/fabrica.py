@@ -1,4 +1,4 @@
-"""Atalhos para montar organizações, pessoas e fluxos nos testes."""
+"""Shortcuts for building organizations, people and flows in tests."""
 
 from django.contrib.auth import get_user_model
 
@@ -8,7 +8,7 @@ from trabalho import servicos
 
 
 def pessoa(email, nome=""):
-    # sem senha: os testes entram com force_login, e assim não perdem tempo com o hash da senha
+    # no password: tests sign in with force_login, so they spend no time hashing passwords
     return get_user_model().objects.create_user(email=email, nome=nome)
 
 

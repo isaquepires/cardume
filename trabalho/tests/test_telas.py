@@ -222,12 +222,12 @@ class TelasTestes(TestCase):
         self.proposta.refresh_from_db()
         self.assertEqual(self.proposta.limite_wip, 5)
 
-        # a coluna de entrada tem o card: não pode ser apagada
+        # the intake column holds the card: it cannot be deleted
         dados["colunas-TOTAL_FORMS"] = "3"
         dados["colunas-0-DELETE"] = "on"
         resposta = self.client.post(self.url("configurar_fluxo", self.quadro.pk), dados)
         self.assertContains(resposta, "tem cards")
-        # apagar todas as colunas também não
+        # deleting every column is not allowed either
         for i in range(3):
             dados[f"colunas-{i}-DELETE"] = "on"
         self.card.vinculos.all().delete()

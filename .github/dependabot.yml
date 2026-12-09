@@ -1,4 +1,4 @@
-# pull requests automáticos quando sai versão nova de uma dependência ou de uma ação do GitHub; a CI testa cada uma
+# automatic pull requests when a dependency, the base image or a GitHub action has a new version; CI tests each one
 version: 2
 updates:
   - package-ecosystem: pip

@@ -1,5 +1,5 @@
-// Quadro: arrastar e soltar os cards entre as raias, e o mesmo pelo teclado
-// (com a capa em foco, Alt + setas para os lados troca de coluna e Alt + setas para cima e para baixo reordena).
+// Board: drag and drop cards between the lanes, and the same from the keyboard
+// (with a card face focused, Alt + left/right moves it to another column and Alt + up/down reorders it).
 (() => {
   "use strict";
 
@@ -127,7 +127,7 @@
     salvar(capa);
   });
 
-  // um card criado pelo campo da raia entra pelo HTMX: recalcula os níveis e limpa o campo
+  // a card created from the lane's field arrives through HTMX: recompute the levels and clear the field
   document.body.addEventListener("htmx:afterSwap", atualizarNiveis);
   document.body.addEventListener("htmx:afterRequest", (evento) => {
     const form = evento.detail.elt;

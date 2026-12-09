@@ -1,7 +1,7 @@
-/* Cardume: um só arquivo de estilos.
-   Paleta: azul vivo nas ações, azul-escuro no destaque, cinzas neutros no fundo e nas raias,
-   amarelo para avisar (limite de WIP estourado, tempo demais na coluna), verde e vermelho para concluído e atrasado.
-   O vermelho dos textos é um pouco mais escuro que o da marca, para ter contraste de leitura sobre o branco. */
+/* Cardume: a single stylesheet.
+   Palette: bright blue for actions, dark blue for emphasis, neutral grays for the background and the lanes,
+   yellow for warnings (WIP limit exceeded, too long in a column), green and red for done and overdue.
+   The red used for text is a little darker than the brand red, so it stays readable on white. */
 
 :root {
   --fundo: #f2f4f7;
@@ -21,7 +21,7 @@
   --ok: #07662a;
   --ok-claro: #f1fcf5;
 
-  /* Albert Sans quando estiver instalada; o Cardume não baixa fontes de fora */
+  /* Albert Sans when it is installed; Cardume never downloads external fonts */
   --fonte: "Albert Sans", "Seravek", "Gill Sans Nova", Ubuntu, Calibri, "DejaVu Sans", source-sans-pro, sans-serif;
   --t-1: 0.8125rem;
   --t0: 0.9375rem;
@@ -66,7 +66,7 @@ p { margin: 0 0 0.75em; }
 .pular { position: absolute; left: -999px; top: 0.5rem; background: var(--papel); padding: 0.5rem 1rem; z-index: 10; }
 .pular:focus { left: 0.5rem; }
 
-/* Topo */
+/* Top bar */
 
 .topo {
   display: flex; align-items: center; gap: 1.25rem;
@@ -99,14 +99,14 @@ p { margin: 0 0 0.75em; }
   flex: none;
 }
 
-/* Avisos */
+/* Messages */
 
 .avisos { max-width: 70rem; margin: 1rem auto 0; padding: 0 1.25rem; }
 .aviso { margin: 0 0 0.5rem; padding: 0.6rem 0.9rem; border-radius: var(--raio); background: var(--agua-clara); }
 .aviso-error { background: var(--alerta-claro); color: #912018; }
 .aviso-warning { background: var(--boia-clara); }
 
-/* Páginas */
+/* Pages */
 
 .pagina { max-width: 70rem; margin: 0 auto; padding: 1.75rem 1.25rem 4rem; }
 .pagina-estreita { max-width: 40rem; }
@@ -127,7 +127,7 @@ p { margin: 0 0 0.75em; }
 .lista .direita { margin-left: auto; white-space: nowrap; }
 .vazio { color: var(--tinta-suave); padding: 1rem 0; }
 
-/* Formulários e botões */
+/* Forms and buttons */
 
 label { font-weight: 600; font-size: var(--t-1); display: block; margin-bottom: 0.25rem; }
 input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="date"],
@@ -164,7 +164,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .botao-perigo { color: var(--alerta); }
 .botao-perigo:hover { color: #912018; }
 
-/* Entrada (login e cadastro do allauth) */
+/* Sign-in (allauth's login and sign-up pages) */
 
 .pagina-entrada { max-width: 26rem; padding-top: 3rem; }
 .pagina-entrada h1 { font-size: var(--t2); }
@@ -189,7 +189,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .tag-roxo { --cor: #6941c6; }
 .tag-rosa { --cor: #dd2590; }
 
-/* Quadro: as raias com o nível de WIP */
+/* Board: the lanes with their WIP level */
 
 .pagina-quadro { padding: 1.25rem 0 0; }
 .quadro-cabecalho { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: 0 1.25rem 1rem; }
@@ -236,7 +236,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .novo-card input { background: rgba(255, 255, 255, 0.6); border-style: dashed; }
 .novo-card input:focus { background: var(--papel); border-style: solid; }
 
-/* Capa do card */
+/* Card face */
 
 .capa {
   position: relative;
@@ -265,7 +265,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .capa.cancelado { opacity: 0.6; }
 .capa.cancelado .capa-titulo { text-decoration: line-through; }
 
-/* Página do card */
+/* Card page */
 
 .card-pagina { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2.5rem; }
 .card-titulo { display: flex; gap: 0.75rem; align-items: baseline; flex-wrap: wrap; }
@@ -305,7 +305,7 @@ details.edicao > summary { cursor: pointer; color: var(--agua); font-weight: 600
 .prioridade-4 { color: var(--alerta); font-weight: 700; }
 .prioridade-3 { color: #7a5a00; font-weight: 600; }
 
-/* Linha do tempo */
+/* Timeline */
 
 .linha-do-tempo { list-style: none; margin: 1rem 0 0; padding: 0 0 0 1rem; border-left: 2px solid var(--linha); }
 .evento { position: relative; padding: 0 0 1rem 0.75rem; }
@@ -318,7 +318,7 @@ details.edicao > summary { cursor: pointer; color: var(--agua); font-weight: 600
 .evento-comentario .texto { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.6rem 0.8rem; margin-top: 0.3rem; white-space: pre-wrap; }
 .evento time { font-size: var(--t-1); color: var(--tinta-suave); }
 
-/* Tabelas */
+/* Tables */
 
 table { width: 100%; border-collapse: collapse; background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); }
 th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--linha); vertical-align: middle; }
@@ -326,7 +326,7 @@ th { font-size: var(--t-1); color: var(--tinta-suave); font-weight: 600; }
 td input, td select { min-width: 5rem; }
 tr:last-child td { border-bottom: 0; }
 
-/* Fluxos (lista) */
+/* Flows (list) */
 
 .fluxos { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; list-style: none; padding: 0; margin: 0; }
 .fluxo {

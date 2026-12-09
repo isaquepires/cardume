@@ -7,7 +7,7 @@ from .models import Membro, Organizacao
 
 @transaction.atomic
 def criar_organizacao(nome, usuario):
-    """Cria a organização com quem a criou como administrador."""
+    """Creates the organization with its creator as admin."""
     nome = nome.strip()
     if not nome:
         raise ValidationError("A organização precisa de um nome.")
@@ -17,7 +17,7 @@ def criar_organizacao(nome, usuario):
 
 
 def adicionar_membro(organizacao, email, papel=Membro.Papel.MEMBRO):
-    """Põe na organização uma pessoa que já tem conta no Cardume (os convites por e-mail vêm na fase 3)."""
+    """Adds a person who already has a Cardume account to the organization (email invitations come in phase 3)."""
     usuario = get_user_model().objects.filter(email__iexact=email.strip()).first()
     if usuario is None:
         raise ValidationError("Ninguém com esse e-mail tem conta no Cardume. Peça para a pessoa se cadastrar antes.")
