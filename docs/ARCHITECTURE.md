@@ -55,6 +55,9 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | Contact *(phase 3)* | A client, supplier or partner, linked to cards; gathers the history of all their cards. |
 | Automation *(phase 2)* | A rule attached to a column: when a card enters it (or another trigger fires), after a delay, if the conditions hold, it runs actions. |
 | Form *(phase 3)* | A public or internal page whose answers become cards in a flow. |
+| Service inbox *(phase 3)* | Where the team answers conversations with contacts (email first, WhatsApp later), with a queue, an owner and a response time. A conversation can become a card. |
+| Access profile *(next)* | A named set of permissions given to members. Admin, member and guest become the built-in profiles, and modules declare their own permissions. |
+| Audit log *(next)* | The organization's record of who did what and when, people and automations alike, beyond each card's timeline. |
 | Portal *(phase 6)* | An area where contacts (clients) follow the cards published to them and make requests. |
 
 ## Layers
@@ -109,7 +112,7 @@ The **core** is what every installation has: organizations and people, flows, ca
   - **Private flow:** only admins and the flow's members see it. **Guests** only see the flows they are members of, even public ones.
   - **Secret card:** only admins and the people taking part (lead, team, creator) see it.
   - A card that is only in flows the person cannot see is invisible to them, unless they take part in it.
-- Roles: the **admin** manages members, flows and everything else; the **member** creates and edits flows, cards and tasks; the **guest** sees and comments, without editing. Fine-grained access profiles come in phase 5.
+- Roles: the **admin** manages members, flows and everything else; the **member** creates and edits flows, cards and tasks; the **guest** sees and comments, without editing. Fine-grained access profiles come before the automations (see the [roadmap](#roadmap)).
 
 ## Technical decisions
 
@@ -118,14 +121,14 @@ The **core** is what every installation has: organizations and people, flows, ca
 | Language and framework | Python 3.14, Django 6.1 | Mature, with admin, ORM, migrations, forms and security built in. |
 | Database | PostgreSQL | Transactions and row locks (card numbering, reordering), JSON for custom fields, search. |
 | Interface | Django templates + HTMX + hand-written JavaScript | A single application to install, fast pages, no front-end build step. |
-| Sign-in | django-allauth (email and password) | Sign-up, password reset and email verification out of the box; social login (Microsoft, Google, OIDC) is only a matter of configuration in phase 5. |
+| Sign-in | django-allauth (email and password) | Sign-up, password reset and email verification out of the box; social and enterprise sign-in (Microsoft Entra ID, Google, OIDC, SAML) is mostly a matter of configuration in phase 5. |
 | Configuration | Environment variables (`python-decouple`, `DATABASE_URL`) | The twelve-factor pattern, easy on any host. |
 | Static files | whitenoise | No separate web server needed to get started. |
 | Translations | Django's i18n: `{% translate %}` and `gettext` in the code, catalogs in `locale/`, date formats in `config/formatos/` | The language comes from the switch in the top bar (a cookie) or from the browser. Stored data is never translated: events keep field names and statuses as codes, and the screen shows them in the reader's language. |
 | Deployment | `Dockerfile` and `compose.yaml` (PostgreSQL, the app, and Caddy for HTTPS) | Self-hosting in a few commands, and CI boots the same setup a server would. |
 | Queue and scheduling *(phase 2)* | `django.tasks` (Django's tasks API) with a backend that stores jobs in PostgreSQL | Delayed automations need scheduling; using the database avoids requiring Redis. |
 | Real time *(phase 6)* | First, periodic refresh through HTMX; later, Server-Sent Events | Starts simple and needs no extra infrastructure. |
-| Files *(phase 3)* | `django-storages` (S3 or compatible, such as MinIO), or local disk | Works both self-hosted and in the cloud. |
+| Files *(phase 3)* | `django-storages` (S3 or compatible, such as MinIO), or local disk, with a storage quota per organization | Works both self-hosted and in the cloud. |
 | API *(phase 5)* | REST with per-organization tokens and signed (HMAC) outgoing webhooks | For the mobile app, integrations and BI tools. |
 
 ## Reports (phase 4)
@@ -140,14 +143,15 @@ The reports come from the move `Eventos` (link, move, unlink), which store the f
 
 ## Roadmap
 
-From phase 2 on, each item is a [module](#modules), unless it changes the core.
+From phase 2 on, each item is a [module](#modules), unless it changes the core. Hosting, onboarding, support and contracts are services offered by whoever runs Cardume, not features of the software; the software helps with data import, flow templates and the documents companies ask for when they assess a supplier.
 
 1. **Core (done):** organizations and members; flows with columns (type, WIP limit, expected time); cards with number, description, lead, team, tags, due date, status, parent card and privacy; one card in several flows; kanban board with drag and drop and filters; tasks; timeline with comments; personal dashboard; card search; the interface in Portuguese and English.
-   - **Platform (in progress):** modules (registry, installation, per-organization switches, routes, menu and card panels), brand (installation and organization) and each organization's own domain with automatic HTTPS are done; next, once the first module exists, a CI run with every module on and another with the core alone.
-2. **Automations:** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card), color signals (due date, time in the column, time without activity), custom fields, recurring tasks and task groups, description versions, flow templates and a list view of the flow.
-3. **Relationships:** contacts and contact groups; forms that create cards; organization and card files; calendar and events; email invitations and notifications; emails to the card's contacts.
-4. **Reports and time:** the metrics above, flow report, CSV and Excel export, Gantt view; time tracking on cards and timesheets.
-5. **Integrations:** REST API, tokens, webhooks; social login (Microsoft, Google, OIDC); access profiles; data import; WhatsApp messages in the contact's timeline, through an official provider.
+   - **Platform (in progress):** modules (registry, installation, per-organization switches, routes, menu and card panels), brand (installation and organization) and each organization's own domain with automatic HTTPS are done. Next: which modules each organization may use, set by the installation, so whoever hosts Cardume can offer plans (the organization then turns on or off only those; billing stays out of the core, at most as a module); and, once the first module exists, a CI run with every module on and another with the core alone.
+   - **Access and audit (next, before phase 2):** access profiles with fine-grained permissions, which modules also declare; private tasks; the organization's audit log; data subject requests (LGPD, GDPR), exporting and erasing a person's data; a security policy (`SECURITY.md`) and a backup guide. They come before the automations because every automation and module will check permissions and must leave a trail.
+2. **Automations:** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card), color signals (due date, time in the column, time without activity), custom fields, recurring tasks and task groups, description versions, flow templates, a list view of the flow and bulk actions on cards (move, tag, assign, archive).
+3. **Relationships:** contacts and contact groups; forms that create cards; organization and card files, with a storage quota per organization; calendar and events, which can be private; email invitations and notifications; emails to the card's contacts; the service inbox, starting with email.
+4. **Reports and time:** the metrics above, flow report, custom dashboards, CSV and Excel export, Gantt view; time tracking on cards and timesheets.
+5. **Integrations:** REST API, tokens, webhooks; social and enterprise sign-in (Microsoft Entra ID, Google, OIDC, SAML) and provisioning people from the company's directory (SCIM); data import; WhatsApp through an official provider, in the contact's timeline and as a channel of the service inbox.
 6. **Portal and mobile:** client portal with a feed and the organization's brand; installable app (PWA) and, later, native apps; real-time updates.
 
 Done in parallel with phase 1: the Docker image and `docker compose` for self-hosting.

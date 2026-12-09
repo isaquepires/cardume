@@ -15,7 +15,7 @@ In Cardume, every project, client, ticket or request is a **card**, and the same
 
 The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
-> Status: **phase 1 (core)**. It is already usable by a small team. Automations, contacts, forms, reports and an API come in the next phases (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
+> Status: **phase 1 (core)**. It is already usable by a small team. Access profiles, automations, contacts, forms, a service inbox, reports and an API come next (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
