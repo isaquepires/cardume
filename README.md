@@ -15,7 +15,7 @@ In Cardume, every project, client, ticket or request is a **card**, and the same
 
 The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
-> Status: **phase 1 (core)**. It is already usable by a small team. Access profiles, automations, contacts, forms, a service inbox, reports and an API come next (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
+> Status: **phase 1 (core)**, with access profiles, an audit log and data subject requests. It is already usable by a small team. Automations, contacts, forms, a service inbox, reports and an API come next (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
@@ -98,7 +98,7 @@ Without `--profile https`, Cardume listens only on http://127.0.0.1:8000, for se
 |---|---|
 | Update to a new version | `git pull && docker compose --profile https up -d --build` |
 | Follow the logs | `docker compose logs -f app` |
-| Back up the database | `docker compose exec banco pg_dump -U cardume cardume > cardume.sql` |
+| Back up the database | `docker compose exec -T banco pg_dump -U cardume --format=custom cardume > cardume.dump` (restoring, scheduling and what else to keep: [docs/BACKUP.md](docs/BACKUP.md)) |
 
 The database lives in the `cardume_banco` volume, which survives updates and `docker compose down` (but not `down --volumes`).
 
@@ -108,6 +108,7 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - SMTP email (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` and the `EMAIL_*` variables), for sign-up and password resets.
 - `python manage.py collectstatic` before starting, and the server with `gunicorn config.wsgi`.
 - Check everything with `python manage.py check --deploy --fail-level WARNING`.
+- Back up the database every day: see [docs/BACKUP.md](docs/BACKUP.md). [SECURITY.md](SECURITY.md) has a short checklist for running Cardume safely.
 
 ### Your brand and your modules
 
@@ -136,17 +137,18 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 
 | Folder | What's inside |
 |---|---|
-| `contas/` | The user, with email sign-in (django-allauth) |
+| `contas/` | The user, with email sign-in (django-allauth), and their own data: export and erasure (`servicos.py`) |
 | `modulos/` | The module registry: installation, per-organization switches, routes, menu items and panels |
-| `organizacoes/` | Organizations, members, roles, access control (`acesso.py`) and the brand (`marca.py`) |
+| `organizacoes/` | Organizations, members, access profiles (`permissoes.py`), access control (`acesso.py`), the audit log (`auditoria.py`) and the brand (`marca.py`) |
 | `trabalho/` | Flows, columns, cards, flow links, tasks, tags and the timeline |
 | `locale/` | The translations of the interface (the texts are written in Portuguese in the code) |
 | `deploy/` | The container entrypoint and the Caddyfile, used by the `Dockerfile` and `compose.yaml` |
 | `docs/ARCHITECTURE.md` | Concepts, decisions, the roadmap and a glossary of the Portuguese names in the code |
+| `docs/BACKUP.md` | Backing up and restoring an installation |
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Ideas and bug reports are welcome in the repository's issues.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Ideas and bug reports are welcome in the repository's issues; security problems go privately, as [SECURITY.md](SECURITY.md) explains.
 
 ## License
 

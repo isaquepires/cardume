@@ -104,6 +104,18 @@ jobs:
           test "$(status "http://127.0.0.1:8000/dominios/permitido/?domain=$dominio")" = 200
           # the app can answer and still have logged an error on startup
           if docker compose logs app | grep -F "[ERROR]"; then exit 1; fi
+      - name: Backup and restore, as in docs/BACKUP.md
+        run: |
+          docker compose exec -T banco pg_dump -U cardume --format=custom cardume > cardume.dump
+          # a change after the backup, which the restore has to undo
+          docker compose exec -T app python manage.py shell -c \
+            "from organizacoes.models import Organizacao; Organizacao.objects.filter(slug='mare-ci').delete()"
+          docker compose stop app
+          docker compose exec -T banco pg_restore -U cardume -d cardume --clean --if-exists --no-owner < cardume.dump
+          docker compose start app
+          docker compose up --detach --wait --wait-timeout 120 app
+          curl --fail --silent --show-error -H "Host: projetos.exemplo.com.br" http://127.0.0.1:8000/contas/login/ \
+            | grep -F "| Maré CI</title>"
       - name: Logs
         if: always()
         run: docker compose logs

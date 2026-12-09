@@ -29,6 +29,8 @@ Then fill in the new entries in `locale/en/LC_MESSAGES/django.po`, remove any `f
 
 - **State changes only through the services:** views, commands and automations call the functions in `servicos.py`, which validate, write the `Evento` and fire the signals. Never change a `Card`, `Vinculo` or `Tarefa` directly in a view.
 - **Access is always scoped:** every organization view uses `@com_organizacao`, and every query starts from `visiveis_para(membro)`. Never fetch an object by the `id` from the URL alone.
+- **Administrative changes leave a trail:** a service that changes people, profiles, settings or flows takes the author as `por=` and calls `organizacoes.auditoria.registrar`.
+- **Personal data:** a new model that points to a person says what happens to it when the account is deleted (`SET_NULL` for work that belongs to the organization), and what it keeps about the person goes into the export in `contas/servicos.py`. See [Personal data](docs/ARCHITECTURE.md#personal-data).
 - **Interface text:** short sentences, in the active voice, saying what happens ("Criar fluxo", not "Enviar"). Error messages say what went wrong and how to fix it.
 - **Accessibility:** everything works from the keyboard, with labeled fields and a visible focus.
 - **No needless dependencies:** before adding a library, check whether Django or a few lines of code will do.
