@@ -4,7 +4,7 @@
     <img src="docs/imagens/logo.svg" alt="Cardume" width="290">
   </picture>
 </p>
-
+## vibe coded -- just like fishes in the river flow
 <p align="center">Gestão do trabalho da equipe em <strong>fluxos</strong>, de código aberto e auto-hospedável.</p>
 
 ![Quadro do fluxo Comercial: cada coluna é uma etapa, e a coluna Proposta enviada está amarela porque tem 4 cards para um limite de 3](docs/imagens/quadro.png)
