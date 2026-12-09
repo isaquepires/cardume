@@ -1,0 +1,21 @@
+# o que não entra na imagem: ambiente local, segredos, resultados de testes e o que só serve ao repositório
+.git/
+.github/
+.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+estaticos/
+media/
+.coverage
+.coverage.*
+htmlcov/
+.ruff_cache/
+.idea/
+.vscode/
+.claude/
+.impeccable/
+*.log
+docs/imagens/

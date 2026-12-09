@@ -60,3 +60,36 @@ jobs:
           python -W error::DeprecationWarning -W error::PendingDeprecationWarning \
             -m coverage run manage.py test --noinput
           coverage report
+
+  # sobe o compose.yaml como no servidor e confere se o Cardume responde
+  docker:
+    name: Deploy com Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Arquivo .env
+        run: |
+          cp .env.example .env
+          gerar() { python3 -c "import secrets; print(secrets.token_urlsafe($1))"; }
+          sed -i "s/^SECRET_KEY=.*/SECRET_KEY=$(gerar 50)/; s/^SENHA_DO_BANCO=.*/SENHA_DO_BANCO=$(gerar 24)/" .env
+      - name: Configuração do Compose e do Caddy
+        run: |
+          DOMINIO=cardume.exemplo.com.br docker compose --profile https config --quiet
+          docker run --rm -e DOMINIO=cardume.exemplo.com.br -v ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro \
+            caddy:2 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Subir
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Conferir
+        run: |
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8000/contas/login/
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8000/static/cardume/cardume.css
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8000/)" = 302
+          docker compose exec -T app python manage.py migrate --check
+          test "$(docker compose exec -T app id -u)" != 0
+      - name: Registros
+        if: always()
+        run: docker compose logs
+      - name: Derrubar
+        if: always()
+        run: docker compose down --volumes

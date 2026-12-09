@@ -1,0 +1,5 @@
+# O Caddy pede e renova sozinho o certificado HTTPS do domínio e repassa tudo ao Cardume.
+{$DOMINIO} {
+	encode zstd gzip
+	reverse_proxy app:8000
+}

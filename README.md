@@ -61,7 +61,40 @@ Abra http://localhost:8000, crie sua conta e a sua organização.
 
 Para conhecer o sistema com dados inventados (uma agência com dois fluxos, cards, tarefas e quatro pessoas), rode `.venv/bin/python manage.py criar_exemplo` e entre em `/o/exemplo/`. O comando só funciona com `DEBUG=True` e diz qual conta usar.
 
-### Produção
+### Com Docker Compose
+
+O jeito mais curto de pôr o Cardume num servidor. O `compose.yaml` sobe o PostgreSQL, o Cardume (que aplica as migrações ao iniciar) e, com `--profile https`, o [Caddy](https://caddyserver.com), que pede e renova sozinho o certificado HTTPS.
+
+```bash
+git clone https://github.com/isaquepires/cardume.git
+cd cardume
+cp .env.example .env
+```
+
+No `.env`:
+
+- `SECRET_KEY` e `SENHA_DO_BANCO`: gere cada uma com `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`.
+- `ALLOWED_HOSTS` e `DOMINIO`: o seu domínio, que já precisa apontar para o servidor, com as portas 80 e 443 abertas.
+- `ACESSO_POR_HTTPS=True` e `PROXY_COM_HTTPS=True`.
+- O e-mail por SMTP, como na lista abaixo.
+
+Depois:
+
+```bash
+docker compose --profile https up -d --build
+```
+
+Sem o `--profile https`, o Cardume fica só em http://127.0.0.1:8000, para quem já tem um proxy na frente. No dia a dia:
+
+| Para | Rode |
+|---|---|
+| Atualizar para a versão nova | `git pull && docker compose --profile https up -d --build` |
+| Ver os registros | `docker compose logs -f app` |
+| Copiar o banco | `docker compose exec banco pg_dump -U cardume cardume > cardume.sql` |
+
+Os dados do banco ficam no volume `cardume_banco`, que sobrevive a atualizações e a `docker compose down` (mas não a `down --volumes`).
+
+### Produção sem Docker
 
 - `DEBUG=False`, uma `SECRET_KEY` longa, `ALLOWED_HOSTS` com o seu domínio e `ACESSO_POR_HTTPS=True` (mais `PROXY_COM_HTTPS=True` e `CSRF_TRUSTED_ORIGINS` se houver um proxy TLS na frente).
 - E-mail por SMTP (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` e as variáveis `EMAIL_*`), para cadastro e recuperação de senha.
@@ -75,7 +108,7 @@ Para conhecer o sistema com dados inventados (uma agência com dois fluxos, card
 .venv/bin/ruff check .
 ```
 
-Os testes criam e apagam um banco próprio, então o usuário do banco precisa poder criar bancos. A cada pull request, o GitHub Actions roda as verificações de dependências (`pip check`, `pip-audit`), o `ruff`, as migrações, a verificação de implantação e os testes com cobertura mínima de 95%, num PostgreSQL de verdade.
+Os testes criam e apagam um banco próprio, então o usuário do banco precisa poder criar bancos. A cada pull request, o GitHub Actions roda as verificações de dependências (`pip check`, `pip-audit`), o `ruff`, as migrações, a verificação de implantação e os testes com cobertura mínima de 95%, num PostgreSQL de verdade. Também sobe o `compose.yaml` como num servidor e confere se o Cardume responde.
 
 ## Arquitetura
 
@@ -86,6 +119,7 @@ Um monolito Django modular, com PostgreSQL, telas do servidor com HTMX e um Java
 | `contas/` | O usuário, com login por e-mail (django-allauth) |
 | `organizacoes/` | Organizações, membros, papéis e o controle de acesso (`acesso.py`) |
 | `trabalho/` | Fluxos, colunas, cards, vínculos, tarefas, tags e a linha do tempo |
+| `deploy/` | O início do contêiner e o Caddyfile, usados pelo `Dockerfile` e pelo `compose.yaml` |
 | `docs/ARQUITETURA.md` | Conceitos, decisões e o plano por fases |
 
 ## Contribuir
