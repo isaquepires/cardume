@@ -1,6 +1,13 @@
-# Cardume
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/imagens/logo-escuro.svg">
+    <img src="docs/imagens/logo.svg" alt="Cardume" width="290">
+  </picture>
+</p>
 
-Gestão do trabalho da equipe em **fluxos**, de código aberto e auto-hospedável.
+<p align="center">Gestão do trabalho da equipe em <strong>fluxos</strong>, de código aberto e auto-hospedável.</p>
+
+![Quadro do fluxo Comercial: cada coluna é uma etapa, e a coluna Proposta enviada está amarela porque tem 4 cards para um limite de 3](docs/imagens/quadro.png)
 
 No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo card pode estar em **vários fluxos ao mesmo tempo**: o projeto de um cliente anda no fluxo comercial, no de produção e no financeiro, cada um na sua etapa, sem cópias. Tudo o que acontece com o card fica na linha do tempo dele.
 
@@ -16,6 +23,26 @@ No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo c
 - **Tarefas** com responsável, prazo e prioridade, dentro de um card ou soltas, e a página "Minhas tarefas" (atrasadas, hoje, próximas).
 - **Linha do tempo** do card com comentários e o registro automático de cada mudança: criação, movimentação, vínculos, status, edição e tarefas.
 - **Painel** pessoal e **busca** de cards por texto ou número.
+
+## Telas
+
+As telas abaixo usam os dados inventados do comando `criar_exemplo`.
+
+**O mesmo card em outro fluxo.** O fluxo Produção tem alguns dos mesmos cards do Comercial, cada um na sua etapa. O card #3 está amarelo porque passou do tempo previsto na coluna Revisão do cliente.
+
+![Quadro do fluxo Produção com quatro colunas, do Briefing ao Entregue, e um card com tempo estourado](docs/imagens/producao.png)
+
+**A página do card.** Tarefas, linha do tempo com comentários e cada mudança registrada, e ao lado o status, as pessoas, os fluxos em que o card está e os cards filhos.
+
+![Página do card #1, com tarefas, linha do tempo e os dois fluxos em que ele está](docs/imagens/card.png)
+
+**O painel.** As tarefas abertas da pessoa, os cards em que ela está e os fluxos da organização.
+
+![Painel com as tarefas abertas, os cards da pessoa e os fluxos](docs/imagens/painel.png)
+
+**No celular.** As raias rolam para o lado e o menu quebra em linhas.
+
+<img src="docs/imagens/celular.png" alt="Quadro do fluxo Comercial numa tela de celular" width="320">
 
 ## Como rodar
 
