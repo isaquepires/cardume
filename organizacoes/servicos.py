@@ -7,9 +7,10 @@ from django.db import transaction
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
-from modulos.registro import disponiveis, instalados
+from modulos.registro import disponiveis, instalados, ligados
 
 from . import permissoes
+from .auditoria import Acao, registrar
 from .marca import validar_cor, validar_logo
 from .models import Logo, Membro, Organizacao, Perfil, Plano
 
@@ -25,6 +26,7 @@ def criar_organizacao(nome, usuario):
     plano = Plano.objects.filter(padrao=True).first()
     organizacao = Organizacao.objects.create(nome=nome, slug=Organizacao.slug_livre(nome), plano=plano)
     Membro.objects.create(organizacao=organizacao, usuario=usuario, papel=Membro.Papel.ADMIN)
+    registrar(organizacao, Acao.ORGANIZACAO_CRIADA, usuario)
     return organizacao
 
 
@@ -47,7 +49,7 @@ def _ler_acesso(organizacao, valor):
     raise ValidationError(_("Perfil de acesso inválido."))
 
 
-def adicionar_membro(organizacao, email, acesso=Membro.Papel.MEMBRO):
+def adicionar_membro(organizacao, email, acesso=Membro.Papel.MEMBRO, *, por=None):
     """Adds a person who already has a Cardume account to the organization (email invitations come in phase 3)."""
     usuario = get_user_model().objects.filter(email__iexact=email.strip()).first()
     if usuario is None:
@@ -61,6 +63,7 @@ def adicionar_membro(organizacao, email, acesso=Membro.Papel.MEMBRO):
     )
     if not criado:
         raise ValidationError(_("%(pessoa)s já faz parte da organização.") % {"pessoa": usuario})
+    registrar(organizacao, Acao.MEMBRO_ADICIONADO, por, pessoa=usuario, perfil=str(membro.acesso))
     return membro
 
 
@@ -71,13 +74,18 @@ def _sobra_um_admin(membro, novo_papel=None):
     return outros.exists()
 
 
-def alterar_papel(membro, acesso):
+def alterar_papel(membro, acesso, *, por=None):
     """Gives the member a built-in role or a custom profile (a value of opcoes_de_acesso)."""
     papel, perfil = _ler_acesso(membro.organizacao, acesso)
     if not _sobra_um_admin(membro, papel):
         raise ValidationError(_("A organização precisa de pelo menos um administrador."))
+    antes = str(membro.acesso)
     membro.papel, membro.perfil = papel, perfil
     membro.save(update_fields=["papel", "perfil"])
+    if str(membro.acesso) != antes:
+        registrar(
+            membro.organizacao, Acao.ACESSO_ALTERADO, por, pessoa=membro.usuario, antes=antes, depois=str(membro.acesso)
+        )
 
 
 def _dados_do_perfil(organizacao, nome, codigos, perfil=None):
@@ -99,17 +107,31 @@ def _dados_do_perfil(organizacao, nome, codigos, perfil=None):
     return nome, sorted(set(codigos) | guardadas)
 
 
-def criar_perfil(organizacao, nome, codigos):
+def criar_perfil(organizacao, nome, codigos, *, por=None):
     nome, codigos = _dados_do_perfil(organizacao, nome, codigos)
-    return Perfil.objects.create(organizacao=organizacao, nome=nome, permissoes=codigos)
+    perfil = Perfil.objects.create(organizacao=organizacao, nome=nome, permissoes=codigos)
+    registrar(organizacao, Acao.PERFIL_CRIADO, por, perfil=nome, permissoes=codigos)
+    return perfil
 
 
-def alterar_perfil(perfil, nome, codigos):
+def alterar_perfil(perfil, nome, codigos, *, por=None):
+    nome_antes, antes = perfil.nome, set(perfil.permissoes)
     perfil.nome, perfil.permissoes = _dados_do_perfil(perfil.organizacao, nome, codigos, perfil)
     perfil.save(update_fields=["nome", "permissoes"])
+    depois = set(perfil.permissoes)
+    if nome_antes != perfil.nome or antes != depois:
+        registrar(
+            perfil.organizacao,
+            Acao.PERFIL_ALTERADO,
+            por,
+            perfil=perfil.nome,
+            nome_antes=nome_antes if nome_antes != perfil.nome else "",
+            incluidas=sorted(depois - antes),
+            retiradas=sorted(antes - depois),
+        )
 
 
-def apagar_perfil(perfil):
+def apagar_perfil(perfil, *, por=None):
     """Deletes a custom profile nobody has."""
     total = perfil.membros.count()
     if total:
@@ -122,27 +144,34 @@ def apagar_perfil(perfil):
             % {"total": total}
         )
     perfil.delete()
+    registrar(perfil.organizacao, Acao.PERFIL_APAGADO, por, perfil=perfil.nome)
 
 
-def remover_membro(membro):
+def remover_membro(membro, *, por=None):
     if not _sobra_um_admin(membro):
         raise ValidationError(_("A organização precisa de pelo menos um administrador."))
     membro.delete()
+    registrar(membro.organizacao, Acao.MEMBRO_REMOVIDO, por, pessoa=membro.usuario)
 
 
 @transaction.atomic
-def alterar_marca(organizacao, *, nome=None, cor=None, logo=None, remover_logo=False):
+def alterar_marca(organizacao, *, nome=None, cor=None, logo=None, remover_logo=False, por=None):
     """Changes the organization's name and brand. `cor` empty goes back to the installation's color; `logo` is an
     uploaded file, checked by marca.validar_logo."""
-    campos = []
+    campos, mudancas = [], {}
     if nome is not None:
         nome = nome.strip()
         if not nome:
             raise ValidationError(_("A organização precisa de um nome."))
+        if nome != organizacao.nome:
+            mudancas["nome"] = [organizacao.nome, nome]
         organizacao.nome = nome
         campos.append("nome")
     if cor is not None:
-        organizacao.cor = validar_cor(cor) if cor.strip() else ""
+        nova = validar_cor(cor) if cor.strip() else ""
+        if nova != organizacao.cor:
+            mudancas["cor"] = [organizacao.cor, nova]
+        organizacao.cor = nova
         campos.append("cor")
     if logo is not None:
         conteudo, tipo = validar_logo(logo)
@@ -150,15 +179,19 @@ def alterar_marca(organizacao, *, nome=None, cor=None, logo=None, remover_logo=F
         # the logo's address carries the version and is cached for good, so a version is never reused
         organizacao.versao_do_logo = max(organizacao.versao_do_logo + 1, int(time.time()))
         campos.append("versao_do_logo")
+        mudancas["logo"] = "novo"
     elif remover_logo and organizacao.versao_do_logo:
         Logo.objects.filter(organizacao=organizacao).delete()
         organizacao.versao_do_logo = 0
         campos.append("versao_do_logo")
+        mudancas["logo"] = "removido"
     if campos:
         organizacao.save(update_fields=campos)
+    if mudancas:
+        registrar(organizacao, Acao.MARCA_ALTERADA, por, marca=mudancas)
 
 
-def escolher_modulos(organizacao, codigos):
+def escolher_modulos(organizacao, codigos, *, por=None):
     """Turns on the given modules of the organization's plan and turns off its other ones. The choices about modules
     outside the plan stay stored, for when the plan includes them again."""
     codigos = set(codigos)
@@ -170,6 +203,11 @@ def escolher_modulos(organizacao, codigos):
         raise ValidationError(
             _("Fora do plano da organização: %(codigos)s.") % {"codigos": ", ".join(sorted(codigos - do_plano))}
         )
+    antes = {modulo.codigo for modulo in ligados(organizacao)}
     estado = {**organizacao.estado_dos_modulos, **{codigo: codigo in codigos for codigo in do_plano}}
     organizacao.estado_dos_modulos = dict(sorted(estado.items()))
+    if codigos != antes:
+        registrar(
+            organizacao, Acao.MODULOS_ALTERADOS, por, ligados=sorted(codigos - antes), desligados=sorted(antes - codigos)
+        )
     organizacao.save(update_fields=["estado_dos_modulos"])

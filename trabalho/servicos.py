@@ -11,6 +11,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from organizacoes import auditoria
 from organizacoes.models import Membro
 
 from . import sinais
@@ -71,6 +72,7 @@ def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado
         Coluna.objects.create(fluxo=fluxo, nome=nome_da_coluna[:80], ordem=ordem, tipo=tipo)
     if privado and autor is not None:
         fluxo.membros.add(autor)
+    auditoria.registrar(organizacao, auditoria.Acao.FLUXO_CRIADO, autor, fluxo=fluxo.nome)
     return fluxo
 
 
@@ -285,6 +287,30 @@ def reabrir_tarefa(tarefa, autor):
     if tarefa.card_id and not tarefa.privada:
         _registrar(tarefa.card, Evento.Tipo.TAREFA_REABERTA, autor, dados={"titulo": tarefa.titulo})
     return True
+
+
+def apagar_tag(tag, *, por=None):
+    tag.delete()
+    auditoria.registrar(tag.organizacao, auditoria.Acao.TAG_APAGADA, por, tag=tag.nome)
+
+
+def configurar_fluxo(form, colunas, *, por=None):
+    """Saves the flow settings form and its column formset, and logs which settings changed."""
+    fluxo = form.instance
+    nome_antes = Fluxo.objects.values_list("nome", flat=True).get(pk=fluxo.pk)
+    campos = [*form.changed_data, *(["colunas"] if colunas.has_changed() else [])]
+    form.save()
+    colunas.save()
+    if campos:
+        auditoria.registrar(
+            fluxo.organizacao,
+            auditoria.Acao.FLUXO_CONFIGURADO,
+            por,
+            fluxo=fluxo.nome,
+            nome_antes=nome_antes if nome_antes != fluxo.nome else "",
+            campos=campos,
+        )
+    return fluxo
 
 
 def criar_tag(organizacao, nome, cor=Tag.Cor.CINZA):

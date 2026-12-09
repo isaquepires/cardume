@@ -379,3 +379,11 @@ tr:last-child td { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Audit log */
+.auditoria { list-style: none; margin: 1rem 0 0; padding: 0; background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); }
+.auditoria li { display: grid; grid-template-columns: 9.5rem 1fr; gap: .25rem 1rem; padding: .75rem 1rem; border-bottom: 1px solid var(--linha); }
+.auditoria li:last-child { border-bottom: 0; }
+.auditoria p { margin: 0; }
+.auditoria time { padding-top: .1rem; }
+@media (max-width: 40rem) { .auditoria li { grid-template-columns: 1fr; } }

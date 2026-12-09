@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Registro de auditoria" %}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>{% translate "Registro de auditoria" %}</h1>
+  <form class="filtros" method="get">
+    <label class="oculto" for="acao">{% translate "Ação" %}</label>
+    <select id="acao" name="acao">
+      <option value="">{% translate "Todas as ações" %}</option>
+      {% for valor, rotulo in acoes %}<option value="{{ valor }}" {% if valor == acao %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="botao-secundario">{% translate "Filtrar" %}</button>
+  </form>
+</div>
+<p class="suave">{% translate "Quem mudou as pessoas, os perfis, as configurações, os fluxos e as tags da organização, e quando. Só administradores veem este registro." %}</p>
+
+{% if linhas %}
+  <ol class="auditoria">
+    {% for linha in linhas %}
+      <li>
+        <time class="suave pequeno" datetime="{{ linha.registro.quando|date:'c' }}">{{ linha.registro.quando|date:"SHORT_DATETIME_FORMAT" }}</time>
+        <div>
+          <p><strong>{{ linha.quem }}</strong> {{ linha.frase }}</p>
+          {% for detalhe in linha.detalhes %}<p class="suave pequeno">{{ detalhe }}</p>{% endfor %}
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+  {% if pagina.has_other_pages %}
+    <nav class="paginacao" aria-label="{% translate 'Páginas' %}">
+      {% if pagina.has_previous %}<a href="?acao={{ acao }}&pagina={{ pagina.previous_page_number }}">{% translate "Anterior" %}</a>{% endif %}
+      <span class="suave">{% blocktranslate with numero=pagina.number total=pagina.paginator.num_pages %}Página {{ numero }} de {{ total }}{% endblocktranslate %}</span>
+      {% if pagina.has_next %}<a href="?acao={{ acao }}&pagina={{ pagina.next_page_number }}">{% translate "Próxima" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <p class="vazio">{% translate "Nada registrado ainda." %}</p>
+{% endif %}
+{% endblock %}

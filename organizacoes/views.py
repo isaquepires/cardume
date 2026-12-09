@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from django.db.models import Count
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -12,10 +13,10 @@ from django.views.decorators.http import require_POST
 
 from modulos.registro import disponiveis, instalados, ligado
 
-from . import permissoes, servicos
+from . import auditoria, permissoes, servicos
 from .acesso import com_organizacao
 from .marca import validar_cor, validar_logo
-from .models import Logo, Membro, Perfil
+from .models import Logo, Membro, Perfil, RegistroDeAuditoria
 
 # the color of Cardume's own palette (--agua in cardume.css), suggested when nothing else is set
 COR_PADRAO = "#1961da"
@@ -84,7 +85,9 @@ def membros(request, organizacao, membro):
         form = NovoMembroForm(request.POST, organizacao=organizacao)
         if form.is_valid():
             try:
-                novo = servicos.adicionar_membro(organizacao, form.cleaned_data["email"], form.cleaned_data["papel"])
+                novo = servicos.adicionar_membro(
+                    organizacao, form.cleaned_data["email"], form.cleaned_data["papel"], por=request.user
+                )
             except ValidationError as erro:
                 form.add_error("email", erro)
             else:
@@ -101,10 +104,10 @@ def alterar_membro(request, organizacao, membro, pk):
     alvo = get_object_or_404(Membro, pk=pk, organizacao=organizacao)
     try:
         if request.POST.get("acao") == "remover":
-            servicos.remover_membro(alvo)
+            servicos.remover_membro(alvo, por=request.user)
             messages.success(request, _("%(pessoa)s saiu da organização.") % {"pessoa": alvo.usuario})
         else:
-            servicos.alterar_papel(alvo, request.POST.get("papel", ""))
+            servicos.alterar_papel(alvo, request.POST.get("papel", ""), por=request.user)
             messages.success(
                 request, _("%(pessoa)s agora tem o perfil %(perfil)s.") % {"pessoa": alvo.usuario, "perfil": alvo.acesso}
             )
@@ -140,16 +143,16 @@ def perfil(request, organizacao, membro, pk=None):
     if request.method == "POST":
         try:
             if atual and request.POST.get("acao") == "apagar":
-                servicos.apagar_perfil(atual)
+                servicos.apagar_perfil(atual, por=request.user)
                 messages.success(request, _("Perfil %(nome)s apagado.") % {"nome": atual.nome})
                 return redirect("perfis", slug=organizacao.slug)
             form = PerfilForm(request.POST, organizacao=organizacao)
             if form.is_valid():
                 nome, codigos = form.cleaned_data["nome"], form.cleaned_data["permissoes"]
                 if atual:
-                    servicos.alterar_perfil(atual, nome, codigos)
+                    servicos.alterar_perfil(atual, nome, codigos, por=request.user)
                 else:
-                    atual = servicos.criar_perfil(organizacao, nome, codigos)
+                    atual = servicos.criar_perfil(organizacao, nome, codigos, por=request.user)
                 messages.success(request, _("Perfil %(nome)s salvo.") % {"nome": atual.nome})
                 return redirect("perfis", slug=organizacao.slug)
         except ValidationError as erro:
@@ -202,11 +205,35 @@ class MarcaForm(forms.Form):
 
 
 @com_organizacao(admin=True)
+def auditoria_da_organizacao(request, organizacao, membro):
+    """The organization's audit log, newest first, filtered by action."""
+    acao = request.GET.get("acao", "")
+    registros = organizacao.auditoria.select_related("autor", "pessoa")
+    if acao in RegistroDeAuditoria.Acao.values:
+        registros = registros.filter(acao=acao)
+    pagina = Paginator(registros, 50).get_page(request.GET.get("pagina"))
+    linhas = [
+        {
+            "registro": registro,
+            "quem": auditoria.quem(registro),
+            "frase": auditoria.frase(registro),
+            "detalhes": auditoria.detalhes(registro),
+        }
+        for registro in pagina
+    ]
+    return render(
+        request,
+        "organizacoes/auditoria.html",
+        {"pagina": pagina, "linhas": linhas, "acao": acao, "acoes": RegistroDeAuditoria.Acao.choices},
+    )
+
+
+@com_organizacao(admin=True)
 def configuracoes(request, organizacao, membro):
     form = MarcaForm(organizacao=organizacao)
     if request.method == "POST" and request.POST.get("secao") == "modulos":
         try:
-            servicos.escolher_modulos(organizacao, request.POST.getlist("modulos"))
+            servicos.escolher_modulos(organizacao, request.POST.getlist("modulos"), por=request.user)
         except ValidationError as erro:
             messages.error(request, " ".join(erro.messages))
         else:
@@ -222,6 +249,7 @@ def configuracoes(request, organizacao, membro):
                 cor=dados["cor"],
                 logo=dados["logo"],
                 remover_logo=dados.get("remover_logo", False),
+                por=request.user,
             )
             messages.success(request, _("Marca salva."))
             return redirect("configuracoes", slug=organizacao.slug)

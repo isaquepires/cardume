@@ -19,7 +19,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 
 ## Features
 
-- **Organizations** with **access profiles**: admin, member and guest come built in, and admins create their own by ticking what each profile may do.
+- **Organizations** with **access profiles**: admin, member and guest come built in, and admins create their own by ticking what each profile may do. An **audit log** shows admins who changed people, profiles, settings and flows.
 - **Flows** as kanban boards, public or private, with intake, in-progress and done columns, **WIP limits** (the column fills up like a water level and turns yellow once it goes over the limit) and an **expected time** per column (a card gets a warning when it stays too long).
 - **Cards** with a sequential number, description, lead, team, tags, due date, status (active, done, canceled), parent and child cards, and an option to make a card secret.
 - **One card in several flows**, moved independently in each one.

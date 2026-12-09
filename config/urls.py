@@ -15,6 +15,7 @@ urlpatterns = [
     path("o/<slug:slug>/perfis/novo/", organizacoes.perfil, name="novo_perfil"),
     path("o/<slug:slug>/perfis/<int:pk>/", organizacoes.perfil, name="perfil"),
     path("o/<slug:slug>/configuracoes/", organizacoes.configuracoes, name="configuracoes"),
+    path("o/<slug:slug>/auditoria/", organizacoes.auditoria_da_organizacao, name="auditoria"),
     path("o/<slug:slug>/configuracoes/logo/<int:versao>/", organizacoes.logo, name="logo"),
     path("o/<slug:slug>/", include("trabalho.urls")),
     # each installed module answers under /o/<slug>/<code>/ (see modulos/)

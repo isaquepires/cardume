@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 
 from modulos.registro import instalados
 
-from .models import Membro, Organizacao, Plano
+from .models import Membro, Organizacao, Plano, RegistroDeAuditoria
 
 
 def _modulos_instalados():
@@ -61,3 +61,23 @@ class OrganizacaoAdmin(admin.ModelAdmin):
     list_filter = ["plano"]
     search_fields = ["nome", "slug", "dominio"]
     inlines = [MembroInline]
+
+
+@admin.register(RegistroDeAuditoria)
+class RegistroDeAuditoriaAdmin(admin.ModelAdmin):
+    """Read-only: the log is written by the services, never by hand."""
+
+    list_display = ["quando", "organizacao", "acao", "autor", "pessoa"]
+    list_filter = ["acao"]
+    list_select_related = ["organizacao", "autor", "pessoa"]
+    search_fields = ["organizacao__nome"]
+    date_hierarchy = "quando"
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

@@ -58,7 +58,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | Form *(phase 3)* | A public or internal page whose answers become cards in a flow. |
 | Service inbox *(phase 3)* | Where the team answers conversations with contacts (email first, WhatsApp later), with a queue, an owner and a response time. A conversation can become a card. |
 | Access profile | What a member may do. Admin, member and guest are built in; admins create custom profiles by ticking permissions, and modules declare their own permissions. |
-| Audit log *(next)* | The organization's record of who did what and when, people and automations alike, beyond each card's timeline. |
+| Audit log | The organization's record of who changed its people, profiles, settings, flows and tags, and when, beyond each card's timeline. Only admins read it. |
 | Portal *(phase 6)* | An area where contacts (clients) follow the cards published to them and make requests. |
 
 ## Layers
@@ -121,6 +121,10 @@ The **core** is what every installation has: organizations and people, flows, ca
   - Built-in profiles: the **admin** can do everything; the **member** creates and edits flows, cards, tasks and tags and sees the public flows; the **guest** only sees the flows they were added to, comments and completes their own tasks.
   - **Custom profiles:** admins create them in the organization (Access profiles, from the People page) by ticking permissions, among them seeing every flow, card and task, private ones included. A profile in use cannot be deleted.
   - Administration (people, profiles, settings, plans and modules) is not a permission: only admins do it, so nobody can give themselves more than they have.
+- Audit log:
+  - The services write it (`organizacoes.auditoria.registrar`) when someone adds or removes a person, changes a person's profile, creates, changes or deletes a profile, changes the brand, turns modules on or off, creates or configures a flow, or deletes a tag. Each service takes the author as `por=`; without one the line says the system did it, as commands and, later, automations will.
+  - It stores the action, its author, the person it was about and what changed (profile names, permission and module codes, old and new values), never a copy of anyone's name or email: people are references, so a deleted account leaves the log as "removed person". It stays as long as the organization.
+  - Admins read it, filtered by action, under Settings → Audit log; the installation's operators, read-only, in the Django admin. Day-to-day work on cards stays in each card's timeline.
 
 ## Technical decisions
 
@@ -155,7 +159,7 @@ From phase 2 on, each item is a [module](#modules), unless it changes the core. 
 
 1. **Core (done):** organizations and members; flows with columns (type, WIP limit, expected time); cards with number, description, lead, team, tags, due date, status, parent card and privacy; one card in several flows; kanban board with drag and drop and filters; tasks; timeline with comments; personal dashboard; card search; the interface in Portuguese and English.
    - **Platform (in progress):** modules (registry, installation, plans set by the installation, per-organization switches, routes, menu and card panels), brand (installation and organization) and each organization's own domain with automatic HTTPS are done; billing for plans stays out of the core, at most as a module. Next, once the first module exists, a CI run with every module on and another with the core alone.
-   - **Access and audit (in progress, before phase 2):** access profiles with fine-grained permissions, which modules also declare, and private tasks are done. Next: the organization's audit log; data subject requests (LGPD, GDPR), exporting and erasing a person's data; a security policy (`SECURITY.md`) and a backup guide. They come before the automations because every automation and module will check permissions and must leave a trail.
+   - **Access and audit (in progress, before phase 2):** access profiles with fine-grained permissions, which modules also declare, private tasks and the organization's audit log are done. Next: data subject requests (LGPD, GDPR), exporting and erasing a person's data; a security policy (`SECURITY.md`) and a backup guide. They come before the automations because every automation and module will check permissions and must leave a trail.
 2. **Automations:** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card), color signals (due date, time in the column, time without activity), custom fields, recurring tasks and task groups, description versions, flow templates, a list view of the flow and bulk actions on cards (move, tag, assign, archive).
 3. **Relationships:** contacts and contact groups; forms that create cards; organization and card files, with a storage quota per organization; calendar and events, which can be private; email invitations and notifications; emails to the card's contacts; the service inbox, starting with email.
 4. **Reports and time:** the metrics above, flow report, custom dashboards, CSV and Excel export, Gantt view; time tracking on cards and timesheets.

@@ -2,7 +2,10 @@
 {% load i18n %}
 {% block titulo %}{% translate "Configurações" %}{% endblock %}
 {% block conteudo %}
-<div class="cabecalho"><h1>{% translate "Configurações" %}</h1></div>
+<div class="cabecalho">
+  <h1>{% translate "Configurações" %}</h1>
+  <div class="acoes"><a class="botao-secundario" href="{% url 'auditoria' organizacao.slug %}">{% translate "Registro de auditoria" %}</a></div>
+</div>
 
 <div class="colunas-do-painel">
   <section class="secao" aria-labelledby="titulo-marca">

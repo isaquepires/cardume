@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 13:02-0300\n"
+"POT-Creation-Date: 2026-12-09 13:08-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -71,6 +71,118 @@ msgstr "modules"
 
 msgid "organizações"
 msgstr "organizations"
+
+msgid "criou a organização"
+msgstr "created the organization"
+
+#, python-format
+msgid "adicionou %(pessoa)s com o perfil %(perfil)s"
+msgstr "added %(pessoa)s with the %(perfil)s profile"
+
+#, python-format
+msgid "tirou %(pessoa)s da organização"
+msgstr "removed %(pessoa)s from the organization"
+
+#, python-format
+msgid "mudou o perfil de %(pessoa)s de %(antes)s para %(depois)s"
+msgstr "changed the profile of %(pessoa)s from %(antes)s to %(depois)s"
+
+#, python-format
+msgid "criou o perfil %(perfil)s"
+msgstr "created the %(perfil)s profile"
+
+#, python-format
+msgid "alterou o perfil %(perfil)s"
+msgstr "changed the %(perfil)s profile"
+
+#, python-format
+msgid "apagou o perfil %(perfil)s"
+msgstr "deleted the %(perfil)s profile"
+
+msgid "alterou a marca da organização"
+msgstr "changed the organization's brand"
+
+msgid "ligou ou desligou módulos"
+msgstr "turned modules on or off"
+
+#, python-format
+msgid "criou o fluxo %(fluxo)s"
+msgstr "created the flow %(fluxo)s"
+
+#, python-format
+msgid "configurou o fluxo %(fluxo)s"
+msgstr "configured the flow %(fluxo)s"
+
+#, python-format
+msgid "apagou a tag %(tag)s"
+msgstr "deleted the tag %(tag)s"
+
+msgid "apagou a própria conta e saiu da organização"
+msgstr "deleted their account and left the organization"
+
+msgid "descrição"
+msgstr "description"
+
+msgid "privacidade"
+msgstr "privacy"
+
+msgid "membros do fluxo"
+msgstr "flow members"
+
+msgid "arquivamento"
+msgstr "archiving"
+
+msgid "colunas"
+msgstr "columns"
+
+msgid "pessoa removida"
+msgstr "a removed person"
+
+msgid "Sistema"
+msgstr "System"
+
+msgid "Pessoa removida"
+msgstr "Removed person"
+
+#, python-format
+msgid "Nome anterior: %(nome)s"
+msgstr "Former name: %(nome)s"
+
+#, python-format
+msgid "Pode: %(lista)s"
+msgstr "Can: %(lista)s"
+
+#, python-format
+msgid "Passou a poder: %(lista)s"
+msgstr "Now can: %(lista)s"
+
+#, python-format
+msgid "Deixou de poder: %(lista)s"
+msgstr "No longer can: %(lista)s"
+
+#, python-format
+msgid "Mudou: %(lista)s"
+msgstr "Changed: %(lista)s"
+
+#, python-format
+msgid "Ligou: %(lista)s"
+msgstr "Turned on: %(lista)s"
+
+#, python-format
+msgid "Desligou: %(lista)s"
+msgstr "Turned off: %(lista)s"
+
+msgid "Nome"
+msgstr "Name"
+
+msgid "Cor"
+msgstr "Color"
+
+msgid "Logo novo"
+msgstr "New logo"
+
+msgid "Logo removido"
+msgstr "Logo removed"
 
 msgid "Use uma cor no formato #rrggbb, como #1961da."
 msgstr "Use a color in the #rrggbb format, like #1961da."
@@ -169,6 +281,60 @@ msgstr "%(pessoa)s in %(organizacao)s (%(papel)s)"
 msgid "Esse perfil é de outra organização."
 msgstr "That profile belongs to another organization."
 
+msgid "Organização criada"
+msgstr "Organization created"
+
+msgid "Pessoa adicionada"
+msgstr "Person added"
+
+msgid "Pessoa tirada da organização"
+msgstr "Person removed from the organization"
+
+msgid "Perfil de uma pessoa mudado"
+msgstr "A person's profile changed"
+
+msgid "Perfil criado"
+msgstr "Profile created"
+
+msgid "Perfil alterado"
+msgstr "Profile changed"
+
+msgid "Perfil apagado"
+msgstr "Profile deleted"
+
+msgid "Marca alterada"
+msgstr "Brand changed"
+
+msgid "Módulos ligados ou desligados"
+msgstr "Modules turned on or off"
+
+msgid "Fluxo criado"
+msgstr "Flow created"
+
+msgid "Fluxo configurado"
+msgstr "Flow configured"
+
+msgid "Tag apagada"
+msgstr "Tag deleted"
+
+msgid "Conta apagada"
+msgstr "Account deleted"
+
+msgid "quando"
+msgstr "when"
+
+msgid "quem"
+msgstr "who"
+
+msgid "ação"
+msgstr "action"
+
+msgid "registro de auditoria"
+msgstr "audit log entry"
+
+msgid "registros de auditoria"
+msgstr "audit log entries"
+
 msgid "Fluxos"
 msgstr "Flows"
 
@@ -253,6 +419,37 @@ msgstr "Unknown module: %(codigos)s."
 #, python-format
 msgid "Fora do plano da organização: %(codigos)s."
 msgstr "Not in the organization's plan: %(codigos)s."
+
+msgid "Registro de auditoria"
+msgstr "Audit log"
+
+msgid "Ação"
+msgstr "Action"
+
+msgid "Todas as ações"
+msgstr "All actions"
+
+msgid "Filtrar"
+msgstr "Filter"
+
+msgid "Quem mudou as pessoas, os perfis, as configurações, os fluxos e as tags da organização, e quando. Só administradores veem este registro."
+msgstr "Who changed the organization's people, profiles, settings, flows and tags, and when. Only admins see this log."
+
+msgid "Páginas"
+msgstr "Pages"
+
+msgid "Anterior"
+msgstr "Previous"
+
+#, python-format
+msgid "Página %(numero)s de %(total)s"
+msgstr "Page %(numero)s of %(total)s"
+
+msgid "Próxima"
+msgstr "Next"
+
+msgid "Nada registrado ainda."
+msgstr "Nothing logged yet."
 
 msgid "Configurações"
 msgstr "Settings"
@@ -493,9 +690,6 @@ msgstr "Sign out"
 msgid "Software livre (AGPL): <a href=\"%(url)s\">código-fonte</a>."
 msgstr "Free software (AGPL): <a href=\"%(url)s\">source code</a>."
 
-msgid "Nome"
-msgstr "Name"
-
 msgid "Descrição"
 msgstr "Description"
 
@@ -557,17 +751,11 @@ msgstr "Only admins and the people on the card (lead, team, whoever created it) 
 msgid "Ninguém"
 msgstr "No one"
 
-msgid "descrição"
-msgstr "description"
-
 msgid "privado"
 msgstr "private"
 
 msgid "Só administradores e os membros do fluxo veem um fluxo privado."
 msgstr "Only admins and the flow's members see a private flow."
-
-msgid "membros do fluxo"
-msgstr "flow members"
 
 msgid "arquivado"
 msgstr "archived"
@@ -992,19 +1180,6 @@ msgstr "Where it is"
 msgid "fora dos fluxos"
 msgstr "not in any flow"
 
-msgid "Páginas"
-msgstr "Pages"
-
-msgid "Anterior"
-msgstr "Previous"
-
-#, python-format
-msgid "Página %(numero)s de %(total)s"
-msgstr "Page %(numero)s of %(total)s"
-
-msgid "Próxima"
-msgstr "Next"
-
 #, python-format
 msgid "Nenhum card encontrado para \"%(busca)s\"."
 msgstr "No cards found for \"%(busca)s\"."
@@ -1111,9 +1286,6 @@ msgstr "Led by me"
 
 msgid "Mostrar cancelados"
 msgstr "Show canceled"
-
-msgid "Filtrar"
-msgstr "Filter"
 
 msgid "Limpar"
 msgstr "Clear"

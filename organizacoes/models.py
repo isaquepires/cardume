@@ -2,6 +2,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.http.request import validate_host
+from django.utils import timezone
 from django.utils.functional import cached_property
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
@@ -211,3 +212,43 @@ class Membro(models.Model):
             area, _ponto, acao = codigo.partition(".")
             arvore.setdefault(area, {})[acao] = True
         return arvore
+
+
+class RegistroDeAuditoria(models.Model):
+    """One line of the organization's audit log: who did what to its people, profiles, settings and flows, and when.
+    People are kept as references, not names, so their names leave the log with their accounts (organizacoes.auditoria
+    writes and reads it)."""
+
+    class Acao(models.TextChoices):
+        ORGANIZACAO_CRIADA = "organizacao_criada", _("Organização criada")
+        MEMBRO_ADICIONADO = "membro_adicionado", _("Pessoa adicionada")
+        MEMBRO_REMOVIDO = "membro_removido", _("Pessoa tirada da organização")
+        ACESSO_ALTERADO = "acesso_alterado", _("Perfil de uma pessoa mudado")
+        PERFIL_CRIADO = "perfil_criado", _("Perfil criado")
+        PERFIL_ALTERADO = "perfil_alterado", _("Perfil alterado")
+        PERFIL_APAGADO = "perfil_apagado", _("Perfil apagado")
+        MARCA_ALTERADA = "marca_alterada", _("Marca alterada")
+        MODULOS_ALTERADOS = "modulos_alterados", _("Módulos ligados ou desligados")
+        FLUXO_CRIADO = "fluxo_criado", _("Fluxo criado")
+        FLUXO_CONFIGURADO = "fluxo_configurado", _("Fluxo configurado")
+        TAG_APAGADA = "tag_apagada", _("Tag apagada")
+        CONTA_APAGADA = "conta_apagada", _("Conta apagada")
+
+    organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="auditoria")
+    quando = models.DateTimeField(_("quando"), default=timezone.now)
+    autor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, verbose_name=_("quem"), null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    acao = models.CharField(_("ação"), max_length=30, choices=Acao.choices)
+    # the person the action was about (added, removed, given another profile)
+    pessoa = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    dados = models.JSONField(default=dict, blank=True)
+
+    class Meta:
+        verbose_name = _("registro de auditoria")
+        verbose_name_plural = _("registros de auditoria")
+        ordering = ["-quando", "-pk"]
+        indexes = [models.Index(fields=["organizacao", "-quando"], name="auditoria_por_organizacao")]
+
+    def __str__(self):
+        return f"{self.organizacao} · {self.get_acao_display()} · {self.quando:%Y-%m-%d %H:%M}"

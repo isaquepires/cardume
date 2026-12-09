@@ -205,7 +205,7 @@ def tags(request, organizacao, membro):
 @com_organizacao(permissao="tags.gerenciar")
 def apagar_tag(request, organizacao, membro, pk):
     tag = get_object_or_404(Tag, pk=pk, organizacao=organizacao)
-    tag.delete()
+    servicos.apagar_tag(tag, por=request.user)
     messages.success(request, _("Tag %(nome)s apagada.") % {"nome": tag.nome})
     return redirect("trabalho:tags", slug=organizacao.slug)
 
@@ -281,8 +281,7 @@ def configurar_fluxo(request, organizacao, membro, pk):
     form = FluxoForm(request.POST or None, instance=fluxo, organizacao=organizacao, prefix="fluxo")
     colunas = ColunasFormSet(request.POST or None, instance=fluxo, prefix="colunas")
     if request.method == "POST" and form.is_valid() and colunas.is_valid():
-        form.save()
-        colunas.save()
+        servicos.configurar_fluxo(form, colunas, por=request.user)
         messages.success(request, _("Fluxo salvo."))
         return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
     return render(request, "trabalho/configurar_fluxo.html", {"fluxo": fluxo, "form": form, "colunas": colunas})
