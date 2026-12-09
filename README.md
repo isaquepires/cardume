@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/images/cardume-logo.png">
-    <img src="docs/images/logo.svg" alt="Cardume" width="290">
+    <img src="docs/images/cardume-logo.png" alt="Cardume" width="290">
   </picture>
 </p>
 
