@@ -23,4 +23,7 @@ USER cardume
 EXPOSE 8000
 
 ENTRYPOINT ["sh", "deploy/iniciar.sh"]
-CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--worker-tmp-dir", "/dev/shm", "--access-logfile", "-"]
+# sem o socket de controle do gunicorn (o gunicornc): no contêiner quem reinicia e escala é o Docker,
+# e o usuário cardume não tem pasta pessoal para criar o socket
+CMD ["gunicorn", "config.wsgi", "--bind", "0.0.0.0:8000", "--worker-tmp-dir", "/dev/shm", "--no-control-socket", \
+     "--access-logfile", "-"]

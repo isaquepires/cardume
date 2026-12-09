@@ -87,6 +87,8 @@ jobs:
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8000/)" = 302
           docker compose exec -T app python manage.py migrate --check
           test "$(docker compose exec -T app id -u)" != 0
+          # o app pode responder e ainda assim ter registrado um erro ao iniciar
+          if docker compose logs app | grep -F "[ERROR]"; then exit 1; fi
       - name: Registros
         if: always()
         run: docker compose logs
