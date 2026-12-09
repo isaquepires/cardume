@@ -21,6 +21,7 @@ urlpatterns = [
     # each installed module answers under /o/<slug>/<code>/ (see modulos/)
     *rotas_dos_modulos(),
     path("contas/", include("allauth.urls")),
+    path("minha-conta/", include("contas.urls")),
     path("idioma/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),
 ]

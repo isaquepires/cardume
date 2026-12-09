@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 13:08-0300\n"
+"POT-Creation-Date: 2026-12-09 13:14-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -47,6 +47,73 @@ msgstr "user"
 
 msgid "usuários"
 msgstr "users"
+
+#, python-format
+msgid "Antes de apagar a conta, passe a administração para outra pessoa em: %(organizacoes)s."
+msgstr "Before deleting your account, make someone else an admin in: %(organizacoes)s."
+
+msgid "Alguém entrou numa das suas organizações agora. Tente de novo."
+msgstr "Someone just joined one of your organizations. Try again."
+
+msgid "Minha conta"
+msgstr "My account"
+
+#, python-format
+msgid "Você entra com %(email)s."
+msgstr "You sign in with %(email)s."
+
+msgid "Mudar o e-mail"
+msgstr "Change email"
+
+msgid "Mudar a senha"
+msgstr "Change password"
+
+msgid "Salvar nome"
+msgstr "Save name"
+
+msgid "Seus dados"
+msgstr "Your data"
+
+msgid "Baixe um arquivo com tudo o que o Cardume guarda sobre você: sua conta, as organizações de que participa e, nelas, os cards em que você está, suas tarefas e seus comentários."
+msgstr "Download a file with everything Cardume keeps about you: your account, the organizations you are in and, in them, the cards you are on, your tasks and your comments."
+
+msgid "Baixar meus dados"
+msgstr "Download my data"
+
+msgid "Apagar a conta"
+msgstr "Delete the account"
+
+msgid "Você é a única pessoa que administra estas organizações. Dê o perfil de administrador a outra pessoa em cada uma antes de apagar a conta:"
+msgstr "You are the only admin of these organizations. Give someone else the admin profile in each before deleting your account:"
+
+msgid "Sua conta e seu acesso somem para sempre. Os cards, tarefas e comentários que você fez continuam nas organizações, sem o seu nome."
+msgstr "Your account and your access are gone for good. The cards, tasks and comments you made stay in the organizations, without your name."
+
+msgid "Esta organização só tem você e será apagada junto, com tudo o que há nela:"
+msgid_plural "Estas organizações só têm você e serão apagadas junto, com tudo o que há nelas:"
+msgstr[0] "This organization only has you and will be deleted too, with everything in it:"
+msgstr[1] "These organizations only have you and will be deleted too, with everything in them:"
+
+msgid "Apagar minha conta"
+msgstr "Delete my account"
+
+msgid "Digite seu e-mail para confirmar"
+msgstr "Type your email to confirm"
+
+msgid "Sua senha"
+msgstr "Your password"
+
+msgid "Não é o e-mail desta conta."
+msgstr "That is not this account's email."
+
+msgid "Senha incorreta."
+msgstr "Wrong password."
+
+msgid "Nome salvo."
+msgstr "Name saved."
+
+msgid "Sua conta foi apagada."
+msgstr "Your account was deleted."
 
 msgid "Organização não encontrada."
 msgstr "Organization not found."

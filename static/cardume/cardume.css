@@ -100,8 +100,9 @@ p { margin: 0 0 0.75em; }
   width: 1.75rem; height: 1.75rem; border-radius: 50%;
   background: var(--agua-clara); color: var(--agua-funda);
   font-size: 0.7rem; font-weight: 700; letter-spacing: 0.02em;
-  flex: none;
+  flex: none; text-decoration: none;
 }
+a.avatar:hover { background: var(--agua); color: #fff; }
 
 /* Messages */
 
@@ -176,6 +177,8 @@ button, .botao {
 button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--agua-funda); color: #fff; }
 .botao-secundario { background: transparent; color: var(--agua); }
 .botao-secundario:hover { background: var(--agua-clara); color: var(--agua-funda); }
+.botao-apagar { background: var(--alerta); border-color: var(--alerta); }
+.botao-apagar:hover { background: #912018; border-color: #912018; }
 .botao-texto { background: none; border: 0; padding: 0.25rem 0.4rem; color: var(--agua); font-weight: 600; }
 .botao-texto:hover { background: none; color: var(--agua-funda); text-decoration: underline; }
 .botao-perigo { color: var(--alerta); }

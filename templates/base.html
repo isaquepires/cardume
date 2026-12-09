@@ -62,7 +62,7 @@
     {% if user.is_authenticated %}
       <form class="sair" action="{% url 'account_logout' %}" method="post">
         {% csrf_token %}
-        <span class="avatar" title="{{ user.nome_de_exibicao }}">{{ user.iniciais }}</span>
+        <a class="avatar" href="{% url 'contas:conta' %}" title="{% translate 'Minha conta' %}"><span class="oculto">{% translate "Minha conta" %}: </span>{{ user.iniciais }}</a>
         <button type="submit" class="botao-texto">{% translate "Sair" %}</button>
       </form>
     {% endif %}

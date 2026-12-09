@@ -126,6 +126,17 @@ The **core** is what every installation has: organizations and people, flows, ca
   - It stores the action, its author, the person it was about and what changed (profile names, permission and module codes, old and new values), never a copy of anyone's name or email: people are references, so a deleted account leaves the log as "removed person". It stays as long as the organization.
   - Admins read it, filtered by action, under Settings → Audit log; the installation's operators, read-only, in the Django admin. Day-to-day work on cards stays in each card's timeline.
 
+## Personal data
+
+Cardume follows the LGPD and the GDPR for the people who use it. Each organization is responsible for the work it keeps in Cardume; the person is responsible for their own account.
+- **Access and portability:** under My account (the avatar in the top bar), anyone downloads a JSON file with everything Cardume keeps about them: the account and its emails, the organizations they are in, and in those organizations the cards they created, lead or are on the team of, their tasks and comments, and the audit log lines they wrote or that are about them. The content of organizations they left belongs to those organizations, whose admins answer for it.
+- **Correction:** the same page changes the name; allauth's pages change the email and the password.
+- **Erasure:** the same page deletes the account after the person types their email and password.
+  - The organizations where the person was the only member go with it, and the page lists them first.
+  - In the others the person leaves; the audit log records it, and their cards, tasks and comments stay with the organization without their name (`SET_NULL` everywhere, no copied names).
+  - The page refuses while the person is the only admin of an organization that still has other people: someone else must become admin first.
+- Code: `contas/servicos.py` (`exportar_dados`, `apagar_conta`); new models that point to a person must say what happens to them when the account goes, and new personal data must show up in the export.
+
 ## Technical decisions
 
 | Topic | Decision | Why |
@@ -159,7 +170,7 @@ From phase 2 on, each item is a [module](#modules), unless it changes the core. 
 
 1. **Core (done):** organizations and members; flows with columns (type, WIP limit, expected time); cards with number, description, lead, team, tags, due date, status, parent card and privacy; one card in several flows; kanban board with drag and drop and filters; tasks; timeline with comments; personal dashboard; card search; the interface in Portuguese and English.
    - **Platform (in progress):** modules (registry, installation, plans set by the installation, per-organization switches, routes, menu and card panels), brand (installation and organization) and each organization's own domain with automatic HTTPS are done; billing for plans stays out of the core, at most as a module. Next, once the first module exists, a CI run with every module on and another with the core alone.
-   - **Access and audit (in progress, before phase 2):** access profiles with fine-grained permissions, which modules also declare, private tasks and the organization's audit log are done. Next: data subject requests (LGPD, GDPR), exporting and erasing a person's data; a security policy (`SECURITY.md`) and a backup guide. They come before the automations because every automation and module will check permissions and must leave a trail.
+   - **Access and audit (in progress, before phase 2):** access profiles with fine-grained permissions, which modules also declare, private tasks, the organization's audit log and data subject requests (LGPD, GDPR: exporting, correcting and erasing a person's data) are done. Next: a security policy (`SECURITY.md`) and a backup guide. They come before the automations because every automation and module will check permissions and must leave a trail.
 2. **Automations:** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card), color signals (due date, time in the column, time without activity), custom fields, recurring tasks and task groups, description versions, flow templates, a list view of the flow and bulk actions on cards (move, tag, assign, archive).
 3. **Relationships:** contacts and contact groups; forms that create cards; organization and card files, with a storage quota per organization; calendar and events, which can be private; email invitations and notifications; emails to the card's contacts; the service inbox, starting with email.
 4. **Reports and time:** the metrics above, flow report, custom dashboards, CSV and Excel export, Gantt view; time tracking on cards and timesheets.

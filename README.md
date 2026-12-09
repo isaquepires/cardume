@@ -24,12 +24,13 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Cards** with a sequential number, description, lead, team, tags, due date, status (active, done, canceled), parent and child cards, and an option to make a card secret.
 - **One card in several flows**, moved independently in each one.
 - **Drag and drop** on the board, and from the keyboard too (Alt + arrow keys), with filters by text, tag and lead.
-- **Tasks** with an assignee, due date and priority, inside a card or on their own, plus a "My tasks" page (overdue, today, upcoming).
+- **Tasks** with an assignee, due date and priority, inside a card or on their own and private if you want, plus a "My tasks" page (overdue, today, upcoming).
 - A **timeline** on every card, with comments and an automatic record of each change: creation, moves, flow links, status, edits and tasks.
 - A personal **dashboard** and card **search** by text or number.
 - The whole interface in **Portuguese and English**, dates included, ready for more languages.
 - **White-label:** your product name, color and logo for the whole installation, and each organization's own color, logo and domain, with automatic HTTPS.
 - **Modules:** optional features plug into a small core, and each organization turns them on or off.
+- **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
 ## Screenshots
 

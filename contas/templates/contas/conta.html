@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Minha conta" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<h1>{% translate "Minha conta" %}</h1>
+<p class="suave">{% blocktranslate with email=user.email %}Você entra com {{ email }}.{% endblocktranslate %}
+  <a href="{% url 'account_email' %}">{% translate "Mudar o e-mail" %}</a> ·
+  <a href="{% url 'account_change_password' %}">{% translate "Mudar a senha" %}</a></p>
+
+<section class="secao" aria-labelledby="titulo-nome">
+  <h2 id="titulo-nome">{% translate "Seu nome" %}</h2>
+  <form method="post" class="linha-form">
+    {% csrf_token %}
+    <div>{{ form_nome.nome.errors }}<label class="oculto" for="{{ form_nome.nome.id_for_label }}">{{ form_nome.nome.label }}</label>{{ form_nome.nome }}</div>
+    <button type="submit" class="botao-secundario">{% translate "Salvar nome" %}</button>
+  </form>
+</section>
+
+<section class="secao" aria-labelledby="titulo-dados">
+  <h2 id="titulo-dados">{% translate "Seus dados" %}</h2>
+  <p>{% translate "Baixe um arquivo com tudo o que o Cardume guarda sobre você: sua conta, as organizações de que participa e, nelas, os cards em que você está, suas tarefas e seus comentários." %}</p>
+  <p><a class="botao-secundario botao" href="{% url 'contas:exportar' %}" download>{% translate "Baixar meus dados" %}</a></p>
+</section>
+
+<section class="secao" aria-labelledby="titulo-apagar">
+  <h2 id="titulo-apagar">{% translate "Apagar a conta" %}</h2>
+  {% if impedem %}
+    <p>{% translate "Você é a única pessoa que administra estas organizações. Dê o perfil de administrador a outra pessoa em cada uma antes de apagar a conta:" %}</p>
+    <ul>
+      {% for organizacao in impedem %}<li><a href="{% url 'membros' organizacao.slug %}">{{ organizacao.nome }}</a></li>{% endfor %}
+    </ul>
+  {% else %}
+    <p>{% translate "Sua conta e seu acesso somem para sempre. Os cards, tarefas e comentários que você fez continuam nas organizações, sem o seu nome." %}</p>
+    {% if somem %}
+      <p class="aviso aviso-warning">{% blocktranslate count total=somem|length %}Esta organização só tem você e será apagada junto, com tudo o que há nela:{% plural %}Estas organizações só têm você e serão apagadas junto, com tudo o que há nelas:{% endblocktranslate %}
+        {% for organizacao in somem %}<strong>{{ organizacao.nome }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+    {% endif %}
+    <form method="post" action="{% url 'contas:apagar' %}" class="formulario">
+      {% csrf_token %}
+      {{ form_apagar.as_p }}
+      <button type="submit" class="botao-apagar">{% translate "Apagar minha conta" %}</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

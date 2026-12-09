@@ -150,9 +150,10 @@ class Membro(models.Model):
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="membros")
     usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="participacoes")
     papel = models.CharField(_("papel"), max_length=12, choices=Papel.choices, default=Papel.MEMBRO)
-    # with papel "perfil", the custom profile whose permissions the member has
+    # with papel "perfil", the custom profile whose permissions the member has. RESTRICT: a profile in use cannot be
+    # deleted on its own, but goes away with the whole organization
     perfil = models.ForeignKey(
-        Perfil, verbose_name=_("perfil"), null=True, blank=True, on_delete=models.PROTECT, related_name="membros"
+        Perfil, verbose_name=_("perfil"), null=True, blank=True, on_delete=models.RESTRICT, related_name="membros"
     )
     entrou_em = models.DateTimeField(auto_now_add=True)
 
