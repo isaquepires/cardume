@@ -2,7 +2,7 @@
 
 O Cardume é uma plataforma de código aberto (AGPL-3.0) para gestão do trabalho de equipes em **fluxos**. A unidade de trabalho é o **card**, que pode estar em **vários fluxos ao mesmo tempo**: o mesmo projeto pode andar no fluxo comercial, no de produção e no financeiro, cada um com a sua coluna, sem cópias.
 
-Este documento descreve os conceitos, as decisões de arquitetura e o plano por fases. As funcionalidades se inspiram no que já existe no mercado de gestão de fluxos de trabalho; o código, os textos, os nomes e o visual são próprios do projeto.
+Este documento descreve os conceitos, as decisões de arquitetura e o plano por fases. As funcionalidades e a paleta de cores (azul, verde, amarelo e vermelho sobre cinzas neutros) se inspiram no que já existe no mercado de gestão de fluxos de trabalho; o código, os textos, os nomes, o logotipo e o desenho das telas são próprios do projeto.
 
 ## Princípios
 
