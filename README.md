@@ -5,67 +5,69 @@
   </picture>
 </p>
 
-## vibe coded -- just like fishes in the river flow
+<p align="center">Open-source, self-hosted work management for teams, built around <strong>flows</strong>.</p>
 
-<p align="center">Gestão do trabalho da equipe em <strong>fluxos</strong>, de código aberto e auto-hospedável.</p>
+<p align="center"><em>Vibe coded, like fish in a river: it just goes with the flow.</em></p>
 
-![Quadro do fluxo Comercial: cada coluna é uma etapa, e a coluna Proposta enviada está amarela porque tem 4 cards para um limite de 3](docs/imagens/quadro.png)
+![The Comercial flow board: each column is a stage, and the "Proposta enviada" column is yellow because it holds 4 cards against a limit of 3](docs/imagens/quadro.png)
 
-No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo card pode estar em **vários fluxos ao mesmo tempo**: o projeto de um cliente anda no fluxo comercial, no de produção e no financeiro, cada um na sua etapa, sem cópias. Tudo o que acontece com o card fica na linha do tempo dele.
+In Cardume, every project, client, ticket or request is a **card**, and the same card can live in **several flows at once**: a client's project moves through the sales flow, the production flow and the billing flow, each at its own stage, with no copies. Everything that happens to a card is kept in its timeline.
 
-> Estado: **fase 1 (núcleo)**. Já dá para usar com uma equipe pequena. Automações, contatos, formulários, indicadores e API vêm nas próximas fases (veja o [plano](docs/ARQUITETURA.md#plano-por-fases)).
+The interface is in Brazilian Portuguese.
 
-## O que já faz
+> Status: **phase 1 (core)**. It is already usable by a small team. Automations, contacts, forms, reports and an API come in the next phases (see the [roadmap](docs/ARQUITETURA.md#plano-por-fases), in Portuguese).
 
-- **Organizações** com pessoas em três papéis: administrador, membro e convidado.
-- **Fluxos** em quadro kanban, públicos ou privados, com colunas de entrada, andamento e finalizados, **limite de WIP** (a raia enche como um nível de água e fica amarela quando passa do limite) e **tempo previsto** por coluna (o card ganha um aviso quando passa do tempo).
-- **Cards** com número sequencial, descrição, líder, equipe, tags, prazo, status (ativo, finalizado, cancelado), card pai e filhos, e a opção de card secreto.
-- **Um card em vários fluxos**, movido em cada um de forma independente.
-- **Arrastar e soltar** no quadro, e também pelo teclado (Alt + setas), com filtros por texto, tag e liderança.
-- **Tarefas** com responsável, prazo e prioridade, dentro de um card ou soltas, e a página "Minhas tarefas" (atrasadas, hoje, próximas).
-- **Linha do tempo** do card com comentários e o registro automático de cada mudança: criação, movimentação, vínculos, status, edição e tarefas.
-- **Painel** pessoal e **busca** de cards por texto ou número.
+## Features
 
-## Telas
+- **Organizations** with people in three roles: admin, member and guest.
+- **Flows** as kanban boards, public or private, with intake, in-progress and done columns, **WIP limits** (the column fills up like a water level and turns yellow once it goes over the limit) and an **expected time** per column (a card gets a warning when it stays too long).
+- **Cards** with a sequential number, description, lead, team, tags, due date, status (active, done, canceled), parent and child cards, and an option to make a card secret.
+- **One card in several flows**, moved independently in each one.
+- **Drag and drop** on the board, and from the keyboard too (Alt + arrow keys), with filters by text, tag and lead.
+- **Tasks** with an assignee, due date and priority, inside a card or on their own, plus a "My tasks" page (overdue, today, upcoming).
+- A **timeline** on every card, with comments and an automatic record of each change: creation, moves, flow links, status, edits and tasks.
+- A personal **dashboard** and card **search** by text or number.
 
-As telas abaixo usam os dados inventados do comando `criar_exemplo`.
+## Screenshots
 
-**O mesmo card em outro fluxo.** O fluxo Produção tem alguns dos mesmos cards do Comercial, cada um na sua etapa. O card #3 está amarelo porque passou do tempo previsto na coluna Revisão do cliente.
+These screens use the made-up data from the `criar_exemplo` command.
 
-![Quadro do fluxo Produção com quatro colunas, do Briefing ao Entregue, e um card com tempo estourado](docs/imagens/producao.png)
+**The same card in another flow.** The Produção flow holds some of the same cards as the Comercial flow, each at its own stage. Card #3 is yellow because it has stayed longer than expected in the "Revisão do cliente" column.
 
-**A página do card.** Tarefas, linha do tempo com comentários e cada mudança registrada, e ao lado o status, as pessoas, os fluxos em que o card está e os cards filhos.
+![The Produção flow board with four columns, from Briefing to Entregue, and one card that is over its expected time](docs/imagens/producao.png)
 
-![Página do card #1, com tarefas, linha do tempo e os dois fluxos em que ele está](docs/imagens/card.png)
+**The card page.** Tasks and a timeline with comments and every recorded change, with the status, people, flows and child cards alongside.
 
-**O painel.** As tarefas abertas da pessoa, os cards em que ela está e os fluxos da organização.
+![The page of card #1, with tasks, timeline and the two flows it belongs to](docs/imagens/card.png)
 
-![Painel com as tarefas abertas, os cards da pessoa e os fluxos](docs/imagens/painel.png)
+**The dashboard.** The person's open tasks, the cards they are on and the organization's flows.
 
-**No celular.** As raias rolam para o lado e o menu quebra em linhas.
+![Dashboard with open tasks, the person's cards and the flows](docs/imagens/painel.png)
 
-<img src="docs/imagens/celular.png" alt="Quadro do fluxo Comercial numa tela de celular" width="320">
+**On a phone.** The columns scroll sideways and the menu wraps.
 
-## Como rodar
+<img src="docs/imagens/celular.png" alt="The Comercial flow board on a phone screen" width="320">
 
-Precisa de Python 3.14 e PostgreSQL.
+## Running it
+
+You need Python 3.14 and PostgreSQL.
 
 ```bash
 python3.14 -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt
-cp .env.example .env    # preencha SECRET_KEY, ponha DEBUG=True e ajuste o DATABASE_URL
+cp .env.example .env    # fill in SECRET_KEY, set DEBUG=True and adjust DATABASE_URL
 createdb cardume
 .venv/bin/python manage.py migrate
 .venv/bin/python manage.py runserver
 ```
 
-Abra http://localhost:8000, crie sua conta e a sua organização.
+Open http://localhost:8000, then create your account and your organization.
 
-Para conhecer o sistema com dados inventados (uma agência com dois fluxos, cards, tarefas e quatro pessoas), rode `.venv/bin/python manage.py criar_exemplo` e entre em `/o/exemplo/`. O comando só funciona com `DEBUG=True` e diz qual conta usar.
+To explore with made-up data (an agency with two flows, cards, tasks and four people), run `.venv/bin/python manage.py criar_exemplo` and go to `/o/exemplo/`. The command only works with `DEBUG=True` and tells you which account to sign in with.
 
-### Com Docker Compose
+### With Docker Compose
 
-O jeito mais curto de pôr o Cardume num servidor. O `compose.yaml` sobe o PostgreSQL, o Cardume (que aplica as migrações ao iniciar) e, com `--profile https`, o [Caddy](https://caddyserver.com), que pede e renova sozinho o certificado HTTPS.
+The shortest way to put Cardume on a server. `compose.yaml` starts PostgreSQL, Cardume (which applies its migrations on startup) and, with `--profile https`, [Caddy](https://caddyserver.com), which gets and renews the HTTPS certificate on its own.
 
 ```bash
 git clone https://github.com/isaquepires/cardume.git
@@ -73,61 +75,63 @@ cd cardume
 cp .env.example .env
 ```
 
-No `.env`:
+In `.env`:
 
-- `SECRET_KEY` e `SENHA_DO_BANCO`: gere cada uma com `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`.
-- `ALLOWED_HOSTS` e `DOMINIO`: o seu domínio, que já precisa apontar para o servidor, com as portas 80 e 443 abertas.
-- `ACESSO_POR_HTTPS=True` e `PROXY_COM_HTTPS=True`.
-- O e-mail por SMTP, como na lista abaixo.
+- `SECRET_KEY` and `SENHA_DO_BANCO` (the database password): generate each one with `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`.
+- `ALLOWED_HOSTS` and `DOMINIO`: your domain, which must already point to the server, with ports 80 and 443 open.
+- `ACESSO_POR_HTTPS=True` and `PROXY_COM_HTTPS=True`.
+- SMTP email, as in the list below.
 
-Depois:
+Then:
 
 ```bash
 docker compose --profile https up -d --build
 ```
 
-Sem o `--profile https`, o Cardume fica só em http://127.0.0.1:8000, para quem já tem um proxy na frente. No dia a dia:
+Without `--profile https`, Cardume listens only on http://127.0.0.1:8000, for setups that already have a proxy in front. Day to day:
 
-| Para | Rode |
+| To | Run |
 |---|---|
-| Atualizar para a versão nova | `git pull && docker compose --profile https up -d --build` |
-| Ver os registros | `docker compose logs -f app` |
-| Copiar o banco | `docker compose exec banco pg_dump -U cardume cardume > cardume.sql` |
+| Update to a new version | `git pull && docker compose --profile https up -d --build` |
+| Follow the logs | `docker compose logs -f app` |
+| Back up the database | `docker compose exec banco pg_dump -U cardume cardume > cardume.sql` |
 
-Os dados do banco ficam no volume `cardume_banco`, que sobrevive a atualizações e a `docker compose down` (mas não a `down --volumes`).
+The database lives in the `cardume_banco` volume, which survives updates and `docker compose down` (but not `down --volumes`).
 
-### Produção sem Docker
+### Production without Docker
 
-- `DEBUG=False`, uma `SECRET_KEY` longa, `ALLOWED_HOSTS` com o seu domínio e `ACESSO_POR_HTTPS=True` (mais `PROXY_COM_HTTPS=True` e `CSRF_TRUSTED_ORIGINS` se houver um proxy TLS na frente).
-- E-mail por SMTP (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` e as variáveis `EMAIL_*`), para cadastro e recuperação de senha.
-- `python manage.py collectstatic` antes de subir, e o servidor com `gunicorn config.wsgi`.
-- Confira tudo com `python manage.py check --deploy --fail-level WARNING`.
+- `DEBUG=False`, a long `SECRET_KEY`, `ALLOWED_HOSTS` with your domain and `ACESSO_POR_HTTPS=True` (plus `PROXY_COM_HTTPS=True` and `CSRF_TRUSTED_ORIGINS` when a TLS proxy sits in front).
+- SMTP email (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` and the `EMAIL_*` variables), for sign-up and password resets.
+- `python manage.py collectstatic` before starting, and the server with `gunicorn config.wsgi`.
+- Check everything with `python manage.py check --deploy --fail-level WARNING`.
 
-## Testes
+## Tests
 
 ```bash
 .venv/bin/python manage.py test
 .venv/bin/ruff check .
 ```
 
-Os testes criam e apagam um banco próprio, então o usuário do banco precisa poder criar bancos. A cada pull request, o GitHub Actions roda as verificações de dependências (`pip check`, `pip-audit`), o `ruff`, as migrações, a verificação de implantação e os testes com cobertura mínima de 95%, num PostgreSQL de verdade. Também sobe o `compose.yaml` como num servidor e confere se o Cardume responde.
+The tests create and drop their own database, so the database user needs permission to create databases. On every pull request, GitHub Actions runs the dependency checks (`pip check`, `pip-audit`), `ruff`, the migration and deployment checks, and the tests with at least 95% coverage, against a real PostgreSQL. It also brings up `compose.yaml` as a server would and checks that Cardume answers.
 
-## Arquitetura
+## Architecture
 
-Um monolito Django modular, com PostgreSQL, telas do servidor com HTMX e um JavaScript pequeno e próprio para o quadro. Toda mudança de estado passa pelos serviços (`trabalho/servicos.py`), que gravam a linha do tempo e disparam sinais de domínio; as automações, os webhooks e os indicadores das próximas fases vão escutar esses sinais.
+A modular Django monolith with PostgreSQL, server-rendered pages with HTMX and a small hand-written JavaScript file for the board. Every state change goes through the services (`trabalho/servicos.py`), which write the timeline and fire domain signals; the automations, webhooks and reports of the next phases will listen to those signals.
 
-| Pasta | O que tem |
+The code and its names are in Portuguese, like the interface.
+
+| Folder | What's inside |
 |---|---|
-| `contas/` | O usuário, com login por e-mail (django-allauth) |
-| `organizacoes/` | Organizações, membros, papéis e o controle de acesso (`acesso.py`) |
-| `trabalho/` | Fluxos, colunas, cards, vínculos, tarefas, tags e a linha do tempo |
-| `deploy/` | O início do contêiner e o Caddyfile, usados pelo `Dockerfile` e pelo `compose.yaml` |
-| `docs/ARQUITETURA.md` | Conceitos, decisões e o plano por fases |
+| `contas/` | The user, with email sign-in (django-allauth) |
+| `organizacoes/` | Organizations, members, roles and access control (`acesso.py`) |
+| `trabalho/` | Flows, columns, cards, flow links, tasks, tags and the timeline |
+| `deploy/` | The container entrypoint and the Caddyfile, used by the `Dockerfile` and `compose.yaml` |
+| `docs/ARQUITETURA.md` | Concepts, decisions and the roadmap (in Portuguese) |
 
-## Contribuir
+## Contributing
 
-Veja o [CONTRIBUTING.md](CONTRIBUTING.md). Ideias e erros podem ir para as issues do repositório.
+See [CONTRIBUTING.md](CONTRIBUTING.md) (in Portuguese). Ideas and bug reports are welcome in the repository's issues.
 
-## Licença
+## License
 
-[GNU Affero General Public License v3.0](LICENSE) ou posterior. Você pode usar, estudar, alterar e redistribuir o Cardume; se oferecer uma versão alterada como serviço pela rede, precisa disponibilizar o código-fonte dela aos usuários.
+[GNU Affero General Public License v3.0](LICENSE) or later. You may use, study, change and redistribute Cardume; if you offer a modified version as a service over a network, you must make its source code available to its users.
