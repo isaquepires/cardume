@@ -1,6 +1,14 @@
+from .marca import marca_da
+
+
 def organizacao(request):
     """Makes the request's organization and member (set by `com_organizacao`) available to the templates."""
     return {
         "organizacao": getattr(request, "organizacao", None),
         "membro": getattr(request, "membro", None),
     }
+
+
+def marca(request):
+    """The brand of the page: the organization's, or the installation's (see organizacoes/marca.py)."""
+    return {"marca": marca_da(getattr(request, "organizacao", None))}

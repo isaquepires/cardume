@@ -1,15 +1,23 @@
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
 
+from modulos.registro import instalados, ligado
+
 from . import servicos
 from .acesso import com_organizacao
-from .models import Membro
+from .marca import validar_cor, validar_logo
+from .models import Logo, Membro
+
+# the color of Cardume's own palette (--agua in cardume.css), suggested when nothing else is set
+COR_PADRAO = "#1961da"
 
 
 class OrganizacaoForm(forms.Form):
@@ -81,3 +89,84 @@ def alterar_membro(request, organizacao, membro, pk):
     except ValidationError as erro:
         messages.error(request, " ".join(erro.messages))
     return redirect("membros", slug=organizacao.slug)
+
+
+class MarcaForm(forms.Form):
+    nome = forms.CharField(label=gettext_lazy("Nome da organização"), max_length=120)
+    cor = forms.CharField(
+        label=gettext_lazy("Cor principal"),
+        required=False,
+        widget=forms.TextInput(attrs={"type": "color"}),
+        help_text=gettext_lazy("Usada nos botões, nos links e no item escolhido do menu."),
+    )
+    cor_padrao = forms.BooleanField(label=gettext_lazy("Usar a cor padrão"), required=False)
+    logo = forms.FileField(
+        label=gettext_lazy("Logo"),
+        required=False,
+        widget=forms.FileInput(attrs={"accept": "image/png,image/jpeg,image/webp,image/svg+xml"}),
+        help_text=gettext_lazy("PNG, JPEG, WebP ou SVG, até 256 KB. Aparece no topo, no lugar do nome."),
+    )
+    remover_logo = forms.BooleanField(label=gettext_lazy("Remover o logo"), required=False)
+
+    def __init__(self, *args, organizacao, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["nome"].initial = organizacao.nome
+        self.fields["cor_padrao"].initial = not organizacao.cor
+        self.fields["cor"].initial = organizacao.cor or settings.MARCA_COR or COR_PADRAO
+        if not organizacao.versao_do_logo:
+            del self.fields["remover_logo"]
+
+    def clean_cor(self):
+        if self.data.get(self.add_prefix("cor_padrao")):
+            return ""
+        return validar_cor(self.cleaned_data["cor"] or "")
+
+    def clean_logo(self):
+        arquivo = self.cleaned_data["logo"]
+        if arquivo:
+            validar_logo(arquivo)
+            arquivo.seek(0)
+        return arquivo
+
+
+@com_organizacao(admin=True)
+def configuracoes(request, organizacao, membro):
+    form = MarcaForm(organizacao=organizacao)
+    if request.method == "POST" and request.POST.get("secao") == "modulos":
+        try:
+            servicos.escolher_modulos(organizacao, request.POST.getlist("modulos"))
+        except ValidationError as erro:
+            messages.error(request, " ".join(erro.messages))
+        else:
+            messages.success(request, _("Módulos salvos."))
+        return redirect("configuracoes", slug=organizacao.slug)
+    if request.method == "POST":
+        form = MarcaForm(request.POST, request.FILES, organizacao=organizacao)
+        if form.is_valid():
+            dados = form.cleaned_data
+            servicos.alterar_marca(
+                organizacao,
+                nome=dados["nome"],
+                cor=dados["cor"],
+                logo=dados["logo"],
+                remover_logo=dados.get("remover_logo", False),
+            )
+            messages.success(request, _("Marca salva."))
+            return redirect("configuracoes", slug=organizacao.slug)
+    modulos = [(modulo, ligado(organizacao, modulo.codigo)) for modulo in instalados()]
+    return render(request, "organizacoes/configuracoes.html", {"form": form, "modulos": modulos})
+
+
+@com_organizacao()
+def logo(request, organizacao, membro, versao):
+    """The organization's logo. Its address carries the version, so browsers keep it for good."""
+    imagem = Logo.objects.filter(organizacao=organizacao).first()
+    if imagem is None:
+        raise Http404
+    if versao != organizacao.versao_do_logo:
+        return redirect("logo", slug=organizacao.slug, versao=organizacao.versao_do_logo)
+    resposta = HttpResponse(bytes(imagem.conteudo), content_type=imagem.tipo)
+    resposta["Cache-Control"] = "private, max-age=31536000, immutable"
+    # an SVG can carry scripts: opened on its own, it runs sandboxed, with nothing to load
+    resposta["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+    return resposta

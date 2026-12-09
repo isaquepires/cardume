@@ -77,6 +77,8 @@ p { margin: 0 0 0.75em; }
 }
 .topo a { color: inherit; text-decoration: none; }
 .marca { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: var(--t1); color: var(--agua-funda); }
+/* an organization's logo replaces the icon and the name; any proportion fits */
+.marca .logo { height: 2rem; width: auto; max-width: 12rem; object-fit: contain; }
 .navegacao { display: flex; gap: 0.25rem; flex-wrap: wrap; }
 .navegacao a { padding: 0.3rem 0.65rem; border-radius: var(--raio); color: var(--tinta-suave); font-weight: 500; }
 .navegacao a:hover { color: var(--tinta); background: var(--fundo); }
@@ -128,6 +130,15 @@ p { margin: 0 0 0.75em; }
 .lista > li:last-child { border-bottom: 0; }
 .lista .direita { margin-left: auto; white-space: nowrap; }
 .vazio { color: var(--tinta-suave); padding: 1rem 0; }
+
+.lista-de-modulos { list-style: none; margin: 0 0 1rem; padding: 0; }
+.lista-de-modulos li { padding: 0.6rem 0; border-bottom: 1px solid var(--raia); }
+.lista-de-modulos label { display: flex; align-items: center; gap: 0.5rem; }
+.lista-de-modulos .ajuda { margin: 0.25rem 0 0 1.6rem; }
+.previa-do-logo img { max-height: 3rem; max-width: 14rem; padding: 0.5rem; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--papel); }
+
+.rodape { padding: 1.5rem 1.25rem 2rem; text-align: center; color: var(--tinta-suave); font-size: var(--t-1); }
+.rodape p { margin: 0; }
 
 /* Forms and buttons */
 

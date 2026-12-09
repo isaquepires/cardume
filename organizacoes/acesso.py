@@ -7,15 +7,18 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.utils.translation import gettext as _
 
+from modulos.registro import ligado
+
 from .models import Membro
 
 
-def com_organizacao(edicao=False, admin=False):
+def com_organizacao(edicao=False, admin=False, modulo=None):
     """Decorator for views with a `slug` in the URL.
 
     Requires sign-in, checks that the person is a member of the organization (otherwise 404, so as not to reveal
     that it exists) and passes `organizacao` and `membro` to the view instead of the slug. With `edicao` (editing),
-    guests get a 403; with `admin`, only admins get through.
+    guests get a 403; with `admin`, only admins get through. With `modulo` (a module's code), the page only exists
+    while the module is on in the organization (otherwise 404).
     """
 
     def decorador(view):
@@ -29,6 +32,8 @@ def com_organizacao(edicao=False, admin=False):
             )
             if membro is None:
                 raise Http404(_("Organização não encontrada."))
+            if modulo and not ligado(membro.organizacao, modulo):
+                raise Http404(_("Este módulo não está ligado na organização."))
             if admin and not membro.e_admin:
                 raise PermissionDenied(_("Só administradores podem fazer isso."))
             if edicao and not membro.pode_editar:

@@ -33,6 +33,34 @@ Then fill in the new entries in `locale/en/LC_MESSAGES/django.po`, remove any `f
 - **Accessibility:** everything works from the keyboard, with labeled fields and a visible focus.
 - **No needless dependencies:** before adding a library, check whether Django or a few lines of code will do.
 
+## Writing a module
+
+A feature that not every team needs is a module (see [Modules](docs/ARCHITECTURE.md#modules)). In short:
+
+1. Create a Django app and give its `AppConfig` a `modulo`:
+
+   ```python
+   from modulos import ItemDeMenu, Modulo
+
+   class HorasConfig(AppConfig):
+       name = "horas"
+       modulo = Modulo(
+           codigo="horas",
+           titulo=_("Horas"),
+           descricao=_("Apontamento de horas nos cards."),
+           menu=(ItemDeMenu(_("Horas"), "horas:inicio"),),
+           paineis={"card": "horas/painel_do_card.html"},
+           urls="horas.urls",
+       )
+   ```
+
+2. Its views use `@com_organizacao(modulo="horas")`, and its URLs only need the part after `/o/<slug>/horas/`.
+3. To react to the work, connect to the signals in `trabalho/sinais.py` in `ready()` and check `ligado(organizacao, "horas")` first.
+4. Import the core, never another module, and change the core's data only through its services.
+5. Add it to `MODULOS_EMBUTIDOS` in `config/settings.py` if it comes with Cardume, or publish it as a package with a `cardume.modulos` entry point (`horas = "horas"`) and list it in `MODULOS`.
+
+`modulos/tests/exemplo/` is a complete, minimal module used by the tests.
+
 ## Workflow
 
 1. Create a branch from `main`.

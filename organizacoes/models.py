@@ -11,6 +11,11 @@ class Organizacao(models.Model):
     slug = models.SlugField(_("endereço"), max_length=60, unique=True)
     ultimo_numero_de_card = models.PositiveIntegerField(default=0, editable=False)
     criada_em = models.DateTimeField(auto_now_add=True)
+    # the brand: a main color (#rrggbb) and a logo, both optional (see marca.py)
+    cor = models.CharField(_("cor principal"), max_length=7, blank=True)
+    versao_do_logo = models.PositiveIntegerField(default=0, editable=False)  # 0: no logo; changes with each new logo
+    # which modules the admins turned on or off ({code: true/false}); a module left out follows its default
+    estado_dos_modulos = models.JSONField(default=dict, blank=True, editable=False)
 
     class Meta:
         verbose_name = _("organização")
@@ -36,6 +41,17 @@ class Organizacao(models.Model):
             travada.save(update_fields=["ultimo_numero_de_card"])
         self.ultimo_numero_de_card = travada.ultimo_numero_de_card
         return travada.ultimo_numero_de_card
+
+
+class Logo(models.Model):
+    """The organization's logo, kept apart so the image only leaves the database when someone asks for it."""
+
+    organizacao = models.OneToOneField(Organizacao, on_delete=models.CASCADE, primary_key=True, related_name="logo")
+    conteudo = models.BinaryField()
+    tipo = models.CharField(max_length=40)
+
+    class Meta:
+        verbose_name = _("logo")
 
 
 class Membro(models.Model):

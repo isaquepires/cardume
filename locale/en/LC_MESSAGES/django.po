@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 10:14-0300\n"
+"POT-Creation-Date: 2026-12-09 11:49-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -51,20 +51,41 @@ msgstr "users"
 msgid "Organização não encontrada."
 msgstr "Organization not found."
 
+msgid "Este módulo não está ligado na organização."
+msgstr "This module is not turned on in the organization."
+
 msgid "Só administradores podem fazer isso."
 msgstr "Only admins can do this."
 
 msgid "Convidados não podem editar."
 msgstr "Guests can't edit."
 
+msgid "Use uma cor no formato #rrggbb, como #1961da."
+msgstr "Use a color in the #rrggbb format, like #1961da."
+
+msgid "Essa cor é clara demais: o texto branco dos botões e os links ficariam difíceis de ler. Escolha um tom mais escuro."
+msgstr "This color is too light: the white text on buttons and the links would be hard to read. Choose a darker shade."
+
+msgid "O logo pode ter até 256 KB."
+msgstr "The logo can be up to 256 KB."
+
+msgid "Envie o logo em PNG, JPEG, WebP ou SVG."
+msgstr "Upload the logo as PNG, JPEG, WebP or SVG."
+
 msgid "endereço"
 msgstr "address"
+
+msgid "cor principal"
+msgstr "main color"
 
 msgid "organização"
 msgstr "organization"
 
 msgid "organizações"
 msgstr "organizations"
+
+msgid "logo"
+msgstr "logo"
 
 msgid "Administrador"
 msgstr "Admin"
@@ -91,8 +112,9 @@ msgstr "%(pessoa)s in %(organizacao)s (%(papel)s)"
 msgid "A organização precisa de um nome."
 msgstr "The organization needs a name."
 
-msgid "Ninguém com esse e-mail tem conta no Cardume. Peça para a pessoa se cadastrar antes."
-msgstr "No one with this email has a Cardume account. Ask them to sign up first."
+#, python-format
+msgid "Ninguém com esse e-mail tem conta no %(produto)s. Peça para a pessoa se cadastrar antes."
+msgstr "No one with this email has a %(produto)s account. Ask them to sign up first."
 
 #, python-format
 msgid "%(pessoa)s já faz parte da organização."
@@ -103,6 +125,38 @@ msgstr "Invalid role."
 
 msgid "A organização precisa de pelo menos um administrador."
 msgstr "The organization needs at least one admin."
+
+#, python-format
+msgid "Módulo desconhecido: %(codigos)s."
+msgstr "Unknown module: %(codigos)s."
+
+msgid "Configurações"
+msgstr "Settings"
+
+msgid "Marca"
+msgstr "Brand"
+
+msgid "O nome, a cor e o logo que as pessoas desta organização veem em todas as páginas."
+msgstr "The name, color and logo the people in this organization see on every page."
+
+#, python-format
+msgid "Logo atual de %(nome)s"
+msgstr "Current logo of %(nome)s"
+
+msgid "Salvar marca"
+msgstr "Save brand"
+
+msgid "Módulos"
+msgstr "Modules"
+
+msgid "Um módulo desligado some do menu e das páginas. Os dados dele ficam guardados e voltam se ele for ligado de novo."
+msgstr "A module that is off leaves the menu and the pages. Its data is kept and comes back if it is turned on again."
+
+msgid "Salvar módulos"
+msgstr "Save modules"
+
+msgid "Nenhum módulo instalado. Quem cuida da instalação adiciona módulos pela variável MODULOS."
+msgstr "No modules installed. Whoever runs the installation adds modules through the MODULOS variable."
 
 msgid "Suas organizações"
 msgstr "Your organizations"
@@ -138,8 +192,9 @@ msgstr "Remove from organization"
 msgid "Adicionar pessoa"
 msgstr "Add a person"
 
-msgid "A pessoa precisa ter se cadastrado no Cardume com este e-mail."
-msgstr "They need to have signed up to Cardume with this email."
+#, python-format
+msgid "A pessoa precisa ter se cadastrado no %(produto)s com este e-mail."
+msgstr "They need to have signed up to %(produto)s with this email."
 
 msgid "Adicionar"
 msgstr "Add"
@@ -190,6 +245,30 @@ msgstr "%(pessoa)s left the organization."
 msgid "%(pessoa)s agora é %(papel)s."
 msgstr "%(pessoa)s's role is now %(papel)s."
 
+msgid "Cor principal"
+msgstr "Main color"
+
+msgid "Usada nos botões, nos links e no item escolhido do menu."
+msgstr "Used on buttons, links and the current menu item."
+
+msgid "Usar a cor padrão"
+msgstr "Use the default color"
+
+msgid "Logo"
+msgstr "Logo"
+
+msgid "PNG, JPEG, WebP ou SVG, até 256 KB. Aparece no topo, no lugar do nome."
+msgstr "PNG, JPEG, WebP or SVG, up to 256 KB. It shows in the top bar, in place of the name."
+
+msgid "Remover o logo"
+msgstr "Remove the logo"
+
+msgid "Módulos salvos."
+msgstr "Modules saved."
+
+msgid "Marca salva."
+msgstr "Brand saved."
+
 msgid "Pular para o conteúdo"
 msgstr "Skip to content"
 
@@ -216,6 +295,10 @@ msgstr "Search cards or #number"
 
 msgid "Sair"
 msgstr "Sign out"
+
+#, python-format
+msgid "Software livre (AGPL): <a href=\"%(url)s\">código-fonte</a>."
+msgstr "Free software (AGPL): <a href=\"%(url)s\">source code</a>."
 
 msgid "Nome"
 msgstr "Name"

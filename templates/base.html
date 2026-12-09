@@ -1,12 +1,15 @@
-{% load static i18n django_htmx %}{% get_current_language as idioma %}<!DOCTYPE html>
+{% load static i18n django_htmx modulos %}{% get_current_language as idioma %}<!DOCTYPE html>
 <html lang="{{ idioma }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token }}">
-  <title>{% block titulo %}{% block head_title %}{% endblock %}{% endblock %} | Cardume</title>
-  <link rel="icon" href="{% static 'cardume/icone.svg' %}" type="image/svg+xml">
+  <title>{% block titulo %}{% block head_title %}{% endblock %}{% endblock %} | {{ marca.nome }}</title>
+  <link rel="icon" href="{{ marca.icone }}">
   <link rel="stylesheet" href="{% static 'cardume/cardume.css' %}">
+  {% if marca.cor %}{# the brand's main color (checked to be #rrggbb with enough contrast); its shades come from it #}
+    <style>:root { --agua: {{ marca.cor }}; --agua-funda: color-mix(in oklab, {{ marca.cor }} 62%, #000); --agua-clara: color-mix(in oklab, {{ marca.cor }} 14%, #fff); --agua-bebe: color-mix(in oklab, {{ marca.cor }} 5%, #fff); }</style>
+  {% endif %}
   {% htmx_script %}
   {% block extra_head %}{% endblock %}
 </head>
@@ -14,8 +17,12 @@
   <a class="pular" href="#conteudo">{% translate "Pular para o conteúdo" %}</a>
   <header class="topo">
     <a class="marca" href="{% url 'inicio' %}">
-      <img src="{% static 'cardume/icone.svg' %}" alt="" width="26" height="26">
-      <span>{% if organizacao %}{{ organizacao.nome }}{% else %}Cardume{% endif %}</span>
+      {% if marca.logo %}
+        <img class="logo" src="{{ marca.logo }}" alt="{{ organizacao.nome }}">
+      {% else %}
+        <img src="{{ marca.icone }}" alt="" width="26" height="26">
+        <span>{% if organizacao %}{{ organizacao.nome }}{% else %}{{ marca.nome }}{% endif %}</span>
+      {% endif %}
     </a>
     {% if organizacao %}
       {% url 'trabalho:painel' organizacao.slug as url_painel %}
@@ -23,12 +30,19 @@
       {% url 'trabalho:cards' organizacao.slug as url_cards %}
       {% url 'trabalho:tarefas' organizacao.slug as url_tarefas %}
       {% url 'membros' organizacao.slug as url_membros %}
+      {% url 'configuracoes' organizacao.slug as url_configuracoes %}
       <nav class="navegacao" aria-label="{% translate 'Seções' %}">
         <a href="{{ url_painel }}" {% if request.path == url_painel %}aria-current="page"{% endif %}>{% translate "Painel" %}</a>
         <a href="{{ url_fluxos }}" {% if request.path == url_fluxos %}aria-current="page"{% endif %}>{% translate "Fluxos" %}</a>
         <a href="{{ url_cards }}" {% if request.path == url_cards %}aria-current="page"{% endif %}>{% translate "Cards" %}</a>
         <a href="{{ url_tarefas }}" {% if request.path == url_tarefas %}aria-current="page"{% endif %}>{% translate "Minhas tarefas" %}</a>
         <a href="{{ url_membros }}" {% if request.path == url_membros %}aria-current="page"{% endif %}>{% translate "Pessoas" %}</a>
+        {% for item in menu_dos_modulos %}
+          <a href="{{ item.url }}" {% if item.atual %}aria-current="page"{% endif %}>{{ item.titulo }}</a>
+        {% endfor %}
+        {% if membro.e_admin %}
+          <a href="{{ url_configuracoes }}" {% if request.path == url_configuracoes %}aria-current="page"{% endif %}>{% translate "Configurações" %}</a>
+        {% endif %}
       </nav>
       <form class="busca-rapida" action="{{ url_cards }}" method="get" role="search">
         <label class="oculto" for="busca-topo">{% translate "Buscar cards" %}</label>
@@ -63,6 +77,10 @@
   <main id="conteudo" class="{% block classe_main %}pagina{% endblock %}">
     {% block conteudo %}{% block content %}{% endblock %}{% endblock %}
   </main>
+  {# the AGPL: whoever uses the system over the network can get its source code, whatever the brand #}
+  <footer class="rodape">
+    <p>{% blocktranslate with url=marca.codigo_fonte %}Software livre (AGPL): <a href="{{ url }}">código-fonte</a>.{% endblocktranslate %}</p>
+  </footer>
   {% block scripts %}{% endblock %}
   {% block extra_body %}{% endblock %}
 </body>

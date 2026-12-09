@@ -8,6 +8,8 @@ This document describes the concepts, the architecture decisions and the roadmap
 
 - **Self-hostable:** runs on Python and PostgreSQL, with no paid service required. Optional features (email, file storage, social login) use open standards (SMTP, S3, OIDC).
 - **A modular monolith:** a single Django project, with one app per area of the domain. Simpler to install, test and maintain than several services.
+- **Modules on top of a small core:** everything beyond the core (automations, contacts, forms, files, reports, time tracking, the client portal...) is a module that an installation can leave out and each organization can turn off. The core never depends on a module. See [Modules](#modules).
+- **White-label:** the product's name, colors and logo come from configuration, for the whole installation and for each organization. See [Brand and white-label](#brand-and-white-label).
 - **Every state change goes through a service:** the pages, the API and the automations call the same functions in `servicos.py`, which validate, write the event to the timeline and notify whoever needs to react.
 - **Minimal data (LGPD, Brazil's data protection law):** the system keeps only what the work needs; no third-party tracking.
 - **Portuguese first, translatable:** the domain and the source texts of the interface are in Brazilian Portuguese; Django's i18n translates the interface (English today), and Portuguese stays the fallback.
@@ -75,6 +77,28 @@ browser (HTML + HTMX)          mobile app / integrations (phase 5)
 - **Services** (`servicos.py`): the only functions that change the state of the work (`criar_card`, `mover_card`, `vincular_card`, `comentar`...). Each one runs in a transaction, writes an `Evento` and, after the commit, fires a signal from `sinais.py` (`card_entrou_na_coluna`, `tarefa_concluida`...). That way the automations and webhooks of the next phases only need to listen to the signals, without touching the pages.
 - **Views:** take the request, resolve the organization and the role (`organizacoes/acesso.py`), call services and return HTML. The dynamic parts use HTMX (adding a card without reloading, completing a task) and a small hand-written JavaScript file for drag and drop on the board.
 
+## Modules
+
+The **core** is what every installation has: organizations and people, flows, cards, tasks, tags and the timeline (the `contas`, `organizacoes` and `trabalho` apps, plus `modulos`, which runs the modules). Everything else is a **module**: a Django app that declares itself to the core and plugs into it at known points.
+
+- **Declaring a module:** the app's `AppConfig` has a `modulo` attribute, a `modulos.Modulo` with a code (`contatos`), a title, a description, menu items, panels and the path of its URLs.
+- **Installing:** the `MODULOS` environment variable lists the modules of the installation, by app path or by the name a Python package publishes in the `cardume.modulos` entry point group. A module outside `MODULOS` does not exist for that installation: no tables, no routes, nothing on screen. The modules that come with Cardume are in the default list.
+- **Turning on and off per organization:** admins choose the organization's modules in its settings page. A module that is off disappears from the menu and the card page, and its pages answer 404; its data stays, and comes back if it is turned on again.
+- **Plugging in:**
+  - *routes:* the module's URLs are mounted under `/o/<slug>/<code>/`, and its views use `@com_organizacao(modulo="<code>")`;
+  - *menu:* each menu item appears in the top bar for the organizations that have the module on;
+  - *panels:* templates the module renders in known places of the core's pages (today, `card`, the side column of the card page), through `{% paineis "card" %}`;
+  - *signals:* the module listens to the domain signals (`trabalho/sinais.py`) and checks `modulos.ligado(organizacao, "<code>")` before acting.
+- **Rules:** a module may import the core; the core never imports a module, and a module only talks to another one through signals. A module changes the core's data only through the core's services. The system checks reject two modules with the same code or a code that collides with a core route.
+
+## Brand and white-label
+
+- **Installation:** `MARCA_NOME` (the product's name, `Cardume` by default), `MARCA_COR` (the main color) and `MARCA_LOGO` (the address of a small logo, shown in the top bar and as the tab icon). With these, a company can run Cardume under its own name.
+- **Organization:** in the settings page, admins set the organization's name, main color and logo (PNG, JPEG, WebP or SVG, up to 256 KB, stored in the database). Inside the organization, its brand replaces the installation's.
+- **Colors stay readable:** a main color is only accepted with enough contrast (WCAG AA, 4.5:1) for white text on buttons and for links on the page background; the lighter and darker shades are derived from it.
+- **Source code link:** the AGPL requires offering the source code to everyone who uses a modified version over the network. The footer of every page links to `CODIGO_FONTE` (this repository by default); whoever changes the code points it to their own repository. Rebranding is allowed; the license notices and this link stay.
+- **Next:** a custom domain per organization (with automatic HTTPS through Caddy) and the client portal (phase 6) with the organization's brand.
+
 ## Organizations and access
 
 - Shared database: every domain table has an `organizacao_id`, and URLs start with `/o/<slug>/`.
@@ -115,11 +139,14 @@ The reports come from the move `Eventos` (link, move, unlink), which store the f
 
 ## Roadmap
 
-1. **Core (done):** organizations and members; flows with columns (type, WIP limit, expected time); cards with number, description, lead, team, tags, due date, status, parent card and privacy; one card in several flows; kanban board with drag and drop and filters; tasks; timeline with comments; personal dashboard; card search.
-2. **Automations:** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card), color signals (due date, time in the column, time without activity), custom fields, recurring tasks and task groups, description versions.
+From phase 2 on, each item is a [module](#modules), unless it changes the core.
+
+1. **Core (done):** organizations and members; flows with columns (type, WIP limit, expected time); cards with number, description, lead, team, tags, due date, status, parent card and privacy; one card in several flows; kanban board with drag and drop and filters; tasks; timeline with comments; personal dashboard; card search; the interface in Portuguese and English.
+   - **Platform (in progress):** modules (registry, installation, per-organization switches, routes, menu and card panels) and brand (installation and organization) are done; next come a custom domain per organization and a CI run with every module on and another with the core alone.
+2. **Automations:** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card), color signals (due date, time in the column, time without activity), custom fields, recurring tasks and task groups, description versions, flow templates and a list view of the flow.
 3. **Relationships:** contacts and contact groups; forms that create cards; organization and card files; calendar and events; email invitations and notifications; emails to the card's contacts.
-4. **Reports:** the metrics above, flow report, CSV and Excel export, Gantt view.
-5. **Integrations:** REST API, tokens, webhooks; social login (Microsoft, Google, OIDC); access profiles; data import.
-6. **Portal and mobile:** client portal with a feed and the organization's branding; installable app (PWA) and, later, native apps; real-time updates.
+4. **Reports and time:** the metrics above, flow report, CSV and Excel export, Gantt view; time tracking on cards and timesheets.
+5. **Integrations:** REST API, tokens, webhooks; social login (Microsoft, Google, OIDC); access profiles; data import; WhatsApp messages in the contact's timeline, through an official provider.
+6. **Portal and mobile:** client portal with a feed and the organization's brand; installable app (PWA) and, later, native apps; real-time updates.
 
 Done in parallel with phase 1: the Docker image and `docker compose` for self-hosting.

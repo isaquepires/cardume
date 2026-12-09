@@ -28,6 +28,8 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - A **timeline** on every card, with comments and an automatic record of each change: creation, moves, flow links, status, edits and tasks.
 - A personal **dashboard** and card **search** by text or number.
 - The whole interface in **Portuguese and English**, dates included, ready for more languages.
+- **White-label:** your product name, color and logo for the whole installation, and each organization's own color and logo.
+- **Modules:** optional features plug into a small core, and each organization turns them on or off.
 
 ## Screenshots
 
@@ -106,6 +108,14 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `python manage.py collectstatic` before starting, and the server with `gunicorn config.wsgi`.
 - Check everything with `python manage.py check --deploy --fail-level WARNING`.
 
+### Your brand and your modules
+
+- `MARCA_NOME`, `MARCA_COR` and `MARCA_LOGO` give the installation your product's name, main color and icon. Each organization's admins can set their own name, color and logo in **Settings**.
+- `CODIGO_FONTE` is the address of the source code, linked in the footer of every page. If you change the code, point it to your repository: the AGPL requires offering the source to everyone who uses your version over the network.
+- `MODULOS` lists the installation's modules; each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
+
+You may run Cardume under another name; keep the license notices and the source code link, and don't present a modified version as the official Cardume.
+
 ## Tests
 
 ```bash
@@ -124,7 +134,8 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | Folder | What's inside |
 |---|---|
 | `contas/` | The user, with email sign-in (django-allauth) |
-| `organizacoes/` | Organizations, members, roles and access control (`acesso.py`) |
+| `modulos/` | The module registry: installation, per-organization switches, routes, menu items and panels |
+| `organizacoes/` | Organizations, members, roles, access control (`acesso.py`) and the brand (`marca.py`) |
 | `trabalho/` | Flows, columns, cards, flow links, tasks, tags and the timeline |
 | `locale/` | The translations of the interface (the texts are written in Portuguese in the code) |
 | `deploy/` | The container entrypoint and the Caddyfile, used by the `Dockerfile` and `compose.yaml` |

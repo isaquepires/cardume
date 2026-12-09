@@ -1,6 +1,7 @@
 from django.contrib import admin
 from django.urls import include, path
 
+from modulos.rotas import rotas_dos_modulos
 from organizacoes import views as organizacoes
 
 urlpatterns = [
@@ -8,7 +9,11 @@ urlpatterns = [
     path("organizacoes/nova/", organizacoes.nova_organizacao, name="nova_organizacao"),
     path("o/<slug:slug>/membros/", organizacoes.membros, name="membros"),
     path("o/<slug:slug>/membros/<int:pk>/", organizacoes.alterar_membro, name="alterar_membro"),
+    path("o/<slug:slug>/configuracoes/", organizacoes.configuracoes, name="configuracoes"),
+    path("o/<slug:slug>/configuracoes/logo/<int:versao>/", organizacoes.logo, name="logo"),
     path("o/<slug:slug>/", include("trabalho.urls")),
+    # each installed module answers under /o/<slug>/<code>/ (see modulos/)
+    *rotas_dos_modulos(),
     path("contas/", include("allauth.urls")),
     path("idioma/", include("django.conf.urls.i18n")),
     path("admin/", admin.site.urls),

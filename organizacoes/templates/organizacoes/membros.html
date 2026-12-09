@@ -47,7 +47,7 @@
   <section class="secao">
     {% if membro.e_admin %}
       <h2>{% translate "Adicionar pessoa" %}</h2>
-      <p class="suave">{% translate "A pessoa precisa ter se cadastrado no Cardume com este e-mail." %}</p>
+      <p class="suave">{% blocktranslate with produto=marca.nome %}A pessoa precisa ter se cadastrado no {{ produto }} com este e-mail.{% endblocktranslate %}</p>
       <form method="post" class="formulario">
         {% csrf_token %}
         {{ form.as_p }}

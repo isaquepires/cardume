@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n modulos %}
 {% block titulo %}#{{ card.numero }} {{ card.titulo }}{% endblock %}
 {% block conteudo %}
 {% translate "ninguém" as ninguem %}
@@ -168,6 +168,9 @@
         </form>
       {% endif %}
     </section>
+
+    {# the modules turned on in the organization add their own panels here #}
+    {% paineis "card" %}
 
     {% translate "alguém que saiu" as alguem_que_saiu %}
     <p class="pequeno suave">{% blocktranslate with nome=card.criado_por.nome_de_exibicao|default:alguem_que_saiu data=card.criado_em|date:"SHORT_DATE_FORMAT" %}Criado por {{ nome }} em {{ data }}.{% endblocktranslate %}</p>

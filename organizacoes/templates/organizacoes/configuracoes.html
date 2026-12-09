@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Configurações" %}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>{% translate "Configurações" %}</h1></div>
+
+<div class="colunas-do-painel">
+  <section class="secao" aria-labelledby="titulo-marca">
+    <h2 id="titulo-marca">{% translate "Marca" %}</h2>
+    <p class="suave">{% translate "O nome, a cor e o logo que as pessoas desta organização veem em todas as páginas." %}</p>
+    <form method="post" enctype="multipart/form-data" class="formulario">
+      {% csrf_token %}
+      <input type="hidden" name="secao" value="marca">
+      {{ form.as_p }}
+      {% if marca.logo %}
+        <p class="previa-do-logo"><img src="{{ marca.logo }}" alt="{% blocktranslate with nome=organizacao.nome %}Logo atual de {{ nome }}{% endblocktranslate %}"></p>
+      {% endif %}
+      <button type="submit">{% translate "Salvar marca" %}</button>
+    </form>
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-modulos">
+    <h2 id="titulo-modulos">{% translate "Módulos" %}</h2>
+    {% if modulos %}
+      <p class="suave">{% translate "Um módulo desligado some do menu e das páginas. Os dados dele ficam guardados e voltam se ele for ligado de novo." %}</p>
+      <form method="post" class="formulario">
+        {% csrf_token %}
+        <input type="hidden" name="secao" value="modulos">
+        <ul class="lista-de-modulos">
+          {% for modulo, ligado in modulos %}
+            <li>
+              <label>
+                <input type="checkbox" name="modulos" value="{{ modulo.codigo }}" {% if ligado %}checked{% endif %}>
+                <strong>{{ modulo.titulo }}</strong>
+              </label>
+              {% if modulo.descricao %}<p class="ajuda">{{ modulo.descricao }}</p>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        <button type="submit">{% translate "Salvar módulos" %}</button>
+      </form>
+    {% else %}
+      <p class="vazio">{% translate "Nenhum módulo instalado. Quem cuida da instalação adiciona módulos pela variável MODULOS." %}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -9,6 +9,8 @@ from pathlib import Path
 import dj_database_url
 from decouple import Csv, config
 
+from modulos.instalacao import apps_dos_modulos
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = config("SECRET_KEY")
@@ -27,9 +29,15 @@ INSTALLED_APPS = [
     "allauth",
     "allauth.account",
     "contas",
+    "modulos",
     "organizacoes",
     "trabalho",
 ]
+
+# Modules (see docs/ARCHITECTURE.md, "Modules"): the ones that come with Cardume are listed here, and the MODULOS
+# variable replaces the list (app paths, or names from the "cardume.modulos" entry point group of installed packages)
+MODULOS_EMBUTIDOS = []
+INSTALLED_APPS += apps_dos_modulos(config("MODULOS", default=",".join(MODULOS_EMBUTIDOS), cast=Csv()))
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
@@ -59,6 +67,8 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "organizacoes.context_processors.organizacao",
+                "organizacoes.context_processors.marca",
+                "modulos.context_processors.modulos",
             ],
         },
     },
@@ -109,7 +119,16 @@ if _ENVIO_DE_EMAIL.endswith("smtp.EmailBackend"):
         "timeout": 20,
     }
 MAILERS = {"default": {"BACKEND": _ENVIO_DE_EMAIL, "OPTIONS": _OPCOES_DE_EMAIL}}
-DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="Cardume <nao-responda@localhost>")
+# White-label (see docs/ARCHITECTURE.md, "Brand and white-label"): the product's name, main color and logo for the
+# whole installation; each organization can set its own color and logo
+MARCA_NOME = config("MARCA_NOME", default="Cardume")
+MARCA_COR = config("MARCA_COR", default="")
+MARCA_LOGO = config("MARCA_LOGO", default="")
+# The AGPL requires offering the source code to everyone who uses the system over the network, whatever the brand:
+# whoever changes the code points this to their own repository
+CODIGO_FONTE = config("CODIGO_FONTE", default="https://github.com/isaquepires/cardume")
+
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default=f"{MARCA_NOME} <nao-responda@localhost>")
 
 # Interface texts are written in Brazilian Portuguese and translated through locale/; pt-br is the fallback
 LANGUAGE_CODE = "pt-br"
