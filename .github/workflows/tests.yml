@@ -78,6 +78,7 @@ jobs:
           cp .env.example .env
           generate() { python3 -c "import secrets; print(secrets.token_urlsafe($1))"; }
           sed -i "s/^SECRET_KEY=.*/SECRET_KEY=$(generate 50)/; s/^SENHA_DO_BANCO=.*/SENHA_DO_BANCO=$(generate 24)/" .env
+          sed -i "s/^DOMINIOS_PROPRIOS=.*/DOMINIOS_PROPRIOS=True/" .env
       - name: Compose and Caddy configuration
         run: |
           DOMINIO=cardume.exemplo.com.br docker compose --profile https config --quiet
@@ -92,6 +93,15 @@ jobs:
           test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8000/)" = 302
           docker compose exec -T app python manage.py migrate --check
           test "$(docker compose exec -T app id -u)" != 0
+          # an organization's own domain: unknown hosts are refused, the organization's one shows its brand
+          dominio=projetos.exemplo.com.br
+          status() { curl --silent --output /dev/null --write-out '%{http_code}' "$@"; }
+          test "$(status -H "Host: $dominio" http://127.0.0.1:8000/contas/login/)" = 400
+          test "$(status "http://127.0.0.1:8000/dominios/permitido/?domain=$dominio")" = 404
+          docker compose exec -T app python manage.py shell -c \
+            "from organizacoes.models import Organizacao; Organizacao.objects.create(nome='Maré CI', slug='mare-ci', dominio='$dominio')"
+          curl --fail --silent --show-error -H "Host: $dominio" http://127.0.0.1:8000/contas/login/ | grep -F "| Maré CI</title>"
+          test "$(status "http://127.0.0.1:8000/dominios/permitido/?domain=$dominio")" = 200
           # the app can answer and still have logged an error on startup
           if docker compose logs app | grep -F "[ERROR]"; then exit 1; fi
       - name: Logs

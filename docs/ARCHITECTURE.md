@@ -97,7 +97,8 @@ The **core** is what every installation has: organizations and people, flows, ca
 - **Organization:** in the settings page, admins set the organization's name, main color and logo (PNG, JPEG, WebP or SVG, up to 256 KB, stored in the database). Inside the organization, its brand replaces the installation's.
 - **Colors stay readable:** a main color is only accepted with enough contrast (WCAG AA, 4.5:1) for white text on buttons and for links on the page background; the lighter and darker shades are derived from it.
 - **Source code link:** the AGPL requires offering the source code to everyone who uses a modified version over the network. The footer of every page links to `CODIGO_FONTE` (this repository by default); whoever changes the code points it to their own repository. Rebranding is allowed; the license notices and this link stay.
-- **Next:** a custom domain per organization (with automatic HTTPS through Caddy) and the client portal (phase 6) with the organization's brand.
+- **Own domain:** with `DOMINIOS_PROPRIOS=True`, an organization can also answer at its own address (`projetos.suaempresa.com.br`), set by whoever runs the installation in the admin. On that domain the organization's brand starts at the sign-in page, `/` leads to its dashboard and no other organization exists. Django then accepts any host, and `organizacoes/dominios.py` checks each request against the installation's hosts and the organizations' domains (unknown hosts get a 400). Caddy gets each domain's certificate on its first visit, after asking Cardume whether it knows the domain (`/dominios/permitido/`). Sessions are per domain, so people sign in again there.
+- **Next:** the client portal (phase 6) with the organization's brand and domain.
 
 ## Organizations and access
 
@@ -142,7 +143,7 @@ The reports come from the move `Eventos` (link, move, unlink), which store the f
 From phase 2 on, each item is a [module](#modules), unless it changes the core.
 
 1. **Core (done):** organizations and members; flows with columns (type, WIP limit, expected time); cards with number, description, lead, team, tags, due date, status, parent card and privacy; one card in several flows; kanban board with drag and drop and filters; tasks; timeline with comments; personal dashboard; card search; the interface in Portuguese and English.
-   - **Platform (in progress):** modules (registry, installation, per-organization switches, routes, menu and card panels) and brand (installation and organization) are done; next come a custom domain per organization and a CI run with every module on and another with the core alone.
+   - **Platform (in progress):** modules (registry, installation, per-organization switches, routes, menu and card panels), brand (installation and organization) and each organization's own domain with automatic HTTPS are done; next, once the first module exists, a CI run with every module on and another with the core alone.
 2. **Automations:** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card), color signals (due date, time in the column, time without activity), custom fields, recurring tasks and task groups, description versions, flow templates and a list view of the flow.
 3. **Relationships:** contacts and contact groups; forms that create cards; organization and card files; calendar and events; email invitations and notifications; emails to the card's contacts.
 4. **Reports and time:** the metrics above, flow report, CSV and Excel export, Gantt view; time tracking on cards and timesheets.

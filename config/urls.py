@@ -3,10 +3,12 @@ from django.urls import include, path
 
 from modulos.rotas import rotas_dos_modulos
 from organizacoes import views as organizacoes
+from organizacoes.dominios import dominio_permitido
 
 urlpatterns = [
     path("", organizacoes.inicio, name="inicio"),
     path("organizacoes/nova/", organizacoes.nova_organizacao, name="nova_organizacao"),
+    path("dominios/permitido/", dominio_permitido, name="dominio_permitido"),
     path("o/<slug:slug>/membros/", organizacoes.membros, name="membros"),
     path("o/<slug:slug>/membros/<int:pk>/", organizacoes.alterar_membro, name="alterar_membro"),
     path("o/<slug:slug>/configuracoes/", organizacoes.configuracoes, name="configuracoes"),

@@ -10,6 +10,8 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 COR = re.compile(r"^#[0-9a-f]{6}$")
+# a host name with at least one dot, such as projetos.suaempresa.com.br (international names in their xn-- form)
+DOMINIO = re.compile(r"^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 # white text on buttons, and links on the page background (--fundo), need WCAG AA contrast
 FUNDOS_DA_COR = ("#ffffff", "#f2f4f7")
 CONTRASTE_MINIMO = 4.5
@@ -23,17 +25,21 @@ TIPOS_DE_LOGO = {
 @dataclass(frozen=True)
 class Marca:
     nome: str  # the product's name
+    titulo: str  # what the site is called in the tab and the top bar: the organization's name on its own domain
     cor: str  # main color (#rrggbb), or empty for the default palette
     icone: str  # the installation's small logo, shown beside a name and as the tab icon
     logo: str  # the organization's logo, which already carries its name; empty when it has none
     codigo_fonte: str
 
 
-def marca_da(organizacao=None):
-    """The brand of a page: the organization's, where it set one, over the installation's."""
+def marca_da(organizacao=None, do_dominio=None):
+    """The brand of a page: the organization's, where it set one, over the installation's. On an organization's own
+    domain (`do_dominio`), its brand also covers the pages outside it, such as the sign-in."""
+    organizacao = organizacao or do_dominio
     tem_logo = organizacao is not None and organizacao.versao_do_logo
     return Marca(
         nome=settings.MARCA_NOME,
+        titulo=do_dominio.nome if do_dominio is not None else settings.MARCA_NOME,
         cor=(organizacao.cor if organizacao is not None and organizacao.cor else _cor_da_instalacao()),
         icone=settings.MARCA_LOGO or static("cardume/icone.svg"),
         logo=reverse("logo", args=[organizacao.slug, organizacao.versao_do_logo]) if tem_logo else "",
@@ -71,6 +77,12 @@ def validar_cor(cor):
             _("Essa cor é clara demais: o texto branco dos botões e os links ficariam difíceis de ler. Escolha um tom mais escuro.")
         )
     return cor
+
+
+def validar_dominio(dominio):
+    """Validator for an organization's own domain: a host name, without protocol, port or path."""
+    if not DOMINIO.match(dominio.strip().lower().rstrip(".")):
+        raise ValidationError(_("Escreva só o endereço, como projetos.suaempresa.com.br, sem https:// nem barras."))
 
 
 def validar_logo(arquivo):

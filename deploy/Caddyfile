@@ -1,5 +1,23 @@
-# Caddy gets and renews the domain's HTTPS certificate on its own and forwards everything to Cardume.
+# Caddy gets and renews the HTTPS certificates on its own and forwards everything to Cardume.
+{
+	# organizations' own domains get their certificate on the first visit, but only the ones Cardume knows
+	# (DOMINIOS_PROPRIOS=True and the domain set on the organization, in the admin)
+	on_demand_tls {
+		ask http://app:8000/dominios/permitido/
+	}
+}
+
+# the installation's domain
 {$DOMINIO} {
+	encode zstd gzip
+	reverse_proxy app:8000
+}
+
+# any other domain pointed at this server: an organization's own domain
+https:// {
+	tls {
+		on_demand
+	}
 	encode zstd gzip
 	reverse_proxy app:8000
 }

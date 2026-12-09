@@ -18,13 +18,17 @@ def com_organizacao(edicao=False, admin=False, modulo=None):
     Requires sign-in, checks that the person is a member of the organization (otherwise 404, so as not to reveal
     that it exists) and passes `organizacao` and `membro` to the view instead of the slug. With `edicao` (editing),
     guests get a 403; with `admin`, only admins get through. With `modulo` (a module's code), the page only exists
-    while the module is on in the organization (otherwise 404).
+    while the module is on in the organization (otherwise 404). On an organization's own domain, only that
+    organization's pages exist.
     """
 
     def decorador(view):
         @login_required
         @wraps(view)
         def envolvida(request, slug, *args, **kwargs):
+            do_dominio = getattr(request, "organizacao_do_dominio", None)
+            if do_dominio is not None and do_dominio.slug != slug:
+                raise Http404(_("Organização não encontrada."))
             membro = (
                 Membro.objects.select_related("organizacao", "usuario")
                 .filter(organizacao__slug=slug, usuario=request.user)

@@ -16,6 +16,12 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = config("SECRET_KEY")
 DEBUG = config("DEBUG", default=False, cast=bool)
 ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
+# Own domains per organization (see docs/ARCHITECTURE.md, "Brand and white-label"): Django then accepts any host, and
+# organizacoes.dominios.DominioDaOrganizacao checks each one against the installation's hosts and the organizations'
+DOMINIOS_PROPRIOS = config("DOMINIOS_PROPRIOS", default=False, cast=bool)
+HOSTS_DA_INSTALACAO = ALLOWED_HOSTS
+if DOMINIOS_PROPRIOS:
+    ALLOWED_HOSTS = ["*"]
 CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
 
 INSTALLED_APPS = [
@@ -40,6 +46,7 @@ MODULOS_EMBUTIDOS = []
 INSTALLED_APPS += apps_dos_modulos(config("MODULOS", default=",".join(MODULOS_EMBUTIDOS), cast=Csv()))
 
 MIDDLEWARE = [
+    "organizacoes.dominios.DominioDaOrganizacao",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -159,6 +166,8 @@ if config("PROXY_COM_HTTPS", default=False, cast=bool):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 if config("ACESSO_POR_HTTPS", default=False, cast=bool):
     SECURE_SSL_REDIRECT = True
+    # Caddy asks over plain HTTP, inside Docker's network, whether a domain may get a certificate
+    SECURE_REDIRECT_EXEMPT = [r"^dominios/permitido/$"]
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365

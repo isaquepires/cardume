@@ -17,6 +17,14 @@
       {% endif %}
       <button type="submit">{% translate "Salvar marca" %}</button>
     </form>
+    {% if dominios_proprios %}
+      <h3>{% translate "Endereço próprio" %}</h3>
+      {% if organizacao.dominio %}
+        <p>{% blocktranslate with dominio=organizacao.dominio %}As pessoas também entram por <a href="https://{{ dominio }}/">{{ dominio }}</a>, já com a marca da organização.{% endblocktranslate %}</p>
+      {% else %}
+        <p class="suave">{% translate "A organização pode ter um endereço próprio, como projetos.suaempresa.com.br. Peça a quem cuida da instalação." %}</p>
+      {% endif %}
+    {% endif %}
   </section>
 
   <section class="secao" aria-labelledby="titulo-modulos">

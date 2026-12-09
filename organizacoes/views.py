@@ -31,6 +31,11 @@ class NovoMembroForm(forms.Form):
 
 @login_required
 def inicio(request):
+    do_dominio = request.organizacao_do_dominio
+    if do_dominio is not None:
+        if Membro.objects.filter(organizacao=do_dominio, usuario=request.user).exists():
+            return redirect("trabalho:painel", slug=do_dominio.slug)
+        return render(request, "organizacoes/sem_acesso.html", status=403)
     participacoes = list(
         Membro.objects.filter(usuario=request.user).select_related("organizacao").order_by("organizacao__nome")
     )
@@ -43,6 +48,8 @@ def inicio(request):
 
 @login_required
 def nova_organizacao(request):
+    if request.organizacao_do_dominio is not None:
+        raise Http404  # an organization's own domain only serves that organization
     form = OrganizacaoForm(request.POST or None)
     if form.is_valid():
         organizacao = servicos.criar_organizacao(form.cleaned_data["nome"], request.user)
@@ -154,12 +161,25 @@ def configuracoes(request, organizacao, membro):
             messages.success(request, _("Marca salva."))
             return redirect("configuracoes", slug=organizacao.slug)
     modulos = [(modulo, ligado(organizacao, modulo.codigo)) for modulo in instalados()]
-    return render(request, "organizacoes/configuracoes.html", {"form": form, "modulos": modulos})
+    contexto = {"form": form, "modulos": modulos, "dominios_proprios": settings.DOMINIOS_PROPRIOS}
+    return render(request, "organizacoes/configuracoes.html", contexto)
+
+
+def logo(request, slug, versao):
+    """The organization's logo. Its address carries the version, so browsers keep it for good. On the organization's
+    own domain anyone sees it, since it shows on the sign-in page; elsewhere, only its members."""
+    do_dominio = request.organizacao_do_dominio
+    if do_dominio is not None and do_dominio.slug == slug:
+        return _servir_logo(request, do_dominio, versao)
+    return _logo_para_membros(request, slug=slug, versao=versao)
 
 
 @com_organizacao()
-def logo(request, organizacao, membro, versao):
-    """The organization's logo. Its address carries the version, so browsers keep it for good."""
+def _logo_para_membros(request, organizacao, membro, versao):
+    return _servir_logo(request, organizacao, versao)
+
+
+def _servir_logo(request, organizacao, versao):
     imagem = Logo.objects.filter(organizacao=organizacao).first()
     if imagem is None:
         raise Http404

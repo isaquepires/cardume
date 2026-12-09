@@ -11,6 +11,6 @@ class MembroInline(admin.TabularInline):
 
 @admin.register(Organizacao)
 class OrganizacaoAdmin(admin.ModelAdmin):
-    list_display = ["nome", "slug", "criada_em"]
-    search_fields = ["nome", "slug"]
+    list_display = ["nome", "slug", "dominio", "criada_em"]
+    search_fields = ["nome", "slug", "dominio"]
     inlines = [MembroInline]

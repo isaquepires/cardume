@@ -11,4 +11,4 @@ def organizacao(request):
 
 def marca(request):
     """The brand of the page: the organization's, or the installation's (see organizacoes/marca.py)."""
-    return {"marca": marca_da(getattr(request, "organizacao", None))}
+    return {"marca": marca_da(getattr(request, "organizacao", None), getattr(request, "organizacao_do_dominio", None))}

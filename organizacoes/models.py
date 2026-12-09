@@ -1,7 +1,11 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models, transaction
+from django.http.request import validate_host
 from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
+
+from .marca import validar_cor, validar_dominio
 
 
 class Organizacao(models.Model):
@@ -12,10 +16,20 @@ class Organizacao(models.Model):
     ultimo_numero_de_card = models.PositiveIntegerField(default=0, editable=False)
     criada_em = models.DateTimeField(auto_now_add=True)
     # the brand: a main color (#rrggbb) and a logo, both optional (see marca.py)
-    cor = models.CharField(_("cor principal"), max_length=7, blank=True)
+    cor = models.CharField(_("cor principal"), max_length=7, blank=True, validators=[validar_cor])
     versao_do_logo = models.PositiveIntegerField(default=0, editable=False)  # 0: no logo; changes with each new logo
     # which modules the admins turned on or off ({code: true/false}); a module left out follows its default
     estado_dos_modulos = models.JSONField(default=dict, blank=True, editable=False)
+    # the organization's own address (DOMINIOS_PROPRIOS); set by whoever runs the installation, in the admin
+    dominio = models.CharField(
+        _("domínio próprio"),
+        max_length=253,
+        unique=True,
+        null=True,
+        blank=True,
+        validators=[validar_dominio],
+        help_text=_("Como projetos.suaempresa.com.br. O DNS dele precisa apontar para este servidor."),
+    )
 
     class Meta:
         verbose_name = _("organização")
@@ -24,6 +38,18 @@ class Organizacao(models.Model):
 
     def __str__(self):
         return self.nome
+
+    def clean(self):
+        if self.cor:
+            self.cor = self.cor.strip().lower()
+        if self.dominio:
+            self.dominio = self.dominio.strip().lower().rstrip(".")
+            if validate_host(self.dominio, settings.HOSTS_DA_INSTALACAO):
+                raise ValidationError({"dominio": _("Esse é um endereço da própria instalação.")})
+
+    def save(self, *args, **kwargs):
+        self.dominio = self.dominio.strip().lower().rstrip(".") if self.dominio else None
+        super().save(*args, **kwargs)
 
     @classmethod
     def slug_livre(cls, nome):

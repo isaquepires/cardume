@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 11:49-0300\n"
+"POT-Creation-Date: 2026-12-09 12:00-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -66,6 +66,9 @@ msgstr "Use a color in the #rrggbb format, like #1961da."
 msgid "Essa cor é clara demais: o texto branco dos botões e os links ficariam difíceis de ler. Escolha um tom mais escuro."
 msgstr "This color is too light: the white text on buttons and the links would be hard to read. Choose a darker shade."
 
+msgid "Escreva só o endereço, como projetos.suaempresa.com.br, sem https:// nem barras."
+msgstr "Write just the address, like projects.yourcompany.com, without https:// or slashes."
+
 msgid "O logo pode ter até 256 KB."
 msgstr "The logo can be up to 256 KB."
 
@@ -78,11 +81,20 @@ msgstr "address"
 msgid "cor principal"
 msgstr "main color"
 
+msgid "domínio próprio"
+msgstr "own domain"
+
+msgid "Como projetos.suaempresa.com.br. O DNS dele precisa apontar para este servidor."
+msgstr "Like projects.yourcompany.com. Its DNS must point at this server."
+
 msgid "organização"
 msgstr "organization"
 
 msgid "organizações"
 msgstr "organizations"
+
+msgid "Esse é um endereço da própria instalação."
+msgstr "That is an address of the installation itself."
 
 msgid "logo"
 msgstr "logo"
@@ -145,6 +157,16 @@ msgstr "Current logo of %(nome)s"
 
 msgid "Salvar marca"
 msgstr "Save brand"
+
+msgid "Endereço próprio"
+msgstr "Own address"
+
+#, python-format
+msgid "As pessoas também entram por <a href=\"https://%(dominio)s/\">%(dominio)s</a>, já com a marca da organização."
+msgstr "People can also come in through <a href=\"https://%(dominio)s/\">%(dominio)s</a>, with the organization's brand from the start."
+
+msgid "A organização pode ter um endereço próprio, como projetos.suaempresa.com.br. Peça a quem cuida da instalação."
+msgstr "The organization can have its own address, like projects.yourcompany.com. Ask whoever runs the installation."
 
 msgid "Módulos"
 msgstr "Modules"
@@ -219,6 +241,16 @@ msgstr "Create your organization"
 
 msgid "A organização junta as pessoas, os fluxos e os cards da sua empresa ou equipe. Você será o administrador e poderá chamar as outras pessoas depois."
 msgstr "An organization brings together the people, flows and cards of your company or team. You will be its admin and can invite everyone else later."
+
+msgid "Sem acesso"
+msgstr "No access"
+
+msgid "Sua conta ainda não faz parte desta organização"
+msgstr "Your account is not part of this organization yet"
+
+#, python-format
+msgid "Peça a um administrador de %(nome)s para incluir o e-mail %(email)s em Pessoas. Depois, é só voltar a esta página."
+msgstr "Ask an admin of %(nome)s to add the email %(email)s under People. Then come back to this page."
 
 msgid "Nome da organização"
 msgstr "Organization name"
