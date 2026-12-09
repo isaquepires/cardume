@@ -1,0 +1,126 @@
+"""Cria uma organização de exemplo, com pessoas, fluxos, cards e tarefas inventados, para conhecer o Cardume.
+
+Só roda com DEBUG=True: as contas de exemplo têm uma senha conhecida e não podem existir numa instalação de verdade.
+"""
+
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from django.utils import timezone
+
+from organizacoes.models import Membro, Organizacao
+from trabalho import servicos
+from trabalho.models import Tag, Tarefa
+
+SENHA_DE_EXEMPLO = "cardume-exemplo-2026"
+EMAIL_DE_EXEMPLO = "ana@exemplo.cardume.test"
+
+PESSOAS = [
+    (EMAIL_DE_EXEMPLO, "Ana Souza", Membro.Papel.ADMIN),
+    ("bia@exemplo.cardume.test", "Bia Lima", Membro.Papel.MEMBRO),
+    ("caio@exemplo.cardume.test", "Caio Prado", Membro.Papel.MEMBRO),
+    ("dora@exemplo.cardume.test", "Dora Ramos", Membro.Papel.CONVIDADO),
+]
+
+TAGS = [("Cliente novo", Tag.Cor.VERDE), ("Urgente", Tag.Cor.VERMELHO), ("Recorrente", Tag.Cor.AZUL), ("Site", Tag.Cor.ROXO)]
+
+# título, coluna no Comercial (índice) ou None, coluna na Produção ou None, líder, tags, prazo em dias
+CARDS = [
+    ("Padaria Pão Quente: site novo", 3, 1, "Bia Lima", ["Cliente novo", "Site"], 12),
+    ("Clínica Sorriso: campanha de verão", 2, None, "Ana Souza", ["Cliente novo"], 5),
+    ("Ótica Visão: redes sociais", 3, 2, "Caio Prado", ["Recorrente"], 3),
+    ("Academia Ritmo: identidade visual", 1, None, "Bia Lima", [], None),
+    ("Pet Shop Patas: loja virtual", 2, None, "Caio Prado", ["Site", "Urgente"], -2),
+    ("Escola Saber: folheto de matrículas", 0, None, None, [], None),
+    ("Restaurante Brasa: cardápio digital", 0, None, None, ["Cliente novo"], None),
+    ("Livraria Página: newsletter", 2, None, "Ana Souza", ["Recorrente"], 9),
+    ("Floricultura Ipê: fotos de produto", 2, None, "Bia Lima", [], 1),
+    ("Café Grão: relatório mensal", 3, 3, "Caio Prado", ["Recorrente"], None),
+    ("Mercado Bom Preço: encarte", 3, 0, "Ana Souza", ["Urgente"], 2),
+]
+
+
+class Command(BaseCommand):
+    help = "Cria a organização de exemplo (só com DEBUG=True). Rode de novo para recriá-la do zero."
+
+    def handle(self, *args, **options):
+        if not settings.DEBUG:
+            raise CommandError("Os dados de exemplo só podem ser criados com DEBUG=True.")
+        with transaction.atomic():
+            self._criar()
+        self.stdout.write(self.style.SUCCESS(f"Organização de exemplo criada. Entre com {EMAIL_DE_EXEMPLO}."))
+        self.stdout.write("A senha de todas as contas de exemplo está em SENHA_DE_EXEMPLO, neste comando.")
+
+    def _criar(self):
+        Organizacao.objects.filter(slug="exemplo").delete()
+        modelo = get_user_model()
+        modelo.objects.filter(email__endswith="@exemplo.cardume.test").delete()
+
+        organizacao = Organizacao.objects.create(nome="Agência Maré (exemplo)", slug="exemplo")
+        pessoas = {}
+        for email, nome, papel in PESSOAS:
+            usuario = modelo.objects.create_user(email=email, password=SENHA_DE_EXEMPLO, nome=nome)
+            Membro.objects.create(organizacao=organizacao, usuario=usuario, papel=papel)
+            pessoas[nome] = usuario
+        ana = pessoas["Ana Souza"]
+        tags = {nome: servicos.criar_tag(organizacao, nome, cor) for nome, cor in TAGS}
+
+        comercial = servicos.criar_fluxo(
+            organizacao, "Comercial", ana, colunas=["Contatos", "Reunião marcada", "Proposta enviada", "Fechado"]
+        )
+        producao = servicos.criar_fluxo(
+            organizacao, "Produção", ana, colunas=["Briefing", "Criação", "Revisão do cliente", "Entregue"]
+        )
+        producao.membros.add(pessoas["Dora Ramos"])
+        colunas_comercial = list(comercial.colunas.all())
+        colunas_producao = list(producao.colunas.all())
+        proposta = colunas_comercial[2]
+        proposta.limite_wip = 3
+        proposta.save()
+        revisao = colunas_producao[2]
+        revisao.tempo_estimado_horas = 48
+        revisao.save()
+
+        hoje = timezone.localdate()
+        for titulo, no_comercial, na_producao, lider, nomes_de_tags, prazo in CARDS:
+            card = servicos.criar_card(organizacao, titulo, ana, coluna=colunas_comercial[no_comercial])
+            if na_producao is not None:
+                vinculo = servicos.vincular_card(card, colunas_producao[0], ana)
+                if na_producao:
+                    servicos.mover_card(vinculo, colunas_producao[na_producao], ana)
+            servicos.editar_card(
+                card,
+                ana,
+                lider=pessoas.get(lider),
+                equipe=[pessoas[lider]] if lider else [],
+                tags=[tags[nome] for nome in nomes_de_tags],
+                prazo=hoje + timedelta(days=prazo) if prazo is not None else None,
+                descricao=f"Cliente de exemplo. {titulo.split(':')[1].strip().capitalize()}.",
+            )
+
+        site = organizacao.cards.get(titulo__startswith="Padaria")
+        servicos.comentar(site, pessoas["Bia Lima"], "Cliente mandou as fotos da vitrine. Começo a criação amanhã.")
+        servicos.criar_tarefa(
+            organizacao, "Montar o mapa do site", ana, card=site, responsavel=pessoas["Bia Lima"], prazo=hoje
+        )
+        feita = servicos.criar_tarefa(organizacao, "Reunião de briefing", ana, card=site, responsavel=ana)
+        servicos.concluir_tarefa(feita, ana)
+        servicos.criar_card(organizacao, "Página de contato", ana, card_pai=site)
+
+        petshop = organizacao.cards.get(titulo__startswith="Pet Shop")
+        servicos.criar_tarefa(
+            organizacao,
+            "Revisar a proposta com o cliente",
+            ana,
+            card=petshop,
+            responsavel=ana,
+            prazo=hoje - timedelta(days=1),
+            prioridade=Tarefa.Prioridade.URGENTE,
+        )
+        servicos.criar_tarefa(organizacao, "Renovar o domínio da agência", ana, responsavel=ana, prazo=hoje + timedelta(days=4))
+        revisao_vinculo = organizacao.cards.get(titulo__startswith="Ótica").vinculos.get(fluxo=producao)
+        revisao_vinculo.entrou_na_coluna_em = timezone.now() - timedelta(days=3)
+        revisao_vinculo.save(update_fields=["entrou_na_coluna_em"])

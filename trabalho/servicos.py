@@ -1,0 +1,286 @@
+"""As regras do trabalho. Toda mudança de estado de fluxos, cards e tarefas passa por aqui.
+
+Cada função roda numa transação, grava o Evento na linha do tempo do card e, depois do commit, dispara o sinal
+de domínio correspondente (veja sinais.py). As telas, a futura API e as automações chamam estas mesmas funções.
+"""
+
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import Max
+from django.utils import timezone
+
+from organizacoes.models import Membro
+
+from . import sinais
+from .models import Card, Coluna, Evento, Fluxo, Tag, Tarefa, Vinculo
+
+COLUNAS_PADRAO = ["Entrada", "A fazer", "Fazendo", "Concluído"]
+
+
+def _avisar_depois_do_commit(sinal, **dados):
+    transaction.on_commit(lambda: sinal.send(sender=Card, **dados))
+
+
+def _registrar(card, tipo, autor, **campos):
+    return Evento.objects.create(card=card, tipo=tipo, autor=autor, **campos)
+
+
+def _exigir_mesma_organizacao(organizacao_id, *objetos):
+    for objeto in objetos:
+        if objeto is not None and objeto.organizacao_id != organizacao_id:
+            raise ValidationError("Os itens precisam ser da mesma organização.")
+
+
+def _exigir_membros(organizacao_id, usuarios):
+    ids = {u.pk for u in usuarios if u is not None}
+    if not ids:
+        return
+    membros = set(
+        Membro.objects.filter(organizacao_id=organizacao_id, usuario_id__in=ids).values_list("usuario_id", flat=True)
+    )
+    if membros != ids:
+        raise ValidationError("Só membros da organização podem participar.")
+
+
+# Fluxos
+
+
+@transaction.atomic
+def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado=False):
+    """Cria o fluxo com as colunas na ordem dada: a primeira é de entrada e a última, de finalizados."""
+    nomes = [n.strip() for n in (colunas or COLUNAS_PADRAO) if n.strip()]
+    if not nomes:
+        raise ValidationError("O fluxo precisa de pelo menos uma coluna.")
+    fluxo = Fluxo.objects.create(
+        organizacao=organizacao, nome=nome.strip(), descricao=descricao, privado=privado, criado_por=autor
+    )
+    for ordem, nome_da_coluna in enumerate(nomes):
+        if ordem == 0:
+            tipo = Coluna.Tipo.ENTRADA
+        elif ordem == len(nomes) - 1:
+            tipo = Coluna.Tipo.FINALIZADO
+        else:
+            tipo = Coluna.Tipo.ANDAMENTO
+        Coluna.objects.create(fluxo=fluxo, nome=nome_da_coluna[:80], ordem=ordem, tipo=tipo)
+    if privado and autor is not None:
+        fluxo.membros.add(autor)
+    return fluxo
+
+
+# Cards
+
+
+@transaction.atomic
+def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pai=None):
+    """Cria o card com o próximo número da organização e, se vier uma coluna, já o põe no fluxo dela."""
+    titulo = titulo.strip()
+    if not titulo:
+        raise ValidationError("O card precisa de um título.")
+    _exigir_mesma_organizacao(organizacao.pk, card_pai, coluna.fluxo if coluna else None)
+    card = Card.objects.create(
+        organizacao=organizacao,
+        numero=organizacao.proximo_numero_de_card(),
+        titulo=titulo[:200],
+        descricao=descricao,
+        card_pai=card_pai,
+        criado_por=autor,
+    )
+    _registrar(card, Evento.Tipo.CRIADO, autor)
+    if card_pai is not None:
+        _registrar(card_pai, Evento.Tipo.CARD_FILHO, autor, dados={"numero": card.numero, "titulo": card.titulo})
+    _avisar_depois_do_commit(sinais.card_criado, card=card, autor=autor)
+    if coluna is not None:
+        vincular_card(card, coluna, autor)
+    return card
+
+
+CAMPOS_SIMPLES = {"titulo", "descricao", "prazo", "secreto", "lider"}
+CAMPOS_MULTIPLOS = {"equipe", "tags"}
+
+
+@transaction.atomic
+def editar_card(card, autor, **valores):
+    """Altera os campos dados e registra quais mudaram. Devolve a lista dos campos alterados."""
+    desconhecidos = set(valores) - CAMPOS_SIMPLES - CAMPOS_MULTIPLOS
+    if desconhecidos:
+        raise TypeError(f"Campos que não se editam por aqui: {', '.join(sorted(desconhecidos))}")
+    if "titulo" in valores:
+        valores["titulo"] = valores["titulo"].strip()
+        if not valores["titulo"]:
+            raise ValidationError("O card precisa de um título.")
+    _exigir_membros(card.organizacao_id, [valores.get("lider"), *valores.get("equipe", [])])
+    _exigir_mesma_organizacao(card.organizacao_id, *valores.get("tags", []))
+
+    alterados = []
+    for campo, valor in valores.items():
+        if campo in CAMPOS_SIMPLES:
+            if getattr(card, campo) != valor:
+                setattr(card, campo, valor)
+                alterados.append(campo)
+        else:
+            atuais = set(getattr(card, campo).values_list("pk", flat=True))
+            if atuais != {objeto.pk for objeto in valor}:
+                getattr(card, campo).set(valor)
+                alterados.append(campo)
+    if alterados:
+        card.save()
+        nomes = [str(Card._meta.get_field(campo).verbose_name) for campo in alterados]
+        _registrar(card, Evento.Tipo.EDITADO, autor, dados={"campos": nomes})
+    return alterados
+
+
+@transaction.atomic
+def alterar_status(card, status, autor):
+    if status not in Card.Status.values:
+        raise ValidationError("Status inválido.")
+    antigo = card.status
+    if antigo == status:
+        return False
+    card.status = status
+    card.finalizado_em = None if status == Card.Status.ATIVO else timezone.now()
+    card.save(update_fields=["status", "finalizado_em", "atualizado_em"])
+    _registrar(card, Evento.Tipo.STATUS, autor, dados={"de": antigo, "para": status})
+    _avisar_depois_do_commit(sinais.status_alterado, card=card, de=antigo, para=status, autor=autor)
+    return True
+
+
+def comentar(card, autor, texto):
+    texto = texto.strip()
+    if not texto:
+        raise ValidationError("O comentário está vazio.")
+    return _registrar(card, Evento.Tipo.COMENTARIO, autor, texto=texto)
+
+
+# Vínculos com fluxos
+
+
+@transaction.atomic
+def vincular_card(card, coluna, autor):
+    """Põe o card no fluxo da coluna, no fim dela. Um card só entra uma vez em cada fluxo."""
+    fluxo = coluna.fluxo
+    _exigir_mesma_organizacao(card.organizacao_id, fluxo)
+    if Vinculo.objects.filter(card=card, fluxo=fluxo).exists():
+        raise ValidationError(f"O card já está no fluxo {fluxo}.")
+    ultima = Vinculo.objects.filter(coluna=coluna).aggregate(ultima=Max("posicao"))["ultima"]
+    agora = timezone.now()
+    vinculo = Vinculo.objects.create(
+        card=card,
+        fluxo=fluxo,
+        coluna=coluna,
+        posicao=0 if ultima is None else ultima + 1,
+        entrou_no_fluxo_em=agora,
+        entrou_na_coluna_em=agora,
+    )
+    _registrar(card, Evento.Tipo.VINCULADO, autor, fluxo=fluxo, para_coluna=coluna)
+    _avisar_depois_do_commit(
+        sinais.card_entrou_na_coluna, card=card, vinculo=vinculo, de_coluna=None, autor=autor
+    )
+    return vinculo
+
+
+@transaction.atomic
+def mover_card(vinculo, coluna, autor, antes_de=None):
+    """Move o card para a coluna (do mesmo fluxo), logo antes do vínculo `antes_de` (um id); sem ele, ou se ele
+    não estiver na coluna, o card vai para o fim. Usar o vizinho, e não um índice, deixa a ordem certa mesmo
+    quando o quadro esconde cards por filtro.
+
+    Reordena os cards da coluna de destino. Devolve True se o card mudou de coluna.
+    """
+    vinculo = Vinculo.objects.select_for_update().select_related("coluna").get(pk=vinculo.pk)
+    if coluna.fluxo_id != vinculo.fluxo_id:
+        raise ValidationError("A coluna é de outro fluxo.")
+    irmaos = list(
+        Vinculo.objects.select_for_update()
+        .filter(coluna=coluna)
+        .exclude(pk=vinculo.pk)
+        .order_by("posicao", "id")
+    )
+    indice = next((i for i, irmao in enumerate(irmaos) if irmao.pk == antes_de), len(irmaos))
+    de_coluna = vinculo.coluna
+    mudou = de_coluna.pk != coluna.pk
+
+    irmaos.insert(indice, vinculo)
+    for posicao, item in enumerate(irmaos):
+        item.posicao = posicao
+    Vinculo.objects.bulk_update([v for v in irmaos if v.pk != vinculo.pk], ["posicao"])
+    vinculo.coluna = coluna
+    if mudou:
+        vinculo.entrou_na_coluna_em = timezone.now()
+    vinculo.save(update_fields=["coluna", "posicao", "entrou_na_coluna_em"])
+
+    if mudou:
+        _registrar(
+            vinculo.card, Evento.Tipo.MOVIDO, autor, fluxo_id=vinculo.fluxo_id, de_coluna=de_coluna, para_coluna=coluna
+        )
+        _avisar_depois_do_commit(
+            sinais.card_entrou_na_coluna, card=vinculo.card, vinculo=vinculo, de_coluna=de_coluna, autor=autor
+        )
+    return mudou
+
+
+@transaction.atomic
+def desvincular_card(vinculo, autor):
+    card, fluxo, de_coluna = vinculo.card, vinculo.fluxo, vinculo.coluna
+    _registrar(card, Evento.Tipo.DESVINCULADO, autor, fluxo=fluxo, de_coluna=de_coluna)
+    vinculo.delete()
+    _avisar_depois_do_commit(sinais.card_saiu_do_fluxo, card=card, fluxo=fluxo, de_coluna=de_coluna, autor=autor)
+
+
+# Tarefas
+
+
+@transaction.atomic
+def criar_tarefa(
+    organizacao, titulo, autor, *, card=None, responsavel=None, prazo=None, prioridade=None, descricao=""
+):
+    titulo = titulo.strip()
+    if not titulo:
+        raise ValidationError("A tarefa precisa de um título.")
+    _exigir_mesma_organizacao(organizacao.pk, card)
+    _exigir_membros(organizacao.pk, [responsavel])
+    tarefa = Tarefa.objects.create(
+        organizacao=organizacao,
+        card=card,
+        titulo=titulo[:200],
+        descricao=descricao,
+        responsavel=responsavel,
+        prazo=prazo,
+        prioridade=prioridade or Tarefa.Prioridade.NORMAL,
+        criada_por=autor,
+    )
+    if card is not None:
+        _registrar(card, Evento.Tipo.TAREFA_CRIADA, autor, dados={"titulo": tarefa.titulo})
+    return tarefa
+
+
+@transaction.atomic
+def concluir_tarefa(tarefa, autor):
+    if tarefa.concluida:
+        return False
+    tarefa.concluida_em = timezone.now()
+    tarefa.concluida_por = autor
+    tarefa.save(update_fields=["concluida_em", "concluida_por"])
+    if tarefa.card_id:
+        _registrar(tarefa.card, Evento.Tipo.TAREFA_CONCLUIDA, autor, dados={"titulo": tarefa.titulo})
+    _avisar_depois_do_commit(sinais.tarefa_concluida, tarefa=tarefa, autor=autor)
+    return True
+
+
+@transaction.atomic
+def reabrir_tarefa(tarefa, autor):
+    if not tarefa.concluida:
+        return False
+    tarefa.concluida_em = None
+    tarefa.concluida_por = None
+    tarefa.save(update_fields=["concluida_em", "concluida_por"])
+    if tarefa.card_id:
+        _registrar(tarefa.card, Evento.Tipo.TAREFA_REABERTA, autor, dados={"titulo": tarefa.titulo})
+    return True
+
+
+def criar_tag(organizacao, nome, cor=Tag.Cor.CINZA):
+    nome = nome.strip()
+    if not nome:
+        raise ValidationError("A tag precisa de um nome.")
+    tag, _ = Tag.objects.get_or_create(organizacao=organizacao, nome__iexact=nome, defaults={"nome": nome, "cor": cor})
+    return tag

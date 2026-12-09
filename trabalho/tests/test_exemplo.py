@@ -1,0 +1,22 @@
+from io import StringIO
+
+from django.core.management import CommandError, call_command
+from django.test import TestCase, override_settings
+
+from organizacoes.models import Organizacao
+
+
+class ExemploTestes(TestCase):
+    @override_settings(DEBUG=True)
+    def test_cria_e_recria_a_organizacao_de_exemplo(self):
+        call_command("criar_exemplo", stdout=StringIO())
+        call_command("criar_exemplo", stdout=StringIO())
+        organizacao = Organizacao.objects.get(slug="exemplo")
+        self.assertEqual(organizacao.fluxos.count(), 2)
+        self.assertGreater(organizacao.cards.count(), 10)
+        self.assertEqual(organizacao.membros.count(), 4)
+
+    @override_settings(DEBUG=False)
+    def test_recusa_fora_do_desenvolvimento(self):
+        with self.assertRaises(CommandError):
+            call_command("criar_exemplo")

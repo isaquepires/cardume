@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block titulo %}Cards{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Cards</h1>
+  <form class="filtros" method="get" role="search">
+    <label class="oculto" for="q">Buscar</label>
+    <input id="q" type="search" name="q" value="{{ busca }}" placeholder="Título, descrição ou #número">
+    <label class="oculto" for="status">Status</label>
+    <select id="status" name="status">
+      {% for valor, rotulo in status_opcoes %}<option value="{{ valor }}" {% if valor == status %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+      <option value="todos" {% if status == "todos" %}selected{% endif %}>Todos</option>
+    </select>
+    <button type="submit" class="botao-secundario">Buscar</button>
+  </form>
+</div>
+
+{% if pagina.object_list %}
+  <table>
+    <thead><tr><th scope="col">Card</th><th scope="col">Onde está</th><th scope="col">Líder</th><th scope="col">Prazo</th></tr></thead>
+    <tbody>
+      {% for card in pagina %}
+        <tr>
+          <td>
+            <span class="capa-numero">#{{ card.numero }}</span>
+            <a href="{% url 'trabalho:card' organizacao.slug card.numero %}">{{ card.titulo }}</a>
+            {% if card.tags.all %}<ul class="tags">{% for tag in card.tags.all %}<li class="tag tag-{{ tag.cor }}">{{ tag.nome }}</li>{% endfor %}</ul>{% endif %}
+          </td>
+          <td class="pequeno">{% for vinculo in card.vinculos.all %}{{ vinculo.fluxo.nome }}: {{ vinculo.coluna.nome }}{% if not forloop.last %}<br>{% endif %}{% empty %}<span class="suave">fora dos fluxos</span>{% endfor %}</td>
+          <td class="pequeno">{{ card.lider.nome_de_exibicao|default:"" }}</td>
+          <td class="pequeno">{% if card.prazo %}<span {% if card.atrasado %}class="atrasado"{% endif %}>{{ card.prazo|date:"d/m/Y" }}</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if pagina.has_other_pages %}
+    <nav class="paginacao" aria-label="Páginas">
+      {% if pagina.has_previous %}<a href="?q={{ busca|urlencode }}&status={{ status }}&pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+      <span class="suave">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+      {% if pagina.has_next %}<a href="?q={{ busca|urlencode }}&status={{ status }}&pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <p class="vazio">{% if busca %}Nenhum card encontrado para "{{ busca }}".{% else %}Nenhum card com esse status.{% endif %}</p>
+{% endif %}
+{% endblock %}

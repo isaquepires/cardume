@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block titulo %}Fluxos{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Fluxos</h1>
+  <div class="acoes">
+    <a class="botao-texto" href="{% url 'trabalho:tags' organizacao.slug %}">Tags</a>
+    {% if membro.pode_editar %}<a class="botao" href="{% url 'trabalho:novo_fluxo' organizacao.slug %}">Criar fluxo</a>{% endif %}
+  </div>
+</div>
+{% if ativos %}
+  {% include "trabalho/_fluxos.html" with lista=ativos %}
+{% else %}
+  <p class="vazio">Nenhum fluxo ativo.</p>
+{% endif %}
+{% if arquivados %}
+  <section class="secao espaco-acima">
+    <h2>Arquivados</h2>
+    {% include "trabalho/_fluxos.html" with lista=arquivados %}
+  </section>
+{% endif %}
+{% endblock %}

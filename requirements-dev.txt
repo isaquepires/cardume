@@ -1,0 +1,5 @@
+# ferramentas de desenvolvimento e da integração contínua; em produção basta o requirements.txt
+-r requirements.txt
+coverage==7.18.0
+pip-audit==2.10.1
+ruff==0.17.6

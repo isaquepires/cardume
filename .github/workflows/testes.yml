@@ -1,0 +1,62 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# uma execução nova do mesmo pull request cancela a anterior
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: cardume
+          POSTGRES_PASSWORD: cardume
+          POSTGRES_DB: cardume
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cardume"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SECRET_KEY: chave-so-para-os-testes
+      DATABASE_URL: postgres://cardume:cardume@localhost:5432/cardume
+    steps:
+      # as ações ficam presas ao commit exato (o Dependabot propõe as versões novas); o comentário diz a versão
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: pip check
+      - run: pip-audit -r requirements.txt
+      - run: ruff check .
+      - run: python manage.py check
+      - run: python manage.py makemigrations --check --dry-run
+      - run: python manage.py collectstatic --noinput
+      - name: Verificação de implantação
+        env:
+          SECRET_KEY: chave-de-implantacao-so-para-a-verificacao-0123456789-abcdefghij
+          ACESSO_POR_HTTPS: "True"
+          EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+        run: python manage.py check --deploy --fail-level WARNING
+      - name: Testes com cobertura
+        run: |
+          python -W error::DeprecationWarning -W error::PendingDeprecationWarning \
+            -m coverage run manage.py test --noinput
+          coverage report

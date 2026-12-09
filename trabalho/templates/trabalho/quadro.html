@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+{% block titulo %}{{ fluxo.nome }}{% endblock %}
+{% block classe_main %}pagina-quadro{% endblock %}
+
+{% block conteudo %}
+<div class="quadro-cabecalho">
+  <h1>{{ fluxo.nome }}</h1>
+  {% if fluxo.privado %}<span class="selo selo-secreto">Privado</span>{% endif %}
+  {% if fluxo.arquivado %}<span class="selo">Arquivado</span>{% endif %}
+  {% if membro.pode_editar %}
+    <a class="botao-texto" href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">Configurar fluxo</a>
+  {% endif %}
+
+  <form class="filtros" method="get" role="search" aria-label="Filtrar cards do fluxo">
+    <label class="oculto" for="filtro-q">Buscar no fluxo</label>
+    <input id="filtro-q" type="search" name="q" value="{{ filtros.q }}" placeholder="Buscar neste fluxo">
+    {% if tags %}
+      <label class="oculto" for="filtro-tag">Tag</label>
+      <select id="filtro-tag" name="tag">
+        <option value="">Todas as tags</option>
+        {% for tag in tags %}<option value="{{ tag.pk }}" {% if filtros.tag == tag.pk|stringformat:"s" %}selected{% endif %}>{{ tag.nome }}</option>{% endfor %}
+      </select>
+    {% endif %}
+    <label><input type="checkbox" name="lider" value="eu" {% if filtros.lider == "eu" %}checked{% endif %}> Liderados por mim</label>
+    <label><input type="checkbox" name="cancelados" value="1" {% if filtros.cancelados %}checked{% endif %}> Mostrar cancelados</label>
+    <button type="submit" class="botao-secundario">Filtrar</button>
+    {% if filtrando or filtros.cancelados %}<a class="botao-texto" href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}">Limpar</a>{% endif %}
+  </form>
+</div>
+
+<p id="como-mover" class="oculto">Arraste para mover. Pelo teclado, Alt e as setas para os lados trocam de coluna; Alt e as setas para cima e para baixo mudam a ordem.</p>
+<p id="aviso-do-quadro" class="oculto" aria-live="polite"></p>
+
+<div class="quadro" {% if pode_arrastar %}data-quadro{% endif %}>
+  {% for coluna in colunas %}
+    <section class="raia" aria-labelledby="raia-{{ coluna.pk }}">
+      <header class="raia-topo">
+        <h2 id="raia-{{ coluna.pk }}">{{ coluna.nome }}</h2>
+        {% if coluna.tipo != "andamento" %}<span class="raia-tipo">{{ coluna.get_tipo_display }}</span>{% endif %}
+        <span class="raia-contagem" data-contagem
+              title="{% if coluna.limite_wip %}Cards na coluna e o limite de WIP{% else %}Cards na coluna{% endif %}">{{ coluna.lista|length }}{% if coluna.limite_wip %} de {{ coluna.limite_wip }}{% endif %}</span>
+      </header>
+      <ol class="raia-lista" id="lista-{{ coluna.pk }}" data-coluna="{{ coluna.pk }}" data-nome="{{ coluna.nome }}" data-limite="{{ coluna.limite_wip|default:'' }}">
+        {% for vinculo in coluna.lista %}{% include "trabalho/_capa.html" %}{% endfor %}
+      </ol>
+      {% if membro.pode_editar %}
+        {% url 'trabalho:novo_card' organizacao.slug fluxo.pk coluna.pk as url_novo %}
+        <form class="novo-card" method="post" action="{{ url_novo }}"
+              hx-post="{{ url_novo }}" hx-target="#lista-{{ coluna.pk }}" hx-swap="beforeend">
+          {% csrf_token %}
+          <label class="oculto" for="novo-{{ coluna.pk }}">Novo card em {{ coluna.nome }}</label>
+          <input id="novo-{{ coluna.pk }}" type="text" name="titulo" placeholder="Novo card" required maxlength="200" autocomplete="off">
+        </form>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'cardume/quadro.js' %}" defer></script>{% endblock %}

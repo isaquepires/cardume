@@ -1,0 +1,26 @@
+{% with card=vinculo.card %}
+<li class="capa {{ card.status }}{% if vinculo.tempo_estourado %} estourada{% endif %}"
+    data-vinculo="{{ vinculo.pk }}"
+    {% if pode_arrastar %}draggable="true" tabindex="0" aria-describedby="como-mover"
+    data-titulo="#{{ card.numero }} {{ card.titulo }}"
+    data-mover="{% url 'trabalho:mover' organizacao.slug vinculo.pk %}"{% endif %}>
+  <span class="capa-numero">#{{ card.numero }}</span>
+  <a class="capa-titulo" draggable="false" href="{% url 'trabalho:card' organizacao.slug card.numero %}">{{ card.titulo }}</a>
+  {% if card.tags.all %}
+    <ul class="tags">{% for tag in card.tags.all %}<li class="tag tag-{{ tag.cor }}">{{ tag.nome }}</li>{% endfor %}</ul>
+  {% endif %}
+  <div class="capa-rodape">
+    {% if card.prazo %}
+      <span {% if card.atrasado %}class="atrasado"{% endif %} title="Prazo">{% if card.atrasado %}Atrasado, {% endif %}{{ card.prazo|date:"d/m" }}</span>
+    {% endif %}
+    {% if vinculo.total_de_tarefas %}
+      <span title="Tarefas concluídas">{{ vinculo.tarefas_feitas }}/{{ vinculo.total_de_tarefas }} tarefas</span>
+    {% endif %}
+    {% if vinculo.total_de_fluxos > 1 %}
+      <span title="O card também está em outros fluxos">em {{ vinculo.total_de_fluxos }} fluxos</span>
+    {% endif %}
+    {% if vinculo.tempo_estourado %}<span title="Passou do tempo previsto para a coluna">Tempo estourado</span>{% endif %}
+    {% if card.lider %}<span class="avatar" title="Líder: {{ card.lider.nome_de_exibicao }}">{{ card.lider.iniciais }}</span>{% endif %}
+  </div>
+</li>
+{% endwith %}

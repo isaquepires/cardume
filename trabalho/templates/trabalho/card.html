@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block titulo %}#{{ card.numero }} {{ card.titulo }}{% endblock %}
+{% block conteudo %}
+<div class="card-pagina">
+  <div>
+    {% if card.card_pai %}
+      <p class="pequeno suave">Card filho de <a href="{% url 'trabalho:card' organizacao.slug card.card_pai.numero %}">#{{ card.card_pai.numero }} {{ card.card_pai.titulo }}</a></p>
+    {% endif %}
+    <div class="card-titulo">
+      <span class="capa-numero">#{{ card.numero }}</span>
+      <h1>{{ card.titulo }}</h1>
+    </div>
+    <p>
+      <span class="selo selo-{{ card.status }}">{{ card.get_status_display }}</span>
+      {% if card.secreto %}<span class="selo selo-secreto">Secreto</span>{% endif %}
+      {% for tag in card.tags.all %}<span class="tag tag-{{ tag.cor }}">{{ tag.nome }}</span> {% endfor %}
+    </p>
+
+    <section class="secao">
+      {% if card.descricao %}
+        <div class="descricao">{{ card.descricao }}</div>
+      {% else %}
+        <p class="vazio">Sem descrição.{% if membro.pode_editar %} Use "Editar card" para contar do que se trata.{% endif %}</p>
+      {% endif %}
+    </section>
+
+    {% if membro.pode_editar %}
+      <details class="edicao secao" {% if not card.descricao and not card.lider %}open{% endif %}>
+        <summary>Editar card</summary>
+        <form method="post" action="{% url 'trabalho:editar_card' organizacao.slug card.numero %}" class="formulario bloco">
+          {% csrf_token %}
+          {{ form.as_p }}
+          {% if not form.tags.field.queryset.exists %}<p class="ajuda">Para usar tags, crie-as antes em <a href="{% url 'trabalho:tags' organizacao.slug %}">Tags</a>.</p>{% endif %}
+          <button type="submit">Salvar card</button>
+        </form>
+      </details>
+    {% endif %}
+
+    <section class="secao">
+      <h2>Tarefas</h2>
+      {% if tarefas %}
+        <ul class="lista">{% for tarefa in tarefas %}{% include "trabalho/_tarefa.html" with esconder_card=True mostrar_responsavel=True %}{% endfor %}</ul>
+      {% else %}
+        <p class="vazio">Nenhuma tarefa neste card.</p>
+      {% endif %}
+      {% if membro.pode_editar %}
+        <form method="post" action="{% url 'trabalho:nova_tarefa' organizacao.slug card.numero %}" class="linha-form">
+          {% csrf_token %}
+          <div>{{ form_tarefa.titulo.label_tag }}{{ form_tarefa.titulo }}</div>
+          <div>{{ form_tarefa.responsavel.label_tag }}{{ form_tarefa.responsavel }}</div>
+          <div>{{ form_tarefa.prazo.label_tag }}{{ form_tarefa.prazo }}</div>
+          <div>{{ form_tarefa.prioridade.label_tag }}{{ form_tarefa.prioridade }}</div>
+          <button type="submit" class="botao-secundario">Adicionar tarefa</button>
+        </form>
+      {% endif %}
+    </section>
+
+    <section class="secao">
+      <h2>Linha do tempo</h2>
+      {% url 'trabalho:comentar' organizacao.slug card.numero as url_comentar %}
+      <form method="post" action="{{ url_comentar }}" hx-post="{{ url_comentar }}" hx-target="#linha-do-tempo" hx-swap="afterbegin"
+            hx-on::after-request="if (event.detail.successful) this.reset()">
+        {% csrf_token %}
+        <label for="comentario">Comentário</label>
+        <textarea id="comentario" name="texto" rows="3" required placeholder="Escreva uma atualização, uma dúvida ou uma decisão"></textarea>
+        <p><button type="submit">Comentar</button></p>
+      </form>
+      <ol class="linha-do-tempo" id="linha-do-tempo">
+        {% for evento in eventos %}{% include "trabalho/_evento.html" %}{% endfor %}
+      </ol>
+    </section>
+  </div>
+
+  <aside class="lateral" aria-label="Detalhes do card">
+    <section class="bloco">
+      <h2>Status</h2>
+      {% if membro.pode_editar %}
+        <form method="post" action="{% url 'trabalho:alterar_status' organizacao.slug card.numero %}" class="linha-form">
+          {% csrf_token %}
+          <label class="oculto" for="status">Status</label>
+          <select id="status" name="status">
+            {% for valor, rotulo in status_opcoes %}<option value="{{ valor }}" {% if valor == card.status %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="botao-secundario">Mudar</button>
+        </form>
+      {% else %}
+        <p>{{ card.get_status_display }}</p>
+      {% endif %}
+    </section>
+
+    <section class="bloco">
+      <h2>Pessoas</h2>
+      <p class="pequeno"><strong>Líder:</strong> {{ card.lider.nome_de_exibicao|default:"ninguém" }}</p>
+      <p class="pequeno"><strong>Equipe:</strong>
+        {% for pessoa in card.equipe.all %}{{ pessoa.nome_de_exibicao }}{% if not forloop.last %}, {% endif %}{% empty %}ninguém{% endfor %}
+      </p>
+      {% if card.prazo %}<p class="pequeno"><strong>Prazo:</strong> <span {% if card.atrasado %}class="atrasado"{% endif %}>{{ card.prazo|date:"d/m/Y" }}</span></p>{% endif %}
+    </section>
+
+    <section class="bloco">
+      <h2>Fluxos</h2>
+      {% if vinculos %}
+        <ul class="fluxos-do-card">
+          {% for vinculo in vinculos %}
+            <li>
+              <a href="{% url 'trabalho:quadro' organizacao.slug vinculo.fluxo.pk %}">{{ vinculo.fluxo.nome }}</a>
+              <span class="pequeno suave">desde {{ vinculo.entrou_na_coluna_em|date:"d/m" }} em {{ vinculo.coluna.nome }}</span>
+              {% if membro.pode_editar %}
+                <form method="post" action="{% url 'trabalho:mover' organizacao.slug vinculo.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+                  <label class="oculto" for="coluna-{{ vinculo.pk }}">Coluna em {{ vinculo.fluxo.nome }}</label>
+                  <select id="coluna-{{ vinculo.pk }}" name="coluna">
+                    {% for coluna in vinculo.fluxo.colunas.all %}<option value="{{ coluna.pk }}" {% if coluna.pk == vinculo.coluna_id %}selected{% endif %}>{{ coluna.nome }}</option>{% endfor %}
+                  </select>
+                  <button type="submit" class="botao-secundario">Mover</button>
+                </form>
+                <form method="post" action="{% url 'trabalho:desvincular' organizacao.slug vinculo.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="botao-texto botao-perigo">Tirar deste fluxo</button>
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="vazio">O card não está em nenhum fluxo.</p>
+      {% endif %}
+      {% if membro.pode_editar and para_vincular %}
+        <form method="post" action="{% url 'trabalho:vincular' organizacao.slug card.numero %}" class="linha-form espaco-acima">
+          {% csrf_token %}
+          <div>
+            <label for="fluxo-novo">Colocar também em</label>
+            <select id="fluxo-novo" name="fluxo">
+              {% for fluxo in para_vincular %}<option value="{{ fluxo.pk }}">{{ fluxo.nome }}</option>{% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="botao-secundario">Colocar</button>
+        </form>
+      {% endif %}
+    </section>
+
+    <section class="bloco">
+      <h2>Cards filhos</h2>
+      {% if filhos %}
+        <ul class="lista">
+          {% for filho in filhos %}
+            <li><span class="capa-numero">#{{ filho.numero }}</span> <a href="{% url 'trabalho:card' organizacao.slug filho.numero %}">{{ filho.titulo }}</a></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="vazio">Nenhum card filho.</p>
+      {% endif %}
+      {% if membro.pode_editar %}
+        <form method="post" action="{% url 'trabalho:novo_filho' organizacao.slug card.numero %}" class="linha-form">
+          {% csrf_token %}
+          <div>
+            <label for="filho-titulo">Novo card filho</label>
+            <input id="filho-titulo" type="text" name="titulo" required maxlength="200">
+          </div>
+          <button type="submit" class="botao-secundario">Criar</button>
+        </form>
+      {% endif %}
+    </section>
+
+    <p class="pequeno suave">Criado por {{ card.criado_por.nome_de_exibicao|default:"alguém que saiu" }} em {{ card.criado_em|date:"d/m/Y" }}.</p>
+  </aside>
+</div>
+{% endblock %}

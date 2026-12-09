@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block titulo %}Pessoas{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>Pessoas</h1></div>
+
+<div class="colunas-do-painel">
+  <section class="secao">
+    <table>
+      <thead><tr><th scope="col">Pessoa</th><th scope="col">Papel</th>{% if membro.e_admin %}<th scope="col"><span class="oculto">Ações</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for pessoa in membros %}
+          <tr>
+            <td>
+              <strong>{{ pessoa.usuario.nome_de_exibicao }}</strong>{% if pessoa.usuario == user %} (você){% endif %}<br>
+              <span class="suave pequeno">{{ pessoa.usuario.email }}</span>
+            </td>
+            <td>
+              {% if membro.e_admin %}
+                <form method="post" action="{% url 'alterar_membro' organizacao.slug pessoa.pk %}" class="linha-form">
+                  {% csrf_token %}
+                  <label class="oculto" for="papel-{{ pessoa.pk }}">Papel de {{ pessoa.usuario.nome_de_exibicao }}</label>
+                  <select id="papel-{{ pessoa.pk }}" name="papel">
+                    {% for valor, rotulo in papeis %}<option value="{{ valor }}" {% if valor == pessoa.papel %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+                  </select>
+                  <button type="submit" class="botao-secundario">Salvar</button>
+                </form>
+              {% else %}
+                {{ pessoa.get_papel_display }}
+              {% endif %}
+            </td>
+            {% if membro.e_admin %}
+              <td>
+                <form method="post" action="{% url 'alterar_membro' organizacao.slug pessoa.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="acao" value="remover">
+                  <button type="submit" class="botao-texto botao-perigo">Tirar da organização</button>
+                </form>
+              </td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="secao">
+    {% if membro.e_admin %}
+      <h2>Adicionar pessoa</h2>
+      <p class="suave">A pessoa precisa ter se cadastrado no Cardume com este e-mail.</p>
+      <form method="post" class="formulario">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Adicionar</button>
+      </form>
+    {% endif %}
+    <h2>O que cada papel faz</h2>
+    <dl>
+      <dt><strong>Administrador</strong></dt><dd>Gerencia as pessoas e vê todos os fluxos e cards, mesmo os privados e secretos.</dd>
+      <dt><strong>Membro</strong></dt><dd>Cria e edita fluxos, cards e tarefas. Vê os fluxos públicos e os privados de que participa.</dd>
+      <dt><strong>Convidado</strong></dt><dd>Vê só os fluxos em que foi incluído, comenta e conclui as próprias tarefas.</dd>
+    </dl>
+  </section>
+</div>
+{% endblock %}

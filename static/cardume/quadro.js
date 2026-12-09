@@ -1,0 +1,138 @@
+// Quadro: arrastar e soltar os cards entre as raias, e o mesmo pelo teclado
+// (com a capa em foco, Alt + setas para os lados troca de coluna e Alt + setas para cima e para baixo reordena).
+(() => {
+  "use strict";
+
+  const quadro = document.querySelector("[data-quadro]");
+  if (!quadro) return;
+
+  const token = document.querySelector('meta[name="csrf-token"]').content;
+  const aviso = document.getElementById("aviso-do-quadro");
+  let arrastado = null;
+  let origem = null;
+  let soltou = false;
+
+  const listas = () => [...quadro.querySelectorAll("[data-coluna]")];
+  const capasDe = (lista) => [...lista.querySelectorAll(":scope > [data-vinculo]")];
+
+  function anunciar(texto) {
+    if (aviso) aviso.textContent = texto;
+  }
+
+  function atualizarNiveis() {
+    for (const lista of listas()) {
+      const raia = lista.closest(".raia");
+      const total = capasDe(lista).length;
+      const limite = Number(lista.dataset.limite) || 0;
+      const contagem = raia.querySelector("[data-contagem]");
+      contagem.textContent = limite ? `${total} de ${limite}` : String(total);
+      raia.classList.toggle("excedida", limite > 0 && total > limite);
+      raia.style.setProperty("--nivel", limite ? `${Math.min(100, (total / limite) * 100)}%` : "0%");
+    }
+  }
+
+  async function salvar(capa) {
+    const lista = capa.parentElement;
+    const vizinha = capa.nextElementSibling;
+    const corpo = new URLSearchParams({
+      coluna: lista.dataset.coluna,
+      antes_de: vizinha && vizinha.dataset.vinculo ? vizinha.dataset.vinculo : "",
+    });
+    try {
+      const resposta = await fetch(capa.dataset.mover, {
+        method: "POST",
+        headers: { "X-CSRFToken": token, "Content-Type": "application/x-www-form-urlencoded" },
+        body: corpo,
+        credentials: "same-origin",
+      });
+      if (!resposta.ok) throw new Error(String(resposta.status));
+      anunciar(`${capa.dataset.titulo} está em ${lista.dataset.nome}.`);
+    } catch {
+      anunciar("Não deu para mover o card. A página vai recarregar com a posição salva.");
+      window.location.reload();
+    }
+  }
+
+  function depoisDe(lista, y) {
+    let melhor = { distancia: -Infinity, elemento: null };
+    for (const capa of capasDe(lista)) {
+      if (capa === arrastado) continue;
+      const caixa = capa.getBoundingClientRect();
+      const distancia = y - caixa.top - caixa.height / 2;
+      if (distancia < 0 && distancia > melhor.distancia) melhor = { distancia, elemento: capa };
+    }
+    return melhor.elemento;
+  }
+
+  quadro.addEventListener("dragstart", (evento) => {
+    const capa = evento.target.closest("[data-vinculo]");
+    if (!capa) return;
+    arrastado = capa;
+    origem = { lista: capa.parentElement, proxima: capa.nextElementSibling };
+    soltou = false;
+    evento.dataTransfer.effectAllowed = "move";
+    evento.dataTransfer.setData("text/plain", capa.dataset.vinculo);
+    requestAnimationFrame(() => capa.classList.add("arrastando"));
+  });
+
+  quadro.addEventListener("dragover", (evento) => {
+    const lista = evento.target.closest("[data-coluna]");
+    if (!lista || !arrastado) return;
+    evento.preventDefault();
+    const proxima = depoisDe(lista, evento.clientY);
+    if (proxima) {
+      if (proxima !== arrastado.nextElementSibling) lista.insertBefore(arrastado, proxima);
+    } else if (lista.lastElementChild !== arrastado) {
+      lista.appendChild(arrastado);
+    }
+    atualizarNiveis();
+  });
+
+  quadro.addEventListener("drop", (evento) => {
+    if (!arrastado || !evento.target.closest("[data-coluna]")) return;
+    evento.preventDefault();
+    soltou = true;
+    const mudou = arrastado.parentElement !== origem.lista || arrastado.nextElementSibling !== origem.proxima;
+    if (mudou) salvar(arrastado);
+  });
+
+  quadro.addEventListener("dragend", () => {
+    if (!arrastado) return;
+    arrastado.classList.remove("arrastando");
+    if (!soltou) origem.lista.insertBefore(arrastado, origem.proxima);
+    arrastado = null;
+    atualizarNiveis();
+  });
+
+  quadro.addEventListener("keydown", (evento) => {
+    const capa = evento.target.closest("[data-vinculo]");
+    if (!capa || !evento.altKey || !evento.key.startsWith("Arrow")) return;
+    const lista = capa.parentElement;
+    const todas = listas();
+    const posicao = todas.indexOf(lista);
+    if (evento.key === "ArrowLeft" || evento.key === "ArrowRight") {
+      const destino = todas[posicao + (evento.key === "ArrowLeft" ? -1 : 1)];
+      if (!destino) return;
+      destino.appendChild(capa);
+    } else if (evento.key === "ArrowUp" && capa.previousElementSibling) {
+      lista.insertBefore(capa, capa.previousElementSibling);
+    } else if (evento.key === "ArrowDown" && capa.nextElementSibling) {
+      lista.insertBefore(capa.nextElementSibling, capa);
+    } else {
+      return;
+    }
+    evento.preventDefault();
+    capa.focus();
+    atualizarNiveis();
+    salvar(capa);
+  });
+
+  // um card criado pelo campo da raia entra pelo HTMX: recalcula os níveis e limpa o campo
+  document.body.addEventListener("htmx:afterSwap", atualizarNiveis);
+  document.body.addEventListener("htmx:afterRequest", (evento) => {
+    const form = evento.detail.elt;
+    if (form.matches && form.matches(".novo-card") && evento.detail.successful) form.reset();
+  });
+
+  atualizarNiveis();
+})();

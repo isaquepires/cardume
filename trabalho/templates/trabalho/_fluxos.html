@@ -1,0 +1,11 @@
+<ul class="fluxos">
+  {% for fluxo in lista %}
+    <li class="fluxo">
+      <a href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}">{{ fluxo.nome }}</a>
+      <div class="suave pequeno">
+        {{ fluxo.total_de_cards }} card{{ fluxo.total_de_cards|pluralize }}{% if fluxo.privado %}, privado{% endif %}
+      </div>
+      <div class="etapas" aria-hidden="true">{% for coluna in fluxo.colunas.all %}<span class="{{ coluna.tipo }}"></span>{% endfor %}</div>
+    </li>
+  {% endfor %}
+</ul>

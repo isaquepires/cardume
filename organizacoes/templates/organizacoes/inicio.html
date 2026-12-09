@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Suas organizações{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>Suas organizações</h1>
+  <div class="acoes"><a class="botao botao-secundario" href="{% url 'nova_organizacao' %}">Criar organização</a></div>
+</div>
+<ul class="lista">
+  {% for participacao in participacoes %}
+    <li>
+      <a href="{% url 'trabalho:painel' participacao.organizacao.slug %}">{{ participacao.organizacao.nome }}</a>
+      <span class="direita suave">{{ participacao.get_papel_display }}</span>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

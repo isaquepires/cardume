@@ -1,0 +1,28 @@
+from django.urls import path
+
+from . import views
+
+app_name = "trabalho"
+
+urlpatterns = [
+    path("", views.painel, name="painel"),
+    path("fluxos/", views.fluxos, name="fluxos"),
+    path("fluxos/novo/", views.novo_fluxo, name="novo_fluxo"),
+    path("fluxos/<int:pk>/", views.quadro, name="quadro"),
+    path("fluxos/<int:pk>/configurar/", views.configurar_fluxo, name="configurar_fluxo"),
+    path("fluxos/<int:pk>/colunas/<int:coluna_pk>/novo-card/", views.novo_card, name="novo_card"),
+    path("vinculos/<int:pk>/mover/", views.mover, name="mover"),
+    path("vinculos/<int:pk>/desvincular/", views.desvincular, name="desvincular"),
+    path("cards/", views.cards, name="cards"),
+    path("c/<int:numero>/", views.card, name="card"),
+    path("c/<int:numero>/editar/", views.editar_card, name="editar_card"),
+    path("c/<int:numero>/status/", views.alterar_status, name="alterar_status"),
+    path("c/<int:numero>/comentar/", views.comentar, name="comentar"),
+    path("c/<int:numero>/vincular/", views.vincular, name="vincular"),
+    path("c/<int:numero>/novo-filho/", views.novo_filho, name="novo_filho"),
+    path("c/<int:numero>/nova-tarefa/", views.nova_tarefa, name="nova_tarefa"),
+    path("tarefas/", views.tarefas, name="tarefas"),
+    path("tarefas/<int:pk>/alternar/", views.alternar_tarefa, name="alternar_tarefa"),
+    path("tags/", views.tags, name="tags"),
+    path("tags/<int:pk>/apagar/", views.apagar_tag, name="apagar_tag"),
+]

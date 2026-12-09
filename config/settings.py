@@ -1,0 +1,141 @@
+"""Configuração do Cardume.
+
+Tudo o que muda entre instalações vem de variáveis de ambiente (ou do arquivo .env no desenvolvimento);
+os nomes estão no .env.example.
+"""
+
+from pathlib import Path
+
+import dj_database_url
+from decouple import Csv, config
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+SECRET_KEY = config("SECRET_KEY")
+DEBUG = config("DEBUG", default=False, cast=bool)
+ALLOWED_HOSTS = config("ALLOWED_HOSTS", default="localhost,127.0.0.1", cast=Csv())
+CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
+
+INSTALLED_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "django_htmx",
+    "allauth",
+    "allauth.account",
+    "contas",
+    "organizacoes",
+    "trabalho",
+]
+
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "django_htmx.middleware.HtmxMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+                "organizacoes.context_processors.organizacao",
+            ],
+        },
+    },
+]
+
+WSGI_APPLICATION = "config.wsgi.application"
+
+# DATABASE_URL, por exemplo postgres://usuario:senha@localhost:5432/cardume
+# (ou postgres:///cardume para o usuário do sistema pelo socket local)
+DATABASES = {
+    "default": dj_database_url.parse(config("DATABASE_URL"), conn_max_age=60, conn_health_checks=True),
+}
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+AUTH_USER_MODEL = "contas.Usuario"
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator"},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# Login por e-mail e senha (o django-allauth cuida de cadastro, recuperação e verificação)
+LOGIN_URL = "account_login"
+LOGIN_REDIRECT_URL = "inicio"
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+ACCOUNT_SIGNUP_FORM_CLASS = "contas.forms.CadastroForm"
+ACCOUNT_EMAIL_VERIFICATION = config("VERIFICACAO_DE_EMAIL", default="optional")
+ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = False
+ACCOUNT_SESSION_REMEMBER = None
+
+# E-mail: sem EMAIL_BACKEND, os e-mails aparecem no terminal; com o SMTP, as opções vêm das variáveis EMAIL_*
+_ENVIO_DE_EMAIL = config("EMAIL_BACKEND", default="django.core.mail.backends.console.EmailBackend")
+_OPCOES_DE_EMAIL = {}
+if _ENVIO_DE_EMAIL.endswith("smtp.EmailBackend"):
+    _OPCOES_DE_EMAIL = {
+        "host": config("EMAIL_HOST", default="localhost"),
+        "port": config("EMAIL_PORT", default=587, cast=int),
+        "username": config("EMAIL_HOST_USER", default=""),
+        "password": config("EMAIL_HOST_PASSWORD", default=""),
+        "use_tls": config("EMAIL_USE_TLS", default=True, cast=bool),
+        "timeout": 20,
+    }
+MAILERS = {"default": {"BACKEND": _ENVIO_DE_EMAIL, "OPTIONS": _OPCOES_DE_EMAIL}}
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default="Cardume <nao-responda@localhost>")
+
+LANGUAGE_CODE = "pt-br"
+TIME_ZONE = config("TIME_ZONE", default="America/Sao_Paulo")
+USE_I18N = True
+USE_TZ = True
+
+STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "estaticos"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    # fora do desenvolvimento, os estáticos ganham um hash no nome (cache longo) e saem comprimidos;
+    # isso pede o collectstatic antes de subir o sistema ou de rodar os testes
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+        if DEBUG
+        else "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    },
+}
+
+# Produção: ligue ACESSO_POR_HTTPS=True (e PROXY_COM_HTTPS=True se houver um proxy TLS na frente)
+if config("PROXY_COM_HTTPS", default=False, cast=bool):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+if config("ACESSO_POR_HTTPS", default=False, cast=bool):
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_HSTS_PRELOAD = True
+SESSION_COOKIE_AGE = config("SESSAO_MINUTOS", default=60 * 24 * 14, cast=int) * 60

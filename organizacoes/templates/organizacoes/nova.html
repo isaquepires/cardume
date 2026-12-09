@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Nova organização{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<h1>Crie a sua organização</h1>
+<p class="suave">A organização junta as pessoas, os fluxos e os cards da sua empresa ou equipe. Você será o administrador e poderá chamar as outras pessoas depois.</p>
+<form method="post" class="formulario">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Criar organização</button>
+</form>
+{% endblock %}

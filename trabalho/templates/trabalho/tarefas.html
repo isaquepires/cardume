@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block titulo %}Minhas tarefas{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>Minhas tarefas</h1></div>
+<div class="colunas-do-painel">
+  <div>
+    {% for titulo, lista in grupos %}
+      {% if lista %}
+        <section class="secao">
+          <h2>{{ titulo }}</h2>
+          <ul class="lista">{% for tarefa in lista %}{% include "trabalho/_tarefa.html" %}{% endfor %}</ul>
+        </section>
+      {% endif %}
+    {% endfor %}
+    {% if nenhuma_aberta %}
+      <p class="vazio">Nada pendente com você.</p>
+    {% endif %}
+    {% if concluidas %}
+      <section class="secao">
+        <h2>Concluídas nos últimos 7 dias</h2>
+        <ul class="lista">{% for tarefa in concluidas %}{% include "trabalho/_tarefa.html" %}{% endfor %}</ul>
+      </section>
+    {% endif %}
+  </div>
+  <section class="secao">
+    <h2>Nova tarefa</h2>
+    <p class="suave">Tarefas soltas, sem card. Para uma tarefa de um card, crie-a na página do card.</p>
+    <form method="post" class="formulario">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Criar tarefa</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

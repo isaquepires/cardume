@@ -1,0 +1,10 @@
+# só as dependências diretas; o requirements.txt traz estas e as que elas puxam, com a versão exata
+# para atualizar: instale estas num ambiente novo, rode os testes e regrave o requirements.txt com pip freeze
+Django
+django-allauth
+django-htmx
+dj-database-url
+gunicorn
+psycopg[binary]
+python-decouple
+whitenoise

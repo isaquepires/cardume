@@ -1,0 +1,480 @@
+from datetime import timedelta
+
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
+from django.db.models import Count, F, Prefetch, Q
+from django.http import Http404, HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
+
+from organizacoes.acesso import com_organizacao
+
+from . import servicos
+from .forms import CardForm, ColunasFormSet, FluxoForm, NovoFluxoForm, TagForm, TarefaForm
+from .models import Card, Coluna, Fluxo, Tag, Tarefa, Vinculo
+
+
+def _mensagem(erro):
+    return " ".join(erro.messages) if isinstance(erro, ValidationError) else str(erro)
+
+
+def _voltar(request, padrao):
+    """Volta para a página indicada em `voltar` (se for deste site) ou para o endereço padrão."""
+    destino = request.POST.get("voltar") or request.GET.get("voltar")
+    if destino and url_has_allowed_host_and_scheme(destino, {request.get_host()}, request.is_secure()):
+        return redirect(destino)
+    return redirect(padrao)
+
+
+def _id(valor):
+    """Um id vindo de formulário; o que não for número vira 0, que não existe (e dá 404)."""
+    return int(valor) if valor and valor.isdigit() else 0
+
+
+def _fluxo_visivel(membro, pk):
+    return get_object_or_404(Fluxo.objects.visiveis_para(membro), pk=pk)
+
+
+def _card_visivel(membro, numero):
+    return get_object_or_404(Card.objects.visiveis_para(membro).select_related("lider", "card_pai"), numero=numero)
+
+
+def _vinculo_visivel(membro, pk):
+    vinculo = get_object_or_404(
+        Vinculo.objects.select_related("card", "fluxo", "coluna"),
+        pk=pk,
+        fluxo__in=Fluxo.objects.visiveis_para(membro),
+        card__in=Card.objects.visiveis_para(membro),
+    )
+    return vinculo
+
+
+def _tarefa_visivel(membro, pk):
+    tarefa = get_object_or_404(Tarefa.objects.select_related("card", "responsavel"), pk=pk, organizacao=membro.organizacao)
+    if tarefa.card_id:
+        if not Card.objects.visiveis_para(membro).filter(pk=tarefa.card_id).exists():
+            raise Http404
+    elif not membro.e_admin and membro.usuario_id not in (tarefa.criada_por_id, tarefa.responsavel_id):
+        raise Http404
+    return tarefa
+
+
+def _vinculos_do_quadro(fluxo, membro):
+    """Os vínculos do fluxo que o membro pode ver, com o que a capa do card mostra."""
+    return (
+        Vinculo.objects.filter(fluxo=fluxo, card__in=Card.objects.visiveis_para(membro))
+        .select_related("card", "card__lider", "coluna")
+        .prefetch_related("card__tags")
+        .annotate(
+            total_de_tarefas=Count("card__tarefas", distinct=True),
+            tarefas_feitas=Count(
+                "card__tarefas", filter=Q(card__tarefas__concluida_em__isnull=False), distinct=True
+            ),
+            total_de_fluxos=Count("card__vinculos", distinct=True),
+        )
+        .order_by("posicao", "id")
+    )
+
+
+# Painel e listas
+
+
+@com_organizacao()
+def painel(request, organizacao, membro):
+    eu = request.user
+    tarefas = (
+        Tarefa.objects.filter(organizacao=organizacao, responsavel=eu, concluida_em__isnull=True)
+        .select_related("card")
+        .order_by("prazo", "-prioridade")[:12]
+    )
+    meus_cards = (
+        Card.objects.visiveis_para(membro)
+        .filter(Q(lider=eu) | Q(equipe=eu), status=Card.Status.ATIVO)
+        .distinct()
+        .prefetch_related("tags")
+        .order_by("prazo", "-atualizado_em")[:12]
+    )
+    fluxos = (
+        Fluxo.objects.visiveis_para(membro)
+        .filter(arquivado=False)
+        .annotate(total_de_cards=Count("vinculos"))
+        .prefetch_related("colunas")
+    )
+    return render(
+        request,
+        "trabalho/painel.html",
+        {"tarefas": tarefas, "meus_cards": meus_cards, "fluxos": fluxos, "hoje": timezone.localdate()},
+    )
+
+
+@com_organizacao()
+def fluxos(request, organizacao, membro):
+    todos = (
+        Fluxo.objects.visiveis_para(membro).annotate(total_de_cards=Count("vinculos")).prefetch_related("colunas")
+    )
+    return render(
+        request,
+        "trabalho/fluxos.html",
+        {"ativos": [f for f in todos if not f.arquivado], "arquivados": [f for f in todos if f.arquivado]},
+    )
+
+
+@com_organizacao()
+def cards(request, organizacao, membro):
+    busca = request.GET.get("q", "").strip()
+    status = request.GET.get("status", Card.Status.ATIVO)
+    vinculos_visiveis = Vinculo.objects.filter(fluxo__in=Fluxo.objects.visiveis_para(membro)).select_related(
+        "fluxo", "coluna"
+    )
+    lista = (
+        Card.objects.visiveis_para(membro)
+        .select_related("lider")
+        .prefetch_related("tags", Prefetch("vinculos", queryset=vinculos_visiveis))
+    )
+    if status in Card.Status.values:
+        lista = lista.filter(status=status)
+    if busca:
+        filtro = Q(titulo__icontains=busca) | Q(descricao__icontains=busca)
+        if busca.lstrip("#").isdigit():
+            filtro |= Q(numero=int(busca.lstrip("#")))
+        lista = lista.filter(filtro)
+    pagina = Paginator(lista.order_by("-atualizado_em"), 50).get_page(request.GET.get("pagina"))
+    return render(
+        request,
+        "trabalho/cards.html",
+        {"pagina": pagina, "busca": busca, "status": status, "status_opcoes": Card.Status.choices},
+    )
+
+
+@com_organizacao()
+def tarefas(request, organizacao, membro):
+    form = TarefaForm(organizacao=organizacao, initial={"responsavel": request.user.pk})
+    if request.method == "POST":
+        form = TarefaForm(request.POST, organizacao=organizacao)
+        if form.is_valid():
+            dados = form.cleaned_data
+            servicos.criar_tarefa(
+                organizacao,
+                dados["titulo"],
+                request.user,
+                responsavel=dados["responsavel"],
+                prazo=dados["prazo"],
+                prioridade=dados["prioridade"],
+            )
+            messages.success(request, "Tarefa criada.")
+            return redirect("trabalho:tarefas", slug=organizacao.slug)
+    hoje = timezone.localdate()
+    abertas = list(
+        Tarefa.objects.filter(organizacao=organizacao, responsavel=request.user, concluida_em__isnull=True)
+        .select_related("card")
+    )
+    grupos = [
+        ("Atrasadas", [t for t in abertas if t.prazo and t.prazo < hoje]),
+        ("Hoje", [t for t in abertas if t.prazo == hoje]),
+        ("Próximos dias", [t for t in abertas if t.prazo and t.prazo > hoje]),
+        ("Sem prazo", [t for t in abertas if not t.prazo]),
+    ]
+    concluidas = Tarefa.objects.filter(
+        organizacao=organizacao,
+        responsavel=request.user,
+        concluida_em__gte=timezone.now() - timedelta(days=7),
+    ).select_related("card").order_by("-concluida_em")
+    return render(
+        request,
+        "trabalho/tarefas.html",
+        {"form": form, "grupos": grupos, "nenhuma_aberta": not abertas, "concluidas": concluidas},
+    )
+
+
+@com_organizacao()
+def tags(request, organizacao, membro):
+    form = TagForm()
+    if request.method == "POST":
+        if not membro.pode_editar:
+            raise PermissionDenied
+        form = TagForm(request.POST)
+        if form.is_valid():
+            servicos.criar_tag(organizacao, form.cleaned_data["nome"], form.cleaned_data["cor"])
+            messages.success(request, "Tag criada.")
+            return redirect("trabalho:tags", slug=organizacao.slug)
+    lista = Tag.objects.filter(organizacao=organizacao).annotate(total_de_cards=Count("cards"))
+    return render(request, "trabalho/tags.html", {"form": form, "tags": lista})
+
+
+@require_POST
+@com_organizacao(edicao=True)
+def apagar_tag(request, organizacao, membro, pk):
+    tag = get_object_or_404(Tag, pk=pk, organizacao=organizacao)
+    tag.delete()
+    messages.success(request, f"Tag {tag.nome} apagada.")
+    return redirect("trabalho:tags", slug=organizacao.slug)
+
+
+# Fluxos e quadro
+
+
+@com_organizacao(edicao=True)
+def novo_fluxo(request, organizacao, membro):
+    form = NovoFluxoForm(request.POST or None)
+    if form.is_valid():
+        dados = form.cleaned_data
+        fluxo = servicos.criar_fluxo(
+            organizacao,
+            dados["nome"],
+            request.user,
+            colunas=dados["colunas"],
+            descricao=dados["descricao"],
+            privado=dados["privado"],
+        )
+        return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
+    return render(request, "trabalho/novo_fluxo.html", {"form": form})
+
+
+@com_organizacao()
+def quadro(request, organizacao, membro, pk):
+    fluxo = _fluxo_visivel(membro, pk)
+    vinculos = _vinculos_do_quadro(fluxo, membro)
+
+    filtros = {
+        "q": request.GET.get("q", "").strip(),
+        "tag": request.GET.get("tag", ""),
+        "lider": request.GET.get("lider", ""),
+        "cancelados": request.GET.get("cancelados") == "1",
+    }
+    if filtros["q"]:
+        busca = Q(card__titulo__icontains=filtros["q"])
+        if filtros["q"].lstrip("#").isdigit():
+            busca |= Q(card__numero=int(filtros["q"].lstrip("#")))
+        vinculos = vinculos.filter(busca)
+    if filtros["tag"].isdigit():
+        vinculos = vinculos.filter(card__tags=int(filtros["tag"]))
+    if filtros["lider"] == "eu":
+        vinculos = vinculos.filter(card__lider=request.user)
+    if not filtros["cancelados"]:
+        vinculos = vinculos.exclude(card__status=Card.Status.CANCELADO)
+
+    por_coluna = {}
+    for vinculo in vinculos:
+        por_coluna.setdefault(vinculo.coluna_id, []).append(vinculo)
+    colunas = list(fluxo.colunas.all())
+    for coluna in colunas:
+        coluna.lista = por_coluna.get(coluna.pk, [])
+    filtrando = bool(filtros["q"] or filtros["tag"] or filtros["lider"])
+    return render(
+        request,
+        "trabalho/quadro.html",
+        {
+            "fluxo": fluxo,
+            "colunas": colunas,
+            "filtros": filtros,
+            "filtrando": filtrando,
+            "pode_arrastar": membro.pode_editar,
+            "tags": Tag.objects.filter(organizacao=organizacao),
+            "hoje": timezone.localdate(),
+        },
+    )
+
+
+@com_organizacao(edicao=True)
+def configurar_fluxo(request, organizacao, membro, pk):
+    fluxo = _fluxo_visivel(membro, pk)
+    form = FluxoForm(request.POST or None, instance=fluxo, organizacao=organizacao, prefix="fluxo")
+    colunas = ColunasFormSet(request.POST or None, instance=fluxo, prefix="colunas")
+    if request.method == "POST" and form.is_valid() and colunas.is_valid():
+        form.save()
+        colunas.save()
+        messages.success(request, "Fluxo salvo.")
+        return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
+    return render(request, "trabalho/configurar_fluxo.html", {"fluxo": fluxo, "form": form, "colunas": colunas})
+
+
+@require_POST
+@com_organizacao(edicao=True)
+def novo_card(request, organizacao, membro, pk, coluna_pk):
+    fluxo = _fluxo_visivel(membro, pk)
+    coluna = get_object_or_404(Coluna, pk=coluna_pk, fluxo=fluxo)
+    try:
+        card = servicos.criar_card(organizacao, request.POST.get("titulo", ""), request.user, coluna=coluna)
+    except ValidationError as erro:
+        if request.htmx:
+            return HttpResponse(_mensagem(erro), status=422)
+        messages.error(request, _mensagem(erro))
+        return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
+    if request.htmx:
+        vinculo = _vinculos_do_quadro(fluxo, membro).get(card=card)
+        return render(request, "trabalho/_capa.html", {"vinculo": vinculo, "pode_arrastar": True})
+    return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
+
+
+@require_POST
+@com_organizacao(edicao=True)
+def mover(request, organizacao, membro, pk):
+    """Move um card de coluna ou de posição. O quadro chama por JavaScript; a página do card, por formulário."""
+    vinculo = _vinculo_visivel(membro, pk)
+    coluna = get_object_or_404(Coluna, pk=_id(request.POST.get("coluna")), fluxo_id=vinculo.fluxo_id)
+    antes_de = request.POST.get("antes_de", "")
+    mudou = servicos.mover_card(
+        vinculo, coluna, request.user, antes_de=int(antes_de) if antes_de.isdigit() else None
+    )
+    if request.POST.get("voltar"):
+        return _voltar(request, reverse("trabalho:card", args=[organizacao.slug, vinculo.card.numero]))
+    return JsonResponse({"mudou_de_coluna": mudou})
+
+
+@require_POST
+@com_organizacao(edicao=True)
+def desvincular(request, organizacao, membro, pk):
+    vinculo = _vinculo_visivel(membro, pk)
+    servicos.desvincular_card(vinculo, request.user)
+    messages.success(request, f"O card saiu do fluxo {vinculo.fluxo}.")
+    return redirect("trabalho:card", slug=organizacao.slug, numero=vinculo.card.numero)
+
+
+# Card
+
+
+@com_organizacao()
+def card(request, organizacao, membro, numero):
+    card = _card_visivel(membro, numero)
+    fluxos_visiveis = Fluxo.objects.visiveis_para(membro)
+    vinculos = (
+        card.vinculos.filter(fluxo__in=fluxos_visiveis).select_related("fluxo", "coluna").prefetch_related("fluxo__colunas")
+    )
+    para_vincular = fluxos_visiveis.filter(arquivado=False).exclude(vinculos__card=card)
+    filhos = Card.objects.visiveis_para(membro).filter(card_pai=card).order_by("numero")
+    return render(
+        request,
+        "trabalho/card.html",
+        {
+            "card": card,
+            "vinculos": vinculos,
+            "para_vincular": para_vincular,
+            "filhos": filhos,
+            "tarefas": card.tarefas.select_related("responsavel").order_by(
+                F("concluida_em").asc(nulls_first=True), F("prazo").asc(nulls_last=True)
+            ),
+            "eventos": card.eventos.select_related("autor", "fluxo", "de_coluna", "para_coluna")[:200],
+            "form": CardForm(organizacao=organizacao, card=card),
+            "form_tarefa": TarefaForm(organizacao=organizacao, prefix="tarefa"),
+            "status_opcoes": Card.Status.choices,
+            "hoje": timezone.localdate(),
+        },
+    )
+
+
+@require_POST
+@com_organizacao(edicao=True)
+def editar_card(request, organizacao, membro, numero):
+    card = _card_visivel(membro, numero)
+    form = CardForm(request.POST, organizacao=organizacao, card=card)
+    if form.is_valid():
+        servicos.editar_card(card, request.user, **form.cleaned_data)
+        messages.success(request, "Card salvo.")
+    else:
+        erros = [f"{form.fields[campo].label or campo}: {' '.join(lista)}" for campo, lista in form.errors.items()]
+        messages.error(request, "Não deu para salvar. " + " ".join(erros))
+    return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+
+
+@require_POST
+@com_organizacao(edicao=True)
+def alterar_status(request, organizacao, membro, numero):
+    card = _card_visivel(membro, numero)
+    try:
+        servicos.alterar_status(card, request.POST.get("status", ""), request.user)
+    except ValidationError as erro:
+        messages.error(request, _mensagem(erro))
+    return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+
+
+@require_POST
+@com_organizacao()
+def comentar(request, organizacao, membro, numero):
+    card = _card_visivel(membro, numero)
+    try:
+        evento = servicos.comentar(card, request.user, request.POST.get("texto", ""))
+    except ValidationError as erro:
+        if request.htmx:
+            return HttpResponse(_mensagem(erro), status=422)
+        messages.error(request, _mensagem(erro))
+        return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+    if request.htmx:
+        return render(request, "trabalho/_evento.html", {"evento": evento})
+    return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+
+
+@require_POST
+@com_organizacao(edicao=True)
+def vincular(request, organizacao, membro, numero):
+    card = _card_visivel(membro, numero)
+    fluxo = _fluxo_visivel(membro, _id(request.POST.get("fluxo")))
+    coluna = fluxo.colunas.first()
+    try:
+        if coluna is None:
+            raise ValidationError(f"O fluxo {fluxo} não tem colunas.")
+        servicos.vincular_card(card, coluna, request.user)
+        messages.success(request, f"O card entrou no fluxo {fluxo}, na coluna {coluna.nome}.")
+    except ValidationError as erro:
+        messages.error(request, _mensagem(erro))
+    return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+
+
+@require_POST
+@com_organizacao(edicao=True)
+def novo_filho(request, organizacao, membro, numero):
+    pai = _card_visivel(membro, numero)
+    try:
+        filho = servicos.criar_card(organizacao, request.POST.get("titulo", ""), request.user, card_pai=pai)
+    except ValidationError as erro:
+        messages.error(request, _mensagem(erro))
+        return redirect("trabalho:card", slug=organizacao.slug, numero=pai.numero)
+    messages.success(request, f"Card filho #{filho.numero} criado.")
+    return redirect("trabalho:card", slug=organizacao.slug, numero=pai.numero)
+
+
+@require_POST
+@com_organizacao(edicao=True)
+def nova_tarefa(request, organizacao, membro, numero):
+    card = _card_visivel(membro, numero)
+    form = TarefaForm(request.POST, organizacao=organizacao, prefix="tarefa")
+    if form.is_valid():
+        dados = form.cleaned_data
+        servicos.criar_tarefa(
+            organizacao,
+            dados["titulo"],
+            request.user,
+            card=card,
+            responsavel=dados["responsavel"],
+            prazo=dados["prazo"],
+            prioridade=dados["prioridade"],
+        )
+    else:
+        messages.error(request, "Escreva o título da tarefa.")
+    return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+
+
+@require_POST
+@com_organizacao()
+def alternar_tarefa(request, organizacao, membro, pk):
+    """Conclui ou reabre a tarefa. Convidados só mexem nas tarefas de que são responsáveis."""
+    tarefa = _tarefa_visivel(membro, pk)
+    if not membro.pode_editar and tarefa.responsavel_id != request.user.pk:
+        raise PermissionDenied
+    if tarefa.concluida:
+        servicos.reabrir_tarefa(tarefa, request.user)
+    else:
+        servicos.concluir_tarefa(tarefa, request.user)
+    if request.htmx:
+        na_pagina_do_card = request.POST.get("na_pagina_do_card") == "1"
+        contexto = {
+            "tarefa": tarefa,
+            "voltar": request.POST.get("voltar", ""),
+            "esconder_card": na_pagina_do_card,
+            "mostrar_responsavel": na_pagina_do_card,
+        }
+        return render(request, "trabalho/_tarefa.html", contexto)
+    return _voltar(request, reverse("trabalho:tarefas", args=[organizacao.slug]))

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block titulo %}Novo fluxo{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<h1>Novo fluxo</h1>
+<p class="suave">Um fluxo é um quadro com as etapas por onde os cards passam. Um mesmo card pode estar em vários fluxos, cada um na sua etapa.</p>
+<form method="post" class="formulario">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Criar fluxo</button>
+</form>
+{% endblock %}

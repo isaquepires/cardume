@@ -1,0 +1,11 @@
+# pull requests automáticos quando sai versão nova de uma dependência ou de uma ação do GitHub; a CI testa cada uma
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
