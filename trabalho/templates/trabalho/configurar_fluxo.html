@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n modulos %}
 {% block titulo %}{% blocktranslate with nome=fluxo.nome %}Configurar {{ nome }}{% endblocktranslate %}{% endblock %}
 {% block conteudo %}
 <div class="cabecalho">
@@ -34,4 +34,5 @@
   <p class="ajuda">{% translate "A última linha em branco cria uma coluna nova. Para mais de uma, salve e repita." %}</p>
   <p><button type="submit">{% translate "Salvar fluxo" %}</button></p>
 </form>
+{% paineis "configurar_fluxo" %}
 {% endblock %}

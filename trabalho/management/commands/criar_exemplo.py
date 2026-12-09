@@ -5,6 +5,7 @@ Only runs with DEBUG=True: the example accounts have a known password and must n
 
 from datetime import timedelta
 
+from django.apps import apps
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
@@ -50,7 +51,8 @@ class Command(BaseCommand):
         if not settings.DEBUG:
             raise CommandError("Os dados de exemplo só podem ser criados com DEBUG=True.")
         with transaction.atomic():
-            self._criar()
+            criado = self._criar()
+        self._automacoes(*criado)
         self.stdout.write(self.style.SUCCESS(f"Organização de exemplo criada. Entre com {EMAIL_DE_EXEMPLO}."))
         self.stdout.write("A senha de todas as contas de exemplo está em SENHA_DE_EXEMPLO, neste comando.")
 
@@ -124,3 +126,32 @@ class Command(BaseCommand):
         revisao_vinculo = organizacao.cards.get(titulo__startswith="Ótica").vinculos.get(fluxo=producao)
         revisao_vinculo.entrou_na_coluna_em = timezone.now() - timedelta(days=3)
         revisao_vinculo.save(update_fields=["entrou_na_coluna_em"])
+
+        return organizacao, ana, colunas_comercial, revisao, colunas_producao
+
+
+    def _automacoes(self, organizacao, ana, colunas_comercial, revisao, colunas_producao):
+        """After the commit, so the signals of the cards created above do not reach them."""
+        # the automations module comes with Cardume but an installation may leave it out (MODULOS)
+        if apps.is_installed("automacoes"):
+            from automacoes.models import Automacao
+
+            Automacao.objects.create(
+                organizacao=organizacao,
+                coluna=colunas_comercial[3],
+                nome="Fechou: vai para a produção",
+                acoes={
+                    "vincular_a": colunas_producao[0].pk,
+                    "tarefa": {"titulo": "Agendar o briefing", "responsavel": "lider", "prazo_em_dias": 2},
+                },
+                criada_por=ana,
+            )
+            Automacao.objects.create(
+                organizacao=organizacao,
+                coluna=revisao,
+                nome="Cobrar o retorno do cliente",
+                atraso_em_minutos=2 * 24 * 60,
+                condicoes={"status": "ativo"},
+                acoes={"tarefa": {"titulo": "Cobrar o retorno do cliente", "responsavel": "lider", "prazo_em_dias": 0}},
+                criada_por=ana,
+            )

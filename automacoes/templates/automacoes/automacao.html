@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% if regra %}{{ regra.nome }}{% else %}{% translate "Nova automação" %}{% endif %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'automacoes:fluxo' organizacao.slug fluxo.pk %}">{% blocktranslate with nome=fluxo.nome %}Automações de {{ nome }}{% endblocktranslate %}</a></p>
+<h1>{% if regra %}{{ regra.nome }}{% else %}{% translate "Nova automação" %}{% endif %}</h1>
+
+<form method="post" class="formulario">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <p>{{ form.nome.errors }}{{ form.nome.label_tag }} {{ form.nome }}</p>
+
+  <fieldset class="etapa">
+    <legend>{% translate "Quando" %}</legend>
+    <p>{{ form.coluna.errors }}{{ form.coluna.label_tag }} {{ form.coluna }}</p>
+    <p>{{ form.gatilho.errors }}<label class="oculto" for="{{ form.gatilho.id_for_label }}">{{ form.gatilho.label }}</label>{{ form.gatilho }}</p>
+    <div class="linha-form espera">
+      <div>{{ form.atraso.errors }}{{ form.atraso.label_tag }} {{ form.atraso }}</div>
+      <div><label class="oculto" for="{{ form.unidade.id_for_label }}">{{ form.unidade.label }}</label>{{ form.unidade }}</div>
+    </div>
+    <p class="ajuda">{% translate "Com zero, a automação roda na hora. Com espera, ela roda depois, se o card ainda estiver na coluna (menos no gatilho de saída)." %}</p>
+  </fieldset>
+
+  <fieldset class="etapa">
+    <legend>{% translate "Se" %} <span class="suave">{% translate "(opcional)" %}</span></legend>
+    <p>{{ form.se_status.label_tag }} {{ form.se_status }}</p>
+    <p>{{ form.se_com_tag.label_tag }} {{ form.se_com_tag }}</p>
+    <p>{{ form.se_sem_tag.errors }}{{ form.se_sem_tag.label_tag }} {{ form.se_sem_tag }}</p>
+    <p class="campo-marcar">{{ form.se_sem_lider }}{{ form.se_sem_lider.label_tag }}</p>
+  </fieldset>
+
+  <fieldset class="etapa">
+    <legend>{% translate "Então" %}</legend>
+    <p class="ajuda">{% translate "Preencha só o que a automação deve fazer. Ela faz na ordem abaixo." %}</p>
+    <p>{{ form.mover_para.errors }}{{ form.mover_para.label_tag }} {{ form.mover_para }}</p>
+    <p>{{ form.vincular_a.label_tag }} {{ form.vincular_a }}</p>
+    <p>{{ form.status.label_tag }} {{ form.status }}</p>
+    <p>{{ form.adicionar_tag.label_tag }} {{ form.adicionar_tag }}</p>
+    <p>{{ form.remover_tag.errors }}{{ form.remover_tag.label_tag }} {{ form.remover_tag }}</p>
+    <p>{{ form.lider.label_tag }} {{ form.lider }}</p>
+    <p>{{ form.tarefa_titulo.errors }}{{ form.tarefa_titulo.label_tag }} {{ form.tarefa_titulo }}</p>
+    <div class="linha-form">
+      <div>{{ form.tarefa_responsavel.label_tag }} {{ form.tarefa_responsavel }}</div>
+      <div>{{ form.tarefa_prazo_em_dias.errors }}{{ form.tarefa_prazo_em_dias.label_tag }} {{ form.tarefa_prazo_em_dias }}</div>
+    </div>
+    <p class="ajuda">{{ form.tarefa_prazo_em_dias.help_text }}</p>
+    <p>{{ form.filho_titulo.label_tag }} {{ form.filho_titulo }}</p>
+    <p class="ajuda">{{ form.filho_titulo.help_text }}</p>
+  </fieldset>
+
+  <p class="campo-marcar">{{ form.ativa }}{{ form.ativa.label_tag }}</p>
+  <button type="submit">{% translate "Salvar automação" %}</button>
+</form>
+
+{% if regra %}
+  <section class="secao espaco-acima">
+    <h2>{% translate "Apagar a automação" %}</h2>
+    <p class="suave">{% translate "Para parar só por um tempo, desmarque Automação ligada." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="apagar">
+      <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar a automação" %}</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

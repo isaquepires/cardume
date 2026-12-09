@@ -4,6 +4,7 @@ from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
+from modulos.tests import SO_O_NUCLEO
 from organizacoes import permissoes, servicos
 from organizacoes.models import Membro, Perfil
 from trabalho import servicos as trabalho
@@ -13,6 +14,7 @@ from trabalho.tests.fabrica import fluxo, membro, membro_de, organizacao_com_adm
 ATENDIMENTO = ["fluxos.ver_publicos", "cards.criar", "cards.comentar"]
 
 
+@SO_O_NUCLEO
 class PerfisProntosTestes(TestCase):
     def test_cada_perfil_pronto_mantem_o_que_podia(self):
         self.assertEqual(permissoes.do_papel("admin"), permissoes.codigos())

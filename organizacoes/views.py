@@ -16,7 +16,7 @@ from modulos.registro import disponiveis, instalados, ligado
 from . import auditoria, permissoes, servicos
 from .acesso import com_organizacao
 from .marca import validar_cor, validar_logo
-from .models import Logo, Membro, Perfil, RegistroDeAuditoria
+from .models import Logo, Membro, Perfil
 
 # the color of Cardume's own palette (--agua in cardume.css), suggested when nothing else is set
 COR_PADRAO = "#1961da"
@@ -209,7 +209,7 @@ def auditoria_da_organizacao(request, organizacao, membro):
     """The organization's audit log, newest first, filtered by action."""
     acao = request.GET.get("acao", "")
     registros = organizacao.auditoria.select_related("autor", "pessoa")
-    if acao in RegistroDeAuditoria.Acao.values:
+    if acao in dict(auditoria.acoes()):
         registros = registros.filter(acao=acao)
     pagina = Paginator(registros, 50).get_page(request.GET.get("pagina"))
     linhas = [
@@ -224,7 +224,7 @@ def auditoria_da_organizacao(request, organizacao, membro):
     return render(
         request,
         "organizacoes/auditoria.html",
-        {"pagina": pagina, "linhas": linhas, "acao": acao, "acoes": RegistroDeAuditoria.Acao.choices},
+        {"pagina": pagina, "linhas": linhas, "acao": acao, "acoes": auditoria.acoes()},
     )
 
 

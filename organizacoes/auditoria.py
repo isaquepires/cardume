@@ -39,6 +39,33 @@ CAMPOS_DO_FLUXO = {
 }
 
 
+# actions modules log, with their label and phrase: code -> (label, phrase); see registrar_acoes
+ACOES_DE_MODULOS = {}
+
+
+def registrar_acoes(acoes):
+    """For a module's AppConfig.ready(): the actions the module logs, as {code: (label, phrase)}. Codes start with
+    the module's code, and phrases take `%(name)s` placeholders filled from the line's data."""
+    ACOES_DE_MODULOS.update(acoes)
+
+
+def acoes():
+    """Every action of the log, for the filter: the core's and the installed modules'."""
+    return [*Acao.choices, *((codigo, rotulo) for codigo, (rotulo, _frase) in ACOES_DE_MODULOS.items())]
+
+
+def rotulo(codigo):
+    if codigo in ACOES_DE_MODULOS:
+        return str(ACOES_DE_MODULOS[codigo][0])
+    return str(dict(Acao.choices).get(codigo, codigo))
+
+
+class _Valores(dict):
+    # a phrase may name data an older line lacks
+    def __missing__(self, chave):
+        return ""
+
+
 def registrar(organizacao, acao, autor=None, *, pessoa=None, **dados):
     """Writes a line of the log. `autor` None means the system did it (a command, later an automation)."""
     if autor is not None and not autor.is_authenticated:
@@ -59,10 +86,11 @@ def quem(registro):
 
 
 def frase(registro):
-    dados = registro.dados
-    valores = {chave: dados.get(chave, "") for chave in ("perfil", "antes", "depois", "fluxo", "tag")}
+    valores = _Valores((chave, valor) for chave, valor in registro.dados.items() if isinstance(valor, str))
     valores["pessoa"] = _nome(registro.pessoa)
-    return str(FRASES.get(registro.acao, registro.get_acao_display())) % valores
+    if registro.acao in ACOES_DE_MODULOS:
+        return str(ACOES_DE_MODULOS[registro.acao][1]) % valores
+    return str(FRASES.get(registro.acao, rotulo(registro.acao))) % valores
 
 
 def _permissoes(codigos):

@@ -59,10 +59,12 @@ A feature that not every team needs is a module (see [Modules](docs/ARCHITECTURE
 
 2. Its views use `@com_organizacao(modulo="horas", permissao="horas.registrar")`, and its URLs only need the part after `/o/<slug>/horas/`. Its permissions start with its code; members get them like the core's (by default the built-in member profile has them and the guest one does not), and elsewhere it checks `membro.pode("horas.registrar")`.
 3. To react to the work, connect to the signals in `trabalho/sinais.py` in `ready()` and check `ligado(organizacao, "horas")` first.
-4. Import the core, never another module, and change the core's data only through its services.
-5. Add it to `MODULOS_EMBUTIDOS` in `config/settings.py` if it comes with Cardume, or publish it as a package with a `cardume.modulos` entry point (`horas = "horas"`) and list it in `MODULOS`.
+4. Work that has to happen later or regularly goes in `periodicas=("horas.tarefas.fechar_o_mes",)`: the worker (`manage.py trabalhador`) calls those functions every 30 seconds. Keep what is due in a table of your own and pick it up with `select_for_update(skip_locked=True)`, as `automacoes/motor.py` does.
+5. Actions on the organization's settings go to the audit log: declare them in `ready()` with `organizacoes.auditoria.registrar_acoes(...)` and write them with `auditoria.registrar(...)`.
+6. Import the core, never another module, and change the core's data only through its services.
+7. Add it to `MODULOS_EMBUTIDOS` in `config/settings.py` if it comes with Cardume, or publish it as a package with a `cardume.modulos` entry point (`horas = "horas"`) and list it in `MODULOS`. Its tests should skip themselves when it is not installed (see `automacoes/tests/__init__.py`), since the CI also runs with the core alone.
 
-`modulos/tests/exemplo/` is a complete, minimal module used by the tests.
+`modulos/tests/exemplo/` is a complete, minimal module used by the tests; `automacoes/` is a real one.
 
 ## Workflow
 

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with nome=fluxo.nome %}Automações de {{ nome }}{% endblocktranslate %}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}">{{ fluxo.nome }}</a></p>
+<div class="cabecalho">
+  <h1>{% translate "Automações" %}</h1>
+  <div class="acoes"><a class="botao" href="{% url 'automacoes:nova' organizacao.slug fluxo.pk %}">{% translate "Criar automação" %}</a></div>
+</div>
+<p class="suave">{% translate "Cada automação fica numa coluna: quando um card entra, sai ou tem todas as tarefas concluídas, depois do tempo de espera e se as condições valem, o Cardume faz as ações por você. O que ela fizer aparece na linha do tempo do card, com o nome dela." %}</p>
+
+<div class="colunas-das-automacoes">
+  {% for coluna, regras in colunas %}
+    <section class="secao" aria-labelledby="coluna-{{ coluna.pk }}">
+      <h2 id="coluna-{{ coluna.pk }}">{{ coluna.nome }}</h2>
+      {% if regras %}
+        <ul class="automacoes">
+          {% for item in regras %}
+            <li{% if not item.regra.ativa %} class="desligada"{% endif %}>
+              <a href="{% url 'automacoes:automacao' organizacao.slug item.regra.pk %}">{{ item.regra.nome }}</a>
+              {% if not item.regra.ativa %}<span class="selo selo-neutro">{% translate "Desligada" %}</span>{% endif %}
+              <p class="pequeno">{{ item.regra.get_gatilho_display }}, {{ item.atraso }}{% if item.condicoes %}, {% translate "se" %} {{ item.condicoes|join:", " }}{% endif %}:</p>
+              <p class="pequeno suave">{{ item.acoes|join:"; " }}.</p>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="suave pequeno">{% translate "Nenhuma automação." %}</p>
+      {% endif %}
+      <p class="pequeno"><a href="{% url 'automacoes:nova' organizacao.slug fluxo.pk %}?coluna={{ coluna.pk }}">{% translate "Criar nesta coluna" %}</a></p>
+    </section>
+  {% endfor %}
+</div>
+
+<section class="secao espaco-acima" aria-labelledby="titulo-execucoes">
+  <h2 id="titulo-execucoes">{% translate "Últimas execuções" %}</h2>
+  {% if execucoes %}
+    <div class="tabela-rolavel">
+      <table>
+        <thead><tr><th scope="col">{% translate "Quando" %}</th><th scope="col">{% translate "Card" %}</th><th scope="col">{% translate "Automação" %}</th><th scope="col">{% translate "Resultado" %}</th></tr></thead>
+        <tbody>
+          {% for execucao, textos in execucoes %}
+            <tr>
+              <td class="pequeno">{% if execucao.estado == "agendada" %}{% blocktranslate with quando=execucao.executar_em|date:"SHORT_DATETIME_FORMAT" %}às {{ quando }}{% endblocktranslate %}{% else %}{{ execucao.feita_em|date:"SHORT_DATETIME_FORMAT" }}{% endif %}</td>
+              <td><a href="{% url 'trabalho:card' organizacao.slug execucao.card.numero %}">#{{ execucao.card.numero }} {{ execucao.card.titulo }}</a></td>
+              <td>{{ execucao.automacao.nome }}</td>
+              <td><span class="selo selo-execucao-{{ execucao.estado }}">{{ execucao.get_estado_display }}</span> <span class="pequeno">{{ textos|join:" " }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="vazio">{% if tem_regras %}{% translate "As automações ainda não rodaram." %}{% else %}{% translate "Crie uma automação para ver aqui o que ela fez." %}{% endif %}</p>
+  {% endif %}
+</section>
+{% endblock %}

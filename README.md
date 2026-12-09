@@ -15,7 +15,7 @@ In Cardume, every project, client, ticket or request is a **card**, and the same
 
 The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
-> Status: **phase 1 (core)**, with access profiles, an audit log and data subject requests. It is already usable by a small team. Automations, contacts, forms, a service inbox, reports and an API come next (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
+> Status: **phase 2 (automations) under way**, on a finished core with access profiles, an audit log and data subject requests. It is already usable by a small team. More automation features, contacts, forms, a service inbox, reports and an API come next (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
@@ -29,7 +29,8 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - A personal **dashboard** and card **search** by text or number.
 - The whole interface in **Portuguese and English**, dates included, ready for more languages.
 - **White-label:** your product name, color and logo for the whole installation, and each organization's own color, logo and domain, with automatic HTTPS.
-- **Modules:** optional features plug into a small core, and each organization turns them on or off.
+- **Automations** on the columns of each flow: when a card enters, leaves or has all its tasks done, right away or after a wait, and if the conditions hold, Cardume moves it, puts it in another flow, changes its status, adds or removes tags, sets the lead, creates tasks or a child card. Every run shows in the card's timeline and in the flow's automation history.
+- **Modules:** optional features plug into a small core, and each organization turns them on or off. Automations are the first one.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
 ## Screenshots
@@ -71,7 +72,7 @@ To explore with made-up data (an agency with two flows, cards, tasks and four pe
 
 ### With Docker Compose
 
-The shortest way to put Cardume on a server. `compose.yaml` starts PostgreSQL, Cardume (which applies its migrations on startup) and, with `--profile https`, [Caddy](https://caddyserver.com), which gets and renews the HTTPS certificate on its own.
+The shortest way to put Cardume on a server. `compose.yaml` starts PostgreSQL, Cardume (which applies its migrations on startup), its worker (which runs the automations that wait) and, with `--profile https`, [Caddy](https://caddyserver.com), which gets and renews the HTTPS certificate on its own.
 
 ```bash
 git clone https://github.com/isaquepires/cardume.git
@@ -97,7 +98,7 @@ Without `--profile https`, Cardume listens only on http://127.0.0.1:8000, for se
 | To | Run |
 |---|---|
 | Update to a new version | `git pull && docker compose --profile https up -d --build` |
-| Follow the logs | `docker compose logs -f app` |
+| Follow the logs | `docker compose logs -f app trabalhador` |
 | Back up the database | `docker compose exec -T banco pg_dump -U cardume --format=custom cardume > cardume.dump` (restoring, scheduling and what else to keep: [docs/BACKUP.md](docs/BACKUP.md)) |
 
 The database lives in the `cardume_banco` volume, which survives updates and `docker compose down` (but not `down --volumes`).
@@ -107,6 +108,7 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `DEBUG=False`, a long `SECRET_KEY`, `ALLOWED_HOSTS` with your domain and `ACESSO_POR_HTTPS=True` (plus `PROXY_COM_HTTPS=True` and `CSRF_TRUSTED_ORIGINS` when a TLS proxy sits in front).
 - SMTP email (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` and the `EMAIL_*` variables), for sign-up and password resets.
 - `python manage.py collectstatic` before starting, and the server with `gunicorn config.wsgi`.
+- The worker, `python manage.py trabalhador`, always running beside the server (systemd, supervisor...): it carries out the automations that wait.
 - Check everything with `python manage.py check --deploy --fail-level WARNING`.
 - Back up the database every day: see [docs/BACKUP.md](docs/BACKUP.md). [SECURITY.md](SECURITY.md) has a short checklist for running Cardume safely.
 
@@ -115,7 +117,7 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `MARCA_NOME`, `MARCA_COR` and `MARCA_LOGO` give the installation your product's name, main color and icon. Each organization's admins can set their own name, color and logo in **Settings**.
 - `CODIGO_FONTE` is the address of the source code, linked in the footer of every page. If you change the code, point it to your repository: the AGPL requires offering the source to everyone who uses your version over the network.
 - `DOMINIOS_PROPRIOS=True` lets an organization answer at its own address, with its brand from the sign-in page on. Point the domain's DNS at the server, set it on the organization in the admin (`/admin/`) and, with Caddy (`--profile https`), its HTTPS certificate comes on the first visit. Keep your own hosts in `ALLOWED_HOSTS`: the others are only accepted if an organization owns them.
-- `MODULOS` lists the installation's modules; each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
+- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, automations), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
 - **Plans:** to offer different packages, create plans in the admin, each with the modules it includes, and put organizations on them. An organization without a plan can use every installed module; the default plan, if you mark one, goes to new organizations.
 
 You may run Cardume under another name; keep the license notices and the source code link, and don't present a modified version as the official Cardume.
@@ -138,7 +140,8 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | Folder | What's inside |
 |---|---|
 | `contas/` | The user, with email sign-in (django-allauth), and their own data: export and erasure (`servicos.py`) |
-| `modulos/` | The module registry: installation, per-organization switches, routes, menu items and panels |
+| `modulos/` | The module registry: installation, per-organization switches, routes, menu items, panels, and the worker (`manage.py trabalhador`) |
+| `automacoes/` | The automations module: rules on columns, the engine (`motor.py`) and its pages |
 | `organizacoes/` | Organizations, members, access profiles (`permissoes.py`), access control (`acesso.py`), the audit log (`auditoria.py`) and the brand (`marca.py`) |
 | `trabalho/` | Flows, columns, cards, flow links, tasks, tags and the timeline |
 | `locale/` | The translations of the interface (the texts are written in Portuguese in the code) |

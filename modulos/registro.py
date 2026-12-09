@@ -39,7 +39,9 @@ class Modulo:
     - `paineis`: places in the core's pages (`card`) and the template the module renders in each one;
     - `urls`: path of the module's URL module, if it has pages;
     - `permissoes`: what members may do in the module, checked with `membro.pode(codigo)`;
-    - `ligado_por_padrao`: whether organizations that never chose start with it on.
+    - `ligado_por_padrao`: whether organizations that never chose start with it on;
+    - `periodicas`: dotted paths of functions the worker (`manage.py trabalhador`) calls every round, with no
+      arguments; each one checks for itself which organizations have the module on.
     """
 
     codigo: str
@@ -50,6 +52,7 @@ class Modulo:
     urls: str | None = None
     permissoes: tuple[Permissao, ...] = ()
     ligado_por_padrao: bool = True
+    periodicas: tuple[str, ...] = ()
 
 
 def instalados():

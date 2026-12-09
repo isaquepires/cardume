@@ -22,12 +22,12 @@ Run these in the folder with `compose.yaml`. The `-T` matters: without it Docker
 docker compose exec -T banco pg_dump -U cardume --format=custom cardume > cardume-$(date +%F).dump
 ```
 
-**Restore** (it replaces everything in the database with the copy):
+**Restore** (it replaces everything in the database with the copy; the app and its worker stop meanwhile):
 
 ```bash
-docker compose stop app
+docker compose stop app trabalhador
 docker compose exec -T banco pg_restore -U cardume -d cardume --clean --if-exists --no-owner < cardume-2026-12-09.dump
-docker compose start app
+docker compose start app trabalhador
 ```
 
 **Move to a new server:** clone the repository, bring the old `.env`, start only the database with `docker compose up -d banco`, restore as above (skipping `stop` and `start`), then start everything with `docker compose --profile https up -d --build`. Cardume applies any newer migrations on startup.
@@ -52,7 +52,7 @@ pg_dump --format=custom "$DATABASE_URL" > cardume-$(date +%F).dump
 pg_restore --clean --if-exists --no-owner -d "$DATABASE_URL" cardume-2026-12-09.dump
 ```
 
-Stop Cardume before restoring, and start it after. Restore into the same PostgreSQL major version or a newer one; `pg_restore` must be at least as new as the `pg_dump` that made the file.
+Stop Cardume and its worker (`manage.py trabalhador`) before restoring, and start them after. Restore into the same PostgreSQL major version or a newer one; `pg_restore` must be at least as new as the `pg_dump` that made the file.
 
 ## Test the restore
 

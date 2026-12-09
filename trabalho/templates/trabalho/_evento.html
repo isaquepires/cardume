@@ -1,5 +1,5 @@
 {% load i18n %}{% translate "O sistema" as o_sistema %}{% translate "uma coluna apagada" as coluna_apagada %}{% translate "um fluxo apagado" as fluxo_apagado %}
-{% with autor=evento.autor.nome_de_exibicao|default:o_sistema %}
+{% if evento.dados.automacao %}{% blocktranslate with nome=evento.dados.automacao asvar autor %}A automação {{ nome }}{% endblocktranslate %}{% else %}{% firstof evento.autor.nome_de_exibicao o_sistema as autor %}{% endif %}
 <li class="evento evento-{{ evento.tipo }}">
   {% if evento.tipo == "comentario" %}
     <strong>{{ autor }}</strong> {% translate "comentou" %} <time datetime="{{ evento.quando|date:'c' }}">{{ evento.quando|date:"SHORT_DATETIME_FORMAT" }}</time>
@@ -22,4 +22,3 @@
     <time datetime="{{ evento.quando|date:'c' }}">{{ evento.quando|date:"SHORT_DATETIME_FORMAT" }}</time>
   {% endif %}
 </li>
-{% endwith %}

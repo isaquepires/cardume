@@ -4,6 +4,9 @@ Each function runs in a transaction, writes the Evento to the card's timeline an
 matching domain signal (see sinais.py). The pages, the future API and the automations all call these same functions.
 """
 
+from contextlib import contextmanager
+from contextvars import ContextVar, copy_context
+
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
@@ -25,11 +28,30 @@ def colunas_padrao():
     return [str(nome) for nome in COLUNAS_PADRAO]
 
 
+# the automation running right now, if any: the events it causes name it in the timeline
+_automacao = ContextVar("automacao_em_curso", default="")
+
+
+@contextmanager
+def por_automacao(nome):
+    """Inside this block, the events written without an author say this automation made them."""
+    token = _automacao.set(nome)
+    try:
+        yield
+    finally:
+        _automacao.reset(token)
+
+
 def _avisar_depois_do_commit(sinal, **dados):
-    transaction.on_commit(lambda: sinal.send(sender=Card, **dados))
+    # the receivers run in the context of the change (which automation made it, how deep a chain of automations
+    # is), not in whatever context happens to be current when the transaction commits
+    contexto = copy_context()
+    transaction.on_commit(lambda: contexto.run(sinal.send, sender=Card, **dados))
 
 
 def _registrar(card, tipo, autor, **campos):
+    if autor is None and _automacao.get():
+        campos["dados"] = {**campos.get("dados", {}), "automacao": _automacao.get()}
     return Evento.objects.create(card=card, tipo=tipo, autor=autor, **campos)
 
 

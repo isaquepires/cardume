@@ -390,3 +390,19 @@ tr:last-child td { border-bottom: 0; }
 .auditoria p { margin: 0; }
 .auditoria time { padding-top: .1rem; }
 @media (max-width: 40rem) { .auditoria li { grid-template-columns: 1fr; } }
+
+/* Automations */
+.etapa { border: 0; border-top: 1px solid var(--linha); padding: 1rem 0 0; margin: 1.25rem 0 0; }
+.etapa legend { font-weight: 700; font-size: var(--t1); padding: 0 .5rem 0 0; }
+.linha-form.espera > * { flex: 0 0 auto; }
+.colunas-das-automacoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; margin-top: 1rem; }
+.colunas-das-automacoes .secao { margin: 0; }
+.colunas-das-automacoes h2 { font-size: var(--t1); }
+.automacoes { list-style: none; margin: 0 0 .5rem; padding: 0; }
+.automacoes li { padding: .6rem 0; border-bottom: 1px solid var(--linha); }
+.automacoes li:last-child { border-bottom: 0; }
+.automacoes li p { margin: .2rem 0 0; }
+.automacoes li.desligada > a { color: var(--tinta-suave); }
+.selo-execucao-feita { background: var(--ok-claro); color: var(--ok); }
+.selo-execucao-erro { background: var(--alerta-claro); color: #912018; }
+.selo-execucao-agendada { background: var(--boia-clara); }

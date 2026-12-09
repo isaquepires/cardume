@@ -15,8 +15,14 @@ concurrency:
 
 jobs:
   tests:
+    name: tests (${{ matrix.modulos == 'nenhum' && 'core alone' || 'with the built-in modules' }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # empty: the modules that come with Cardume; "nenhum": the core must work without any module
+        modulos: ["", "nenhum"]
     services:
       postgres:
         image: postgres:18
@@ -34,6 +40,7 @@ jobs:
     env:
       SECRET_KEY: key-for-the-tests-only
       DATABASE_URL: postgres://cardume:cardume@localhost:5432/cardume
+      MODULOS: ${{ matrix.modulos }}
     steps:
       # actions are pinned to an exact commit (Dependabot proposes new versions); the comment gives the version
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,6 +56,8 @@ jobs:
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
       - name: Translation catalog up to date with the code
+        # the catalog covers the modules too, so it is checked with them installed
+        if: matrix.modulos == ''
         run: |
           command -v xgettext >/dev/null || (sudo apt-get update && sudo apt-get install -y gettext)
           python manage.py makemessages -l en --no-wrap --no-location --ignore=docs --ignore=estaticos --ignore=.venv
@@ -64,7 +73,8 @@ jobs:
         run: |
           python -W error::DeprecationWarning -W error::PendingDeprecationWarning \
             -m coverage run manage.py test --noinput
-          coverage report
+          # without the modules their code does not run, so the coverage floor only applies with them
+          if [ "$MODULOS" = nenhum ]; then coverage report --fail-under=0 > /dev/null; else coverage report; fi
 
   # brings up compose.yaml as a server would and checks that Cardume answers
   docker:
@@ -104,16 +114,20 @@ jobs:
           test "$(status "http://127.0.0.1:8000/dominios/permitido/?domain=$dominio")" = 200
           # the app can answer and still have logged an error on startup
           if docker compose logs app | grep -F "[ERROR]"; then exit 1; fi
+          # the worker runs beside the app and knows the built-in modules' periodic work
+          test "$(docker compose ps --status running --quiet trabalhador | wc -l)" = 1
+          docker compose logs trabalhador | grep -F "automacoes.motor.rodar_agendadas"
+          docker compose exec -T trabalhador python manage.py trabalhador --uma-vez
       - name: Backup and restore, as in docs/BACKUP.md
         run: |
           docker compose exec -T banco pg_dump -U cardume --format=custom cardume > cardume.dump
           # a change after the backup, which the restore has to undo
           docker compose exec -T app python manage.py shell -c \
             "from organizacoes.models import Organizacao; Organizacao.objects.filter(slug='mare-ci').delete()"
-          docker compose stop app
+          docker compose stop app trabalhador
           docker compose exec -T banco pg_restore -U cardume -d cardume --clean --if-exists --no-owner < cardume.dump
-          docker compose start app
-          docker compose up --detach --wait --wait-timeout 120 app
+          docker compose start app trabalhador
+          docker compose up --detach --wait --wait-timeout 120 app trabalhador
           curl --fail --silent --show-error -H "Host: projetos.exemplo.com.br" http://127.0.0.1:8000/contas/login/ \
             | grep -F "| Maré CI</title>"
       - name: Logs

@@ -1,0 +1,8 @@
+{% load i18n automacoes %}{% if membro.permite.automacoes.configurar %}
+<section class="secao espaco-acima" aria-labelledby="titulo-automacoes">
+  <h2 id="titulo-automacoes">{% translate "Automações" %}</h2>
+  {% automacoes_ligadas fluxo as total %}
+  <p class="suave">{% blocktranslate count total=total %}{{ total }} automação ligada neste fluxo.{% plural %}{{ total }} automações ligadas neste fluxo.{% endblocktranslate %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'automacoes:fluxo' organizacao.slug fluxo.pk %}">{% translate "Ver as automações" %}</a></p>
+</section>
+{% endif %}

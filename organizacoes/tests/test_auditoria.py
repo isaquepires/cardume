@@ -3,6 +3,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
+from modulos.registro import ligados
 from organizacoes import auditoria, servicos
 from organizacoes.models import RegistroDeAuditoria
 from trabalho import servicos as trabalho
@@ -57,7 +58,7 @@ class AuditoriaTestes(TestCase):
         )
         total = self.organizacao.auditoria.count()
         servicos.alterar_marca(self.organizacao, nome="Maré Digital", cor="#0e7490", por=self.ana)
-        servicos.escolher_modulos(self.organizacao, [], por=self.ana)
+        servicos.escolher_modulos(self.organizacao, [modulo.codigo for modulo in ligados(self.organizacao)], por=self.ana)
         self.assertEqual(self.organizacao.auditoria.count(), total, "nothing changed, nothing logged")
 
     def test_fluxos_e_tags(self):

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static i18n %}
+{% load static i18n modulos %}
 {% block titulo %}{{ fluxo.nome }}{% endblock %}
 {% block classe_main %}pagina-quadro{% endblock %}
 
@@ -11,6 +11,7 @@
   {% if membro.permite.fluxos.configurar %}
     <a class="botao-texto" href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% translate "Configurar fluxo" %}</a>
   {% endif %}
+  {% paineis "quadro" %}
 
   <form class="filtros" method="get" role="search" aria-label="{% translate 'Filtrar cards do fluxo' %}">
     <label class="oculto" for="filtro-q">{% translate "Buscar no fluxo" %}</label>

@@ -1,10 +1,11 @@
 """The modules' contract, checked with a module that only exists in the tests (modulos/tests/exemplo)."""
 
+from io import StringIO
 from types import SimpleNamespace
 from unittest import mock
 
-from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.management import call_command
 from django.db.models import ProtectedError
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
@@ -19,8 +20,10 @@ from organizacoes.models import Membro, Plano
 from trabalho import servicos
 from trabalho.tests.fabrica import membro, organizacao_com_admin, pessoa
 
+from . import APPS_DO_NUCLEO, SO_O_NUCLEO
+
 COM_O_EXEMPLO = override_settings(
-    INSTALLED_APPS=[*settings.INSTALLED_APPS, "modulos.tests.exemplo"],
+    INSTALLED_APPS=[*APPS_DO_NUCLEO, "modulos.tests.exemplo"],
     ROOT_URLCONF="modulos.tests.urls",
 )
 
@@ -32,6 +35,7 @@ class InstalacaoTestes(SimpleTestCase):
             apps = apps_dos_modulos(["horas", " minha_empresa.relatorios ", "horas", "", "cardume_horas"])
         self.assertEqual(apps, ["cardume_horas", "minha_empresa.relatorios"])
 
+    @SO_O_NUCLEO
     def test_sem_modulos_o_nucleo_basta(self):
         self.assertEqual(instalados(), [])
 
@@ -273,3 +277,51 @@ class PermissoesDeModuloTestes(TestCase):
         organizacoes.alterar_perfil(perfil, "Leitura", ["fluxos.ver_publicos"])
         perfil.refresh_from_db()
         self.assertEqual(perfil.permissoes, ["exemplo.ver", "fluxos.ver_publicos"])
+
+
+class TrabalhadorTestes(SimpleTestCase):
+    """The platform's worker calls every installed module's periodic functions; one failing stops none of the
+    others."""
+
+    def test_uma_falha_nao_para_as_outras(self):
+        from modulos.management.commands import trabalhador
+
+        chamadas = []
+
+        def quebra():
+            raise RuntimeError("boom")
+
+        tarefas = [("a", "a.quebra", quebra), ("b", "b.anota", lambda: chamadas.append("b"))]
+        with self.assertLogs("cardume.trabalhador", "ERROR") as logs:
+            trabalhador.uma_rodada(tarefas)
+        self.assertEqual(chamadas, ["b"])
+        self.assertIn("[ERROR] a.quebra (module a) failed", logs.output[0])
+
+    def test_laco_para_com_o_sinal(self):
+        from modulos.management.commands import trabalhador
+
+        rodadas = []
+
+        class Parar:
+            def __init__(self):
+                self.vezes = 0
+
+            def is_set(self):
+                return self.vezes >= 2
+
+            def set(self):
+                pass
+
+            def wait(self, _segundos):
+                self.vezes += 1
+
+        with (
+            mock.patch.object(trabalhador.threading, "Event", Parar),
+            mock.patch.object(trabalhador.signal, "signal"),
+            mock.patch.object(trabalhador, "periodicas", return_value=[("x", "x.y", lambda: rodadas.append(1))]),
+            mock.patch.object(trabalhador, "close_old_connections"),
+        ):
+            saida = StringIO()
+            call_command("trabalhador", "--intervalo", "1", stdout=saida)
+        self.assertEqual(rodadas, [1, 1])
+        self.assertIn("Worker running every 1s: x.y.", saida.getvalue())

@@ -1,4 +1,4 @@
-# Cardume with Docker Compose: the app and PostgreSQL. With --profile https, it also starts Caddy,
+# Cardume with Docker Compose: the app, its worker and PostgreSQL. With --profile https, it also starts Caddy,
 # which gets and renews the domain's HTTPS certificate on its own. Step by step in the README, under "With Docker Compose".
 name: cardume
 
@@ -39,6 +39,20 @@ services:
       timeout: 5s
       retries: 5
       start_period: 30s
+
+  # the modules' periodic work, such as automations with a delay (manage.py trabalhador)
+  trabalhador:
+    build: .
+    image: cardume
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://cardume:${SENHA_DO_BANCO}@banco:5432/cardume
+    command: ["python", "manage.py", "trabalhador"]
+    depends_on:
+      # the app applies the migrations first
+      app:
+        condition: service_healthy
 
   caddy:
     image: caddy:2

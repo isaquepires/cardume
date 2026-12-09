@@ -1,0 +1,293 @@
+"""The automation engine: listens to the domain signals, schedules a run for each rule they trigger, and carries the
+runs out, at once or, with a delay, from the worker (`manage.py trabalhador`).
+
+Automations act as the system, through the same services as people (trabalho.servicos), so every change reaches the
+card's timeline, credited to the automation, and fires the signals that may trigger other automations. Two limits
+keep rules that trigger each other from running forever: a chain stops after PROFUNDIDADE_MAXIMA automations in a
+row, and a rule runs at most LIMITE_POR_DIA times a day for the same card.
+"""
+
+import logging
+from contextlib import contextmanager
+from contextvars import ContextVar
+from datetime import timedelta
+
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
+
+from modulos.registro import ligado
+from trabalho import servicos, sinais
+from trabalho.models import Card, Coluna, Tag, Tarefa, Vinculo
+
+from .models import Automacao, Execucao
+
+logger = logging.getLogger("cardume.automacoes")
+
+PROFUNDIDADE_MAXIMA = 5
+LIMITE_POR_DIA = 20
+DIAS_DE_HISTORICO = 90
+
+_profundidade = ContextVar("profundidade_das_automacoes", default=0)
+
+# What a run notes, as codes with data, so each reader sees them in their own language (see textos)
+NOTAS = {
+    "sequencia": _("Parou aqui uma sequência de automações que disparam umas às outras."),
+    "limite": _("Esta automação já rodou %(limite)s vezes hoje neste card."),
+    "desligada": _("A automação foi desligada antes da hora."),
+    "fora_da_coluna": _("O card já não estava na coluna."),
+    "sem_status": _("O card não estava com o status pedido."),
+    "sem_a_tag": _("O card não tinha a tag pedida."),
+    "com_a_tag": _("O card tinha a tag que impede a automação."),
+    "com_lider": _("O card já tinha líder."),
+    "apagado": _("Pulei um passo: %(passo)s já não existe."),
+    "moveu": _("Moveu para %(coluna)s."),
+    "vinculou": _("Colocou o card em %(fluxo)s, na coluna %(coluna)s."),
+    "status": _("Mudou o status para %(status)s."),
+    "pos_tag": _("Pôs a tag %(tag)s."),
+    "tirou_tag": _("Tirou a tag %(tag)s."),
+    "lider": _("Pôs %(pessoa)s como líder."),
+    "tarefa": _("Criou a tarefa %(tarefa)s."),
+    "filho": _("Criou o card filho #%(numero)s."),
+    "nada": _("Nada precisou mudar."),
+    "erro": _("Não deu: %(texto)s"),
+    "erro_inesperado": _("Erro inesperado. Os detalhes estão no log do servidor."),
+}
+PASSOS = {
+    "mover_para": _("a coluna para onde mover"),
+    "vincular_a": _("a coluna do outro fluxo"),
+    "adicionar_tag": _("a tag para pôr"),
+    "lider": _("a pessoa para liderar o card"),
+}
+
+
+def _nota(codigo, **dados):
+    return {"nota": codigo, **dados}
+
+
+def textos(execucao):
+    """The run's notes, in the reader's language."""
+    linhas = []
+    for nota in execucao.notas:
+        dados = {chave: valor for chave, valor in nota.items() if chave != "nota"}
+        if "passo" in dados:
+            dados["passo"] = PASSOS.get(dados["passo"], dados["passo"])
+        if "status" in dados:
+            dados["status"] = dict(Card.Status.choices).get(dados["status"], dados["status"])
+        modelo = NOTAS.get(nota.get("nota"))
+        linhas.append(str(modelo) % dados if modelo else "")
+    return [linha for linha in linhas if linha]
+
+
+@contextmanager
+def _um_nivel_abaixo():
+    token = _profundidade.set(_profundidade.get() + 1)
+    try:
+        yield
+    finally:
+        _profundidade.reset(token)
+
+
+# Triggers
+
+
+def conectar():
+    sinais.card_entrou_na_coluna.connect(_entrou_na_coluna, dispatch_uid="automacoes.entrou")
+    sinais.card_saiu_do_fluxo.connect(_saiu_do_fluxo, dispatch_uid="automacoes.saiu_do_fluxo")
+    sinais.tarefa_concluida.connect(_tarefa_concluida, dispatch_uid="automacoes.tarefa_concluida")
+
+
+def _regras(coluna, gatilho):
+    return list(Automacao.objects.filter(coluna=coluna, gatilho=gatilho, ativa=True).select_related("coluna__fluxo"))
+
+
+def _entrou_na_coluna(sender, card, vinculo, de_coluna, **kwargs):
+    if not ligado(card.organizacao, "automacoes"):
+        return
+    for regra in _regras(vinculo.coluna_id, Automacao.Gatilho.ENTROU):
+        disparar(regra, card)
+    if de_coluna is not None:
+        for regra in _regras(de_coluna.pk, Automacao.Gatilho.SAIU):
+            disparar(regra, card)
+
+
+def _saiu_do_fluxo(sender, card, fluxo, de_coluna, **kwargs):
+    if de_coluna is None or not ligado(card.organizacao, "automacoes"):
+        return
+    for regra in _regras(de_coluna.pk, Automacao.Gatilho.SAIU):
+        disparar(regra, card)
+
+
+def _tarefa_concluida(sender, tarefa, **kwargs):
+    card = tarefa.card
+    if card is None or not ligado(card.organizacao, "automacoes"):
+        return
+    if Tarefa.objects.filter(card=card, concluida_em__isnull=True).exists():
+        return
+    for coluna_id in Vinculo.objects.filter(card=card).values_list("coluna_id", flat=True):
+        for regra in _regras(coluna_id, Automacao.Gatilho.TAREFAS_CONCLUIDAS):
+            disparar(regra, card)
+
+
+def disparar(regra, card):
+    """Schedules a run of the rule for the card and, without a delay, carries it out now. Never raises: a failing
+    automation must not undo what the person did."""
+    agora = timezone.now()
+    if _profundidade.get() >= PROFUNDIDADE_MAXIMA:
+        return _registrar_pulada(regra, card, _nota("sequencia"))
+    ontem = agora - timedelta(days=1)
+    if Execucao.objects.filter(automacao=regra, card=card, criada_em__gte=ontem).count() >= LIMITE_POR_DIA:
+        return _registrar_pulada(regra, card, _nota("limite", limite=LIMITE_POR_DIA))
+    execucao = Execucao.objects.create(
+        automacao=regra, card=card, executar_em=agora + timedelta(minutes=regra.atraso_em_minutos)
+    )
+    if regra.atraso_em_minutos == 0:
+        with _um_nivel_abaixo(), transaction.atomic():
+            executar(execucao)
+    return execucao
+
+
+def _registrar_pulada(regra, card, nota):
+    return Execucao.objects.create(
+        automacao=regra, card=card, estado=Execucao.Estado.PULADA, feita_em=timezone.now(), notas=[nota]
+    )
+
+
+# Runs
+
+
+def rodar_agendadas(limite=200):
+    """For the worker: carries out the runs whose time has come, each in its own transaction, then clears the old
+    history. Several workers may run side by side: each run is taken by one of them only."""
+    for _vez in range(limite):
+        with _um_nivel_abaixo(), transaction.atomic():
+            execucao = (
+                Execucao.objects.select_for_update(skip_locked=True)
+                .filter(estado=Execucao.Estado.AGENDADA, executar_em__lte=timezone.now())
+                .order_by("executar_em", "pk")
+                .first()
+            )
+            if execucao is None:
+                break
+            executar(execucao)
+    Execucao.objects.filter(criada_em__lt=timezone.now() - timedelta(days=DIAS_DE_HISTORICO)).delete()
+
+
+def _terminar(execucao, estado, notas):
+    execucao.estado, execucao.notas, execucao.feita_em = estado, notas, timezone.now()
+    execucao.save(update_fields=["estado", "notas", "feita_em"])
+
+
+def executar(execucao):
+    """Carries out one run: checks that the rule is still on and the card still where it was, then the conditions,
+    then runs the actions in a savepoint, so a failure records the error and changes nothing."""
+    regra = Automacao.objects.select_related("coluna__fluxo", "organizacao__plano").get(pk=execucao.automacao_id)
+    card = Card.objects.select_related("organizacao").get(pk=execucao.card_id)
+    if not regra.ativa or not ligado(regra.organizacao, "automacoes"):
+        return _terminar(execucao, Execucao.Estado.PULADA, [_nota("desligada")])
+    if regra.gatilho != Automacao.Gatilho.SAIU and not Vinculo.objects.filter(card=card, coluna=regra.coluna).exists():
+        return _terminar(execucao, Execucao.Estado.PULADA, [_nota("fora_da_coluna")])
+    falha = _condicao_que_falha(regra, card)
+    if falha:
+        return _terminar(execucao, Execucao.Estado.PULADA, [falha])
+    try:
+        with transaction.atomic(), servicos.por_automacao(regra.nome):
+            feito = _acoes(regra, card)
+    except ValidationError as erro:
+        return _terminar(execucao, Execucao.Estado.ERRO, [_nota("erro", texto=" ".join(erro.messages))])
+    except Exception:
+        logger.exception("[ERROR] automation %s failed on card %s", regra.pk, card.pk)
+        return _terminar(execucao, Execucao.Estado.ERRO, [_nota("erro_inesperado")])
+    return _terminar(execucao, Execucao.Estado.FEITA, feito or [_nota("nada")])
+
+
+def _condicao_que_falha(regra, card):
+    condicoes = regra.condicoes
+    if condicoes.get("status") and card.status != condicoes["status"]:
+        return _nota("sem_status")
+    tags = set(card.tags.values_list("pk", flat=True))
+    if condicoes.get("com_tag") and condicoes["com_tag"] not in tags:
+        return _nota("sem_a_tag")
+    if condicoes.get("sem_tag") and condicoes["sem_tag"] in tags:
+        return _nota("com_a_tag")
+    if condicoes.get("sem_lider") and card.lider_id is not None:
+        return _nota("com_lider")
+    return None
+
+
+def _membro(organizacao, usuario_id):
+    return get_user_model().objects.filter(pk=usuario_id, participacoes__organizacao=organizacao).first()
+
+
+def _acoes(regra, card):
+    """Runs the rule's actions in a fixed order and returns notes on what was done."""
+    acoes, organizacao, feito = regra.acoes, regra.organizacao, []
+
+    if acoes.get("mover_para"):
+        coluna = Coluna.objects.filter(pk=acoes["mover_para"], fluxo=regra.coluna.fluxo).first()
+        vinculo = Vinculo.objects.filter(card=card, fluxo=regra.coluna.fluxo).first()
+        if coluna is None:
+            feito.append(_nota("apagado", passo="mover_para"))
+        elif vinculo is not None and vinculo.coluna_id != coluna.pk:
+            servicos.mover_card(vinculo, coluna, None)
+            feito.append(_nota("moveu", coluna=coluna.nome))
+
+    if acoes.get("vincular_a"):
+        coluna = Coluna.objects.filter(pk=acoes["vincular_a"], fluxo__organizacao=organizacao).select_related("fluxo").first()
+        if coluna is None:
+            feito.append(_nota("apagado", passo="vincular_a"))
+        elif not Vinculo.objects.filter(card=card, fluxo=coluna.fluxo).exists():
+            servicos.vincular_card(card, coluna, None)
+            feito.append(_nota("vinculou", fluxo=coluna.fluxo.nome, coluna=coluna.nome))
+
+    if acoes.get("status") and servicos.alterar_status(card, acoes["status"], None):
+        feito.append(_nota("status", status=acoes["status"]))
+
+    tags_antes = list(card.tags.all())
+    tags = set(tags_antes)
+    if acoes.get("adicionar_tag"):
+        tag = Tag.objects.filter(pk=acoes["adicionar_tag"], organizacao=organizacao).first()
+        if tag is None:
+            feito.append(_nota("apagado", passo="adicionar_tag"))
+        elif tag not in tags:
+            tags.add(tag)
+            feito.append(_nota("pos_tag", tag=tag.nome))
+    if acoes.get("remover_tag"):
+        tag = next((tag for tag in tags if tag.pk == acoes["remover_tag"]), None)
+        if tag is not None:
+            tags.discard(tag)
+            feito.append(_nota("tirou_tag", tag=tag.nome))
+    if tags != set(tags_antes):
+        servicos.editar_card(card, None, tags=list(tags))
+
+    if acoes.get("lider"):
+        lider = _membro(organizacao, acoes["lider"])
+        if lider is None:
+            feito.append(_nota("apagado", passo="lider"))
+        elif card.lider_id != lider.pk:
+            servicos.editar_card(card, None, lider=lider)
+            feito.append(_nota("lider", pessoa=lider.nome_de_exibicao))
+
+    tarefa = acoes.get("tarefa") or {}
+    if tarefa.get("titulo"):
+        responsavel = None
+        if tarefa.get("responsavel") == "lider":
+            responsavel = card.lider
+        elif tarefa.get("responsavel"):
+            responsavel = _membro(organizacao, tarefa["responsavel"])
+        prazo = None
+        if tarefa.get("prazo_em_dias") is not None:
+            prazo = timezone.localdate() + timedelta(days=tarefa["prazo_em_dias"])
+        servicos.criar_tarefa(organizacao, tarefa["titulo"], None, card=card, responsavel=responsavel, prazo=prazo)
+        feito.append(_nota("tarefa", tarefa=tarefa["titulo"]))
+
+    filho = acoes.get("card_filho") or {}
+    if filho.get("titulo"):
+        novo = servicos.criar_card(organizacao, filho["titulo"], None, card_pai=card)
+        if card.lider_id:
+            servicos.editar_card(novo, None, lider=card.lider)
+        feito.append(_nota("filho", numero=novo.numero))
+
+    return feito

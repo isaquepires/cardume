@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 13:14-0300\n"
+"POT-Creation-Date: 2026-12-09 13:39-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -14,6 +14,428 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Automações"
+msgstr "Automations"
+
+msgid "Regras nas colunas dos fluxos: quando um card entra, sai ou tem as tarefas concluídas, depois de um tempo e se as condições valem, o Cardume move, vincula, muda o status, põe tags, cria tarefas e mais."
+msgstr "Rules on the flows' columns: when a card enters, leaves or has its tasks done, after a while and if the conditions hold, Cardume moves it, links it, changes its status, adds tags, creates tasks and more."
+
+msgid "Criar e alterar as automações dos fluxos que vê"
+msgstr "Create and change the automations of the flows they see"
+
+msgid "Automação criada"
+msgstr "Automation created"
+
+#, python-format
+msgid "criou a automação %(automacao)s em %(fluxo)s"
+msgstr "created the automation %(automacao)s in %(fluxo)s"
+
+msgid "Automação alterada"
+msgstr "Automation changed"
+
+#, python-format
+msgid "alterou a automação %(automacao)s em %(fluxo)s"
+msgstr "changed the automation %(automacao)s in %(fluxo)s"
+
+msgid "Automação apagada"
+msgstr "Automation deleted"
+
+#, python-format
+msgid "apagou a automação %(automacao)s em %(fluxo)s"
+msgstr "deleted the automation %(automacao)s in %(fluxo)s"
+
+msgid "Não mudar"
+msgstr "Don't change"
+
+msgid "Nome da automação"
+msgstr "Automation name"
+
+msgid "Coluna"
+msgstr "Column"
+
+msgid "Quando"
+msgstr "When"
+
+msgid "Esperar"
+msgstr "Wait"
+
+msgid "Unidade"
+msgstr "Unit"
+
+msgid "minutos"
+msgstr "minutes"
+
+msgid "horas"
+msgstr "hours"
+
+msgid "dias"
+msgstr "days"
+
+msgid "Se o status for"
+msgstr "If the status is"
+
+msgid "Qualquer status"
+msgstr "Any status"
+
+msgid "Se tiver a tag"
+msgstr "If it has the tag"
+
+msgid "Se não tiver a tag"
+msgstr "If it doesn't have the tag"
+
+msgid "Só se o card estiver sem líder"
+msgstr "Only if the card has no lead"
+
+msgid "Mover para a coluna"
+msgstr "Move to the column"
+
+msgid "Colocar também no fluxo"
+msgstr "Also put in the flow"
+
+msgid "Mudar o status para"
+msgstr "Change the status to"
+
+msgid "Pôr a tag"
+msgstr "Add the tag"
+
+msgid "Tirar a tag"
+msgstr "Remove the tag"
+
+msgid "Pôr como líder"
+msgstr "Make the lead"
+
+msgid "Criar a tarefa"
+msgstr "Create the task"
+
+msgid "Responsável pela tarefa"
+msgstr "Task assignee"
+
+msgid "Prazo da tarefa, em dias"
+msgstr "Task due in, in days"
+
+msgid "Contados do dia em que a automação roda. Em branco, sem prazo."
+msgstr "Counted from the day the automation runs. Blank: no due date."
+
+msgid "Criar um card filho"
+msgstr "Create a child card"
+
+msgid "O card filho fica com o mesmo líder."
+msgstr "The child card gets the same lead."
+
+msgid "Automação ligada"
+msgstr "Automation on"
+
+msgid "Ninguém"
+msgstr "No one"
+
+msgid "O líder do card"
+msgstr "The card's lead"
+
+msgid "Escolha pelo menos uma ação em Então."
+msgstr "Choose at least one action under Then."
+
+msgid "O card já está nesta coluna quando a automação roda."
+msgstr "The card is already in this column when the automation runs."
+
+msgid "Não dá para pôr e tirar a mesma tag."
+msgstr "You can't add and remove the same tag."
+
+msgid "Esta condição contradiz a anterior."
+msgstr "This condition contradicts the one before."
+
+msgid "Dê um título à tarefa."
+msgstr "Give the task a title."
+
+msgid "Quando um card entra na coluna"
+msgstr "When a card enters the column"
+
+msgid "Quando um card sai da coluna"
+msgstr "When a card leaves the column"
+
+msgid "Quando todas as tarefas de um card da coluna estão concluídas"
+msgstr "When all the tasks of a card in the column are done"
+
+msgid "coluna"
+msgstr "column"
+
+msgid "nome"
+msgstr "name"
+
+msgid "quando"
+msgstr "when"
+
+msgid "esperar"
+msgstr "wait"
+
+msgid "ligada"
+msgstr "on"
+
+msgid "automação"
+msgstr "automation"
+
+msgid "automações"
+msgstr "automations"
+
+msgid "Agendada"
+msgstr "Scheduled"
+
+msgid "Feita"
+msgstr "Done"
+
+msgid "Pulada"
+msgstr "Skipped"
+
+msgid "Com erro"
+msgstr "Failed"
+
+msgid "Parou aqui uma sequência de automações que disparam umas às outras."
+msgstr "A chain of automations triggering each other stopped here."
+
+#, python-format
+msgid "Esta automação já rodou %(limite)s vezes hoje neste card."
+msgstr "This automation already ran %(limite)s times today on this card."
+
+msgid "A automação foi desligada antes da hora."
+msgstr "The automation was turned off before its time."
+
+msgid "O card já não estava na coluna."
+msgstr "The card was no longer in the column."
+
+msgid "O card não estava com o status pedido."
+msgstr "The card didn't have the required status."
+
+msgid "O card não tinha a tag pedida."
+msgstr "The card didn't have the required tag."
+
+msgid "O card tinha a tag que impede a automação."
+msgstr "The card had the tag that stops the automation."
+
+msgid "O card já tinha líder."
+msgstr "The card already had a lead."
+
+#, python-format
+msgid "Pulei um passo: %(passo)s já não existe."
+msgstr "Skipped a step: %(passo)s no longer exists."
+
+#, python-format
+msgid "Moveu para %(coluna)s."
+msgstr "Moved to %(coluna)s."
+
+#, python-format
+msgid "Colocou o card em %(fluxo)s, na coluna %(coluna)s."
+msgstr "Put the card in %(fluxo)s, in the %(coluna)s column."
+
+#, python-format
+msgid "Mudou o status para %(status)s."
+msgstr "Changed the status to %(status)s."
+
+#, python-format
+msgid "Pôs a tag %(tag)s."
+msgstr "Added the tag %(tag)s."
+
+#, python-format
+msgid "Tirou a tag %(tag)s."
+msgstr "Removed the tag %(tag)s."
+
+#, python-format
+msgid "Pôs %(pessoa)s como líder."
+msgstr "Made %(pessoa)s the lead."
+
+#, python-format
+msgid "Criou a tarefa %(tarefa)s."
+msgstr "Created the task %(tarefa)s."
+
+#, python-format
+msgid "Criou o card filho #%(numero)s."
+msgstr "Created the child card #%(numero)s."
+
+msgid "Nada precisou mudar."
+msgstr "Nothing needed to change."
+
+#, python-format
+msgid "Não deu: %(texto)s"
+msgstr "Couldn't: %(texto)s"
+
+msgid "Erro inesperado. Os detalhes estão no log do servidor."
+msgstr "Unexpected error. The details are in the server log."
+
+msgid "a coluna para onde mover"
+msgstr "the column to move to"
+
+msgid "a coluna do outro fluxo"
+msgstr "the other flow's column"
+
+msgid "a tag para pôr"
+msgstr "the tag to add"
+
+msgid "a pessoa para liderar o card"
+msgstr "the person to lead the card"
+
+msgid "na hora"
+msgstr "right away"
+
+#, python-format
+msgid "depois de %(n)s dia"
+msgid_plural "depois de %(n)s dias"
+msgstr[0] "after %(n)s day"
+msgstr[1] "after %(n)s days"
+
+#, python-format
+msgid "depois de %(n)s hora"
+msgid_plural "depois de %(n)s horas"
+msgstr[0] "after %(n)s hour"
+msgstr[1] "after %(n)s hours"
+
+#, python-format
+msgid "depois de %(n)s minuto"
+msgid_plural "depois de %(n)s minutos"
+msgstr[0] "after %(n)s minute"
+msgstr[1] "after %(n)s minutes"
+
+msgid "(coluna apagada)"
+msgstr "(deleted column)"
+
+msgid "(tag apagada)"
+msgstr "(deleted tag)"
+
+msgid "(pessoa removida)"
+msgstr "(removed person)"
+
+#, python-format
+msgid "o status for %(status)s"
+msgstr "the status is %(status)s"
+
+#, python-format
+msgid "tiver a tag %(tag)s"
+msgstr "it has the tag %(tag)s"
+
+#, python-format
+msgid "não tiver a tag %(tag)s"
+msgstr "it doesn't have the tag %(tag)s"
+
+msgid "estiver sem líder"
+msgstr "it has no lead"
+
+#, python-format
+msgid "mover para %(coluna)s"
+msgstr "move to %(coluna)s"
+
+#, python-format
+msgid "colocar em %(coluna)s"
+msgstr "put in %(coluna)s"
+
+#, python-format
+msgid "mudar o status para %(status)s"
+msgstr "change the status to %(status)s"
+
+#, python-format
+msgid "pôr a tag %(tag)s"
+msgstr "add the tag %(tag)s"
+
+#, python-format
+msgid "tirar a tag %(tag)s"
+msgstr "remove the tag %(tag)s"
+
+#, python-format
+msgid "pôr %(pessoa)s como líder"
+msgstr "make %(pessoa)s the lead"
+
+#, python-format
+msgid "criar a tarefa %(tarefa)s"
+msgstr "create the task %(tarefa)s"
+
+#, python-format
+msgid "criar o card filho %(titulo)s"
+msgstr "create the child card %(titulo)s"
+
+msgid "Nova automação"
+msgstr "New automation"
+
+#, python-format
+msgid "Automações de %(nome)s"
+msgstr "Automations of %(nome)s"
+
+msgid "Com zero, a automação roda na hora. Com espera, ela roda depois, se o card ainda estiver na coluna (menos no gatilho de saída)."
+msgstr "With zero, the automation runs right away. With a wait, it runs later, if the card is still in the column (except for the leaving trigger)."
+
+msgid "Se"
+msgstr "If"
+
+msgid "(opcional)"
+msgstr "(optional)"
+
+msgid "Então"
+msgstr "Then"
+
+msgid "Preencha só o que a automação deve fazer. Ela faz na ordem abaixo."
+msgstr "Fill in only what the automation should do. It does it in the order below."
+
+msgid "Salvar automação"
+msgstr "Save automation"
+
+msgid "Apagar a automação"
+msgstr "Delete the automation"
+
+msgid "Para parar só por um tempo, desmarque Automação ligada."
+msgstr "To stop it for a while only, untick Automation on."
+
+msgid "Criar automação"
+msgstr "Create automation"
+
+msgid "Cada automação fica numa coluna: quando um card entra, sai ou tem todas as tarefas concluídas, depois do tempo de espera e se as condições valem, o Cardume faz as ações por você. O que ela fizer aparece na linha do tempo do card, com o nome dela."
+msgstr "Each automation sits on a column: when a card enters, leaves or has all its tasks done, after the wait and if the conditions hold, Cardume does the actions for you. What it does shows in the card's timeline, under its name."
+
+msgid "Desligada"
+msgstr "Off"
+
+msgid "se"
+msgstr "if"
+
+msgid "Nenhuma automação."
+msgstr "No automations."
+
+msgid "Criar nesta coluna"
+msgstr "Create in this column"
+
+msgid "Últimas execuções"
+msgstr "Latest runs"
+
+msgid "Card"
+msgstr "Card"
+
+msgid "Automação"
+msgstr "Automation"
+
+msgid "Resultado"
+msgstr "Result"
+
+#, python-format
+msgid "às %(quando)s"
+msgstr "at %(quando)s"
+
+msgid "As automações ainda não rodaram."
+msgstr "The automations haven't run yet."
+
+msgid "Crie uma automação para ver aqui o que ela fez."
+msgstr "Create an automation to see here what it did."
+
+#, python-format
+msgid "%(total)s automação ligada neste fluxo."
+msgid_plural "%(total)s automações ligadas neste fluxo."
+msgstr[0] "%(total)s automation on in this flow."
+msgstr[1] "%(total)s automations on in this flow."
+
+msgid "Ver as automações"
+msgstr "See the automations"
+
+#, python-format
+msgid "Automação %(nome)s apagada."
+msgstr "Automation %(nome)s deleted."
+
+#, python-format
+msgid "Automação %(nome)s salva."
+msgstr "Automation %(nome)s saved."
 
 msgid "Dados"
 msgstr "Details"
@@ -29,9 +451,6 @@ msgstr "Your name"
 
 msgid "e-mail"
 msgstr "email"
-
-msgid "nome"
-msgstr "name"
 
 msgid "acessa o admin"
 msgstr "can use the admin"
@@ -386,9 +805,6 @@ msgstr "Tag deleted"
 
 msgid "Conta apagada"
 msgstr "Account deleted"
-
-msgid "quando"
-msgstr "when"
 
 msgid "quem"
 msgstr "who"
@@ -815,9 +1231,6 @@ msgstr "Secret"
 msgid "Só administradores e quem participa do card (líder, equipe, quem criou) vão vê-lo."
 msgstr "Only admins and the people on the card (lead, team, whoever created it) will see it."
 
-msgid "Ninguém"
-msgstr "No one"
-
 msgid "privado"
 msgstr "private"
 
@@ -1065,6 +1478,10 @@ msgstr "a deleted column"
 msgid "um fluxo apagado"
 msgstr "a deleted flow"
 
+#, python-format
+msgid "A automação %(nome)s"
+msgstr "The automation %(nome)s"
+
 msgid "comentou"
 msgstr "commented"
 
@@ -1237,9 +1654,6 @@ msgstr "Title, description or #number"
 
 msgid "Todos"
 msgstr "All"
-
-msgid "Card"
-msgstr "Card"
 
 msgid "Onde está"
 msgstr "Where it is"

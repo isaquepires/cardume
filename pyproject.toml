@@ -16,7 +16,7 @@ extend-exclude = ["**/migrations/*.py"]
 select = ["E9", "F", "I", "B"]
 
 [tool.coverage.run]
-source = ["config", "contas", "modulos", "organizacoes", "trabalho"]
+source = ["automacoes", "config", "contas", "modulos", "organizacoes", "trabalho"]
 omit = ["*/migrations/*", "*/tests/*", "manage.py", "config/asgi.py", "config/wsgi.py"]
 branch = true
 
