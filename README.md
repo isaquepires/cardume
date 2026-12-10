@@ -7,7 +7,7 @@
 
 <p align="center">Open-source, self-hosted work management for teams, built around <strong>flows</strong>.</p>
 
-<p align="center"><em>Vibe coded, like fish in a river: it just goes with the flow.</em></p>
+<p align="center"><em>"Vibe coded, like fish in a river: it just goes with the flow."</em></p>
 
 ![The Comercial flow board: each column is a stage, and the "Proposta enviada" column is yellow because it holds 4 cards against a limit of 3](docs/images/board.png)
 
