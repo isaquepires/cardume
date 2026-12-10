@@ -1,0 +1,162 @@
+<!-- Links and images use full addresses so this file also works pasted elsewhere, such as a GitHub Project's README. -->
+<p align="center">
+  <img src="https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/cardume-logo.png" alt="Cardume" width="290">
+</p>
+
+<p align="center"><a href="https://github.com/isaquepires/cardume/blob/main/README.md">English</a> | <strong>Português</strong></p>
+
+<p align="center">Gestão do trabalho em equipe, de código aberto e para hospedar no seu servidor, organizada em <strong>fluxos</strong>.</p>
+
+<p align="center"><em>"Feito com vibe coding, como peixe no rio: só segue o fluxo."</em></p>
+
+![O quadro do fluxo Comercial: cada coluna é uma etapa, e a coluna "Proposta enviada" está amarela porque tem 4 cards para um limite de 3](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/board.png)
+
+No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo card pode estar em **vários fluxos ao mesmo tempo**: o projeto de um cliente passa pelo fluxo de vendas, pelo de produção e pelo de cobrança, cada um na sua etapa, sem cópias. Tudo o que acontece com um card fica na linha do tempo dele.
+
+A interface está em português do Brasil e em inglês. Ela segue o idioma do navegador, e um botão na barra de cima troca.
+
+> Situação: **fase 2 (automações) em andamento**, sobre um núcleo pronto, com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados. Uma equipe pequena já consegue usar. Vêm a seguir mais recursos de automação, contatos, formulários, uma caixa de atendimento, relatórios e uma API (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
+
+## Recursos
+
+- **Organizações** com **perfis de acesso**: administrador, membro e convidado já vêm prontos, e os administradores criam os seus marcando o que cada perfil pode fazer. Um **registro de auditoria** mostra aos administradores quem mudou pessoas, perfis, configurações e fluxos.
+- **Fluxos** como quadros kanban, públicos ou privados, com colunas de entrada, andamento e finalizado, **limites de WIP** (a coluna enche como um nível de água e fica amarela quando passa do limite) e um **tempo previsto** por coluna (o card ganha um aviso quando fica tempo demais).
+- **Cards** com número sequencial, descrição, líder, equipe, tags, prazo, status (ativo, finalizado, cancelado), card pai e cards filhos, e a opção de deixar um card secreto.
+- **Um card em vários fluxos**, movido de forma independente em cada um.
+- **Arrastar e soltar** no quadro, também pelo teclado (Alt + setas), com filtros por texto, tag e líder.
+- **Tarefas** com responsável, prazo e prioridade, dentro de um card ou avulsas, e privadas se você quiser, mais a página "Minhas tarefas" (atrasadas, hoje, próximas).
+- Uma **linha do tempo** em cada card, com comentários e o registro automático de cada mudança: criação, movimentações, vínculos com fluxos, status, edições e tarefas.
+- Um **painel** pessoal e **busca** de cards por texto ou número.
+- A interface inteira em **português e inglês**, datas incluídas, pronta para mais idiomas.
+- **Marca branca:** o nome, a cor e o logo do seu produto em toda a instalação, e a cor, o logo e o domínio próprios de cada organização, com HTTPS automático.
+- **Automações** nas colunas de cada fluxo: quando um card entra, sai ou tem todas as tarefas concluídas, na hora ou depois de uma espera, e se as condições valem, o Cardume move o card, coloca em outro fluxo, muda o status, põe ou tira tags, define o líder, cria tarefas ou um card filho. Cada execução aparece na linha do tempo do card e no histórico de automações do fluxo.
+- **Módulos:** recursos opcionais se encaixam num núcleo pequeno, e cada organização liga ou desliga cada um. As automações são o primeiro módulo.
+- **Seus dados, sua decisão (LGPD, GDPR):** qualquer pessoa baixa tudo o que o Cardume guarda sobre ela, ou apaga a própria conta, em Minha conta.
+
+## Telas
+
+Estas telas usam os dados inventados do comando `criar_exemplo`.
+
+**O mesmo card em outro fluxo.** O fluxo Produção tem alguns dos mesmos cards do fluxo Comercial, cada um na sua etapa. O card #3 está amarelo porque passou do tempo previsto na coluna "Revisão do cliente".
+
+![O quadro do fluxo Produção com quatro colunas, de Briefing a Entregue, e um card que passou do tempo previsto](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/production.png)
+
+**A página do card.** Tarefas e uma linha do tempo com comentários e cada mudança registrada, com o status, as pessoas, os fluxos e os cards filhos ao lado.
+
+![A página do card #1, com tarefas, linha do tempo e os dois fluxos em que ele está](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
+
+**O painel.** As tarefas abertas da pessoa, os cards em que ela está e os fluxos da organização.
+
+![Painel com as tarefas abertas, os cards da pessoa e os fluxos](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/dashboard.png)
+
+**Automações.** As regras de cada coluna, em palavras, e o que elas fizeram. Aqui a regra da coluna Fechado colocou dois cards no fluxo Produção e deu uma tarefa aos líderes deles.
+
+![As automações do fluxo Comercial: uma regra na coluna Fechado e as duas execuções que ela fez](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/automations.png)
+
+**No celular.** As colunas rolam para o lado e o menu quebra em mais linhas.
+
+<img src="https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/phone.png" alt="O quadro do fluxo Comercial na tela de um celular" width="320">
+
+## Como rodar
+
+Você precisa do Python 3.14 e do PostgreSQL.
+
+```bash
+python3.14 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+cp .env.example .env    # preencha SECRET_KEY, ponha DEBUG=True e ajuste DATABASE_URL
+createdb cardume
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py runserver
+```
+
+Abra http://localhost:8000 e crie sua conta e sua organização.
+
+Para explorar com dados inventados (uma agência com dois fluxos, cards, tarefas, automações e quatro pessoas), rode `.venv/bin/python manage.py criar_exemplo` e vá para `/o/exemplo/`. O comando só funciona com `DEBUG=True` e diz com qual conta entrar.
+
+### Com Docker Compose
+
+O jeito mais curto de pôr o Cardume num servidor. O `compose.yaml` sobe o PostgreSQL, o Cardume (que aplica as migrações ao iniciar), o processo de fundo dele (que roda as automações com espera) e, com `--profile https`, o [Caddy](https://caddyserver.com), que obtém e renova sozinho o certificado HTTPS.
+
+```bash
+git clone https://github.com/isaquepires/cardume.git
+cd cardume
+cp .env.example .env
+```
+
+No `.env`:
+
+- `SECRET_KEY` e `SENHA_DO_BANCO`: gere cada um com `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`.
+- `ALLOWED_HOSTS` e `DOMINIO`: o seu domínio, que já deve apontar para o servidor, com as portas 80 e 443 abertas.
+- `ACESSO_POR_HTTPS=True` e `PROXY_COM_HTTPS=True`.
+- E-mail por SMTP, como na lista mais abaixo.
+
+Depois:
+
+```bash
+docker compose --profile https up -d --build
+```
+
+Sem `--profile https`, o Cardume escuta só em http://127.0.0.1:8000, para quem já tem um proxy na frente. No dia a dia:
+
+| Para | Rode |
+|---|---|
+| Atualizar para uma versão nova | `git pull && docker compose --profile https up -d --build` |
+| Acompanhar os logs | `docker compose logs -f app trabalhador` |
+| Fazer backup do banco | `docker compose exec -T banco pg_dump -U cardume --format=custom cardume > cardume.dump` (restaurar, agendar e o que mais guardar: [docs/BACKUP.md](https://github.com/isaquepires/cardume/blob/main/docs/BACKUP.md), em inglês) |
+
+O banco fica no volume `cardume_banco`, que sobrevive às atualizações e ao `docker compose down` (mas não ao `down --volumes`).
+
+### Em produção sem Docker
+
+- `DEBUG=False`, uma `SECRET_KEY` longa, `ALLOWED_HOSTS` com o seu domínio e `ACESSO_POR_HTTPS=True` (mais `PROXY_COM_HTTPS=True` e `CSRF_TRUSTED_ORIGINS` quando houver um proxy com TLS na frente).
+- E-mail por SMTP (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` e as variáveis `EMAIL_*`), para o cadastro e a troca de senha.
+- `python manage.py collectstatic` antes de iniciar, e o servidor com `gunicorn config.wsgi`.
+- O processo de fundo, `python manage.py trabalhador`, sempre rodando ao lado do servidor (systemd, supervisor...): é ele que faz as automações com espera.
+- Confira tudo com `python manage.py check --deploy --fail-level WARNING`.
+- Faça backup do banco todo dia: veja o [docs/BACKUP.md](https://github.com/isaquepires/cardume/blob/main/docs/BACKUP.md). O [SECURITY.md](https://github.com/isaquepires/cardume/blob/main/SECURITY.md) tem uma lista curta para rodar o Cardume com segurança (os dois em inglês).
+
+### Sua marca e seus módulos
+
+- `MARCA_NOME`, `MARCA_COR` e `MARCA_LOGO` dão à instalação o nome, a cor principal e o ícone do seu produto. Os administradores de cada organização podem definir o nome, a cor e o logo dela em **Configurações**.
+- `CODIGO_FONTE` é o endereço do código-fonte, com link no rodapé de todas as páginas. Se você mudar o código, aponte para o seu repositório: a AGPL exige oferecer o código a todos que usam a sua versão pela rede.
+- `DOMINIOS_PROPRIOS=True` deixa uma organização atender no próprio endereço, com a marca dela desde a página de entrada. Aponte o DNS do domínio para o servidor, cadastre o domínio na organização pelo admin (`/admin/`) e, com o Caddy (`--profile https`), o certificado HTTPS sai na primeira visita. Mantenha os seus próprios hosts em `ALLOWED_HOSTS`: os outros só são aceitos se uma organização for dona deles.
+- `MODULOS` lista os módulos da instalação; vazio, vale os que vêm com o Cardume (hoje, as automações), e `nenhum` deixa só o núcleo. Os administradores de cada organização ligam ou desligam cada módulo em **Configurações**. Veja [Modules](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#modules) (em inglês) para escrever o seu.
+- **Planos:** para oferecer pacotes diferentes, crie planos no admin, cada um com os módulos que inclui, e coloque as organizações neles. Uma organização sem plano usa todos os módulos instalados; o plano padrão, se você marcar um, vai para as organizações novas.
+
+Você pode rodar o Cardume com outro nome; mantenha os avisos de licença e o link para o código-fonte, e não apresente uma versão modificada como se fosse o Cardume oficial.
+
+## Testes
+
+```bash
+.venv/bin/python manage.py test
+.venv/bin/ruff check .
+```
+
+Os testes criam e apagam o próprio banco, então o usuário do banco precisa de permissão para criar bancos. Em cada pull request, o GitHub Actions roda as checagens de dependências (`pip check`, `pip-audit`), o `ruff`, as checagens de migrações e de deploy, e os testes com pelo menos 95% de cobertura, num PostgreSQL de verdade, com os módulos que vêm com o Cardume e só com o núcleo. Também sobe o `compose.yaml` como um servidor faria e confere se o Cardume responde.
+
+## Arquitetura
+
+Um monólito Django modular com PostgreSQL, páginas montadas no servidor com HTMX e um pequeno arquivo de JavaScript escrito à mão para o quadro. Toda mudança de estado passa pelos serviços (`trabalho/servicos.py`), que escrevem a linha do tempo e disparam sinais de domínio; as automações escutam esses sinais, e os webhooks e relatórios das próximas fases também vão escutar.
+
+Os nomes no código são em português, como a interface; o [glossário](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#glossary) traduz esses nomes para o inglês. Comentários e documentação são em inglês.
+
+| Pasta | O que tem |
+|---|---|
+| `contas/` | O usuário, com entrada por e-mail (django-allauth), e os dados dele: exportação e exclusão (`servicos.py`) |
+| `modulos/` | O registro de módulos: instalação, liga e desliga por organização, rotas, itens de menu, painéis e o processo de fundo (`manage.py trabalhador`) |
+| `automacoes/` | O módulo de automações: regras nas colunas, o motor (`motor.py`) e as páginas dele |
+| `organizacoes/` | Organizações, membros, perfis de acesso (`permissoes.py`), controle de acesso (`acesso.py`), o registro de auditoria (`auditoria.py`) e a marca (`marca.py`) |
+| `trabalho/` | Fluxos, colunas, cards, vínculos com fluxos, tarefas, tags e a linha do tempo |
+| `locale/` | As traduções da interface (os textos são escritos em português no código) |
+| `deploy/` | O ponto de entrada do contêiner e o Caddyfile, usados pelo `Dockerfile` e pelo `compose.yaml` |
+| `docs/ARCHITECTURE.md` | Conceitos, decisões, o roadmap e um glossário dos nomes em português do código (em inglês) |
+| `docs/BACKUP.md` | Backup e restauração de uma instalação (em inglês) |
+
+## Como contribuir
+
+Veja o [CONTRIBUTING.md](https://github.com/isaquepires/cardume/blob/main/CONTRIBUTING.md) (em inglês). Ideias e relatos de bugs são bem-vindos nas issues do repositório; problemas de segurança vão em particular, como explica o [SECURITY.md](https://github.com/isaquepires/cardume/blob/main/SECURITY.md).
+
+## Licença
+
+[GNU Affero General Public License v3.0](https://github.com/isaquepires/cardume/blob/main/LICENSE) ou posterior. Você pode usar, estudar, mudar e redistribuir o Cardume; se oferecer uma versão modificada como serviço pela rede, precisa disponibilizar o código-fonte dela aos usuários.

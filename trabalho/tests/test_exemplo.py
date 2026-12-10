@@ -16,6 +16,16 @@ class ExemploTestes(TestCase):
         self.assertGreater(organizacao.cards.count(), 10)
         self.assertEqual(organizacao.membros.count(), 4)
 
+    @override_settings(DEBUG=True)
+    def test_em_ingles(self):
+        call_command("criar_exemplo", idioma="en", stdout=StringIO())
+        organizacao = Organizacao.objects.get(slug="exemplo")
+        self.assertEqual(organizacao.nome, "Tide Agency (example)")
+        self.assertEqual(sorted(organizacao.fluxos.values_list("nome", flat=True)), ["Production", "Sales"])
+        site = organizacao.cards.get(titulo="Warm Loaf Bakery: new website")
+        self.assertEqual(site.descricao, "Example client. New website.")
+        self.assertTrue(site.filhos.filter(titulo="Contact page").exists())
+
     @override_settings(DEBUG=False)
     def test_recusa_fora_do_desenvolvimento(self):
         with self.assertRaises(CommandError):

@@ -5,11 +5,13 @@
   </picture>
 </p>
 
+<p align="center"><strong>English</strong> | <a href="README.pt-BR.md">Português</a></p>
+
 <p align="center">Open-source, self-hosted work management for teams, built around <strong>flows</strong>.</p>
 
 <p align="center"><em>"Vibe coded, like fish in a river: it just goes with the flow."</em></p>
 
-![The Comercial flow board: each column is a stage, and the "Proposta enviada" column is yellow because it holds 4 cards against a limit of 3](docs/images/board.png)
+![The Sales flow board: each column is a stage, and the "Proposal sent" column is yellow because it holds 4 cards against a limit of 3](docs/images/board.png)
 
 In Cardume, every project, client, ticket or request is a **card**, and the same card can live in **several flows at once**: a client's project moves through the sales flow, the production flow and the billing flow, each at its own stage, with no copies. Everything that happens to a card is kept in its timeline.
 
@@ -35,11 +37,11 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 
 ## Screenshots
 
-These screens use the made-up data from the `criar_exemplo` command.
+These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
-**The same card in another flow.** The Produção flow holds some of the same cards as the Comercial flow, each at its own stage. Card #3 is yellow because it has stayed longer than expected in the "Revisão do cliente" column.
+**The same card in another flow.** The Production flow holds some of the same cards as the Sales flow, each at its own stage. Card #3 is yellow because it has stayed longer than expected in the "Client review" column.
 
-![The Produção flow board with four columns, from Briefing to Entregue, and one card that is over its expected time](docs/images/production.png)
+![The Production flow board with four columns, from Briefing to Delivered, and one card that is over its expected time](docs/images/production.png)
 
 **The card page.** Tasks and a timeline with comments and every recorded change, with the status, people, flows and child cards alongside.
 
@@ -49,9 +51,13 @@ These screens use the made-up data from the `criar_exemplo` command.
 
 ![Dashboard with open tasks, the person's cards and the flows](docs/images/dashboard.png)
 
+**Automations.** Each column's rules, in plain words, and what they did. Here the rule on the Won column put two cards in the Production flow and gave their leads a task.
+
+![The Sales flow's automations: one rule on the Won column and the two runs it made](docs/images/automations.png)
+
 **On a phone.** The columns scroll sideways and the menu wraps.
 
-<img src="docs/images/phone.png" alt="The Comercial flow board on a phone screen" width="320">
+<img src="docs/images/phone.png" alt="The Sales flow board on a phone screen" width="320">
 
 ## Running it
 
@@ -68,7 +74,7 @@ createdb cardume
 
 Open http://localhost:8000, then create your account and your organization.
 
-To explore with made-up data (an agency with two flows, cards, tasks and four people), run `.venv/bin/python manage.py criar_exemplo` and go to `/o/exemplo/`. The command only works with `DEBUG=True` and tells you which account to sign in with.
+To explore with made-up data (an agency with two flows, cards, tasks, automations and four people), run `.venv/bin/python manage.py criar_exemplo` (add `--idioma en` for names in English) and go to `/o/exemplo/`. The command only works with `DEBUG=True` and tells you which account to sign in with.
 
 ### With Docker Compose
 
@@ -129,11 +135,11 @@ You may run Cardume under another name; keep the license notices and the source 
 .venv/bin/ruff check .
 ```
 
-The tests create and drop their own database, so the database user needs permission to create databases. On every pull request, GitHub Actions runs the dependency checks (`pip check`, `pip-audit`), `ruff`, the migration and deployment checks, and the tests with at least 95% coverage, against a real PostgreSQL. It also brings up `compose.yaml` as a server would and checks that Cardume answers.
+The tests create and drop their own database, so the database user needs permission to create databases. On every pull request, GitHub Actions runs the dependency checks (`pip check`, `pip-audit`), `ruff`, the migration and deployment checks, and the tests with at least 95% coverage, against a real PostgreSQL, with the built-in modules and with the core alone. It also brings up `compose.yaml` as a server would and checks that Cardume answers.
 
 ## Architecture
 
-A modular Django monolith with PostgreSQL, server-rendered pages with HTMX and a small hand-written JavaScript file for the board. Every state change goes through the services (`trabalho/servicos.py`), which write the timeline and fire domain signals; the automations, webhooks and reports of the next phases will listen to those signals.
+A modular Django monolith with PostgreSQL, server-rendered pages with HTMX and a small hand-written JavaScript file for the board. Every state change goes through the services (`trabalho/servicos.py`), which write the timeline and fire domain signals; the automations listen to those signals, and so will the webhooks and reports of the next phases.
 
 Names in the code are in Portuguese, like the interface; the [glossary](docs/ARCHITECTURE.md#glossary) translates them. Comments and documentation are in English.
 

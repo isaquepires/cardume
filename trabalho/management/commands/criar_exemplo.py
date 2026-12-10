@@ -43,13 +43,59 @@ CARDS = [
     ("Mercado Bom Preço: encarte", 3, 0, "Ana Souza", ["Urgente"], 2),
 ]
 
+# --idioma en: the same agency, for an interface in English (the README's screenshots use it)
+EM_INGLES = {
+    "Agência Maré (exemplo)": "Tide Agency (example)",
+    "Cliente novo": "New client",
+    "Urgente": "Urgent",
+    "Recorrente": "Recurring",
+    "Site": "Website",
+    "Comercial": "Sales",
+    "Contatos": "Leads",
+    "Reunião marcada": "Meeting booked",
+    "Proposta enviada": "Proposal sent",
+    "Fechado": "Won",
+    "Produção": "Production",
+    "Briefing": "Briefing",
+    "Criação": "Design",
+    "Revisão do cliente": "Client review",
+    "Entregue": "Delivered",
+    "Padaria Pão Quente: site novo": "Warm Loaf Bakery: new website",
+    "Clínica Sorriso: campanha de verão": "Smile Clinic: summer campaign",
+    "Ótica Visão: redes sociais": "Clear View Optics: social media",
+    "Academia Ritmo: identidade visual": "Rhythm Gym: brand identity",
+    "Pet Shop Patas: loja virtual": "Paws Pet Shop: online store",
+    "Escola Saber: folheto de matrículas": "Bright School: enrollment flyer",
+    "Restaurante Brasa: cardápio digital": "Ember Grill: digital menu",
+    "Livraria Página: newsletter": "Page Bookshop: newsletter",
+    "Floricultura Ipê: fotos de produto": "Bloom Florist: product photos",
+    "Café Grão: relatório mensal": "Bean Café: monthly report",
+    "Mercado Bom Preço: encarte": "Fair Price Market: weekly flyer",
+    "Cliente de exemplo.": "Example client.",
+    "Cliente mandou as fotos da vitrine. Começo a criação amanhã.": "The client sent the shop window photos. I'll start the design tomorrow.",
+    "Montar o mapa do site": "Draft the sitemap",
+    "Reunião de briefing": "Briefing meeting",
+    "Página de contato": "Contact page",
+    "Revisar a proposta com o cliente": "Go over the proposal with the client",
+    "Renovar o domínio da agência": "Renew the agency's domain",
+    "Fechou: vai para a produção": "Won: on to production",
+    "Agendar o briefing": "Schedule the briefing",
+    "Cobrar o retorno do cliente": "Chase the client's feedback",
+}
+
 
 class Command(BaseCommand):
     help = "Cria a organização de exemplo (só com DEBUG=True). Rode de novo para recriá-la do zero."
 
-    def handle(self, *args, **options):
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--idioma", choices=["pt-br", "en"], default="pt-br", help="Idioma dos nomes, cards e tarefas de exemplo."
+        )
+
+    def handle(self, *args, idioma, **options):
         if not settings.DEBUG:
             raise CommandError("Os dados de exemplo só podem ser criados com DEBUG=True.")
+        self.t = (lambda texto: EM_INGLES[texto]) if idioma == "en" else (lambda texto: texto)
         with transaction.atomic():
             criado = self._criar()
         self._automacoes(*criado)
@@ -61,20 +107,27 @@ class Command(BaseCommand):
         modelo = get_user_model()
         modelo.objects.filter(email__endswith="@exemplo.cardume.test").delete()
 
-        organizacao = Organizacao.objects.create(nome="Agência Maré (exemplo)", slug="exemplo")
+        t = self.t
+        organizacao = Organizacao.objects.create(nome=t("Agência Maré (exemplo)"), slug="exemplo")
         pessoas = {}
         for email, nome, papel in PESSOAS:
             usuario = modelo.objects.create_user(email=email, password=SENHA_DE_EXEMPLO, nome=nome)
             Membro.objects.create(organizacao=organizacao, usuario=usuario, papel=papel)
             pessoas[nome] = usuario
         ana = pessoas["Ana Souza"]
-        tags = {nome: servicos.criar_tag(organizacao, nome, cor) for nome, cor in TAGS}
+        tags = {nome: servicos.criar_tag(organizacao, t(nome), cor) for nome, cor in TAGS}
 
         comercial = servicos.criar_fluxo(
-            organizacao, "Comercial", ana, colunas=["Contatos", "Reunião marcada", "Proposta enviada", "Fechado"]
+            organizacao,
+            t("Comercial"),
+            ana,
+            colunas=[t(nome) for nome in ("Contatos", "Reunião marcada", "Proposta enviada", "Fechado")],
         )
         producao = servicos.criar_fluxo(
-            organizacao, "Produção", ana, colunas=["Briefing", "Criação", "Revisão do cliente", "Entregue"]
+            organizacao,
+            t("Produção"),
+            ana,
+            colunas=[t(nome) for nome in ("Briefing", "Criação", "Revisão do cliente", "Entregue")],
         )
         producao.membros.add(pessoas["Dora Ramos"])
         colunas_comercial = list(comercial.colunas.all())
@@ -87,8 +140,9 @@ class Command(BaseCommand):
         revisao.save()
 
         hoje = timezone.localdate()
+        cards = {}
         for titulo, no_comercial, na_producao, lider, nomes_de_tags, prazo in CARDS:
-            card = servicos.criar_card(organizacao, titulo, ana, coluna=colunas_comercial[no_comercial])
+            card = cards[titulo] = servicos.criar_card(organizacao, t(titulo), ana, coluna=colunas_comercial[no_comercial])
             if na_producao is not None:
                 vinculo = servicos.vincular_card(card, colunas_producao[0], ana)
                 if na_producao:
@@ -100,35 +154,36 @@ class Command(BaseCommand):
                 equipe=[pessoas[lider]] if lider else [],
                 tags=[tags[nome] for nome in nomes_de_tags],
                 prazo=hoje + timedelta(days=prazo) if prazo is not None else None,
-                descricao=f"Cliente de exemplo. {titulo.split(':')[1].strip().capitalize()}.",
+                descricao=f"{t('Cliente de exemplo.')} {t(titulo).split(':')[1].strip().capitalize()}.",
             )
 
-        site = organizacao.cards.get(titulo__startswith="Padaria")
-        servicos.comentar(site, pessoas["Bia Lima"], "Cliente mandou as fotos da vitrine. Começo a criação amanhã.")
+        site = cards["Padaria Pão Quente: site novo"]
+        servicos.comentar(site, pessoas["Bia Lima"], t("Cliente mandou as fotos da vitrine. Começo a criação amanhã."))
         servicos.criar_tarefa(
-            organizacao, "Montar o mapa do site", ana, card=site, responsavel=pessoas["Bia Lima"], prazo=hoje
+            organizacao, t("Montar o mapa do site"), ana, card=site, responsavel=pessoas["Bia Lima"], prazo=hoje
         )
-        feita = servicos.criar_tarefa(organizacao, "Reunião de briefing", ana, card=site, responsavel=ana)
+        feita = servicos.criar_tarefa(organizacao, t("Reunião de briefing"), ana, card=site, responsavel=ana)
         servicos.concluir_tarefa(feita, ana)
-        servicos.criar_card(organizacao, "Página de contato", ana, card_pai=site)
+        servicos.criar_card(organizacao, t("Página de contato"), ana, card_pai=site)
 
-        petshop = organizacao.cards.get(titulo__startswith="Pet Shop")
+        petshop = cards["Pet Shop Patas: loja virtual"]
         servicos.criar_tarefa(
             organizacao,
-            "Revisar a proposta com o cliente",
+            t("Revisar a proposta com o cliente"),
             ana,
             card=petshop,
             responsavel=ana,
             prazo=hoje - timedelta(days=1),
             prioridade=Tarefa.Prioridade.URGENTE,
         )
-        servicos.criar_tarefa(organizacao, "Renovar o domínio da agência", ana, responsavel=ana, prazo=hoje + timedelta(days=4))
-        revisao_vinculo = organizacao.cards.get(titulo__startswith="Ótica").vinculos.get(fluxo=producao)
+        servicos.criar_tarefa(
+            organizacao, t("Renovar o domínio da agência"), ana, responsavel=ana, prazo=hoje + timedelta(days=4)
+        )
+        revisao_vinculo = cards["Ótica Visão: redes sociais"].vinculos.get(fluxo=producao)
         revisao_vinculo.entrou_na_coluna_em = timezone.now() - timedelta(days=3)
         revisao_vinculo.save(update_fields=["entrou_na_coluna_em"])
 
         return organizacao, ana, colunas_comercial, revisao, colunas_producao
-
 
     def _automacoes(self, organizacao, ana, colunas_comercial, revisao, colunas_producao):
         """After the commit, so the signals of the cards created above do not reach them."""
@@ -136,22 +191,25 @@ class Command(BaseCommand):
         if apps.is_installed("automacoes"):
             from automacoes.models import Automacao
 
+            t = self.t
             Automacao.objects.create(
                 organizacao=organizacao,
                 coluna=colunas_comercial[3],
-                nome="Fechou: vai para a produção",
+                nome=t("Fechou: vai para a produção"),
                 acoes={
                     "vincular_a": colunas_producao[0].pk,
-                    "tarefa": {"titulo": "Agendar o briefing", "responsavel": "lider", "prazo_em_dias": 2},
+                    "tarefa": {"titulo": t("Agendar o briefing"), "responsavel": "lider", "prazo_em_dias": 2},
                 },
                 criada_por=ana,
             )
             Automacao.objects.create(
                 organizacao=organizacao,
                 coluna=revisao,
-                nome="Cobrar o retorno do cliente",
+                nome=t("Cobrar o retorno do cliente"),
                 atraso_em_minutos=2 * 24 * 60,
                 condicoes={"status": "ativo"},
-                acoes={"tarefa": {"titulo": "Cobrar o retorno do cliente", "responsavel": "lider", "prazo_em_dias": 0}},
+                acoes={
+                    "tarefa": {"titulo": t("Cobrar o retorno do cliente"), "responsavel": "lider", "prazo_em_dias": 0}
+                },
                 criada_por=ana,
             )

@@ -9,7 +9,7 @@ Thanks for your interest! Cardume is built for Brazilian teams, so its interface
 
 ## Languages
 
-- **English** for documentation, code comments, docstrings and commit messages, so anyone can follow along.
+- **English** for documentation, code comments, docstrings and commit messages, so anyone can follow along. The README is the exception: it also has a Portuguese version, `README.pt-BR.md`, which uses full addresses for its links and images so it can be pasted elsewhere too. Change both together.
 - **Portuguese** for the domain and the interface: model, function and variable names, and the source of every text people see on screen. Use whole words, no abbreviations (`criar_card`, `entrou_na_coluna_em`). Well-known technical terms can stay in English (`WIP`, `lead time`).
 
 ## Translations
