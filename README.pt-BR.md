@@ -9,7 +9,7 @@
 
 <p align="center"><em>"Feito com vibe coding, como peixe no rio: só segue o fluxo."</em></p>
 
-![O quadro do fluxo Comercial: cada coluna é uma etapa, e a coluna "Proposta enviada" está amarela porque tem 4 cards para um limite de 3](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/board.png)
+![O quadro do fluxo Comercial: cada coluna é uma etapa, e a coluna "Proposta enviada" está amarela porque tem 4 cards para um limite de 3. Os cards que pedem atenção ficam amarelos e os que pedem ação, vermelhos, com o motivo escrito neles: atrasado, parado há 8 dias, vence amanhã](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/board.png)
 
 No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo card pode estar em **vários fluxos ao mesmo tempo**: o projeto de um cliente passa pelo fluxo de vendas, pelo de produção e pelo de cobrança, cada um na sua etapa, sem cópias. Tudo o que acontece com um card fica na linha do tempo dele.
 
@@ -38,13 +38,13 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 
 Estas telas usam os dados inventados do comando `criar_exemplo`.
 
-**O mesmo card em outro fluxo.** O fluxo Produção tem alguns dos mesmos cards do fluxo Comercial, cada um na sua etapa. O card #3 está amarelo porque passou do tempo previsto na coluna "Revisão do cliente".
+**O mesmo card em outro fluxo.** O fluxo Produção tem alguns dos mesmos cards do fluxo Comercial, cada um na sua etapa. O card #3 está vermelho porque está há 5 dias na coluna "Revisão do cliente", mais que o dobro das 48 horas previstas para ela.
 
-![O quadro do fluxo Produção com quatro colunas, de Briefing a Entregue, e um card que passou do tempo previsto](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/production.png)
+![O quadro do fluxo Produção com quatro colunas, de Briefing a Entregue: um card que vence em 2 dias e outro muito acima do tempo previsto](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/production.png)
 
-**A página do card.** Tarefas e uma linha do tempo com comentários e cada mudança registrada, com o status, as pessoas, os fluxos e os cards filhos ao lado.
+**A página do card.** Tarefas e uma linha do tempo com comentários e cada mudança registrada, com o status, as pessoas, os fluxos, os cards filhos e os sinais de cor do card ao lado.
 
-![A página do card #1, com tarefas, linha do tempo e os dois fluxos em que ele está](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
+![A página do card #1, com tarefas, linha do tempo, os dois fluxos em que ele está e o sinal dele: vence em 2 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
 
 **O painel.** As tarefas abertas da pessoa, os cards em que ela está e os fluxos da organização.
 

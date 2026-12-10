@@ -30,7 +30,7 @@ TAGS = [("Cliente novo", Tag.Cor.VERDE), ("Urgente", Tag.Cor.VERMELHO), ("Recorr
 
 # title, column in Comercial (index) or None, column in Produção or None, lead, tags, due date in days
 CARDS = [
-    ("Padaria Pão Quente: site novo", 3, 1, "Bia Lima", ["Cliente novo", "Site"], 12),
+    ("Padaria Pão Quente: site novo", 3, 1, "Bia Lima", ["Cliente novo", "Site"], 2),
     ("Clínica Sorriso: campanha de verão", 2, None, "Ana Souza", ["Cliente novo"], 5),
     ("Ótica Visão: redes sociais", 3, 2, "Caio Prado", ["Recorrente"], 3),
     ("Academia Ritmo: identidade visual", 1, None, "Bia Lima", [], None),
@@ -40,7 +40,7 @@ CARDS = [
     ("Livraria Página: newsletter", 2, None, "Ana Souza", ["Recorrente"], 9),
     ("Floricultura Ipê: fotos de produto", 2, None, "Bia Lima", [], 1),
     ("Café Grão: relatório mensal", 3, 3, "Caio Prado", ["Recorrente"], None),
-    ("Mercado Bom Preço: encarte", 3, 0, "Ana Souza", ["Urgente"], 2),
+    ("Mercado Bom Preço: encarte", 3, 0, "Ana Souza", ["Urgente"], 6),
 ]
 
 # --idioma en: the same agency, for an interface in English (the README's screenshots use it)
@@ -180,7 +180,7 @@ class Command(BaseCommand):
             organizacao, t("Renovar o domínio da agência"), ana, responsavel=ana, prazo=hoje + timedelta(days=4)
         )
         revisao_vinculo = cards["Ótica Visão: redes sociais"].vinculos.get(fluxo=producao)
-        revisao_vinculo.entrou_na_coluna_em = timezone.now() - timedelta(days=3)
+        revisao_vinculo.entrou_na_coluna_em = timezone.now() - timedelta(days=5)
         revisao_vinculo.save(update_fields=["entrou_na_coluna_em"])
         # cards nobody has touched for days, for the color signals
         for titulo, dias in (("Academia Ritmo: identidade visual", 4), ("Escola Saber: folheto de matrículas", 8)):

@@ -11,7 +11,7 @@
 
 <p align="center"><em>"Vibe coded, like fish in a river: it just goes with the flow."</em></p>
 
-![The Sales flow board: each column is a stage, and the "Proposal sent" column is yellow because it holds 4 cards against a limit of 3](docs/images/board.png)
+![The Sales flow board: each column is a stage, and the "Proposal sent" column is yellow because it holds 4 cards against a limit of 3. Cards that need attention are yellow and those that need action are red, with the reason written on them: overdue, idle for 8 days, due tomorrow](docs/images/board.png)
 
 In Cardume, every project, client, ticket or request is a **card**, and the same card can live in **several flows at once**: a client's project moves through the sales flow, the production flow and the billing flow, each at its own stage, with no copies. Everything that happens to a card is kept in its timeline.
 
@@ -40,13 +40,13 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 
 These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
-**The same card in another flow.** The Production flow holds some of the same cards as the Sales flow, each at its own stage. Card #3 is yellow because it has stayed longer than expected in the "Client review" column.
+**The same card in another flow.** The Production flow holds some of the same cards as the Sales flow, each at its own stage. Card #3 is red because it has been in the "Client review" column for 5 days, more than twice the 48 hours expected there.
 
-![The Production flow board with four columns, from Briefing to Delivered, and one card that is over its expected time](docs/images/production.png)
+![The Production flow board with four columns, from Briefing to Delivered: one card due in 2 days and one far over its expected time](docs/images/production.png)
 
-**The card page.** Tasks and a timeline with comments and every recorded change, with the status, people, flows and child cards alongside.
+**The card page.** Tasks and a timeline with comments and every recorded change, with the status, people, flows, child cards and the card's color signals alongside.
 
-![The page of card #1, with tasks, timeline and the two flows it belongs to](docs/images/card.png)
+![The page of card #1, with tasks, timeline, the two flows it belongs to and its signal: due in 2 days](docs/images/card.png)
 
 **The dashboard.** The person's open tasks, the cards they are on and the organization's flows.
 
