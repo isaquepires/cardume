@@ -1,4 +1,4 @@
-<!-- Links and images use full addresses so this file also works pasted elsewhere, such as a GitHub Project's README. -->
+<!-- Links and images use full addresses because this file is also the Home page of the repository's wiki. -->
 <p align="center">
   <img src="https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/cardume-logo.png" alt="Cardume" width="290">
 </p>
