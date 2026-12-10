@@ -43,6 +43,8 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `automacoes`, `Automacao`, `Execucao` | automations, automation (a rule), run | `automacoes/` |
 | `gatilho`, `atraso`, `condicoes`, `acoes` | trigger, delay, conditions, actions | `Automacao` |
 | `motor` | engine (what runs the automations) | `automacoes/motor.py` |
+| `SinalDeCor`, `amarelo`, `vermelho`, `pintar` | color signal, yellow, red, paint (give card faces their colors) | `modulos/registro.py`, `trabalho/cores.py` |
+| `sinalizacao`, `Configuracao`, `parado` | color signals (the module), settings, idle | `sinalizacao/` |
 
 ## Concepts
 
@@ -57,6 +59,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | Flow link | A card's presence in a flow: which column it is in, at what position and since when. A card has at most one link per flow, and as many links as it likes in different flows. |
 | Task | Something to do, with an assignee, due date and priority, attached to a card or not. It can be private. |
 | Tag | A colored label of the organization, used on cards for filtering and as a condition and action of automations. |
+| Color signal | A color on a card's face on the board: yellow asks for attention, red for action, with the reason written on the card. See [Color signals](#color-signals). |
 | Event | One line in the card's timeline: creation, comment, move, link, status change, completed task, edit. It is also the basis for the reports. |
 | Contact *(phase 3)* | A client, supplier or partner, linked to cards; gathers the history of all their cards. |
 | Automation | A rule attached to a column: when a card enters it, leaves it or has all its tasks done, after a delay, if the conditions hold, it runs actions. Each run is kept for 90 days. See [Automations](#automations). |
@@ -91,7 +94,7 @@ browser (HTML + HTMX)          mobile app / integrations (phase 5)
 The **core** is what every installation has: organizations and people, flows, cards, tasks, tags and the timeline (the `contas`, `organizacoes` and `trabalho` apps, plus `modulos`, which runs the modules). Everything else is a **module**: a Django app that declares itself to the core and plugs into it at known points.
 
 - **Declaring a module:** the app's `AppConfig` has a `modulo` attribute, a `modulos.Modulo` with a code (`contatos`), a title, a description, menu items, panels and the path of its URLs.
-- **Installing:** the `MODULOS` environment variable lists the modules of the installation, by app path or by the name a Python package publishes in the `cardume.modulos` entry point group. A module outside `MODULOS` does not exist for that installation: no tables, no routes, nothing on screen. Empty, it means the modules that come with Cardume (`MODULOS_EMBUTIDOS` in `config/settings.py`, today `automacoes`); `nenhum` means the core alone. The CI runs the tests both ways.
+- **Installing:** the `MODULOS` environment variable lists the modules of the installation, by app path or by the name a Python package publishes in the `cardume.modulos` entry point group. A module outside `MODULOS` does not exist for that installation: no tables, no routes, nothing on screen. Empty, it means the modules that come with Cardume (`MODULOS_EMBUTIDOS` in `config/settings.py`, today `automacoes` and `sinalizacao`); `nenhum` means the core alone. The CI runs the tests both ways.
 - **Plans:** whoever runs the installation can create plans in the admin, each with the modules it includes, and put organizations on them, so a host can sell packages; billing stays out of the core. An organization without a plan can use every installed module, and the default plan, if one is marked, goes to new organizations. A plan in use cannot be deleted, and a module taken out of `MODULOS` stays in the plans for when it comes back.
 - **Turning on and off per organization:** admins choose, among their plan's modules, which ones the organization uses, in its settings page; the others show as out of the plan. A module that is off, or out of the plan, disappears from the menu and the card page, and its pages answer 404; its data and the organization's choice stay, and come back with it.
 - **Permissions:** a module declares what members may do in it (`permissoes`), and they show up in the access profiles beside the core's.
@@ -100,6 +103,7 @@ The **core** is what every installation has: organizations and people, flows, ca
   - *menu:* each menu item appears in the top bar for the organizations that have the module on;
   - *panels:* templates the module renders in known places of the core's pages, through `{% paineis "<place>" %}`: `card` (the side column of the card page), `quadro` (the board's header) and `configurar_fluxo` (under the flow settings form);
   - *signals:* the module listens to the domain signals (`trabalho/sinais.py`) and checks `modulos.ligado(organizacao, "<code>")` before acting. Receivers run in the context of the change that fired the signal, so `servicos.por_automacao` and similar context reach them;
+  - *color signals:* `Modulo.sinais_de_cor` is the path of a function that receives flow links and yields `(link, SinalDeCor)` pairs; the core asks it for the board and the card page (see [Color signals](#color-signals));
   - *periodic work:* `Modulo.periodicas` lists functions the platform's worker (`manage.py trabalhador`, the `trabalhador` service in Docker Compose) calls every 30 seconds; a failing one is logged and stops none of the others;
   - *audit log:* `organizacoes.auditoria.registrar_acoes` adds the module's actions, with their labels and phrases, to the organization's audit log.
 - **Rules:** a module may import the core; the core never imports a module, and a module only talks to another one through signals. A module changes the core's data only through the core's services. The system checks reject two modules with the same code or a code that collides with a core route.
@@ -118,6 +122,19 @@ The first module, `automacoes`, comes with Cardume and can be left out (`MODULOS
 - **Limits:** automations that trigger each other stop after 5 in a row, and a rule runs at most 20 times a day on the same card.
 - **What a rule may point to:** the columns of other flows, tags and people are chosen among what the person setting it up sees; the rule then acts as the system. A step whose column, tag or person no longer exists is skipped and noted in the run.
 - **Audit:** creating, changing and deleting automations goes to the organization's audit log.
+
+## Color signals
+
+A card face on the board turns yellow when the card asks for attention and red when it asks for action, and the reason is written on it ("Due tomorrow", "Idle for 8 days"). Only active cards get signals.
+
+- **The core's own** (`trabalho/cores.py`): an overdue card is red, and a card over its column's expected time is yellow. They work with the core alone.
+- **The modules' signals:** a module adds its own through `Modulo.sinais_de_cor`. Each signal has a key that says what it is about (`prazo`, `coluna`, `parado`...), a color, a short text and an explanation shown when the pointer rests on it. `cores.pintar` gathers the core's signals and those of the modules the organization has on, keeps the strongest of each key, puts the `prazo` one in place of the due date and gives the card face the strongest color.
+- **The `sinalizacao` module** comes with Cardume and can be left out (`MODULOS`). Its signals:
+  - *due date coming:* yellow when the due date is near (by default, 2 days or less);
+  - *idle card:* yellow, then red, after some days with nothing new in the card's timeline (by default, 3 and 7). It does not apply to cards in done columns;
+  - *time in the column:* red when the card stays far over the column's expected time (by default, twice as long).
+- **Settings:** each flow sets its limits on its own page, reached from the panel under the flow settings, by whoever may configure flows (`fluxos.configurar`); an empty field turns that signal off, and every change goes to the audit log. A flow that never changed them uses the defaults.
+- **On the card page** the module lists the card's signals in the flows the reader sees, naming the flows when a signal does not apply to all of them.
 
 ## Brand and white-label
 
@@ -193,7 +210,7 @@ From phase 2 on, each item is a [module](#modules), unless it changes the core. 
 1. **Core (done):** organizations and members; flows with columns (type, WIP limit, expected time); cards with number, description, lead, team, tags, due date, status, parent card and privacy; one card in several flows; kanban board with drag and drop and filters; tasks; timeline with comments; personal dashboard; card search; the interface in Portuguese and English.
    - **Platform (done):** modules (registry, installation, plans set by the installation, per-organization switches, routes, menu, panels, periodic work run by the worker, audit log actions), brand (installation and organization) and each organization's own domain with automatic HTTPS are done; billing for plans stays out of the core, at most as a module. The CI runs the tests with the built-in modules and with the core alone.
    - **Access and audit (done, before phase 2):** access profiles with fine-grained permissions, which modules also declare; private tasks; the organization's audit log; data subject requests (LGPD, GDPR: exporting, correcting and erasing a person's data); a security policy (`SECURITY.md`) and a backup guide (`docs/BACKUP.md`) checked by the CI. They come before the automations because every automation and module will check permissions and must leave a trail.
-2. **Automations (in progress):** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card) and the platform's worker are done, in the `automacoes` module. Next: color signals (due date, time in the column, time without activity), custom fields, recurring tasks and task groups, description versions, flow templates, a list view of the flow and bulk actions on cards (move, tag, assign, archive).
+2. **Automations (in progress):** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card) and the platform's worker are done, in the `automacoes` module, and so are the color signals (due date, time in the column, time without activity), in `sinalizacao`. Next: custom fields, recurring tasks and task groups, description versions, flow templates, a list view of the flow and bulk actions on cards (move, tag, assign, archive).
 3. **Relationships:** contacts and contact groups; forms that create cards; organization and card files, with a storage quota per organization; calendar and events, which can be private; email invitations and notifications; emails to the card's contacts; the service inbox, starting with email.
 4. **Reports and time:** the metrics above, flow report, custom dashboards, CSV and Excel export, Gantt view; time tracking on cards and timesheets.
 5. **Integrations:** REST API, tokens, webhooks; social and enterprise sign-in (Microsoft Entra ID, Google, OIDC, SAML) and provisioning people from the company's directory (SCIM); data import; WhatsApp through an official provider, in the contact's timeline and as a channel of the service inbox.

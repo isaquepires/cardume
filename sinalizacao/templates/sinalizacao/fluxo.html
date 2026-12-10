@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with nome=fluxo.nome %}Sinais de cor de {{ nome }}{% endblocktranslate %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% blocktranslate with nome=fluxo.nome %}Configurar {{ nome }}{% endblocktranslate %}</a></p>
+<h1>{% translate "Sinais de cor" %}</h1>
+<p class="suave">{% translate "No quadro, o card fica amarelo quando pede atenção e vermelho quando pede ação, com o motivo escrito nele. Atrasado é sempre vermelho, e passar das horas previstas da coluna é sempre amarelo. Deixe um campo vazio para desligar aquele aviso." %}</p>
+
+<form method="post" class="formulario">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <fieldset class="etapa">
+    <legend>{% translate "Prazo" %}</legend>
+    <p>{{ form.dias_antes_do_prazo.errors }}{{ form.dias_antes_do_prazo.label_tag }} {{ form.dias_antes_do_prazo }} {% translate "dias" %}</p>
+    <p class="ajuda">{{ form.dias_antes_do_prazo.help_text }}</p>
+  </fieldset>
+
+  <fieldset class="etapa">
+    <legend>{% translate "Card parado" %}</legend>
+    <p>{{ form.dias_parado_amarelo.errors }}{{ form.dias_parado_amarelo.label_tag }} {{ form.dias_parado_amarelo }} {% translate "dias" %}</p>
+    <p>{{ form.dias_parado_vermelho.errors }}{{ form.dias_parado_vermelho.label_tag }} {{ form.dias_parado_vermelho }} {% translate "dias" %}</p>
+    <p class="ajuda">{{ form.dias_parado_amarelo.help_text }} {% translate "Não vale para cards em colunas de finalizados." %}</p>
+  </fieldset>
+
+  <fieldset class="etapa">
+    <legend>{% translate "Tempo na coluna" %}</legend>
+    <p>{{ form.coluna_vermelho.errors }}{{ form.coluna_vermelho.label_tag }} {{ form.coluna_vermelho }}</p>
+    <p class="ajuda">{{ form.coluna_vermelho.help_text }}</p>
+  </fieldset>
+
+  <p><button type="submit">{% translate "Salvar os sinais" %}</button></p>
+</form>
+{% endblock %}

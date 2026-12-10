@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from organizacoes.models import Membro, Organizacao
 from trabalho import servicos
-from trabalho.models import Tag, Tarefa
+from trabalho.models import Card, Tag, Tarefa
 
 SENHA_DE_EXEMPLO = "cardume-exemplo-2026"
 EMAIL_DE_EXEMPLO = "ana@exemplo.cardume.test"
@@ -182,6 +182,13 @@ class Command(BaseCommand):
         revisao_vinculo = cards["Ótica Visão: redes sociais"].vinculos.get(fluxo=producao)
         revisao_vinculo.entrou_na_coluna_em = timezone.now() - timedelta(days=3)
         revisao_vinculo.save(update_fields=["entrou_na_coluna_em"])
+        # cards nobody has touched for days, for the color signals
+        for titulo, dias in (("Academia Ritmo: identidade visual", 4), ("Escola Saber: folheto de matrículas", 8)):
+            antes = timezone.now() - timedelta(days=dias)
+            card = cards[titulo]
+            card.eventos.update(quando=antes)
+            card.vinculos.update(entrou_no_fluxo_em=antes, entrou_na_coluna_em=antes)
+            Card.objects.filter(pk=card.pk).update(criado_em=antes)
 
         return organizacao, ana, colunas_comercial, revisao, colunas_producao
 

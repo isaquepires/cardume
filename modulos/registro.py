@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass, field
 
 from django.apps import apps
+from django.utils.module_loading import import_string
 
 CODIGO_VALIDO = re.compile(r"^[a-z][a-z0-9-]{1,30}$")
 
@@ -31,6 +32,24 @@ class Permissao:
     convidados: bool = False
 
 
+AMARELO = "amarelo"
+VERMELHO = "vermelho"
+
+
+@dataclass(frozen=True)
+class SinalDeCor:
+    """A color on a card's face on the board: yellow (`AMARELO`) asks for attention, red (`VERMELHO`) for action.
+
+    `chave` says what the signal is about (`prazo`, `coluna`, `parado`...): a card shows only the strongest signal of
+    each key, and the one with the key `prazo` takes the place of the due date on the card face. `texto` is short and
+    shows on the card; `explicacao` shows when the pointer rests on it."""
+
+    chave: str
+    cor: str
+    texto: str
+    explicacao: str = ""
+
+
 @dataclass(frozen=True)
 class Modulo:
     """What a module tells the core about itself. Set it as the `modulo` attribute of the app's AppConfig.
@@ -41,7 +60,10 @@ class Modulo:
     - `permissoes`: what members may do in the module, checked with `membro.pode(codigo)`;
     - `ligado_por_padrao`: whether organizations that never chose start with it on;
     - `periodicas`: dotted paths of functions the worker (`manage.py trabalhador`) calls every round, with no
-      arguments; each one checks for itself which organizations have the module on.
+      arguments; each one checks for itself which organizations have the module on;
+    - `sinais_de_cor`: dotted path of a function that receives flow links (with their card, flow and column loaded,
+      possibly from several flows) and yields `(vinculo, SinalDeCor)` pairs; the core calls it for the board and the
+      card page of organizations that have the module on.
     """
 
     codigo: str
@@ -53,6 +75,7 @@ class Modulo:
     permissoes: tuple[Permissao, ...] = ()
     ligado_por_padrao: bool = True
     periodicas: tuple[str, ...] = ()
+    sinais_de_cor: str | None = None
 
 
 def instalados():
@@ -87,3 +110,10 @@ def _disponivel(organizacao, modulo):
 
 def _ligado(organizacao, modulo):
     return bool(organizacao.estado_dos_modulos.get(modulo.codigo, modulo.ligado_por_padrao))
+
+
+def sinais_de_cor(organizacao, vinculos):
+    """The color signals the organization's modules give these flow links, as `(vinculo, SinalDeCor)` pairs."""
+    for modulo in ligados(organizacao):
+        if modulo.sinais_de_cor:
+            yield from import_string(modulo.sinais_de_cor)(vinculos)

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 13:39-0300\n"
+"POT-Creation-Date: 2026-12-10 07:37-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1148,6 +1148,174 @@ msgstr "Modules saved."
 msgid "Marca salva."
 msgstr "Brand saved."
 
+msgid "Sinais de cor"
+msgstr "Color signals"
+
+msgid "Os cards do quadro ficam amarelos ou vermelhos quando o prazo está chegando, quando ficam parados ou quando passam muito do tempo previsto da coluna, com o motivo escrito no card."
+msgstr "Cards on the board turn yellow or red when their due date is coming, when they stand still or when they stay far longer than the column's expected time, with the reason written on the card."
+
+msgid "Sinais de cor alterados"
+msgstr "Color signals changed"
+
+#, python-format
+msgid "mudou os sinais de cor de %(fluxo)s"
+msgstr "changed the color signals of %(fluxo)s"
+
+msgid "Nunca"
+msgstr "Never"
+
+msgid "O vermelho precisa vir depois do amarelo."
+msgstr "Red needs to come after yellow."
+
+msgid "1,5 vez o tempo previsto"
+msgstr "1.5 times the expected time"
+
+msgid "2 vezes o tempo previsto"
+msgstr "2 times the expected time"
+
+msgid "3 vezes o tempo previsto"
+msgstr "3 times the expected time"
+
+msgid "amarelo quando faltarem"
+msgstr "yellow when there are"
+
+msgid "Dias para o prazo. Com zero, só no dia do prazo."
+msgstr "Days to the due date. With zero, only on the due date."
+
+msgid "amarelo depois de"
+msgstr "yellow after"
+
+msgid "Dias sem nada novo na linha do tempo do card."
+msgstr "Days with nothing new in the card's timeline."
+
+msgid "vermelho depois de"
+msgstr "red after"
+
+msgid "vermelho quando passar de"
+msgstr "red when over"
+
+msgid "Só nas colunas com horas previstas. O amarelo vem quando o card passa do previsto."
+msgstr "Only in columns with expected hours. Yellow comes when the card goes over them."
+
+msgid "configuração dos sinais de cor"
+msgstr "color signal settings"
+
+msgid "Vence hoje"
+msgstr "Due today"
+
+msgid "Vence amanhã"
+msgstr "Due tomorrow"
+
+#, python-format
+msgid "Vence em %(n)s dia"
+msgid_plural "Vence em %(n)s dias"
+msgstr[0] "Due in %(n)s day"
+msgstr[1] "Due in %(n)s days"
+
+msgid "O prazo está chegando"
+msgstr "The due date is coming"
+
+#, python-format
+msgid "Há %(n)s dia na coluna"
+msgid_plural "Há %(n)s dias na coluna"
+msgstr[0] "%(n)s day in the column"
+msgstr[1] "%(n)s days in the column"
+
+#, python-format
+msgid "Há %(n)s hora na coluna"
+msgid_plural "Há %(n)s horas na coluna"
+msgstr[0] "%(n)s hour in the column"
+msgstr[1] "%(n)s hours in the column"
+
+#, python-format
+msgid "Passou de %(limite)s"
+msgstr "Over %(limite)s"
+
+#, python-format
+msgid "Parado há %(n)s dia"
+msgid_plural "Parado há %(n)s dias"
+msgstr[0] "Idle for %(n)s day"
+msgstr[1] "Idle for %(n)s days"
+
+#, python-format
+msgid "Nada novo na linha do tempo desde %(data)s"
+msgstr "Nothing new in the timeline since %(data)s"
+
+msgid "Prazo: sem aviso antes do dia."
+msgstr "Due date: no warning before the day."
+
+msgid "Prazo: amarelo no dia do prazo."
+msgstr "Due date: yellow on the day."
+
+#, python-format
+msgid "Prazo: amarelo quando falta %(n)s dia."
+msgid_plural "Prazo: amarelo quando faltam %(n)s dias."
+msgstr[0] "Due date: yellow %(n)s day before."
+msgstr[1] "Due date: yellow %(n)s days before."
+
+#, python-format
+msgid "Card parado: amarelo depois de %(amarelo)s dia, vermelho depois de %(vermelho)s."
+msgid_plural "Card parado: amarelo depois de %(amarelo)s dias, vermelho depois de %(vermelho)s."
+msgstr[0] "Idle card: yellow after %(amarelo)s day, red after %(vermelho)s."
+msgstr[1] "Idle card: yellow after %(amarelo)s days, red after %(vermelho)s."
+
+#, python-format
+msgid "Card parado: amarelo depois de %(n)s dia."
+msgid_plural "Card parado: amarelo depois de %(n)s dias."
+msgstr[0] "Idle card: yellow after %(n)s day."
+msgstr[1] "Idle card: yellow after %(n)s days."
+
+#, python-format
+msgid "Card parado: vermelho depois de %(n)s dia."
+msgid_plural "Card parado: vermelho depois de %(n)s dias."
+msgstr[0] "Idle card: red after %(n)s day."
+msgstr[1] "Idle card: red after %(n)s days."
+
+msgid "Card parado: sem aviso."
+msgstr "Idle card: no warning."
+
+msgid "Tempo na coluna: sem vermelho."
+msgstr "Time in the column: no red."
+
+#, python-format
+msgid "Tempo na coluna: vermelho quando passar de %(limite)s."
+msgstr "Time in the column: red when over %(limite)s."
+
+#, python-format
+msgid "Sinais de cor de %(nome)s"
+msgstr "Color signals of %(nome)s"
+
+#, python-format
+msgid "Configurar %(nome)s"
+msgstr "Set up %(nome)s"
+
+msgid "No quadro, o card fica amarelo quando pede atenção e vermelho quando pede ação, com o motivo escrito nele. Atrasado é sempre vermelho, e passar das horas previstas da coluna é sempre amarelo. Deixe um campo vazio para desligar aquele aviso."
+msgstr "On the board, a card turns yellow when it needs attention and red when it needs action, with the reason written on it. Overdue is always red, and going over the column's expected hours is always yellow. Leave a field empty to turn that warning off."
+
+msgid "Prazo"
+msgstr "Due date"
+
+msgid "Card parado"
+msgstr "Idle card"
+
+msgid "Não vale para cards em colunas de finalizados."
+msgstr "It does not apply to cards in done columns."
+
+msgid "Tempo na coluna"
+msgstr "Time in the column"
+
+msgid "Salvar os sinais"
+msgstr "Save the signals"
+
+msgid "Sinais"
+msgstr "Signals"
+
+msgid "Mudar os sinais"
+msgstr "Change the signals"
+
+msgid "Sinais de cor salvos."
+msgstr "Color signals saved."
+
 msgid "Pular para o conteúdo"
 msgstr "Skip to content"
 
@@ -1172,6 +1340,19 @@ msgstr "Sign out"
 #, python-format
 msgid "Software livre (AGPL): <a href=\"%(url)s\">código-fonte</a>."
 msgstr "Free software (AGPL): <a href=\"%(url)s\">source code</a>."
+
+#, python-format
+msgid "Atrasado, %(data)s"
+msgstr "Overdue, %(data)s"
+
+msgid "Passou do prazo"
+msgstr "Past the due date"
+
+msgid "Tempo estourado"
+msgstr "Over time"
+
+msgid "Passou do tempo previsto para a coluna"
+msgstr "Past the column's expected time"
 
 msgid "Descrição"
 msgstr "Description"
@@ -1221,9 +1402,6 @@ msgstr "Team"
 
 msgid "Tags"
 msgstr "Tags"
-
-msgid "Prazo"
-msgstr "Due date"
 
 msgid "Secreto"
 msgstr "Secret"
@@ -1441,10 +1619,6 @@ msgstr "The task needs a title."
 msgid "A tag precisa de um nome."
 msgstr "The tag needs a name."
 
-#, python-format
-msgid "Atrasado, %(data)s"
-msgstr "Overdue, %(data)s"
-
 msgid "Tarefas concluídas"
 msgstr "Completed tasks"
 
@@ -1458,12 +1632,6 @@ msgstr "The card is in other flows too"
 #, python-format
 msgid "em %(total)s fluxos"
 msgstr "in %(total)s flows"
-
-msgid "Passou do tempo previsto para a coluna"
-msgstr "Past the column's expected time"
-
-msgid "Tempo estourado"
-msgstr "Over time"
 
 #, python-format
 msgid "Líder: %(nome)s"
@@ -1667,10 +1835,6 @@ msgstr "No cards found for \"%(busca)s\"."
 
 msgid "Nenhum card com esse status."
 msgstr "No cards with this status."
-
-#, python-format
-msgid "Configurar %(nome)s"
-msgstr "Set up %(nome)s"
 
 msgid "Voltar ao quadro"
 msgstr "Back to the board"

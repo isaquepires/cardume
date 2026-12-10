@@ -1,0 +1,72 @@
+"""The color signals on the board: the core's own and how the ones of the modules are merged with them."""
+
+from datetime import timedelta
+from unittest import mock
+
+from django.test import TestCase
+from django.urls import reverse
+from django.utils import timezone
+
+from modulos import AMARELO, VERMELHO, SinalDeCor
+from trabalho import cores, servicos
+from trabalho.models import Card, Vinculo
+
+from .fabrica import fluxo, organizacao_com_admin
+
+
+class CoresTestes(TestCase):
+    def setUp(self):
+        self.organizacao, self.ana = organizacao_com_admin()
+        self.quadro = fluxo(self.organizacao, self.ana)
+        self.entrada = self.quadro.colunas.order_by("ordem").first()
+        self.card = servicos.criar_card(self.organizacao, "Site da padaria", self.ana, coluna=self.entrada)
+
+    def vinculo(self):
+        return Vinculo.objects.select_related("card", "coluna").get(card=self.card)
+
+    def pintado(self):
+        [vinculo] = cores.pintar(self.organizacao, [self.vinculo()])
+        return vinculo
+
+    def test_sem_sinal(self):
+        vinculo = self.pintado()
+        self.assertEqual((vinculo.cor, vinculo.sinal_do_prazo, vinculo.sinais_de_cor), ("", None, []))
+
+    def test_atrasado_e_vermelho_e_tempo_estourado_e_amarelo(self):
+        Card.objects.filter(pk=self.card.pk).update(prazo=timezone.localdate() - timedelta(days=1))
+        self.entrada.tempo_estimado_horas = 2
+        self.entrada.save()
+        Vinculo.objects.filter(card=self.card).update(entrou_na_coluna_em=timezone.now() - timedelta(hours=3))
+        vinculo = self.pintado()
+        self.assertEqual(vinculo.cor, VERMELHO)
+        self.assertEqual(vinculo.sinal_do_prazo.cor, VERMELHO)
+        self.assertTrue(vinculo.sinal_do_prazo.texto.startswith("Atrasado, "))
+        self.assertEqual([(sinal.chave, sinal.cor) for sinal in vinculo.sinais_de_cor], [("coluna", AMARELO)])
+
+    def test_card_que_nao_esta_ativo_nao_tem_sinal(self):
+        Card.objects.filter(pk=self.card.pk).update(
+            prazo=timezone.localdate() - timedelta(days=1), status=Card.Status.CANCELADO
+        )
+        self.assertEqual(self.pintado().cor, "")
+
+    def test_vale_o_sinal_mais_forte_de_cada_chave(self):
+        def dos_modulos(organizacao, vinculos):
+            for vinculo in vinculos:
+                yield vinculo, SinalDeCor("coluna", VERMELHO, "Muito tempo")
+                yield vinculo, SinalDeCor("coluna", AMARELO, "Pouco tempo")
+                yield vinculo, SinalDeCor("outro", AMARELO, "Outro")
+
+        self.entrada.tempo_estimado_horas = 1
+        self.entrada.save()
+        Vinculo.objects.filter(card=self.card).update(entrou_na_coluna_em=timezone.now() - timedelta(hours=2))
+        with mock.patch("trabalho.cores.sinais_de_cor", dos_modulos):
+            vinculo = self.pintado()
+        self.assertEqual([sinal.texto for sinal in vinculo.sinais_de_cor], ["Muito tempo", "Outro"])
+        self.assertEqual(vinculo.cor, VERMELHO)
+
+    def test_quadro_mostra_a_cor_e_o_motivo(self):
+        Card.objects.filter(pk=self.card.pk).update(prazo=timezone.localdate() - timedelta(days=1))
+        self.client.force_login(self.ana)
+        quadro = self.client.get(reverse("trabalho:quadro", args=[self.organizacao.slug, self.quadro.pk]))
+        self.assertContains(quadro, "capa ativo sinal-vermelho")
+        self.assertContains(quadro, 'class="sinal-texto-vermelho" title="Passou do prazo')

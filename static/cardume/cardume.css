@@ -269,7 +269,12 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .capa:hover { border-color: #98a2b3; }
 .capa:focus-visible { outline-offset: 1px; }
 .capa.arrastando { opacity: 0.55; box-shadow: 0 8px 20px rgba(16, 24, 40, 0.18); cursor: grabbing; }
-.capa.estourada { border-color: var(--boia); background: color-mix(in srgb, var(--boia-clara) 50%, white); }
+/* color signals (trabalho/cores.py): yellow asks for attention, red for action; the text says why */
+.capa.sinal-amarelo { border-color: var(--boia); background: color-mix(in srgb, var(--boia-clara) 50%, white); }
+.capa.sinal-vermelho { border-color: #f97066; background: var(--alerta-claro); }
+.sinal-texto-amarelo { color: #8a4b00; font-weight: 700; }
+.sinal-texto-vermelho { color: var(--alerta); font-weight: 700; }
+.sinais { list-style: none; margin: 0 0 .75rem; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .capa a.capa-titulo { color: var(--tinta); text-decoration: none; display: block; font-weight: 500; overflow-wrap: anywhere; }
 .capa a.capa-titulo::after { content: ""; position: absolute; inset: 0; }
 .capa a.capa-titulo:hover { text-decoration: underline; }

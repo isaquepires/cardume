@@ -1,0 +1,10 @@
+{% load i18n sinalizacao %}{% sinais_do_card organizacao vinculos as sinais %}{% if sinais %}
+<section class="bloco">
+  <h2>{% translate "Sinais" %}</h2>
+  <ul class="sinais">
+    {% for sinal, fluxos in sinais %}
+      <li class="pequeno"><span class="sinal-texto-{{ sinal.cor }}">{{ sinal.texto }}</span>{% if sinal.explicacao %}: {{ sinal.explicacao|lower }}{% endif %}{% if fluxos %} <span class="suave">({{ fluxos|join:", " }})</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}

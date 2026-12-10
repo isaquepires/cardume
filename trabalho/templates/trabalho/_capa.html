@@ -1,5 +1,5 @@
 {% load i18n %}{% with card=vinculo.card %}
-<li class="capa {{ card.status }}{% if vinculo.tempo_estourado %} estourada{% endif %}"
+<li class="capa {{ card.status }}{% if vinculo.cor %} sinal-{{ vinculo.cor }}{% endif %}"
     data-vinculo="{{ vinculo.pk }}"
     {% if pode_arrastar %}draggable="true" tabindex="0" aria-describedby="como-mover"
     data-titulo="#{{ card.numero }} {{ card.titulo }}"
@@ -10,16 +10,20 @@
     <ul class="tags">{% for tag in card.tags.all %}<li class="tag tag-{{ tag.cor }}">{{ tag.nome }}</li>{% endfor %}</ul>
   {% endif %}
   <div class="capa-rodape">
-    {% if card.prazo %}
-      <span {% if card.atrasado %}class="atrasado"{% endif %} title="{% translate 'Prazo' %}">{% if card.atrasado %}{% blocktranslate with data=card.prazo|date:"MONTH_DAY_FORMAT" %}Atrasado, {{ data }}{% endblocktranslate %}{% else %}{{ card.prazo|date:"MONTH_DAY_FORMAT" }}{% endif %}</span>
-    {% endif %}
+    {% with sinal=vinculo.sinal_do_prazo %}
+      {% if sinal %}
+        <span class="sinal-texto-{{ sinal.cor }}" title="{{ sinal.explicacao }} ({{ card.prazo|date:'SHORT_DATE_FORMAT' }})">{{ sinal.texto }}</span>
+      {% elif card.prazo %}
+        <span title="{% translate 'Prazo' %}">{{ card.prazo|date:"MONTH_DAY_FORMAT" }}</span>
+      {% endif %}
+    {% endwith %}
     {% if vinculo.total_de_tarefas %}
       <span title="{% translate 'Tarefas concluídas' %}">{% blocktranslate with feitas=vinculo.tarefas_feitas total=vinculo.total_de_tarefas %}{{ feitas }}/{{ total }} tarefas{% endblocktranslate %}</span>
     {% endif %}
     {% if vinculo.total_de_fluxos > 1 %}
       <span title="{% translate 'O card também está em outros fluxos' %}">{% blocktranslate with total=vinculo.total_de_fluxos %}em {{ total }} fluxos{% endblocktranslate %}</span>
     {% endif %}
-    {% if vinculo.tempo_estourado %}<span title="{% translate 'Passou do tempo previsto para a coluna' %}">{% translate "Tempo estourado" %}</span>{% endif %}
+    {% for sinal in vinculo.sinais_de_cor %}<span class="sinal-texto-{{ sinal.cor }}" title="{{ sinal.explicacao }}">{{ sinal.texto }}</span>{% endfor %}
     {% if card.lider %}<span class="avatar" title="{% blocktranslate with nome=card.lider.nome_de_exibicao %}Líder: {{ nome }}{% endblocktranslate %}">{{ card.lider.iniciais }}</span>{% endif %}
   </div>
 </li>

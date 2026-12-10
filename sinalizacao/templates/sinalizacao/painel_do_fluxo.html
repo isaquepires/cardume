@@ -1,0 +1,6 @@
+{% load i18n sinalizacao %}
+<section class="secao espaco-acima" aria-labelledby="titulo-sinais">
+  <h2 id="titulo-sinais">{% translate "Sinais de cor" %}</h2>
+  <ul class="sinais suave">{% resumo_dos_sinais fluxo as linhas %}{% for linha in linhas %}<li>{{ linha }}</li>{% endfor %}</ul>
+  <p><a class="botao botao-secundario" href="{% url 'sinalizacao:fluxo' organizacao.slug fluxo.pk %}">{% translate "Mudar os sinais" %}</a></p>
+</section>
