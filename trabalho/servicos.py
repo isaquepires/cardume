@@ -18,7 +18,7 @@ from organizacoes import auditoria
 from organizacoes.models import Membro
 
 from . import sinais
-from .models import Card, Coluna, Evento, Fluxo, Tag, Tarefa, Vinculo
+from .models import Card, Coluna, Evento, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
 
 COLUNAS_PADRAO = [gettext_lazy("Entrada"), gettext_lazy("A fazer"), gettext_lazy("Fazendo"), gettext_lazy("Concluído")]
 
@@ -269,11 +269,23 @@ def desvincular_card(vinculo, autor):
 
 @transaction.atomic
 def criar_tarefa(
-    organizacao, titulo, autor, *, card=None, responsavel=None, prazo=None, prioridade=None, descricao="", privada=False
+    organizacao,
+    titulo,
+    autor,
+    *,
+    card=None,
+    responsavel=None,
+    prazo=None,
+    prioridade=None,
+    descricao="",
+    privada=False,
+    grupo=None,
 ):
     titulo = titulo.strip()
     if not titulo:
         raise ValidationError(_("A tarefa precisa de um título."))
+    if grupo is not None and (card is None or grupo.card_id != card.pk):
+        raise ValidationError(_("O grupo é de outro card."))
     _exigir_mesma_organizacao(organizacao.pk, card)
     _exigir_membros(organizacao.pk, [responsavel])
     tarefa = Tarefa.objects.create(
@@ -285,6 +297,7 @@ def criar_tarefa(
         prazo=prazo,
         prioridade=prioridade or Tarefa.Prioridade.NORMAL,
         privada=privada,
+        grupo=grupo,
         criada_por=autor,
     )
     # a private task's title would show in the card's timeline, which everyone who sees the card reads
@@ -316,6 +329,27 @@ def reabrir_tarefa(tarefa, autor):
     if tarefa.card_id and not tarefa.privada:
         _registrar(tarefa.card, Evento.Tipo.TAREFA_REABERTA, autor, dados={"titulo": tarefa.titulo})
     return True
+
+
+def criar_grupo_de_tarefas(card, nome):
+    nome = nome.strip()
+    if not nome:
+        raise ValidationError(_("O grupo precisa de um nome."))
+    return GrupoDeTarefas.objects.create(card=card, nome=nome[:80])
+
+
+def renomear_grupo_de_tarefas(grupo, nome):
+    nome = nome.strip()
+    if not nome:
+        raise ValidationError(_("O grupo precisa de um nome."))
+    grupo.nome = nome[:80]
+    grupo.save(update_fields=["nome"])
+    return grupo
+
+
+def apagar_grupo_de_tarefas(grupo):
+    """Deletes the group; its tasks stay on the card, without a group."""
+    grupo.delete()
 
 
 def apagar_tag(tag, *, por=None):

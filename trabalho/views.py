@@ -17,7 +17,7 @@ from organizacoes.acesso import com_organizacao
 
 from . import capas, servicos
 from .forms import CardForm, ColunasFormSet, FluxoForm, NovoFluxoForm, TagForm, TarefaDoCardForm, TarefaForm
-from .models import Card, Coluna, Fluxo, Tag, Tarefa, Vinculo, privacidade_das_tarefas
+from .models import Card, Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo, privacidade_das_tarefas
 
 
 def _mensagem(erro):
@@ -353,6 +353,18 @@ def card(request, organizacao, membro, numero):
     )
     para_vincular = fluxos_visiveis.filter(arquivado=False).exclude(vinculos__card=card)
     filhos = Card.objects.visiveis_para(membro).filter(card_pai=card).order_by("numero")
+    tarefas = preparar_tarefas(
+        organizacao,
+        Tarefa.objects.visiveis_para(membro)
+        .filter(card=card)
+        .select_related("responsavel")
+        .order_by(F("concluida_em").asc(nulls_first=True), F("prazo").asc(nulls_last=True)),
+    )
+    # the tasks without a group first, then each group with its tasks and how many are done
+    grupos = [
+        (grupo, [tarefa for tarefa in tarefas if tarefa.grupo_id == grupo.pk])
+        for grupo in card.grupos_de_tarefas.all()
+    ]
     return render(
         request,
         "trabalho/card.html",
@@ -361,16 +373,14 @@ def card(request, organizacao, membro, numero):
             "vinculos": vinculos,
             "para_vincular": para_vincular,
             "filhos": filhos,
-            "tarefas": preparar_tarefas(
-                organizacao,
-                Tarefa.objects.visiveis_para(membro)
-                .filter(card=card)
-                .select_related("responsavel")
-                .order_by(F("concluida_em").asc(nulls_first=True), F("prazo").asc(nulls_last=True)),
-            ),
+            "tarefas": tarefas,
+            "tarefas_sem_grupo": [tarefa for tarefa in tarefas if tarefa.grupo_id is None],
+            "grupos": [
+                (grupo, lista, sum(1 for tarefa in lista if tarefa.concluida)) for grupo, lista in grupos
+            ],
             "eventos": card.eventos.select_related("autor", "fluxo", "de_coluna", "para_coluna")[:200],
             "form": CardForm(organizacao=organizacao, card=card),
-            "form_tarefa": TarefaDoCardForm(organizacao=organizacao, prefix="tarefa"),
+            "form_tarefa": TarefaDoCardForm(organizacao=organizacao, card=card, prefix="tarefa"),
             "status_opcoes": Card.Status.choices,
             "hoje": timezone.localdate(),
         },
@@ -453,7 +463,7 @@ def novo_filho(request, organizacao, membro, numero):
 @com_organizacao(permissao="tarefas.gerenciar")
 def nova_tarefa(request, organizacao, membro, numero):
     card = _card_visivel(membro, numero)
-    form = TarefaDoCardForm(request.POST, organizacao=organizacao, prefix="tarefa")
+    form = TarefaDoCardForm(request.POST, organizacao=organizacao, card=card, prefix="tarefa")
     if form.is_valid():
         dados = form.cleaned_data
         servicos.criar_tarefa(
@@ -465,10 +475,38 @@ def nova_tarefa(request, organizacao, membro, numero):
             prazo=dados["prazo"],
             prioridade=dados["prioridade"],
             privada=dados["privada"],
+            grupo=dados["grupo"],
         )
     else:
         messages.error(request, _("Escreva o título da tarefa."))
     return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+
+
+@require_POST
+@com_organizacao(permissao="tarefas.gerenciar")
+def novo_grupo(request, organizacao, membro, numero):
+    card = _card_visivel(membro, numero)
+    try:
+        servicos.criar_grupo_de_tarefas(card, request.POST.get("nome", ""))
+    except ValidationError as erro:
+        messages.error(request, _mensagem(erro))
+    return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+
+
+@require_POST
+@com_organizacao(permissao="tarefas.gerenciar")
+def grupo(request, organizacao, membro, pk):
+    """Renames or deletes a group of tasks."""
+    grupo = get_object_or_404(GrupoDeTarefas.objects.filter(card__in=Card.objects.visiveis_para(membro)), pk=pk)
+    if request.POST.get("acao") == "apagar":
+        servicos.apagar_grupo_de_tarefas(grupo)
+        messages.success(request, _("Grupo %(nome)s apagado. As tarefas dele ficaram no card.") % {"nome": grupo.nome})
+    else:
+        try:
+            servicos.renomear_grupo_de_tarefas(grupo, request.POST.get("nome", ""))
+        except ValidationError as erro:
+            messages.error(request, _mensagem(erro))
+    return redirect("trabalho:card", slug=organizacao.slug, numero=grupo.card.numero)
 
 
 @require_POST

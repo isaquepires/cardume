@@ -234,6 +234,21 @@ class TarefaQuerySet(models.QuerySet):
         return tarefas.filter((Q(card__in=Card.objects.visiveis_para(membro)) & privacidade) | sem_card_dela)
 
 
+class GrupoDeTarefas(models.Model):
+    """A named set of a card's tasks, such as "Briefing" or "Launch", shown together with its progress."""
+
+    card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="grupos_de_tarefas")
+    nome = models.CharField(_("nome"), max_length=80)
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["criado_em", "pk"]
+        verbose_name = _("grupo de tarefas")
+
+    def __str__(self):
+        return self.nome
+
+
 class Tarefa(models.Model):
     class Prioridade(models.IntegerChoices):
         BAIXA = 1, _("Baixa")
@@ -243,6 +258,10 @@ class Tarefa(models.Model):
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="tarefas")
     card = models.ForeignKey(Card, null=True, blank=True, on_delete=models.CASCADE, related_name="tarefas")
+    # deleting a group keeps its tasks, without a group
+    grupo = models.ForeignKey(
+        GrupoDeTarefas, verbose_name=_("grupo"), null=True, blank=True, on_delete=models.SET_NULL, related_name="tarefas"
+    )
     titulo = models.CharField(_("título"), max_length=200)
     descricao = models.TextField(_("descrição"), blank=True)
     responsavel = models.ForeignKey(

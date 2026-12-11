@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 07:04-0300\n"
+"POT-Creation-Date: 2026-12-11 11:14-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1717,6 +1717,9 @@ msgstr "Secret"
 msgid "Só administradores e quem participa do card (líder, equipe, quem criou) vão vê-lo."
 msgstr "Only admins and the people on the card (lead, team, whoever created it) will see it."
 
+msgid "Sem grupo"
+msgstr "No group"
+
 msgid "privado"
 msgstr "private"
 
@@ -1820,6 +1823,9 @@ msgstr "flow link"
 msgid "%(card)s em %(coluna)s"
 msgstr "%(card)s in %(coluna)s"
 
+msgid "grupo de tarefas"
+msgstr "task group"
+
 msgid "Baixa"
 msgstr "Low"
 
@@ -1831,6 +1837,9 @@ msgstr "High"
 
 msgid "Urgente"
 msgstr "Urgent"
+
+msgid "grupo"
+msgstr "group"
 
 msgid "responsável"
 msgstr "assignee"
@@ -1917,6 +1926,12 @@ msgstr "The column belongs to another flow."
 
 msgid "A tarefa precisa de um título."
 msgstr "The task needs a title."
+
+msgid "O grupo é de outro card."
+msgstr "The group belongs to another card."
+
+msgid "O grupo precisa de um nome."
+msgstr "The group needs a name."
 
 msgid "A tag precisa de um nome."
 msgstr "The tag needs a name."
@@ -2044,8 +2059,36 @@ msgstr "Tasks"
 msgid "Nenhuma tarefa neste card."
 msgstr "No tasks on this card."
 
+#, python-format
+msgid "%(feitas)s de %(total)s"
+msgstr "%(feitas)s of %(total)s"
+
+msgid "Nenhuma tarefa neste grupo."
+msgstr "No tasks in this group."
+
+msgid "Renomear ou apagar o grupo"
+msgstr "Rename or delete the group"
+
+msgid "Renomear"
+msgstr "Rename"
+
+msgid "Apagar o grupo (as tarefas ficam no card)"
+msgstr "Delete the group (the tasks stay on the card)"
+
 msgid "Adicionar tarefa"
 msgstr "Add task"
+
+msgid "Criar um grupo de tarefas"
+msgstr "Create a task group"
+
+msgid "Nome do grupo"
+msgstr "Group name"
+
+msgid "Ex.: Briefing, Entrega"
+msgstr "E.g. Briefing, Delivery"
+
+msgid "Criar grupo"
+msgstr "Create group"
 
 msgid "Linha do tempo"
 msgstr "Timeline"
@@ -2339,3 +2382,7 @@ msgstr "Child card #%(numero)s created."
 
 msgid "Escreva o título da tarefa."
 msgstr "Write the task's title."
+
+#, python-format
+msgid "Grupo %(nome)s apagado. As tarefas dele ficaram no card."
+msgstr "Group %(nome)s deleted. Its tasks stayed on the card."

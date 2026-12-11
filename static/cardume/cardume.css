@@ -289,6 +289,16 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .linha-form.opcao { margin-bottom: .5rem; align-items: center; }
 .linha-form.opcao .campo-marcar { flex: 0 0 auto; }
 
+/* Task groups on the card page */
+.grupo-de-tarefas { margin-top: 1.25rem; }
+.grupo-topo { display: flex; align-items: center; gap: .6rem; border-bottom: 1px solid var(--linha); padding-bottom: .3rem; }
+.grupo-topo h3 { margin: 0; font-size: var(--t1); }
+.grupo-topo progress { width: 6rem; height: .45rem; accent-color: var(--ok); margin-left: auto; }
+.grupo-acoes, .novo-grupo { margin-top: .5rem; }
+.grupo-acoes summary, .novo-grupo summary { cursor: pointer; color: var(--agua); font-size: var(--t-1); font-weight: 600; }
+.grupo-acoes form { margin-top: .5rem; }
+.nova-tarefa { margin-top: 1.25rem; }
+
 /* Recurring tasks */
 .repeticao { color: var(--agua); font-weight: 600; white-space: nowrap; }
 a.repeticao { text-decoration: none; }

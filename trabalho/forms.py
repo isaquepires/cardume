@@ -2,7 +2,7 @@ from django import forms
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
-from .models import Coluna, Fluxo, Tag, Tarefa
+from .models import Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa
 from .servicos import colunas_padrao
 
 
@@ -137,7 +137,12 @@ class TarefaForm(forms.ModelForm):
 
 class TarefaDoCardForm(TarefaForm):
     class Meta(TarefaForm.Meta):
-        fields = [*TarefaForm.Meta.fields, "privada"]
+        fields = [*TarefaForm.Meta.fields, "grupo", "privada"]
+
+    def __init__(self, *args, card=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["grupo"].queryset = card.grupos_de_tarefas.all() if card else GrupoDeTarefas.objects.none()
+        self.fields["grupo"].empty_label = _("Sem grupo")
 
 
 class TagForm(forms.ModelForm):

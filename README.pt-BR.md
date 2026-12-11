@@ -24,7 +24,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Cards** com número sequencial, descrição, líder, equipe, tags, prazo, status (ativo, finalizado, cancelado), card pai e cards filhos, e a opção de deixar um card secreto.
 - **Um card em vários fluxos**, movido de forma independente em cada um.
 - **Arrastar e soltar** no quadro, também pelo teclado (Alt + setas), com filtros por texto, tag e líder.
-- **Tarefas** com responsável, prazo e prioridade, dentro de um card ou avulsas, e privadas se você quiser, mais a página "Minhas tarefas" (atrasadas, hoje, próximas).
+- **Tarefas** com responsável, prazo e prioridade, dentro de um card (em grupos com nome, cada um com o seu progresso) ou avulsas, e privadas se você quiser, mais a página "Minhas tarefas" (atrasadas, hoje, próximas).
 - Uma **linha do tempo** em cada card, com comentários e o registro automático de cada mudança: criação, movimentações, vínculos com fluxos, status, edições e tarefas.
 - Um **painel** pessoal e **busca** de cards por texto ou número.
 - A interface inteira em **português e inglês**, datas incluídas, pronta para mais idiomas.

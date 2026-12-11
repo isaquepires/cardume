@@ -44,21 +44,59 @@
 
     <section class="secao">
       <h2>{% translate "Tarefas" %}</h2>
-      {% if tarefas %}
-        <ul class="lista">{% for tarefa in tarefas %}{% include "trabalho/_tarefa.html" with esconder_card=True mostrar_responsavel=True %}{% endfor %}</ul>
-      {% else %}
+      {% if tarefas_sem_grupo %}
+        <ul class="lista">{% for tarefa in tarefas_sem_grupo %}{% include "trabalho/_tarefa.html" with esconder_card=True mostrar_responsavel=True %}{% endfor %}</ul>
+      {% elif not grupos %}
         <p class="vazio">{% translate "Nenhuma tarefa neste card." %}</p>
       {% endif %}
+      {% for grupo, lista, feitas in grupos %}
+        <section class="grupo-de-tarefas" aria-labelledby="grupo-{{ grupo.pk }}">
+          <div class="grupo-topo">
+            <h3 id="grupo-{{ grupo.pk }}">{{ grupo.nome }}</h3>
+            <span class="pequeno suave">{% blocktranslate with total=lista|length %}{{ feitas }} de {{ total }}{% endblocktranslate %}</span>
+            {% if lista %}<progress value="{{ feitas }}" max="{{ lista|length }}" aria-hidden="true"></progress>{% endif %}
+          </div>
+          {% if lista %}
+            <ul class="lista">{% for tarefa in lista %}{% include "trabalho/_tarefa.html" with esconder_card=True mostrar_responsavel=True %}{% endfor %}</ul>
+          {% else %}
+            <p class="vazio pequeno">{% translate "Nenhuma tarefa neste grupo." %}</p>
+          {% endif %}
+          {% if membro.permite.tarefas.gerenciar %}
+            <details class="grupo-acoes">
+              <summary>{% translate "Renomear ou apagar o grupo" %}</summary>
+              <form method="post" action="{% url 'trabalho:grupo' organizacao.slug grupo.pk %}" class="linha-form">
+                {% csrf_token %}
+                <div><label for="grupo-nome-{{ grupo.pk }}">{% translate "Nome" %}</label><input id="grupo-nome-{{ grupo.pk }}" type="text" name="nome" value="{{ grupo.nome }}" maxlength="80" required></div>
+                <button type="submit" class="botao-secundario">{% translate "Renomear" %}</button>
+              </form>
+              <form method="post" action="{% url 'trabalho:grupo' organizacao.slug grupo.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="acao" value="apagar">
+                <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o grupo (as tarefas ficam no card)" %}</button>
+              </form>
+            </details>
+          {% endif %}
+        </section>
+      {% endfor %}
       {% if membro.permite.tarefas.gerenciar %}
-        <form method="post" action="{% url 'trabalho:nova_tarefa' organizacao.slug card.numero %}" class="linha-form">
+        <form method="post" action="{% url 'trabalho:nova_tarefa' organizacao.slug card.numero %}" class="linha-form nova-tarefa">
           {% csrf_token %}
           <div>{{ form_tarefa.titulo.label_tag }}{{ form_tarefa.titulo }}</div>
+          {% if grupos %}<div>{{ form_tarefa.grupo.label_tag }}{{ form_tarefa.grupo }}</div>{% endif %}
           <div>{{ form_tarefa.responsavel.label_tag }}{{ form_tarefa.responsavel }}</div>
           <div>{{ form_tarefa.prazo.label_tag }}{{ form_tarefa.prazo }}</div>
           <div>{{ form_tarefa.prioridade.label_tag }}{{ form_tarefa.prioridade }}</div>
           <div class="campo-marcar" title="{{ form_tarefa.privada.help_text }}">{{ form_tarefa.privada }}{{ form_tarefa.privada.label_tag }}</div>
           <button type="submit" class="botao-secundario">{% translate "Adicionar tarefa" %}</button>
         </form>
+        <details class="novo-grupo">
+          <summary>{% translate "Criar um grupo de tarefas" %}</summary>
+          <form method="post" action="{% url 'trabalho:novo_grupo' organizacao.slug card.numero %}" class="linha-form">
+            {% csrf_token %}
+            <div><label for="novo-grupo-nome">{% translate "Nome do grupo" %}</label><input id="novo-grupo-nome" type="text" name="nome" maxlength="80" required placeholder="{% translate 'Ex.: Briefing, Entrega' %}"></div>
+            <button type="submit" class="botao-secundario">{% translate "Criar grupo" %}</button>
+          </form>
+        </details>
       {% endif %}
     </section>
 

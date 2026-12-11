@@ -50,6 +50,7 @@ EM_INGLES = {
     "Urgente": "Urgent",
     "Recorrente": "Recurring",
     "Site": "Website",
+    "Escrever os textos das páginas": "Write the pages' copy",
     "Proposta (R$)": "Proposal (US$)",
     "Origem": "Source",
     "Indicação": "Referral",
@@ -170,10 +171,19 @@ class Command(BaseCommand):
 
         site = cards["Padaria Pão Quente: site novo"]
         servicos.comentar(site, pessoas["Bia Lima"], t("Cliente mandou as fotos da vitrine. Começo a criação amanhã."))
+        briefing = servicos.criar_grupo_de_tarefas(site, t("Briefing"))
+        no_site = servicos.criar_grupo_de_tarefas(site, t("Site"))
         servicos.criar_tarefa(
-            organizacao, t("Montar o mapa do site"), ana, card=site, responsavel=pessoas["Bia Lima"], prazo=hoje
+            organizacao, t("Montar o mapa do site"), ana, card=site, responsavel=pessoas["Bia Lima"], prazo=hoje,
+            grupo=no_site,
         )
-        feita = servicos.criar_tarefa(organizacao, t("Reunião de briefing"), ana, card=site, responsavel=ana)
+        servicos.criar_tarefa(
+            organizacao, t("Escrever os textos das páginas"), ana, card=site, responsavel=pessoas["Bia Lima"],
+            prazo=hoje + timedelta(days=5), grupo=no_site,
+        )
+        feita = servicos.criar_tarefa(
+            organizacao, t("Reunião de briefing"), ana, card=site, responsavel=ana, grupo=briefing
+        )
         servicos.concluir_tarefa(feita, ana)
         servicos.criar_card(organizacao, t("Página de contato"), ana, card_pai=site)
 
