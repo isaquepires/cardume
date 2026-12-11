@@ -1128,7 +1128,7 @@ msgstr "Out of the organization's plan, left out: %(modulos)s."
 
 #, python-format
 msgid "Fluxo %(nome)s"
-msgstr "Flow %(nome)s"
+msgstr "%(nome)s flow"
 
 msgid "Tags"
 msgstr "Tags"

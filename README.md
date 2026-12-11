@@ -66,6 +66,10 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
 ![The Sales flow's automations: one rule on the Won column and the two runs it made](docs/images/automations.png)
 
+**Use kits.** One choice sets the organization up for a kind of work: it turns on the modules that work needs and creates its flows, ready with columns, custom fields, automations and color signals. Applying one is an admin's choice and leaves the existing flows alone.
+
+![The use kits page: communication agency, customer support, sales and content team, each with the modules it turns on, its flows and their columns, and its tags](docs/images/kits.png)
+
 **On a phone.** The columns scroll sideways and the menu wraps.
 
 <img src="docs/images/phone.png" alt="The Sales flow board on a phone screen" width="320">

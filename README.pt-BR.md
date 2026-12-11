@@ -64,6 +64,10 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ![As automações do fluxo Comercial: uma regra na coluna Fechado e as duas execuções que ela fez](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/automations.png)
 
+**Kits de uso.** Uma escolha prepara a organização para um tipo de trabalho: liga os módulos que ele usa e cria os fluxos, prontos com colunas, campos personalizados, automações e sinais de cor. Aplicar um kit é escolha de administrador e não mexe nos fluxos que já existem.
+
+![A página de kits de uso: agência de comunicação, atendimento ao cliente, vendas e equipe de conteúdo, cada um com os módulos que liga, os fluxos com as colunas e as tags](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/kits.png)
+
 **No celular.** As colunas rolam para o lado e o menu quebra em mais linhas.
 
 <img src="https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/phone.png" alt="O quadro do fluxo Comercial na tela de um celular" width="320">
