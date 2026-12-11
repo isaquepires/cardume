@@ -9,6 +9,7 @@ from django.utils.translation import gettext_lazy as _
 
 from . import permissoes
 from .marca import validar_cor, validar_dominio
+from .recursos import CODIGOS as CODIGOS_DOS_RECURSOS
 
 
 class Plano(models.Model):
@@ -52,6 +53,8 @@ class Organizacao(models.Model):
     versao_do_logo = models.PositiveIntegerField(default=0, editable=False)  # 0: no logo; changes with each new logo
     # which modules the admins turned on or off ({code: true/false}); a module left out follows its default
     estado_dos_modulos = models.JSONField(default=dict, blank=True, editable=False)
+    # codes of the core features the organization turned off (see organizacoes/recursos.py)
+    recursos_desligados = models.JSONField(default=list, blank=True, editable=False)
     plano = models.ForeignKey(
         Plano,
         verbose_name=_("plano"),
@@ -79,6 +82,11 @@ class Organizacao(models.Model):
 
     def __str__(self):
         return self.nome
+
+    @property
+    def recursos(self):
+        """{feature code: whether it is on}, for code and templates (`organizacao.recursos.lista`)."""
+        return {codigo: codigo not in (self.recursos_desligados or []) for codigo in CODIGOS_DOS_RECURSOS}
 
     def clean(self):
         if self.cor:
@@ -230,6 +238,7 @@ class RegistroDeAuditoria(models.Model):
         PERFIL_APAGADO = "perfil_apagado", _("Perfil apagado")
         MARCA_ALTERADA = "marca_alterada", _("Marca alterada")
         MODULOS_ALTERADOS = "modulos_alterados", _("Módulos ligados ou desligados")
+        RECURSOS_ALTERADOS = "recursos_alterados", _("Recursos do núcleo ligados ou desligados")
         FLUXO_CRIADO = "fluxo_criado", _("Fluxo criado")
         FLUXO_CONFIGURADO = "fluxo_configurado", _("Fluxo configurado")
         TAG_APAGADA = "tag_apagada", _("Tag apagada")

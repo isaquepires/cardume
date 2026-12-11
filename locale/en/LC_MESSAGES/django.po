@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 12:21-0300\n"
+"POT-Creation-Date: 2026-12-11 13:06-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -201,6 +201,12 @@ msgstr "The automation was turned off before its time."
 
 msgid "As automações foram desligadas neste fluxo antes da hora."
 msgstr "Automations were turned off in this flow before the time came."
+
+msgid "Pulei um passo: pôr um card em outro fluxo está desligado na organização."
+msgstr "Skipped a step: putting a card in another flow is turned off in the organization."
+
+msgid "Pulei um passo: criar cards filhos está desligado na organização."
+msgstr "Skipped a step: creating child cards is turned off in the organization."
 
 msgid "O card já não estava na coluna."
 msgstr "The card was no longer in the column."
@@ -1234,6 +1240,9 @@ msgstr "Organization not found."
 msgid "Este módulo não está ligado na organização."
 msgstr "This module is not turned on in the organization."
 
+msgid "Este recurso está desligado na organização."
+msgstr "This feature is turned off in the organization."
+
 msgid "Só administradores podem fazer isso."
 msgstr "Only admins can do this."
 
@@ -1284,6 +1293,9 @@ msgstr "changed the organization's brand"
 
 msgid "ligou ou desligou módulos"
 msgstr "turned modules on or off"
+
+msgid "ligou ou desligou recursos do núcleo"
+msgstr "turned core features on or off"
 
 #, python-format
 msgid "criou o fluxo %(fluxo)s"
@@ -1488,6 +1500,9 @@ msgstr "Brand changed"
 msgid "Módulos ligados ou desligados"
 msgstr "Modules turned on or off"
 
+msgid "Recursos do núcleo ligados ou desligados"
+msgstr "Core features turned on or off"
+
 msgid "Fluxo criado"
 msgstr "Flow created"
 
@@ -1551,6 +1566,42 @@ msgstr "Visibility"
 msgid "Ver todos os fluxos, cards e tarefas, inclusive os privados"
 msgstr "See every flow, card and task, private ones included"
 
+msgid "Visão em lista e ações em lote"
+msgstr "List view and bulk actions"
+
+msgid "Ver cada fluxo como tabela e mudar vários cards de uma vez."
+msgstr "See each flow as a table and change several cards at once."
+
+msgid "Um card em vários fluxos"
+msgstr "One card in several flows"
+
+msgid "Colocar um card em outros fluxos além do seu."
+msgstr "Put a card in other flows besides its own."
+
+msgid "Cards filhos"
+msgstr "Child cards"
+
+msgid "Criar cards dentro de um card, para dividir o trabalho."
+msgstr "Create cards inside a card, to split the work."
+
+msgid "Grupos de tarefas"
+msgstr "Task groups"
+
+msgid "Juntar as tarefas de um card em grupos com nome e progresso."
+msgstr "Gather a card's tasks in named groups with their progress."
+
+msgid "Tarefas privadas"
+msgstr "Private tasks"
+
+msgid "Tarefas que só quem criou, o responsável e quem vê tudo enxergam."
+msgstr "Tasks that only their creator, their assignee and whoever sees everything can see."
+
+msgid "Cards secretos"
+msgstr "Secret cards"
+
+msgid "Cards que só administradores e quem participa deles veem."
+msgstr "Cards that only admins and the people on them can see."
+
 msgid "A organização precisa de um nome."
 msgstr "The organization needs a name."
 
@@ -1588,6 +1639,10 @@ msgid "%(total)s pessoa tem este perfil. Mude o perfil dela antes de apagar."
 msgid_plural "%(total)s pessoas têm este perfil. Mude o perfil delas antes de apagar."
 msgstr[0] "%(total)s person has this profile. Change their profile before deleting it."
 msgstr[1] "%(total)s people have this profile. Change their profile before deleting it."
+
+#, python-format
+msgid "Recurso desconhecido: %(codigos)s."
+msgstr "Unknown feature: %(codigos)s."
 
 #, python-format
 msgid "Módulo desconhecido: %(codigos)s."
@@ -1650,6 +1705,15 @@ msgstr "People can also come in through <a href=\"https://%(dominio)s/\">%(domin
 
 msgid "A organização pode ter um endereço próprio, como projetos.suaempresa.com.br. Peça a quem cuida da instalação."
 msgstr "The organization can have its own address, like projects.yourcompany.com. Ask whoever runs the installation."
+
+msgid "Recursos"
+msgstr "Features"
+
+msgid "Desligue o que a organização não usa para deixar as telas mais simples. O que já existe continua como está e volta a aparecer se o recurso for ligado de novo."
+msgstr "Turn off what the organization does not use to keep the screens simpler. What already exists stays as it is and shows again if the feature is turned back on."
+
+msgid "Salvar os recursos"
+msgstr "Save the features"
 
 msgid "Um módulo desligado some do menu e das páginas. Os dados dele ficam guardados e voltam se ele for ligado de novo."
 msgstr "A module that is off leaves the menu and the pages. Its data is kept and comes back if it is turned on again."
@@ -1832,6 +1896,9 @@ msgstr "PNG, JPEG, WebP or SVG, up to 256 KB. It shows in the top bar, in place 
 
 msgid "Remover o logo"
 msgstr "Remove the logo"
+
+msgid "Recursos salvos."
+msgstr "Features saved."
 
 msgid "Módulos salvos."
 msgstr "Modules saved."
@@ -2667,9 +2734,6 @@ msgstr "Also add to"
 
 msgid "Colocar"
 msgstr "Add"
-
-msgid "Cards filhos"
-msgstr "Child cards"
 
 msgid "Nenhum card filho."
 msgstr "No child cards."

@@ -323,7 +323,7 @@ def _ordenar(campos, decrescente):
     return ordem
 
 
-@com_organizacao()
+@com_organizacao(recurso="lista")
 def lista(request, organizacao, membro, pk):
     """The flow's cards as a table, with the board's filters, sortable by column. The modules' card face lines
     (custom fields shown on the board...) become columns of their own."""
@@ -365,7 +365,7 @@ def lista(request, organizacao, membro, pk):
 
 
 @require_POST
-@com_organizacao(permissao="cards.editar")
+@com_organizacao(permissao="cards.editar", recurso="lista")
 def lote(request, organizacao, membro, pk):
     """Moves, tags, sets the lead or the status of the cards marked in the flow's list, through the same services as
     one card at a time, so each change reaches the timeline and the automations."""
@@ -501,10 +501,12 @@ def card(request, organizacao, membro, numero):
         .select_related("responsavel")
         .order_by(F("concluida_em").asc(nulls_first=True), F("prazo").asc(nulls_last=True)),
     )
-    # the tasks without a group first, then each group with its tasks and how many are done
+    # the tasks without a group first, then each group with its tasks and how many are done; with task groups
+    # turned off, all of them together
+    com_grupos = organizacao.recursos["grupos_de_tarefas"]
     grupos = [
         (grupo, [tarefa for tarefa in tarefas if tarefa.grupo_id == grupo.pk])
-        for grupo in card.grupos_de_tarefas.all()
+        for grupo in (card.grupos_de_tarefas.all() if com_grupos else [])
     ]
     return render(
         request,
@@ -515,7 +517,7 @@ def card(request, organizacao, membro, numero):
             "para_vincular": para_vincular,
             "filhos": filhos,
             "tarefas": tarefas,
-            "tarefas_sem_grupo": [tarefa for tarefa in tarefas if tarefa.grupo_id is None],
+            "tarefas_sem_grupo": [tarefa for tarefa in tarefas if tarefa.grupo_id is None or not com_grupos],
             "grupos": [
                 (grupo, lista, sum(1 for tarefa in lista if tarefa.concluida)) for grupo, lista in grupos
             ],
@@ -570,7 +572,7 @@ def comentar(request, organizacao, membro, numero):
 
 
 @require_POST
-@com_organizacao(permissao="cards.editar")
+@com_organizacao(permissao="cards.editar", recurso="varios_fluxos")
 def vincular(request, organizacao, membro, numero):
     card = _card_visivel(membro, numero)
     fluxo = _fluxo_visivel(membro, _id(request.POST.get("fluxo")))
@@ -588,7 +590,7 @@ def vincular(request, organizacao, membro, numero):
 
 
 @require_POST
-@com_organizacao(permissao="cards.criar")
+@com_organizacao(permissao="cards.criar", recurso="cards_filhos")
 def novo_filho(request, organizacao, membro, numero):
     pai = _card_visivel(membro, numero)
     try:
@@ -615,8 +617,8 @@ def nova_tarefa(request, organizacao, membro, numero):
             responsavel=dados["responsavel"],
             prazo=dados["prazo"],
             prioridade=dados["prioridade"],
-            privada=dados["privada"],
-            grupo=dados["grupo"],
+            privada=dados["privada"] and organizacao.recursos["tarefas_privadas"],
+            grupo=dados["grupo"] if organizacao.recursos["grupos_de_tarefas"] else None,
         )
     else:
         messages.error(request, _("Escreva o título da tarefa."))
@@ -624,7 +626,7 @@ def nova_tarefa(request, organizacao, membro, numero):
 
 
 @require_POST
-@com_organizacao(permissao="tarefas.gerenciar")
+@com_organizacao(permissao="tarefas.gerenciar", recurso="grupos_de_tarefas")
 def novo_grupo(request, organizacao, membro, numero):
     card = _card_visivel(membro, numero)
     try:
@@ -635,7 +637,7 @@ def novo_grupo(request, organizacao, membro, numero):
 
 
 @require_POST
-@com_organizacao(permissao="tarefas.gerenciar")
+@com_organizacao(permissao="tarefas.gerenciar", recurso="grupos_de_tarefas")
 def grupo(request, organizacao, membro, pk):
     """Renames or deletes a group of tasks."""
     grupo = get_object_or_404(GrupoDeTarefas.objects.filter(card__in=Card.objects.visiveis_para(membro)), pk=pk)

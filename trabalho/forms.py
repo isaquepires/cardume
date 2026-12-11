@@ -121,6 +121,9 @@ class CardForm(forms.Form):
         self.fields["lider"].queryset = pessoas
         self.fields["equipe"].queryset = pessoas
         self.fields["tags"].queryset = Tag.objects.filter(organizacao=organizacao)
+        # with secret cards turned off, a card's secrecy is left as it is
+        if not organizacao.recursos["cards_secretos"]:
+            del self.fields["secreto"]
 
 
 class TarefaForm(forms.ModelForm):

@@ -6,10 +6,10 @@
     <a class="botao-texto" href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% translate "Configurar fluxo" %}</a>
   {% endif %}
   {% paineis "quadro" fluxo %}
-  <nav class="visoes" aria-label="{% translate 'Como ver o fluxo' %}">
+  {% if organizacao.recursos.lista %}<nav class="visoes" aria-label="{% translate 'Como ver o fluxo' %}">
     <a href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" {% if visao == "quadro" %}aria-current="page"{% endif %}>{% translate "Quadro" %}</a>
     <a href="{% url 'trabalho:lista' organizacao.slug fluxo.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" {% if visao == "lista" %}aria-current="page"{% endif %}>{% translate "Lista" %}</a>
-  </nav>
+  </nav>{% endif %}
 
   <form class="filtros" method="get" role="search" aria-label="{% translate 'Filtrar cards do fluxo' %}">
     <label class="oculto" for="filtro-q">{% translate "Buscar no fluxo" %}</label>

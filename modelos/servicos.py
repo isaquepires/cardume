@@ -51,13 +51,19 @@ def criar_fluxo(organizacao, nome, colunas, descricao, autor, *, privado=False, 
 
 @transaction.atomic
 def aplicar_kit(organizacao, kit, *, por=None, desligar_outros=False):
-    """Turns on the kit's modules that the organization's plan has (and, with `desligar_outros`, off the others),
-    creates the kit's tags and its flows. Returns the flows and the codes of the kit's modules out of the plan."""
+    """Turns on the kit's modules that the organization's plan has (and, with `desligar_outros`, off the others and
+    off the core features the kit does without), creates the kit's tags and its flows. Returns the flows and the
+    codes of the kit's modules out of the plan."""
     do_plano = {modulo.codigo for modulo in registro.disponiveis(organizacao)}
     pedidos = set(kit.modulos) | {"modelos"}
     ligar = pedidos & do_plano
     atuais = {modulo.codigo for modulo in registro.ligados(organizacao)}
     organizacoes.escolher_modulos(organizacao, ligar if desligar_outros else atuais | ligar, por=por)
+    if desligar_outros and kit.recursos_desligados:
+        ligados = [codigo for codigo, ligado in organizacao.recursos.items() if ligado]
+        organizacoes.escolher_recursos(
+            organizacao, [codigo for codigo in ligados if codigo not in kit.recursos_desligados], por=por
+        )
     for nome, cor in kit.tags:
         trabalho.criar_tag(organizacao, str(nome), cor)
     fluxos = []

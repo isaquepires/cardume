@@ -30,6 +30,24 @@
     {% endif %}
   </section>
 
+  <section class="secao" aria-labelledby="titulo-recursos">
+    <h2 id="titulo-recursos">{% translate "Recursos" %}</h2>
+    <p class="suave">{% translate "Desligue o que a organização não usa para deixar as telas mais simples. O que já existe continua como está e volta a aparecer se o recurso for ligado de novo." %}</p>
+    <form method="post" class="formulario">
+      {% csrf_token %}
+      <input type="hidden" name="secao" value="recursos">
+      <ul class="lista-de-modulos">
+        {% for recurso, ligado in recursos %}
+          <li>
+            <label><input type="checkbox" name="recursos" value="{{ recurso.codigo }}"{% if ligado %} checked{% endif %}> <strong>{{ recurso.titulo }}</strong></label>
+            <p class="pequeno suave">{{ recurso.descricao }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+      <button type="submit" class="botao-secundario">{% translate "Salvar os recursos" %}</button>
+    </form>
+  </section>
+
   <section class="secao" aria-labelledby="titulo-modulos">
     <h2 id="titulo-modulos">{% translate "Módulos" %}</h2>
     {# the modules turned on in the organization can offer ways to set it up here (use kits...) #}

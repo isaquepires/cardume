@@ -38,6 +38,8 @@ NOTAS = {
     "limite": _("Esta automação já rodou %(limite)s vezes hoje neste card."),
     "desligada": _("A automação foi desligada antes da hora."),
     "desligada_no_fluxo": _("As automações foram desligadas neste fluxo antes da hora."),
+    "sem_varios_fluxos": _("Pulei um passo: pôr um card em outro fluxo está desligado na organização."),
+    "sem_cards_filhos": _("Pulei um passo: criar cards filhos está desligado na organização."),
     "fora_da_coluna": _("O card já não estava na coluna."),
     "sem_status": _("O card não estava com o status pedido."),
     "sem_a_tag": _("O card não tinha a tag pedida."),
@@ -242,7 +244,9 @@ def _acoes(regra, card):
             servicos.mover_card(vinculo, coluna, None)
             feito.append(_nota("moveu", coluna=coluna.nome))
 
-    if acoes.get("vincular_a"):
+    if acoes.get("vincular_a") and not organizacao.recursos["varios_fluxos"]:
+        feito.append(_nota("sem_varios_fluxos"))
+    elif acoes.get("vincular_a"):
         coluna = Coluna.objects.filter(pk=acoes["vincular_a"], fluxo__organizacao=organizacao).select_related("fluxo").first()
         if coluna is None:
             feito.append(_nota("apagado", passo="vincular_a"))
@@ -292,7 +296,9 @@ def _acoes(regra, card):
         feito.append(_nota("tarefa", tarefa=tarefa["titulo"]))
 
     filho = acoes.get("card_filho") or {}
-    if filho.get("titulo"):
+    if filho.get("titulo") and not organizacao.recursos["cards_filhos"]:
+        feito.append(_nota("sem_cards_filhos"))
+    elif filho.get("titulo"):
         novo = servicos.criar_card(organizacao, filho["titulo"], None, card_pai=card)
         if card.lider_id:
             servicos.editar_card(novo, None, lider=card.lider)

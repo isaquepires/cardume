@@ -366,3 +366,24 @@ class DesligadoNoFluxoTestes(Base):
         url = reverse("automacoes:fluxo", args=[self.slug, self.comercial.pk])
         self.assertNotContains(self.client.get(reverse("trabalho:quadro", args=[self.slug, self.comercial.pk])), url)
         self.assertContains(self.client.get(url), "As automações estão desligadas neste fluxo")
+
+
+class RecursosDesligadosTestes(Base):
+    def test_acoes_de_recursos_desligados(self):
+        self.regra(self.proposta, vincular_a=self.cobranca.pk, card_filho={"titulo": "Pós-venda"})
+        organizacoes.escolher_recursos(self.organizacao, ["lista", "grupos_de_tarefas", "tarefas_privadas", "cards_secretos"])
+        self.organizacao.refresh_from_db()
+        card = self.card()
+        self.mover(card, self.proposta)
+        self.assertEqual(
+            motor.textos(self.ultima()),
+            [
+                "Pulei um passo: pôr um card em outro fluxo está desligado na organização.",
+                "Pulei um passo: criar cards filhos está desligado na organização.",
+            ],
+        )
+        self.assertFalse(Card.objects.filter(card_pai=card).exists())
+        self.client.force_login(self.ana)
+        formulario = self.client.get(reverse("automacoes:nova", args=[self.slug, self.comercial.pk]))
+        self.assertNotIn("vincular_a", formulario.context["form"].fields)
+        self.assertNotIn("filho_titulo", formulario.context["form"].fields)

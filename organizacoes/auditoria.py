@@ -21,6 +21,7 @@ FRASES = {
     Acao.PERFIL_APAGADO: gettext_lazy("apagou o perfil %(perfil)s"),
     Acao.MARCA_ALTERADA: gettext_lazy("alterou a marca da organização"),
     Acao.MODULOS_ALTERADOS: gettext_lazy("ligou ou desligou módulos"),
+    Acao.RECURSOS_ALTERADOS: gettext_lazy("ligou ou desligou recursos do núcleo"),
     Acao.FLUXO_CRIADO: gettext_lazy("criou o fluxo %(fluxo)s"),
     Acao.FLUXO_CONFIGURADO: gettext_lazy("configurou o fluxo %(fluxo)s"),
     Acao.TAG_APAGADA: gettext_lazy("apagou a tag %(tag)s"),
@@ -103,6 +104,12 @@ def _modulos(codigos):
     return ", ".join(str(modulo.titulo) if (modulo := obter(codigo)) else codigo for codigo in codigos)
 
 
+def _recursos(codigos):
+    from .recursos import POR_CODIGO
+
+    return ", ".join(str(POR_CODIGO[codigo].titulo) if codigo in POR_CODIGO else codigo for codigo in codigos)
+
+
 def detalhes(registro):
     """Lines that say what exactly changed."""
     dados, linhas = registro.dados, []
@@ -121,6 +128,10 @@ def detalhes(registro):
         linhas.append(_("Ligou: %(lista)s") % {"lista": _modulos(dados["ligados"])})
     if dados.get("desligados"):
         linhas.append(_("Desligou: %(lista)s") % {"lista": _modulos(dados["desligados"])})
+    if dados.get("recursos_ligados"):
+        linhas.append(_("Ligou: %(lista)s") % {"lista": _recursos(dados["recursos_ligados"])})
+    if dados.get("recursos_desligados"):
+        linhas.append(_("Desligou: %(lista)s") % {"lista": _recursos(dados["recursos_desligados"])})
     for campo, rotulo in (("nome", _("Nome")), ("cor", _("Cor"))):
         if campo in dados.get("marca", {}):
             antes, depois = dados["marca"][campo]

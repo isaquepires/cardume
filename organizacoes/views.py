@@ -17,6 +17,7 @@ from . import auditoria, permissoes, servicos
 from .acesso import com_organizacao
 from .marca import validar_cor, validar_logo
 from .models import Logo, Membro, Perfil
+from .recursos import RECURSOS
 
 # the color of Cardume's own palette (--agua in cardume.css), suggested when nothing else is set
 COR_PADRAO = "#1961da"
@@ -231,6 +232,10 @@ def auditoria_da_organizacao(request, organizacao, membro):
 @com_organizacao(admin=True)
 def configuracoes(request, organizacao, membro):
     form = MarcaForm(organizacao=organizacao)
+    if request.method == "POST" and request.POST.get("secao") == "recursos":
+        servicos.escolher_recursos(organizacao, request.POST.getlist("recursos"), por=request.user)
+        messages.success(request, _("Recursos salvos."))
+        return redirect("configuracoes", slug=organizacao.slug)
     if request.method == "POST" and request.POST.get("secao") == "modulos":
         try:
             servicos.escolher_modulos(organizacao, request.POST.getlist("modulos"), por=request.user)
@@ -259,6 +264,7 @@ def configuracoes(request, organizacao, membro):
         "form": form,
         "modulos": modulos,
         "algum_no_plano": bool(do_plano),
+        "recursos": [(recurso, organizacao.recursos[recurso.codigo]) for recurso in RECURSOS],
         "dominios_proprios": settings.DOMINIOS_PROPRIOS,
     }
     return render(request, "organizacoes/configuracoes.html", contexto)

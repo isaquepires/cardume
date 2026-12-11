@@ -7,6 +7,7 @@ from django.views.decorators.http import require_POST
 
 from modulos import registro
 from organizacoes.acesso import com_organizacao
+from organizacoes.recursos import POR_CODIGO as POR_RECURSO
 from trabalho.models import Fluxo
 
 from . import kits as kits_de_uso
@@ -127,7 +128,14 @@ def kits(request, organizacao, membro):
                 "kit": kit,
                 "liga": [registro.obter(codigo) for codigo in kit.modulos if registro.obter(codigo) is not None],
                 "fora_do_plano": [registro.obter(codigo).titulo for codigo in kit.modulos if registro.obter(codigo) and codigo not in do_plano],
-                "desligaria": [modulo.titulo for modulo in ligados if modulo.codigo not in kit.modulos],
+                "desligaria": [
+                    *(modulo.titulo for modulo in ligados if modulo.codigo not in kit.modulos),
+                    *(
+                        POR_RECURSO[codigo].titulo
+                        for codigo in kit.recursos_desligados
+                        if organizacao.recursos.get(codigo)
+                    ),
+                ],
                 "fluxos": fluxos,
             }
         )

@@ -157,6 +157,9 @@ class KitsTestes(TestCase):
         self.organizacao.refresh_from_db()
         self.assertEqual(self.ligados(), {"modelos", "recorrencia"} & {m.codigo for m in registro.instalados()})
         self.assertTrue(Fluxo.objects.filter(organizacao=self.organizacao, nome="Tarefas da equipe").exists())
+        self.assertEqual(
+            self.organizacao.recursos_desligados, ["cards_filhos", "cards_secretos", "grupos_de_tarefas", "varios_fluxos"]
+        )
         self.assertEqual(self.client.post(reverse("modelos:aplicar", args=[self.slug, "inventado"])).status_code, 404)
 
     def test_plano_e_quem_pode(self):

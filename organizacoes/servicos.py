@@ -191,6 +191,29 @@ def alterar_marca(organizacao, *, nome=None, cor=None, logo=None, remover_logo=F
         registrar(organizacao, Acao.MARCA_ALTERADA, por, marca=mudancas)
 
 
+def escolher_recursos(organizacao, ligados, *, por=None):
+    """Turns on the given core features (codes from organizacoes/recursos.py) and off the others."""
+    from .recursos import CODIGOS
+
+    ligados = set(ligados)
+    desconhecidos = ligados - set(CODIGOS)
+    if desconhecidos:
+        raise ValidationError(_("Recurso desconhecido: %(codigos)s.") % {"codigos": ", ".join(sorted(desconhecidos))})
+    desligados = sorted(set(CODIGOS) - ligados)
+    antes = sorted(organizacao.recursos_desligados or [])
+    if desligados == antes:
+        return
+    organizacao.recursos_desligados = desligados
+    organizacao.save(update_fields=["recursos_desligados"])
+    registrar(
+        organizacao,
+        Acao.RECURSOS_ALTERADOS,
+        por,
+        recursos_ligados=sorted(set(antes) - set(desligados)),
+        recursos_desligados=sorted(set(desligados) - set(antes)),
+    )
+
+
 def escolher_modulos(organizacao, codigos, *, por=None):
     """Turns on the given modules of the organization's plan and turns off its other ones. The choices about modules
     outside the plan stay stored, for when the plan includes them again."""

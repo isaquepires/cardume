@@ -22,6 +22,8 @@ class Kit:
     fluxos: tuple
     # (tag name, color)
     tags: tuple = ()
+    # codes of core features (organizacoes/recursos.py) it turns off when asked to turn off what it does not use
+    recursos_desligados: tuple = ()
 
 
 KITS = [
@@ -75,6 +77,7 @@ KITS = [
         _("O essencial: um quadro de tarefas da equipe e tarefas que se repetem, sem mais nada na frente."),
         ("recorrencia",),
         (("tarefas", _("Tarefas da equipe")),),
+        recursos_desligados=("varios_fluxos", "cards_filhos", "grupos_de_tarefas", "cards_secretos"),
     ),
 ]
 POR_CHAVE = {kit.chave: kit for kit in KITS}

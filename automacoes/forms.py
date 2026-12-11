@@ -83,6 +83,11 @@ class AutomacaoForm(forms.Form):
             ("lider", _("O líder do card")),
             *((str(pessoa.pk), pessoa.nome_de_exibicao) for pessoa in pessoas),
         ]
+        # actions of core features the organization turned off are not offered
+        if not organizacao.recursos["varios_fluxos"]:
+            del self.fields["vincular_a"]
+        if not organizacao.recursos["cards_filhos"]:
+            del self.fields["filho_titulo"]
 
     def clean(self):
         dados = super().clean()

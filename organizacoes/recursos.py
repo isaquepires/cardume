@@ -1,0 +1,26 @@
+"""Core features an organization can turn off when its work does not need them, so the screens show only what it
+uses. Turning one off hides it and refuses new uses of it; what already exists stays as it is (a secret card stays
+secret, a task group's tasks stay on the card) and comes back with the feature."""
+
+from dataclasses import dataclass
+
+from django.utils.translation import gettext_lazy as _
+
+
+@dataclass(frozen=True)
+class Recurso:
+    codigo: str
+    titulo: str
+    descricao: str
+
+
+RECURSOS = [
+    Recurso("lista", _("Visão em lista e ações em lote"), _("Ver cada fluxo como tabela e mudar vários cards de uma vez.")),
+    Recurso("varios_fluxos", _("Um card em vários fluxos"), _("Colocar um card em outros fluxos além do seu.")),
+    Recurso("cards_filhos", _("Cards filhos"), _("Criar cards dentro de um card, para dividir o trabalho.")),
+    Recurso("grupos_de_tarefas", _("Grupos de tarefas"), _("Juntar as tarefas de um card em grupos com nome e progresso.")),
+    Recurso("tarefas_privadas", _("Tarefas privadas"), _("Tarefas que só quem criou, o responsável e quem vê tudo enxergam.")),
+    Recurso("cards_secretos", _("Cards secretos"), _("Cards que só administradores e quem participa deles veem.")),
+]
+CODIGOS = [recurso.codigo for recurso in RECURSOS]
+POR_CODIGO = {recurso.codigo: recurso for recurso in RECURSOS}

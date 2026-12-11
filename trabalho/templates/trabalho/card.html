@@ -86,17 +86,17 @@
           <div>{{ form_tarefa.responsavel.label_tag }}{{ form_tarefa.responsavel }}</div>
           <div>{{ form_tarefa.prazo.label_tag }}{{ form_tarefa.prazo }}</div>
           <div>{{ form_tarefa.prioridade.label_tag }}{{ form_tarefa.prioridade }}</div>
-          <div class="campo-marcar" title="{{ form_tarefa.privada.help_text }}">{{ form_tarefa.privada }}{{ form_tarefa.privada.label_tag }}</div>
+          {% if organizacao.recursos.tarefas_privadas %}<div class="campo-marcar" title="{{ form_tarefa.privada.help_text }}">{{ form_tarefa.privada }}{{ form_tarefa.privada.label_tag }}</div>{% endif %}
           <button type="submit" class="botao-secundario">{% translate "Adicionar tarefa" %}</button>
         </form>
-        <details class="novo-grupo">
+        {% if organizacao.recursos.grupos_de_tarefas %}<details class="novo-grupo">
           <summary>{% translate "Criar um grupo de tarefas" %}</summary>
           <form method="post" action="{% url 'trabalho:novo_grupo' organizacao.slug card.numero %}" class="linha-form">
             {% csrf_token %}
             <div><label for="novo-grupo-nome">{% translate "Nome do grupo" %}</label><input id="novo-grupo-nome" type="text" name="nome" maxlength="80" required placeholder="{% translate 'Ex.: Briefing, Entrega' %}"></div>
             <button type="submit" class="botao-secundario">{% translate "Criar grupo" %}</button>
           </form>
-        </details>
+        </details>{% endif %}
       {% endif %}
     </section>
 
@@ -173,7 +173,7 @@
       {% else %}
         <p class="vazio">{% translate "O card não está em nenhum fluxo." %}</p>
       {% endif %}
-      {% if membro.permite.cards.editar and para_vincular %}
+      {% if membro.permite.cards.editar and para_vincular and organizacao.recursos.varios_fluxos %}
         <form method="post" action="{% url 'trabalho:vincular' organizacao.slug card.numero %}" class="linha-form espaco-acima">
           {% csrf_token %}
           <div>
@@ -187,6 +187,7 @@
       {% endif %}
     </section>
 
+    {% if organizacao.recursos.cards_filhos or filhos %}
     <section class="bloco">
       <h2>{% translate "Cards filhos" %}</h2>
       {% if filhos %}
@@ -198,7 +199,7 @@
       {% else %}
         <p class="vazio">{% translate "Nenhum card filho." %}</p>
       {% endif %}
-      {% if membro.permite.cards.criar %}
+      {% if membro.permite.cards.criar and organizacao.recursos.cards_filhos %}
         <form method="post" action="{% url 'trabalho:novo_filho' organizacao.slug card.numero %}" class="linha-form">
           {% csrf_token %}
           <div>
@@ -209,6 +210,7 @@
         </form>
       {% endif %}
     </section>
+    {% endif %}
 
     {# the modules turned on in the organization add their own panels here #}
     {% paineis "card" %}
