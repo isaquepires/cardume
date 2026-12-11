@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-10 07:37-0300\n"
+"POT-Creation-Date: 2026-12-11 06:35-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -436,6 +436,187 @@ msgstr "Automation %(nome)s deleted."
 #, python-format
 msgid "Automação %(nome)s salva."
 msgstr "Automation %(nome)s saved."
+
+msgid "Campos personalizados"
+msgstr "Custom fields"
+
+msgid "Campos que cada fluxo define para os seus cards, como valor da proposta, origem ou link dos arquivos: texto, número, data, listas de opções, sim ou não, link ou uma pessoa. Os marcados aparecem no quadro."
+msgstr "Fields each flow sets for its cards, such as the proposal value, the source or the files link: text, number, date, lists of choices, yes or no, link or a person. The ones marked show on the board."
+
+msgid "Campo criado"
+msgstr "Field created"
+
+#, python-format
+msgid "criou o campo %(campo)s em %(fluxo)s"
+msgstr "created the field %(campo)s in %(fluxo)s"
+
+msgid "Campo alterado"
+msgstr "Field changed"
+
+#, python-format
+msgid "alterou o campo %(campo)s em %(fluxo)s"
+msgstr "changed the field %(campo)s in %(fluxo)s"
+
+msgid "Campo apagado"
+msgstr "Field deleted"
+
+#, python-format
+msgid "apagou o campo %(campo)s em %(fluxo)s"
+msgstr "deleted the field %(campo)s in %(fluxo)s"
+
+msgid "Este fluxo já tem um campo com esse nome."
+msgstr "This flow already has a field with that name."
+
+msgid "Este campo já tem valores nos cards. Para usar outro tipo, crie um campo novo."
+msgstr "This field already has values on cards. To use another type, create a new field."
+
+#, python-format
+msgid "A opção %(nome)s aparece duas vezes."
+msgstr "The choice %(nome)s shows up twice."
+
+msgid "Uma lista precisa de pelo menos uma opção."
+msgstr "A list needs at least one choice."
+
+msgid "Sim"
+msgstr "Yes"
+
+msgid "Não"
+msgstr "No"
+
+msgid "Texto curto"
+msgstr "Short text"
+
+msgid "Texto longo"
+msgstr "Long text"
+
+msgid "Número"
+msgstr "Number"
+
+msgid "Data"
+msgstr "Date"
+
+msgid "Uma opção de uma lista"
+msgstr "One choice from a list"
+
+msgid "Várias opções de uma lista"
+msgstr "Several choices from a list"
+
+msgid "Sim ou não"
+msgstr "Yes or no"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "Pessoa da organização"
+msgstr "Person in the organization"
+
+msgid "tipo"
+msgstr "type"
+
+msgid "mostrar no quadro"
+msgstr "show on the board"
+
+msgid "O valor aparece na capa do card, abaixo das tags."
+msgstr "The value shows on the card face, under the tags."
+
+msgid "posição"
+msgstr "position"
+
+msgid "Os campos aparecem em ordem crescente."
+msgstr "Fields show in ascending order."
+
+msgid "opção"
+msgstr "choice"
+
+msgid "Novo campo"
+msgstr "New field"
+
+#, python-format
+msgid "Campos de %(nome)s"
+msgstr "Fields of %(nome)s"
+
+msgid "Opções"
+msgstr "Choices"
+
+msgid "Só para os campos de lista. Uma opção apagada sai dos cards que a tinham; para corrigir um nome, mude-o aqui."
+msgstr "Only for list fields. A deleted choice leaves the cards that had it; to fix a name, change it here."
+
+msgid "Opção"
+msgstr "Choice"
+
+msgid "Apagar"
+msgstr "Delete"
+
+msgid "Para mais opções, salve e volte: aparecem novas linhas em branco."
+msgstr "For more choices, save and come back: new blank rows show up."
+
+msgid "Onde aparece"
+msgstr "Where it shows"
+
+msgid "Salvar campo"
+msgstr "Save field"
+
+msgid "Apagar o campo"
+msgstr "Delete the field"
+
+msgid "Os valores dele saem de todos os cards, sem volta."
+msgstr "Its values leave every card, for good."
+
+#, python-format
+msgid "Configurar %(nome)s"
+msgstr "Set up %(nome)s"
+
+msgid "Criar campo"
+msgstr "Create field"
+
+msgid "Os campos deste fluxo aparecem na página de cada card dele, para quem vê o card preencher. Os marcados para o quadro aparecem também na capa do card."
+msgstr "This flow's fields show on the page of each of its cards, for whoever sees the card to fill in. The ones marked for the board also show on the card face."
+
+msgid "No quadro"
+msgstr "On the board"
+
+msgid "Nenhum campo ainda. Crie um para guardar nos cards o que o fluxo precisa, como o valor de uma proposta ou o link dos arquivos."
+msgstr "No fields yet. Create one to keep on the cards what the flow needs, such as a proposal's value or the files link."
+
+msgid "Campos"
+msgstr "Fields"
+
+#, python-format
+msgid "Editar os campos de %(fluxo)s"
+msgstr "Edit the fields of %(fluxo)s"
+
+msgid "Editar os campos"
+msgstr "Edit the fields"
+
+msgid "Salvar os campos"
+msgstr "Save the fields"
+
+#, python-format
+msgid "%(total)s campo nos cards deste fluxo."
+msgid_plural "%(total)s campos nos cards deste fluxo."
+msgstr[0] "%(total)s field on this flow's cards."
+msgstr[1] "%(total)s fields on this flow's cards."
+
+msgid "Os cards deste fluxo ainda não têm campos próprios."
+msgstr "This flow's cards have no fields of their own yet."
+
+msgid "Ver os campos"
+msgstr "See the fields"
+
+#, python-format
+msgid "Campo %(nome)s apagado."
+msgstr "Field %(nome)s deleted."
+
+#, python-format
+msgid "Campo %(nome)s salvo."
+msgstr "Field %(nome)s saved."
+
+msgid "Campos salvos."
+msgstr "Fields saved."
+
+#, python-format
+msgid "Não deu para salvar os campos. %(erros)s"
+msgstr "Could not save the fields. %(erros)s"
 
 msgid "Dados"
 msgstr "Details"
@@ -1285,10 +1466,6 @@ msgstr "Time in the column: red when over %(limite)s."
 msgid "Sinais de cor de %(nome)s"
 msgstr "Color signals of %(nome)s"
 
-#, python-format
-msgid "Configurar %(nome)s"
-msgstr "Set up %(nome)s"
-
 msgid "No quadro, o card fica amarelo quando pede atenção e vermelho quando pede ação, com o motivo escrito nele. Atrasado é sempre vermelho, e passar das horas previstas da coluna é sempre amarelo. Deixe um campo vazio para desligar aquele aviso."
 msgstr "On the board, a card turns yellow when it needs attention and red when it needs action, with the reason written on it. Overdue is always red, and going over the column's expected hours is always yellow. Leave a field empty to turn that warning off."
 
@@ -1427,9 +1604,6 @@ msgstr "In progress"
 msgid "Finalizado"
 msgstr "Done"
 
-msgid "tipo"
-msgstr "type"
-
 msgid "ordem"
 msgstr "order"
 
@@ -1507,9 +1681,6 @@ msgstr "due date"
 
 msgid "card pai"
 msgstr "parent card"
-
-msgid "posição"
-msgstr "position"
 
 msgid "vínculo"
 msgstr "flow link"
@@ -1850,9 +2021,6 @@ msgstr "Order"
 
 msgid "Limite de WIP"
 msgstr "WIP limit"
-
-msgid "Apagar"
-msgstr "Delete"
 
 msgctxt "coluna"
 msgid "nova"

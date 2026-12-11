@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with nome=fluxo.nome %}Campos de {{ nome }}{% endblocktranslate %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% blocktranslate with nome=fluxo.nome %}Configurar {{ nome }}{% endblocktranslate %}</a></p>
+<div class="cabecalho">
+  <h1>{% translate "Campos personalizados" %}</h1>
+  <div class="acoes"><a class="botao" href="{% url 'campos:novo' organizacao.slug fluxo.pk %}">{% translate "Criar campo" %}</a></div>
+</div>
+<p class="suave">{% translate "Os campos deste fluxo aparecem na página de cada card dele, para quem vê o card preencher. Os marcados para o quadro aparecem também na capa do card." %}</p>
+
+{% if campos %}
+  <ul class="lista">
+    {% for campo in campos %}
+      <li>
+        <a href="{% url 'campos:campo' organizacao.slug campo.pk %}">{{ campo.nome }}</a>
+        <span class="suave pequeno">{{ campo.get_tipo_display }}{% if campo.tem_opcoes %}: {{ campo.opcoes.all|join:", " }}{% endif %}</span>
+        {% if campo.no_quadro %}<span class="selo selo-neutro direita">{% translate "No quadro" %}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="vazio">{% translate "Nenhum campo ainda. Crie um para guardar nos cards o que o fluxo precisa, como o valor de uma proposta ou o link dos arquivos." %}</p>
+{% endif %}
+{% endblock %}

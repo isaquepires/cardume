@@ -160,6 +160,13 @@ def editar_card(card, autor, **valores):
     return alterados
 
 
+def registrar_edicao(card, autor, campos):
+    """For modules that keep their own data about a card (custom fields...): writes the timeline line saying which of
+    those fields the author changed. `campos` are the names as people see them."""
+    if campos:
+        _registrar(card, Evento.Tipo.EDITADO, autor, dados={"campos": list(campos)})
+
+
 @transaction.atomic
 def alterar_status(card, status, autor):
     if status not in Card.Status.values:

@@ -51,6 +51,14 @@ class SinalDeCor:
 
 
 @dataclass(frozen=True)
+class Detalhe:
+    """A line a module adds to a card's face on the board, under its tags: `rotulo` names it, `texto` is the value."""
+
+    rotulo: str
+    texto: str
+
+
+@dataclass(frozen=True)
 class Modulo:
     """What a module tells the core about itself. Set it as the `modulo` attribute of the app's AppConfig.
 
@@ -63,7 +71,12 @@ class Modulo:
       arguments; each one checks for itself which organizations have the module on;
     - `sinais_de_cor`: dotted path of a function that receives flow links (with their card, flow and column loaded,
       possibly from several flows) and yields `(vinculo, SinalDeCor)` pairs; the core calls it for the board and the
-      card page of organizations that have the module on.
+      card page of organizations that have the module on;
+    - `detalhes_da_capa`: the same, yielding `(vinculo, Detalhe)` pairs, for the lines the card faces on the board
+      show under their tags;
+    - `dados_pessoais`: dotted path of a function that receives a person and the ids of the organizations they are
+      in, and returns what the module keeps about that person, ready for JSON; it goes into the person's data export
+      (LGPD, GDPR) whether the module is on or not, since the data stays when it is off.
     """
 
     codigo: str
@@ -76,6 +89,8 @@ class Modulo:
     ligado_por_padrao: bool = True
     periodicas: tuple[str, ...] = ()
     sinais_de_cor: str | None = None
+    detalhes_da_capa: str | None = None
+    dados_pessoais: str | None = None
 
 
 def instalados():
@@ -117,3 +132,22 @@ def sinais_de_cor(organizacao, vinculos):
     for modulo in ligados(organizacao):
         if modulo.sinais_de_cor:
             yield from import_string(modulo.sinais_de_cor)(vinculos)
+
+
+def detalhes_da_capa(organizacao, vinculos):
+    """The lines the organization's modules add to these card faces, as `(vinculo, Detalhe)` pairs."""
+    for modulo in ligados(organizacao):
+        if modulo.detalhes_da_capa:
+            yield from import_string(modulo.detalhes_da_capa)(vinculos)
+
+
+def dados_pessoais(usuario, organizacoes):
+    """What the installed modules keep about the person in these organizations, by module code (only the modules
+    that keep something)."""
+    dados = {}
+    for modulo in instalados():
+        if modulo.dados_pessoais:
+            parte = import_string(modulo.dados_pessoais)(usuario, organizacoes)
+            if parte:
+                dados[modulo.codigo] = parte
+    return dados

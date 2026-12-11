@@ -146,7 +146,7 @@ a.avatar:hover { background: var(--agua); color: #fff; }
 
 label { font-weight: 600; font-size: var(--t-1); display: block; margin-bottom: 0.25rem; }
 input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="date"],
-input[type="number"], select, textarea {
+input[type="number"], input[type="url"], select, textarea {
   width: 100%; padding: 0.5rem 0.65rem;
   font: inherit; color: var(--tinta);
   background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio);
@@ -276,11 +276,29 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .sinal-texto-vermelho { color: var(--alerta); font-weight: 700; }
 .sinais { list-style: none; margin: 0 0 .75rem; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
 .sinais:last-child { margin-bottom: 0; }
+
+/* Custom fields */
+.campos-fluxo { font-size: var(--t0); margin: 1rem 0 .35rem; }
+.campos-do-card { margin: 0; display: flex; flex-direction: column; gap: .45rem; font-size: var(--t-1); }
+.campos-do-card dt { color: var(--tinta-suave); font-weight: 600; }
+.campos-do-card dd { margin: 0; overflow-wrap: anywhere; }
+.editar-campos { margin-top: .75rem; }
+.editar-campos summary { cursor: pointer; color: var(--agua); font-weight: 600; font-size: var(--t-1); }
+.editar-campos form { margin-top: .75rem; }
+.editar-campos .formulario > div { margin-bottom: .75rem; }
+.linha-form.opcao { margin-bottom: .5rem; align-items: center; }
+.linha-form.opcao .campo-marcar { flex: 0 0 auto; }
 .capa a.capa-titulo { color: var(--tinta); text-decoration: none; display: block; font-weight: 500; overflow-wrap: anywhere; }
 .capa a.capa-titulo::after { content: ""; position: absolute; inset: 0; }
 .capa a.capa-titulo:hover { text-decoration: underline; }
 .capa-numero { font-size: 0.75rem; color: var(--agua); font-weight: 700; }
 .capa .tags { margin-top: 0.35rem; }
+/* lines the modules add to a card face (modulos.Detalhe), such as custom fields */
+.capa-detalhes { margin: 0.4rem 0 0; font-size: 0.75rem; display: flex; flex-direction: column; gap: 0.1rem; }
+.capa-detalhes div { display: flex; gap: 0.3rem; min-width: 0; }
+.capa-detalhes dt { color: var(--tinta-suave); white-space: nowrap; }
+.capa-detalhes dt::after { content: ":"; }
+.capa-detalhes dd { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .capa-rodape {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.6rem; margin-top: 0.45rem;
   font-size: 0.75rem; color: var(--tinta-suave);

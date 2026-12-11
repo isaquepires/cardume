@@ -7,6 +7,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from modulos import registro as registro_de_modulos
 from organizacoes import auditoria
 from organizacoes.models import Membro, Organizacao, RegistroDeAuditoria
 from trabalho.models import Card, Evento, Tarefa
@@ -19,8 +20,8 @@ def _data(valor):
 def exportar_dados(usuario):
     """Everything Cardume keeps about the person, as a dict ready for JSON: the account, the organizations they are in,
     and in those organizations the cards they created, lead or are on the team of, their tasks and their comments;
-    plus the audit log lines they wrote or that are about them. The content of organizations they left belongs to
-    those organizations, whose admins answer for it."""
+    plus the audit log lines they wrote or that are about them, and what the modules keep about them. The content
+    of organizations they left belongs to those organizations, whose admins answer for it."""
     participacoes = list(usuario.participacoes.select_related("organizacao", "perfil").order_by("organizacao__nome"))
     organizacoes = [participacao.organizacao_id for participacao in participacoes]
 
@@ -133,6 +134,8 @@ def exportar_dados(usuario):
             }
             for registro in registros
         ],
+        # what the modules keep about the person (custom fields that name them...), by module code
+        "modulos": registro_de_modulos.dados_pessoais(usuario, organizacoes),
     }
 
 

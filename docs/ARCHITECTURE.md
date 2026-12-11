@@ -45,6 +45,8 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `motor` | engine (what runs the automations) | `automacoes/motor.py` |
 | `SinalDeCor`, `amarelo`, `vermelho`, `pintar` | color signal, yellow, red, paint (give card faces their colors) | `modulos/registro.py`, `trabalho/cores.py` |
 | `sinalizacao`, `Configuracao`, `parado` | color signals (the module), settings, idle | `sinalizacao/` |
+| `Detalhe`, `capas` | detail (a line a module adds to a card face), card faces | `modulos/registro.py`, `trabalho/capas.py` |
+| `campos`, `Campo`, `Opcao`, `Valor`, `no_quadro` | custom fields, field, choice, value, show on the board | `campos/` |
 
 ## Concepts
 
@@ -59,6 +61,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | Flow link | A card's presence in a flow: which column it is in, at what position and since when. A card has at most one link per flow, and as many links as it likes in different flows. |
 | Task | Something to do, with an assignee, due date and priority, attached to a card or not. It can be private. |
 | Tag | A colored label of the organization, used on cards for filtering and as a condition and action of automations. |
+| Custom field | Something a flow keeps on its cards beyond the built-in fields, such as a proposal's value: text, number, date, one or several choices from a list, yes or no, a link or a person. See [Custom fields](#custom-fields). |
 | Color signal | A color on a card's face on the board: yellow asks for attention, red for action, with the reason written on the card. See [Color signals](#color-signals). |
 | Event | One line in the card's timeline: creation, comment, move, link, status change, completed task, edit. It is also the basis for the reports. |
 | Contact *(phase 3)* | A client, supplier or partner, linked to cards; gathers the history of all their cards. |
@@ -94,7 +97,7 @@ browser (HTML + HTMX)          mobile app / integrations (phase 5)
 The **core** is what every installation has: organizations and people, flows, cards, tasks, tags and the timeline (the `contas`, `organizacoes` and `trabalho` apps, plus `modulos`, which runs the modules). Everything else is a **module**: a Django app that declares itself to the core and plugs into it at known points.
 
 - **Declaring a module:** the app's `AppConfig` has a `modulo` attribute, a `modulos.Modulo` with a code (`contatos`), a title, a description, menu items, panels and the path of its URLs.
-- **Installing:** the `MODULOS` environment variable lists the modules of the installation, by app path or by the name a Python package publishes in the `cardume.modulos` entry point group. A module outside `MODULOS` does not exist for that installation: no tables, no routes, nothing on screen. Empty, it means the modules that come with Cardume (`MODULOS_EMBUTIDOS` in `config/settings.py`, today `automacoes` and `sinalizacao`); `nenhum` means the core alone. The CI runs the tests both ways.
+- **Installing:** the `MODULOS` environment variable lists the modules of the installation, by app path or by the name a Python package publishes in the `cardume.modulos` entry point group. A module outside `MODULOS` does not exist for that installation: no tables, no routes, nothing on screen. Empty, it means the modules that come with Cardume (`MODULOS_EMBUTIDOS` in `config/settings.py`, today `automacoes`, `campos` and `sinalizacao`); `nenhum` means the core alone. The CI runs the tests both ways.
 - **Plans:** whoever runs the installation can create plans in the admin, each with the modules it includes, and put organizations on them, so a host can sell packages; billing stays out of the core. An organization without a plan can use every installed module, and the default plan, if one is marked, goes to new organizations. A plan in use cannot be deleted, and a module taken out of `MODULOS` stays in the plans for when it comes back.
 - **Turning on and off per organization:** admins choose, among their plan's modules, which ones the organization uses, in its settings page; the others show as out of the plan. A module that is off, or out of the plan, disappears from the menu and the card page, and its pages answer 404; its data and the organization's choice stay, and come back with it.
 - **Permissions:** a module declares what members may do in it (`permissoes`), and they show up in the access profiles beside the core's.
@@ -104,6 +107,9 @@ The **core** is what every installation has: organizations and people, flows, ca
   - *panels:* templates the module renders in known places of the core's pages, through `{% paineis "<place>" %}`: `card` (the side column of the card page), `quadro` (the board's header) and `configurar_fluxo` (under the flow settings form);
   - *signals:* the module listens to the domain signals (`trabalho/sinais.py`) and checks `modulos.ligado(organizacao, "<code>")` before acting. Receivers run in the context of the change that fired the signal, so `servicos.por_automacao` and similar context reach them;
   - *color signals:* `Modulo.sinais_de_cor` is the path of a function that receives flow links and yields `(link, SinalDeCor)` pairs; the core asks it for the board and the card page (see [Color signals](#color-signals));
+  - *card faces:* `Modulo.detalhes_da_capa`, like `sinais_de_cor`, yields `(link, Detalhe)` pairs: short lines ("Source: Referral") the card faces on the board show under their tags;
+  - *personal data:* `Modulo.dados_pessoais` returns what the module keeps about a person, which goes into their data export under the module's code (see [Personal data](#personal-data));
+  - *timeline:* a module that keeps its own data about cards writes "changed <fields>" in the card's timeline with `servicos.registrar_edicao`;
   - *periodic work:* `Modulo.periodicas` lists functions the platform's worker (`manage.py trabalhador`, the `trabalhador` service in Docker Compose) calls every 30 seconds; a failing one is logged and stops none of the others;
   - *audit log:* `organizacoes.auditoria.registrar_acoes` adds the module's actions, with their labels and phrases, to the organization's audit log.
 - **Rules:** a module may import the core; the core never imports a module, and a module only talks to another one through signals. A module changes the core's data only through the core's services. The system checks reject two modules with the same code or a code that collides with a core route.
@@ -135,6 +141,17 @@ A card face on the board turns yellow when the card asks for attention and red w
   - *time in the column:* red when the card stays far over the column's expected time (by default, twice as long).
 - **Settings:** each flow sets its limits on its own page, reached from the panel under the flow settings, by whoever may configure flows (`fluxos.configurar`); an empty field turns that signal off, and every change goes to the audit log. A flow that never changed them uses the defaults.
 - **On the card page** the module lists the card's signals in the flows the reader sees, naming the flows when a signal does not apply to all of them.
+
+## Custom fields
+
+Each flow can keep on its cards what its work needs beyond the built-in fields: the Sales flow a proposal's value and the lead's source, the Production flow the link to the files. The `campos` module comes with Cardume and can be left out (`MODULOS`).
+
+- **A field** (`Campo`) belongs to a flow and has a name, a type and a position. The types: short text, long text, number, date, one choice from a list, several choices from a list, yes or no, link and a person in the organization. List fields keep their choices (`Opcao`): renaming a choice keeps it on the cards, deleting one takes it off them. A field's type cannot change once cards have values for it.
+- **Values** (`Valor`): one row per card and field, with the column of the field's type; an empty value has no row. A card shows the fields of every flow it is in that the reader sees, grouped by flow when there is more than one, and whoever may edit the card (`cards.editar`) fills them on the card page. Each save writes "changed <fields>" in the card's timeline.
+- **On the board:** the fields marked "show on the board" appear on the card faces, under the tags, as short lines (long texts are cut and links show their site).
+- **Settings:** each flow's fields are on their own page, reached from the panel under the flow settings, for whoever may configure flows (`fluxos.configurar`); creating, changing and deleting fields goes to the audit log. Deleting a field deletes its values on every card.
+- **Numbers** are typed and shown in the reader's language, with or without thousand separators ("1.234,50" or "1,234.50").
+- **Personal data:** a person field points to someone in the organization. When that person's account goes, the value empties; while it exists, the cards that name the person go into their data export.
 
 ## Brand and white-label
 
@@ -168,13 +185,13 @@ A card face on the board turns yellow when the card asks for attention and red w
 ## Personal data
 
 Cardume follows the LGPD and the GDPR for the people who use it. Each organization is responsible for the work it keeps in Cardume; the person is responsible for their own account.
-- **Access and portability:** under My account (the avatar in the top bar), anyone downloads a JSON file with everything Cardume keeps about them: the account and its emails, the organizations they are in, and in those organizations the cards they created, lead or are on the team of, their tasks and comments, and the audit log lines they wrote or that are about them. The content of organizations they left belongs to those organizations, whose admins answer for it.
+- **Access and portability:** under My account (the avatar in the top bar), anyone downloads a JSON file with everything Cardume keeps about them: the account and its emails, the organizations they are in, and in those organizations the cards they created, lead or are on the team of, their tasks and comments, the audit log lines they wrote or that are about them, and what the modules keep about them (such as the custom fields that name them). The content of organizations they left belongs to those organizations, whose admins answer for it.
 - **Correction:** the same page changes the name; allauth's pages change the email and the password.
 - **Erasure:** the same page deletes the account after the person types their email and password.
   - The organizations where the person was the only member go with it, and the page lists them first.
   - In the others the person leaves; the audit log records it, and their cards, tasks and comments stay with the organization without their name (`SET_NULL` everywhere, no copied names).
   - The page refuses while the person is the only admin of an organization that still has other people: someone else must become admin first.
-- Code: `contas/servicos.py` (`exportar_dados`, `apagar_conta`); new models that point to a person must say what happens to them when the account goes, and new personal data must show up in the export.
+- Code: `contas/servicos.py` (`exportar_dados`, `apagar_conta`); new models that point to a person must say what happens to them when the account goes, and new personal data must show up in the export (a module's, through `Modulo.dados_pessoais`).
 
 ## Technical decisions
 
@@ -210,7 +227,7 @@ From phase 2 on, each item is a [module](#modules), unless it changes the core. 
 1. **Core (done):** organizations and members; flows with columns (type, WIP limit, expected time); cards with number, description, lead, team, tags, due date, status, parent card and privacy; one card in several flows; kanban board with drag and drop and filters; tasks; timeline with comments; personal dashboard; card search; the interface in Portuguese and English.
    - **Platform (done):** modules (registry, installation, plans set by the installation, per-organization switches, routes, menu, panels, periodic work run by the worker, audit log actions), brand (installation and organization) and each organization's own domain with automatic HTTPS are done; billing for plans stays out of the core, at most as a module. The CI runs the tests with the built-in modules and with the core alone.
    - **Access and audit (done, before phase 2):** access profiles with fine-grained permissions, which modules also declare; private tasks; the organization's audit log; data subject requests (LGPD, GDPR: exporting, correcting and erasing a person's data); a security policy (`SECURITY.md`) and a backup guide (`docs/BACKUP.md`) checked by the CI. They come before the automations because every automation and module will check permissions and must leave a trail.
-2. **Automations (in progress):** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card) and the platform's worker are done, in the `automacoes` module, and so are the color signals (due date, time in the column, time without activity), in `sinalizacao`. Next: custom fields, recurring tasks and task groups, description versions, flow templates, a list view of the flow and bulk actions on cards (move, tag, assign, archive).
+2. **Automations (in progress):** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card) and the platform's worker are done, in the `automacoes` module, and so are the color signals (due date, time in the column, time without activity), in `sinalizacao`, and the custom fields, in `campos`. Next: recurring tasks and task groups, description versions, flow templates, a list view of the flow and bulk actions on cards (move, tag, assign, archive).
 3. **Relationships:** contacts and contact groups; forms that create cards; organization and card files, with a storage quota per organization; calendar and events, which can be private; email invitations and notifications; emails to the card's contacts; the service inbox, starting with email.
 4. **Reports and time:** the metrics above, flow report, custom dashboards, CSV and Excel export, Gantt view; time tracking on cards and timesheets.
 5. **Integrations:** REST API, tokens, webhooks; social and enterprise sign-in (Microsoft Entra ID, Google, OIDC, SAML) and provisioning people from the company's directory (SCIM); data import; WhatsApp through an official provider, in the contact's timeline and as a channel of the service inbox.

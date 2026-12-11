@@ -7,8 +7,8 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from modulos import AMARELO, VERMELHO, SinalDeCor
-from trabalho import cores, servicos
+from modulos import AMARELO, VERMELHO, Detalhe, SinalDeCor
+from trabalho import capas, cores, servicos
 from trabalho.models import Card, Vinculo
 
 from .fabrica import fluxo, organizacao_com_admin
@@ -70,3 +70,21 @@ class CoresTestes(TestCase):
         quadro = self.client.get(reverse("trabalho:quadro", args=[self.organizacao.slug, self.quadro.pk]))
         self.assertContains(quadro, "capa ativo sinal-vermelho")
         self.assertContains(quadro, 'class="sinal-texto-vermelho" title="Passou do prazo')
+
+
+class DetalhesDaCapaTestes(TestCase):
+    def test_linhas_dos_modulos(self):
+        organizacao, ana = organizacao_com_admin()
+        quadro = fluxo(organizacao, ana)
+        card = servicos.criar_card(organizacao, "Site da padaria", ana, coluna=quadro.colunas.first())
+
+        def dos_modulos(organizacao, vinculos):
+            for vinculo in vinculos:
+                yield vinculo, Detalhe("Origem", "Indicação")
+
+        with mock.patch("trabalho.capas.detalhes_da_capa", dos_modulos):
+            [vinculo] = capas.preparar(organizacao, Vinculo.objects.select_related("card", "coluna").filter(card=card))
+        self.assertEqual(vinculo.detalhes, [Detalhe("Origem", "Indicação")])
+        self.assertEqual(vinculo.cor, "")
+        servicos.registrar_edicao(card, ana, [])
+        self.assertFalse(card.eventos.filter(tipo="editado").exists())

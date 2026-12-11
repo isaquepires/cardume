@@ -1,0 +1,26 @@
+{% load i18n campos %}{% campos_do_card card vinculos as grupos %}{% if grupos %}
+<section class="bloco" aria-labelledby="titulo-campos">
+  <h2 id="titulo-campos">{% translate "Campos" %}</h2>
+  {% for grupo in grupos %}
+    {% if grupos|length > 1 %}<h3 class="campos-fluxo">{{ grupo.fluxo.nome }}</h3>{% endif %}
+    <dl class="campos-do-card">
+      {% for campo, valor in grupo.campos %}
+        <div>
+          <dt>{{ campo.nome }}</dt>
+          <dd>{% if not valor %}<span class="suave">—</span>{% elif campo.tipo == "link" %}<a href="{{ valor.texto }}" rel="noopener noreferrer" target="_blank">{{ valor.mostrar }}</a>{% elif campo.tipo == "paragrafo" %}{{ valor.texto|linebreaksbr }}{% else %}{{ valor.mostrar }}{% endif %}</dd>
+        </div>
+      {% endfor %}
+    </dl>
+    {% if grupo.form %}
+      <details class="editar-campos">
+        <summary>{% if grupos|length > 1 %}{% blocktranslate with fluxo=grupo.fluxo.nome %}Editar os campos de {{ fluxo }}{% endblocktranslate %}{% else %}{% translate "Editar os campos" %}{% endif %}</summary>
+        <form method="post" action="{% url 'campos:valores' organizacao.slug card.numero grupo.fluxo.pk %}" class="formulario">
+          {% csrf_token %}
+          {% for campo in grupo.form %}<div>{{ campo.errors }}{{ campo.label_tag }} {{ campo }}</div>{% endfor %}
+          <button type="submit" class="botao-secundario">{% translate "Salvar os campos" %}</button>
+        </form>
+      </details>
+    {% endif %}
+  {% endfor %}
+</section>
+{% endif %}

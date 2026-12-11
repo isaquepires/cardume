@@ -9,6 +9,9 @@
   {% if card.tags.all %}
     <ul class="tags">{% for tag in card.tags.all %}<li class="tag tag-{{ tag.cor }}">{{ tag.nome }}</li>{% endfor %}</ul>
   {% endif %}
+  {% if vinculo.detalhes %}
+    <dl class="capa-detalhes">{% for detalhe in vinculo.detalhes %}<div><dt>{{ detalhe.rotulo }}</dt><dd>{{ detalhe.texto }}</dd></div>{% endfor %}</dl>
+  {% endif %}
   <div class="capa-rodape">
     {% with sinal=vinculo.sinal_do_prazo %}
       {% if sinal %}

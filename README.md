@@ -11,7 +11,7 @@
 
 <p align="center"><em>"Vibe coded, like fish in a river: it just goes with the flow."</em></p>
 
-![The Sales flow board: each column is a stage, and the "Proposal sent" column is yellow because it holds 4 cards against a limit of 3. Cards that need attention are yellow and those that need action are red, with the reason written on them: overdue, idle for 8 days, due tomorrow](docs/images/board.png)
+![The Sales flow board: each column is a stage, and the "Proposal sent" column is yellow because it holds 4 cards against a limit of 3. Cards that need attention are yellow and those that need action are red, with the reason written on them: overdue, idle for 8 days, due tomorrow. Each card also shows its proposal value, a custom field of this flow](docs/images/board.png)
 
 In Cardume, every project, client, ticket or request is a **card**, and the same card can live in **several flows at once**: a client's project moves through the sales flow, the production flow and the billing flow, each at its own stage, with no copies. Everything that happens to a card is kept in its timeline.
 
@@ -33,20 +33,21 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **White-label:** your product name, color and logo for the whole installation, and each organization's own color, logo and domain, with automatic HTTPS.
 - **Automations** on the columns of each flow: when a card enters, leaves or has all its tasks done, right away or after a wait, and if the conditions hold, Cardume moves it, puts it in another flow, changes its status, adds or removes tags, sets the lead, creates tasks or a child card. Every run shows in the card's timeline and in the flow's automation history.
 - **Color signals** on the board: a card turns yellow when its due date is near or it has been idle for a few days, and red when it is overdue, idle for longer or far over the column's expected time, with the reason written on it. Each flow sets its own limits.
-- **Modules:** optional features plug into a small core, and each organization turns them on or off. Automations and color signals are the first ones.
+- **Custom fields** per flow: short or long text, number, date, one or several choices from a list, yes or no, link or a person. They are filled on the card page, every change goes to the timeline, and the ones you mark show on the board.
+- **Modules:** optional features plug into a small core, and each organization turns them on or off. Automations, color signals and custom fields are the first ones.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
 ## Screenshots
 
 These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
-**The same card in another flow.** The Production flow holds some of the same cards as the Sales flow, each at its own stage. Card #3 is red because it has been in the "Client review" column for 5 days, more than twice the 48 hours expected there.
+**The same card in another flow.** The Production flow holds some of the same cards as the Sales flow, each at its own stage. Card #3 is red because it has been in the "Client review" column for 5 days, more than twice the 48 hours expected there. The "Approved by the client" line is a custom field of this flow.
 
 ![The Production flow board with four columns, from Briefing to Delivered: one card due in 2 days and one far over its expected time](docs/images/production.png)
 
-**The card page.** Tasks and a timeline with comments and every recorded change, with the status, people, flows, child cards and the card's color signals alongside.
+**The card page.** Tasks and a timeline with comments and every recorded change, with the status, people, flows, child cards, the custom fields of each flow and the card's color signals alongside.
 
-![The page of card #1, with tasks, timeline, the two flows it belongs to and its signal: due in 2 days](docs/images/card.png)
+![The page of card #1, with tasks, timeline, the two flows it belongs to, the custom fields of each one and its signal: due in 2 days](docs/images/card.png)
 
 **The dashboard.** The person's open tasks, the cards they are on and the organization's flows.
 
@@ -75,7 +76,7 @@ createdb cardume
 
 Open http://localhost:8000, then create your account and your organization.
 
-To explore with made-up data (an agency with two flows, cards, tasks, automations and four people), run `.venv/bin/python manage.py criar_exemplo` (add `--idioma en` for names in English) and go to `/o/exemplo/`. The command only works with `DEBUG=True` and tells you which account to sign in with.
+To explore with made-up data (an agency with two flows, cards, tasks, custom fields, automations and four people), run `.venv/bin/python manage.py criar_exemplo` (add `--idioma en` for names in English) and go to `/o/exemplo/`. The command only works with `DEBUG=True` and tells you which account to sign in with.
 
 ### With Docker Compose
 
@@ -124,7 +125,7 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `MARCA_NOME`, `MARCA_COR` and `MARCA_LOGO` give the installation your product's name, main color and icon. Each organization's admins can set their own name, color and logo in **Settings**.
 - `CODIGO_FONTE` is the address of the source code, linked in the footer of every page. If you change the code, point it to your repository: the AGPL requires offering the source to everyone who uses your version over the network.
 - `DOMINIOS_PROPRIOS=True` lets an organization answer at its own address, with its brand from the sign-in page on. Point the domain's DNS at the server, set it on the organization in the admin (`/admin/`) and, with Caddy (`--profile https`), its HTTPS certificate comes on the first visit. Keep your own hosts in `ALLOWED_HOSTS`: the others are only accepted if an organization owns them.
-- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, automations and color signals), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
+- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, automations, color signals and custom fields), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
 - **Plans:** to offer different packages, create plans in the admin, each with the modules it includes, and put organizations on them. An organization without a plan can use every installed module; the default plan, if you mark one, goes to new organizations.
 
 You may run Cardume under another name; keep the license notices and the source code link, and don't present a modified version as the official Cardume.
@@ -150,6 +151,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `modulos/` | The module registry: installation, per-organization switches, routes, menu items, panels, and the worker (`manage.py trabalhador`) |
 | `automacoes/` | The automations module: rules on columns, the engine (`motor.py`) and its pages |
 | `sinalizacao/` | The color signals module: when cards turn yellow or red, and each flow's limits |
+| `campos/` | The custom fields module: each flow's fields, the cards' values and what the board shows |
 | `organizacoes/` | Organizations, members, access profiles (`permissoes.py`), access control (`acesso.py`), the audit log (`auditoria.py`) and the brand (`marca.py`) |
 | `trabalho/` | Flows, columns, cards, flow links, tasks, tags and the timeline |
 | `locale/` | The translations of the interface (the texts are written in Portuguese in the code) |

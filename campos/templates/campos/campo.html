@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% if campo %}{{ campo.nome }}{% else %}{% translate "Novo campo" %}{% endif %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'campos:fluxo' organizacao.slug fluxo.pk %}">{% blocktranslate with nome=fluxo.nome %}Campos de {{ nome }}{% endblocktranslate %}</a></p>
+<h1>{% if campo %}{{ campo.nome }}{% else %}{% translate "Novo campo" %}{% endif %}</h1>
+
+<form method="post" class="formulario">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <p>{{ form.nome.errors }}{{ form.nome.label_tag }} {{ form.nome }}</p>
+  <p>{{ form.tipo.errors }}{{ form.tipo.label_tag }} {{ form.tipo }}</p>
+
+  <fieldset class="etapa">
+    <legend>{% translate "Opções" %}</legend>
+    <p class="ajuda">{% translate "Só para os campos de lista. Uma opção apagada sai dos cards que a tinham; para corrigir um nome, mude-o aqui." %}</p>
+    {{ opcoes.management_form }}
+    {{ opcoes.non_form_errors }}
+    {% for opcao in opcoes %}
+      <div class="linha-form opcao">
+        {{ opcao.id }}
+        <div>{{ opcao.nome.errors }}<label class="oculto" for="{{ opcao.nome.id_for_label }}">{% translate "Opção" %}</label>{{ opcao.nome }}</div>
+        {% if opcao.instance.pk %}<div class="campo-marcar">{{ opcao.DELETE }}<label for="{{ opcao.DELETE.id_for_label }}">{% translate "Apagar" %}</label></div>{% endif %}
+      </div>
+    {% endfor %}
+    <p class="ajuda">{% translate "Para mais opções, salve e volte: aparecem novas linhas em branco." %}</p>
+  </fieldset>
+
+  <fieldset class="etapa">
+    <legend>{% translate "Onde aparece" %}</legend>
+    <p class="campo-marcar">{{ form.no_quadro }}{{ form.no_quadro.label_tag }}</p>
+    <p class="ajuda">{{ form.no_quadro.help_text }}</p>
+    <p>{{ form.ordem.errors }}{{ form.ordem.label_tag }} {{ form.ordem }}</p>
+    <p class="ajuda">{{ form.ordem.help_text }}</p>
+  </fieldset>
+
+  <button type="submit">{% translate "Salvar campo" %}</button>
+</form>
+
+{% if campo %}
+  <section class="secao espaco-acima">
+    <h2>{% translate "Apagar o campo" %}</h2>
+    <p class="suave">{% translate "Os valores dele saem de todos os cards, sem volta." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="apagar">
+      <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o campo" %}</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

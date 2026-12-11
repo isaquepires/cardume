@@ -9,7 +9,7 @@
 
 <p align="center"><em>"Feito com vibe coding, como peixe no rio: só segue o fluxo."</em></p>
 
-![O quadro do fluxo Comercial: cada coluna é uma etapa, e a coluna "Proposta enviada" está amarela porque tem 4 cards para um limite de 3. Os cards que pedem atenção ficam amarelos e os que pedem ação, vermelhos, com o motivo escrito neles: atrasado, parado há 8 dias, vence amanhã](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/board.png)
+![O quadro do fluxo Comercial: cada coluna é uma etapa, e a coluna "Proposta enviada" está amarela porque tem 4 cards para um limite de 3. Os cards que pedem atenção ficam amarelos e os que pedem ação, vermelhos, com o motivo escrito neles: atrasado, parado há 8 dias, vence amanhã. Cada card mostra também o valor da proposta, um campo personalizado deste fluxo](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/board.png)
 
 No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo card pode estar em **vários fluxos ao mesmo tempo**: o projeto de um cliente passa pelo fluxo de vendas, pelo de produção e pelo de cobrança, cada um na sua etapa, sem cópias. Tudo o que acontece com um card fica na linha do tempo dele.
 
@@ -31,20 +31,21 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Marca branca:** o nome, a cor e o logo do seu produto em toda a instalação, e a cor, o logo e o domínio próprios de cada organização, com HTTPS automático.
 - **Automações** nas colunas de cada fluxo: quando um card entra, sai ou tem todas as tarefas concluídas, na hora ou depois de uma espera, e se as condições valem, o Cardume move o card, coloca em outro fluxo, muda o status, põe ou tira tags, define o líder, cria tarefas ou um card filho. Cada execução aparece na linha do tempo do card e no histórico de automações do fluxo.
 - **Sinais de cor** no quadro: o card fica amarelo quando o prazo está perto ou quando está parado há alguns dias, e vermelho quando está atrasado, parado há mais tempo ou muito acima do tempo previsto da coluna, com o motivo escrito nele. Cada fluxo define os próprios limites.
-- **Módulos:** recursos opcionais se encaixam num núcleo pequeno, e cada organização liga ou desliga cada um. As automações e os sinais de cor são os primeiros.
+- **Campos personalizados** por fluxo: texto curto ou longo, número, data, uma ou várias opções de uma lista, sim ou não, link ou uma pessoa. Eles são preenchidos na página do card, cada mudança vai para a linha do tempo, e os que você marcar aparecem no quadro.
+- **Módulos:** recursos opcionais se encaixam num núcleo pequeno, e cada organização liga ou desliga cada um. As automações, os sinais de cor e os campos personalizados são os primeiros.
 - **Seus dados, sua decisão (LGPD, GDPR):** qualquer pessoa baixa tudo o que o Cardume guarda sobre ela, ou apaga a própria conta, em Minha conta.
 
 ## Telas
 
 Estas telas usam os dados inventados do comando `criar_exemplo`.
 
-**O mesmo card em outro fluxo.** O fluxo Produção tem alguns dos mesmos cards do fluxo Comercial, cada um na sua etapa. O card #3 está vermelho porque está há 5 dias na coluna "Revisão do cliente", mais que o dobro das 48 horas previstas para ela.
+**O mesmo card em outro fluxo.** O fluxo Produção tem alguns dos mesmos cards do fluxo Comercial, cada um na sua etapa. O card #3 está vermelho porque está há 5 dias na coluna "Revisão do cliente", mais que o dobro das 48 horas previstas para ela. A linha "Aprovado pelo cliente" é um campo personalizado deste fluxo.
 
 ![O quadro do fluxo Produção com quatro colunas, de Briefing a Entregue: um card que vence em 2 dias e outro muito acima do tempo previsto](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/production.png)
 
-**A página do card.** Tarefas e uma linha do tempo com comentários e cada mudança registrada, com o status, as pessoas, os fluxos, os cards filhos e os sinais de cor do card ao lado.
+**A página do card.** Tarefas e uma linha do tempo com comentários e cada mudança registrada, com o status, as pessoas, os fluxos, os cards filhos, os campos personalizados de cada fluxo e os sinais de cor do card ao lado.
 
-![A página do card #1, com tarefas, linha do tempo, os dois fluxos em que ele está e o sinal dele: vence em 2 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
+![A página do card #1, com tarefas, linha do tempo, os dois fluxos em que ele está, os campos personalizados de cada um e o sinal dele: vence em 2 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
 
 **O painel.** As tarefas abertas da pessoa, os cards em que ela está e os fluxos da organização.
 
@@ -73,7 +74,7 @@ createdb cardume
 
 Abra http://localhost:8000 e crie sua conta e sua organização.
 
-Para explorar com dados inventados (uma agência com dois fluxos, cards, tarefas, automações e quatro pessoas), rode `.venv/bin/python manage.py criar_exemplo` e vá para `/o/exemplo/`. O comando só funciona com `DEBUG=True` e diz com qual conta entrar.
+Para explorar com dados inventados (uma agência com dois fluxos, cards, tarefas, campos personalizados, automações e quatro pessoas), rode `.venv/bin/python manage.py criar_exemplo` e vá para `/o/exemplo/`. O comando só funciona com `DEBUG=True` e diz com qual conta entrar.
 
 ### Com Docker Compose
 
@@ -122,7 +123,7 @@ O banco fica no volume `cardume_banco`, que sobrevive às atualizações e ao `d
 - `MARCA_NOME`, `MARCA_COR` e `MARCA_LOGO` dão à instalação o nome, a cor principal e o ícone do seu produto. Os administradores de cada organização podem definir o nome, a cor e o logo dela em **Configurações**.
 - `CODIGO_FONTE` é o endereço do código-fonte, com link no rodapé de todas as páginas. Se você mudar o código, aponte para o seu repositório: a AGPL exige oferecer o código a todos que usam a sua versão pela rede.
 - `DOMINIOS_PROPRIOS=True` deixa uma organização atender no próprio endereço, com a marca dela desde a página de entrada. Aponte o DNS do domínio para o servidor, cadastre o domínio na organização pelo admin (`/admin/`) e, com o Caddy (`--profile https`), o certificado HTTPS sai na primeira visita. Mantenha os seus próprios hosts em `ALLOWED_HOSTS`: os outros só são aceitos se uma organização for dona deles.
-- `MODULOS` lista os módulos da instalação; vazio, vale os que vêm com o Cardume (hoje, as automações e os sinais de cor), e `nenhum` deixa só o núcleo. Os administradores de cada organização ligam ou desligam cada módulo em **Configurações**. Veja [Modules](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#modules) (em inglês) para escrever o seu.
+- `MODULOS` lista os módulos da instalação; vazio, vale os que vêm com o Cardume (hoje, as automações, os sinais de cor e os campos personalizados), e `nenhum` deixa só o núcleo. Os administradores de cada organização ligam ou desligam cada módulo em **Configurações**. Veja [Modules](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#modules) (em inglês) para escrever o seu.
 - **Planos:** para oferecer pacotes diferentes, crie planos no admin, cada um com os módulos que inclui, e coloque as organizações neles. Uma organização sem plano usa todos os módulos instalados; o plano padrão, se você marcar um, vai para as organizações novas.
 
 Você pode rodar o Cardume com outro nome; mantenha os avisos de licença e o link para o código-fonte, e não apresente uma versão modificada como se fosse o Cardume oficial.
@@ -148,6 +149,7 @@ Os nomes no código são em português, como a interface; o [glossário](https:/
 | `modulos/` | O registro de módulos: instalação, liga e desliga por organização, rotas, itens de menu, painéis e o processo de fundo (`manage.py trabalhador`) |
 | `automacoes/` | O módulo de automações: regras nas colunas, o motor (`motor.py`) e as páginas dele |
 | `sinalizacao/` | O módulo de sinais de cor: quando os cards ficam amarelos ou vermelhos, e os limites de cada fluxo |
+| `campos/` | O módulo de campos personalizados: os campos de cada fluxo, os valores dos cards e o que o quadro mostra |
 | `organizacoes/` | Organizações, membros, perfis de acesso (`permissoes.py`), controle de acesso (`acesso.py`), o registro de auditoria (`auditoria.py`) e a marca (`marca.py`) |
 | `trabalho/` | Fluxos, colunas, cards, vínculos com fluxos, tarefas, tags e a linha do tempo |
 | `locale/` | As traduções da interface (os textos são escritos em português no código) |

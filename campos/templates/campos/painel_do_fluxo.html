@@ -1,0 +1,7 @@
+{% load i18n campos %}
+<section class="secao espaco-acima" aria-labelledby="titulo-campos">
+  <h2 id="titulo-campos">{% translate "Campos personalizados" %}</h2>
+  {% total_de_campos fluxo as total %}
+  <p class="suave">{% if total %}{% blocktranslate count total=total %}{{ total }} campo nos cards deste fluxo.{% plural %}{{ total }} campos nos cards deste fluxo.{% endblocktranslate %}{% else %}{% translate "Os cards deste fluxo ainda não têm campos próprios." %}{% endif %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'campos:fluxo' organizacao.slug fluxo.pk %}">{% translate "Ver os campos" %}</a></p>
+</section>

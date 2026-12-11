@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from organizacoes.acesso import com_organizacao
 
-from . import cores, servicos
+from . import capas, servicos
 from .forms import CardForm, ColunasFormSet, FluxoForm, NovoFluxoForm, TagForm, TarefaDoCardForm, TarefaForm
 from .models import Card, Coluna, Fluxo, Tag, Tarefa, Vinculo, privacidade_das_tarefas
 
@@ -254,7 +254,7 @@ def quadro(request, organizacao, membro, pk):
         vinculos = vinculos.exclude(card__status=Card.Status.CANCELADO)
 
     por_coluna = {}
-    for vinculo in cores.pintar(organizacao, vinculos):
+    for vinculo in capas.preparar(organizacao, vinculos):
         por_coluna.setdefault(vinculo.coluna_id, []).append(vinculo)
     colunas = list(fluxo.colunas.all())
     for coluna in colunas:
@@ -300,7 +300,7 @@ def novo_card(request, organizacao, membro, pk, coluna_pk):
         messages.error(request, _mensagem(erro))
         return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
     if request.htmx:
-        [vinculo] = cores.pintar(organizacao, [_vinculos_do_quadro(fluxo, membro).get(card=card)])
+        [vinculo] = capas.preparar(organizacao, [_vinculos_do_quadro(fluxo, membro).get(card=card)])
         return render(request, "trabalho/_capa.html", {"vinculo": vinculo, "pode_arrastar": True})
     return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
 

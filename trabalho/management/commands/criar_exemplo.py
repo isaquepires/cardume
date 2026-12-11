@@ -50,6 +50,13 @@ EM_INGLES = {
     "Urgente": "Urgent",
     "Recorrente": "Recurring",
     "Site": "Website",
+    "Proposta (R$)": "Proposal (US$)",
+    "Origem": "Source",
+    "Indicação": "Referral",
+    "Instagram": "Instagram",
+    "Link dos arquivos": "Files link",
+    "Aprovado pelo cliente": "Approved by the client",
+    "Designer": "Designer",
     "Comercial": "Sales",
     "Contatos": "Leads",
     "Reunião marcada": "Meeting booked",
@@ -99,6 +106,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             criado = self._criar()
         self._automacoes(*criado)
+        self._campos(criado[0], criado[1])
         self.stdout.write(self.style.SUCCESS(f"Organização de exemplo criada. Entre com {EMAIL_DE_EXEMPLO}."))
         self.stdout.write("A senha de todas as contas de exemplo está em SENHA_DE_EXEMPLO, neste comando.")
 
@@ -220,3 +228,46 @@ class Command(BaseCommand):
                 },
                 criada_por=ana,
             )
+
+    def _campos(self, organizacao, ana):
+        """Custom fields on both flows, filled on some cards (not on the idle ones, which a change would wake)."""
+        if not apps.is_installed("campos"):
+            return
+        from decimal import Decimal
+
+        from campos import servicos as campos
+        from campos.models import Campo, Opcao
+
+        t = self.t
+        comercial, producao = organizacao.fluxos.order_by("pk")
+        cards = {card.numero: card for card in organizacao.cards.all()}
+        pessoas = {pessoa.nome: pessoa for pessoa in get_user_model().objects.filter(participacoes__organizacao=organizacao)}
+
+        def campo(fluxo, nome, tipo, opcoes=(), **outros):
+            criado = Campo.objects.create(organizacao=organizacao, fluxo=fluxo, nome=t(nome), tipo=tipo, **outros)
+            return criado, {opcao: Opcao.objects.create(campo=criado, nome=t(opcao)) for opcao in opcoes}
+
+        valor, _ = campo(comercial, "Proposta (R$)", Campo.Tipo.NUMERO, no_quadro=True, ordem=1)
+        origem, origens = campo(
+            comercial, "Origem", Campo.Tipo.LISTA, ("Indicação", "Site", "Instagram"), ordem=2
+        )
+        arquivos, _ = campo(producao, "Link dos arquivos", Campo.Tipo.LINK, ordem=1)
+        aprovado, _ = campo(producao, "Aprovado pelo cliente", Campo.Tipo.SIM_NAO, no_quadro=True, ordem=2)
+        designer, _ = campo(producao, "Designer", Campo.Tipo.PESSOA, ordem=3)
+
+        no_comercial = {
+            1: (9800, "Indicação"), 2: (4800, "Indicação"), 3: (3200, "Instagram"), 5: (12500, "Site"),
+            7: (None, "Instagram"), 8: (1900, "Instagram"), 9: (2400, "Indicação"), 10: (1500, "Indicação"),
+            11: (2700, "Site"),
+        }
+        for numero, (quanto, de_onde) in no_comercial.items():
+            valores = {valor: Decimal(quanto)} if quanto is not None else {}
+            valores[origem] = origens[de_onde]
+            campos.salvar_valores(cards[numero], valores, ana)
+        campos.salvar_valores(
+            cards[1],
+            {arquivos: "https://arquivos.example.com/padaria", designer: pessoas["Bia Lima"]},
+            pessoas["Bia Lima"],
+        )
+        campos.salvar_valores(cards[3], {aprovado: False, designer: pessoas["Caio Prado"]}, pessoas["Caio Prado"])
+        campos.salvar_valores(cards[10], {aprovado: True}, ana)
