@@ -1,0 +1,24 @@
+{% load i18n %}<li class="modelo">
+  <h3>{{ item.nome }}</h3>
+  {% if item.descricao %}<p class="pequeno suave">{{ item.descricao }}</p>{% endif %}
+  <ol class="colunas-do-modelo" aria-label="{% translate 'Colunas' %}">
+    {% for coluna in item.colunas %}
+      <li class="coluna-do-modelo coluna-{{ coluna.tipo }}">
+        <span>{{ coluna.nome }}</span>
+        {% if coluna.limite_wip or coluna.tempo_estimado_horas %}<span class="pequeno suave">{% if coluna.limite_wip %}{% blocktranslate with limite=coluna.limite_wip %}até {{ limite }}{% endblocktranslate %}{% endif %}{% if coluna.limite_wip and coluna.tempo_estimado_horas %}, {% endif %}{% if coluna.tempo_estimado_horas %}{% blocktranslate with horas=coluna.tempo_estimado_horas %}{{ horas }} h{% endblocktranslate %}{% endif %}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+  <form method="post" action="{% url 'modelos:usar' organizacao.slug item.chave %}" class="linha-form">
+    {% csrf_token %}
+    <div><label for="nome-{{ item.chave }}">{% translate "Nome do fluxo" %}</label><input id="nome-{{ item.chave }}" type="text" name="nome" value="{{ item.nome }}" maxlength="120" required></div>
+    <div class="campo-marcar"><input id="privado-{{ item.chave }}" type="checkbox" name="privado"><label for="privado-{{ item.chave }}">{% translate "Privado" %}</label></div>
+    <button type="submit">{% translate "Criar com este modelo" %}</button>
+  </form>
+  {% if item.modelo and membro.permite.fluxos.configurar %}
+    <form method="post" action="{% url 'modelos:apagar' organizacao.slug item.modelo.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o modelo" %}</button>
+    </form>
+  {% endif %}
+</li>

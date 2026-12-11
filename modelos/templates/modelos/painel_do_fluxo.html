@@ -1,0 +1,10 @@
+{% load i18n %}
+<section class="secao espaco-acima" aria-labelledby="titulo-modelo">
+  <h2 id="titulo-modelo">{% translate "Modelo de fluxo" %}</h2>
+  <p class="suave">{% translate "Guarde as colunas deste fluxo, com os tipos, limites e tempos previstos, para criar outros iguais. Os cards não vão junto." %}</p>
+  <form method="post" action="{% url 'modelos:salvar' organizacao.slug fluxo.pk %}" class="linha-form">
+    {% csrf_token %}
+    <div><label for="nome-do-modelo">{% translate "Nome do modelo" %}</label><input id="nome-do-modelo" type="text" name="nome" value="{{ fluxo.nome }}" maxlength="120"></div>
+    <button type="submit" class="botao-secundario">{% translate "Salvar como modelo" %}</button>
+  </form>
+</section>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Modelos de fluxo" %}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:novo_fluxo' organizacao.slug %}">{% translate "Novo fluxo em branco" %}</a></p>
+<h1>{% translate "Modelos de fluxo" %}</h1>
+<p class="suave">{% translate "Comece um fluxo com colunas, limites e tempos previstos já pensados. Depois de criado, ele se configura como qualquer outro. Para guardar um fluxo seu como modelo, use o painel nas configurações dele." %}</p>
+
+{% if proprios %}
+  <section class="secao" aria-labelledby="titulo-proprios">
+    <h2 id="titulo-proprios">{% blocktranslate with nome=organizacao.nome %}Modelos de {{ nome }}{% endblocktranslate %}</h2>
+    <ul class="modelos">{% for item in proprios %}{% include "modelos/_modelo.html" %}{% endfor %}</ul>
+  </section>
+{% endif %}
+
+<section class="secao" aria-labelledby="titulo-embutidos">
+  <h2 id="titulo-embutidos">{% translate "Modelos do Cardume" %}</h2>
+  <ul class="modelos">{% for item in embutidos %}{% include "modelos/_modelo.html" %}{% endfor %}</ul>
+</section>
+{% endblock %}

@@ -258,3 +258,18 @@ class TagTestes(TestCase):
         self.assertEqual(servicos.criar_tag(organizacao, "urgente"), primeira)
         with self.assertRaises(ValidationError):
             servicos.criar_tag(organizacao, " ")
+
+
+class FluxoComColunasDescritasTestes(TestCase):
+    def test_colunas_com_tipo_limite_e_horas(self):
+        organizacao, ana = organizacao_com_admin()
+        novo = servicos.criar_fluxo(
+            organizacao,
+            "Suporte",
+            ana,
+            colunas=[{"nome": " Novos ", "tempo_estimado_horas": 4}, {"nome": "Fila", "tipo": "entrada", "limite_wip": 3}, "Feito", {"nome": " "}],
+        )
+        colunas = list(novo.colunas.order_by("ordem").values_list("nome", "tipo", "limite_wip", "tempo_estimado_horas"))
+        self.assertEqual(colunas, [("Novos", "entrada", None, 4), ("Fila", "entrada", 3, None), ("Feito", "finalizado", None, None)])
+        with self.assertRaisesMessage(ValidationError, "Tipo de coluna inválido."):
+            servicos.criar_fluxo(organizacao, "Errado", ana, colunas=[{"nome": "A", "tipo": "outro"}])

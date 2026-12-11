@@ -77,21 +77,35 @@ def _exigir_membros(organizacao_id, usuarios):
 
 @transaction.atomic
 def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado=False):
-    """Creates the flow with the columns in the given order: the first is the intake column and the last, the done one."""
-    nomes = [n.strip() for n in (colunas or colunas_padrao()) if n.strip()]
-    if not nomes:
+    """Creates the flow with the columns in the given order. `colunas` are names, or dicts with `nome` and optionally
+    `tipo`, `limite_wip` and `tempo_estimado_horas` (as flow templates give them); a column without a type is the
+    intake one when it comes first, the done one when it comes last and an in-progress one otherwise."""
+    colunas = [coluna if isinstance(coluna, dict) else {"nome": coluna} for coluna in (colunas or colunas_padrao())]
+    colunas = [{**coluna, "nome": str(coluna["nome"]).strip()} for coluna in colunas if str(coluna["nome"]).strip()]
+    if not colunas:
         raise ValidationError(_("O fluxo precisa de pelo menos uma coluna."))
+    if any(coluna.get("tipo") not in (None, *Coluna.Tipo.values) for coluna in colunas):
+        raise ValidationError(_("Tipo de coluna inválido."))
     fluxo = Fluxo.objects.create(
         organizacao=organizacao, nome=nome.strip(), descricao=descricao, privado=privado, criado_por=autor
     )
-    for ordem, nome_da_coluna in enumerate(nomes):
-        if ordem == 0:
-            tipo = Coluna.Tipo.ENTRADA
-        elif ordem == len(nomes) - 1:
-            tipo = Coluna.Tipo.FINALIZADO
-        else:
-            tipo = Coluna.Tipo.ANDAMENTO
-        Coluna.objects.create(fluxo=fluxo, nome=nome_da_coluna[:80], ordem=ordem, tipo=tipo)
+    for ordem, coluna in enumerate(colunas):
+        tipo = coluna.get("tipo")
+        if tipo is None:
+            if ordem == 0:
+                tipo = Coluna.Tipo.ENTRADA
+            elif ordem == len(colunas) - 1:
+                tipo = Coluna.Tipo.FINALIZADO
+            else:
+                tipo = Coluna.Tipo.ANDAMENTO
+        Coluna.objects.create(
+            fluxo=fluxo,
+            nome=coluna["nome"][:80],
+            ordem=ordem,
+            tipo=tipo,
+            limite_wip=coluna.get("limite_wip"),
+            tempo_estimado_horas=coluna.get("tempo_estimado_horas"),
+        )
     if privado and autor is not None:
         fluxo.membros.add(autor)
     auditoria.registrar(organizacao, auditoria.Acao.FLUXO_CRIADO, autor, fluxo=fluxo.nome)

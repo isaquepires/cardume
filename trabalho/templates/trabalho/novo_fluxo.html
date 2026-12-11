@@ -1,10 +1,12 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n modulos %}
 {% block titulo %}{% translate "Novo fluxo" %}{% endblock %}
 {% block classe_main %}pagina pagina-estreita{% endblock %}
 {% block conteudo %}
 <h1>{% translate "Novo fluxo" %}</h1>
 <p class="suave">{% translate "Um fluxo é um quadro com as etapas por onde os cards passam. Um mesmo card pode estar em vários fluxos, cada um na sua etapa." %}</p>
+{# the modules turned on in the organization offer other ways to start here (flow templates...) #}
+{% paineis "novo_fluxo" %}
 <form method="post" class="formulario">
   {% csrf_token %}
   {{ form.as_p }}

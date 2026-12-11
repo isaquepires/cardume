@@ -328,6 +328,17 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .versao-texto del { background: var(--alerta-claro); color: #912018; }
 .versao-texto ins { background: var(--ok-claro); color: var(--ok); text-decoration: none; box-shadow: inset 0 -1px 0 #d0ead9; }
 
+/* Flow templates */
+.modelos { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1rem; }
+.modelo { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem; display: flex; flex-direction: column; gap: .6rem; }
+.modelo h3 { margin: 0; font-size: var(--t1); }
+.modelo p { margin: 0; }
+.colunas-do-modelo { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.coluna-do-modelo { display: flex; flex-direction: column; padding: .3rem .55rem; border-radius: var(--raio); background: var(--raia); font-size: var(--t-1); }
+.coluna-do-modelo.coluna-finalizado { background: var(--ok-claro); }
+.modelo form.linha-form { margin-top: auto; }
+.aviso-modelos { background: var(--agua-clara); border-radius: var(--raio); padding: .6rem .85rem; }
+
 /* Recurring tasks */
 .repeticao { color: var(--agua); font-weight: 600; white-space: nowrap; }
 a.repeticao { text-decoration: none; }

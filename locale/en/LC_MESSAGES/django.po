@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:33-0300\n"
+"POT-Creation-Date: 2026-12-11 11:40-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -715,6 +715,224 @@ msgstr "Name saved."
 msgid "Sua conta foi apagada."
 msgstr "Your account was deleted."
 
+msgid "Modelos de fluxo"
+msgstr "Flow templates"
+
+msgid "Fluxos prontos para começar (vendas, projetos, atendimento, conteúdo, recrutamento, implantação) e os que a organização salvar a partir dos seus fluxos, com as colunas, os limites e os tempos previstos."
+msgstr "Ready-made flows to start from (sales, projects, support, content, hiring, onboarding) and the ones the organization saves from its own flows, with their columns, limits and expected times."
+
+msgid "Modelo de fluxo salvo"
+msgstr "Flow template saved"
+
+#, python-format
+msgid "salvou %(fluxo)s como o modelo %(modelo)s"
+msgstr "saved %(fluxo)s as the template %(modelo)s"
+
+msgid "Modelo de fluxo apagado"
+msgstr "Flow template deleted"
+
+#, python-format
+msgid "apagou o modelo de fluxo %(modelo)s"
+msgstr "deleted the flow template %(modelo)s"
+
+msgid "Vendas"
+msgstr "Sales"
+
+msgid "Do primeiro contato ao fechamento, com tempo previsto para responder e um limite de propostas abertas."
+msgstr "From first contact to closing, with an expected time to reply and a limit of open proposals."
+
+msgid "Contatos"
+msgstr "Leads"
+
+msgid "Qualificação"
+msgstr "Qualifying"
+
+msgid "Proposta enviada"
+msgstr "Proposal sent"
+
+msgid "Negociação"
+msgstr "Negotiation"
+
+msgid "Fechado"
+msgstr "Won"
+
+msgid "Projetos de clientes"
+msgstr "Client projects"
+
+msgid "Do briefing à entrega, com um limite de projetos em produção e o tempo da revisão do cliente."
+msgstr "From briefing to delivery, with a limit of projects in production and the time for the client's review."
+
+msgid "Briefing"
+msgstr "Briefing"
+
+msgid "Em produção"
+msgstr "In production"
+
+msgid "Revisão do cliente"
+msgstr "Client review"
+
+msgid "Ajustes"
+msgstr "Changes"
+
+msgid "Entregue"
+msgstr "Delivered"
+
+msgid "Atendimento"
+msgstr "Support"
+
+msgid "Pedidos e chamados de clientes, com prazo para a primeira resposta e para resolver."
+msgstr "Client requests and tickets, with a time for the first reply and for solving them."
+
+msgid "Novos pedidos"
+msgstr "New requests"
+
+msgid "Em atendimento"
+msgstr "In progress"
+
+msgid "Aguardando o cliente"
+msgstr "Waiting for the client"
+
+msgid "Resolvido"
+msgstr "Solved"
+
+msgid "Conteúdo"
+msgstr "Content"
+
+msgid "Da ideia à publicação de posts, artigos e vídeos, com poucos textos em produção de cada vez."
+msgstr "From idea to publication of posts, articles and videos, with few pieces in production at a time."
+
+msgid "Ideias"
+msgstr "Ideas"
+
+msgid "Produzindo"
+msgstr "Producing"
+
+msgid "Revisão"
+msgstr "Review"
+
+msgid "Agendado"
+msgstr "Scheduled"
+
+msgid "Publicado"
+msgstr "Published"
+
+msgid "Recrutamento"
+msgstr "Hiring"
+
+msgid "Das candidaturas à contratação, com tempo previsto para a triagem."
+msgstr "From applications to hiring, with an expected time for screening."
+
+msgid "Candidaturas"
+msgstr "Applications"
+
+msgid "Triagem"
+msgstr "Screening"
+
+msgid "Entrevistas"
+msgstr "Interviews"
+
+msgid "Proposta"
+msgstr "Offer"
+
+msgid "Contratados"
+msgstr "Hired"
+
+msgid "Implantação de clientes"
+msgstr "Client onboarding"
+
+msgid "Os primeiros passos de cada cliente novo, das boas-vindas ao acompanhamento."
+msgstr "Each new client's first steps, from welcome to follow-up."
+
+msgid "Boas-vindas"
+msgstr "Welcome"
+
+msgid "Configuração"
+msgstr "Setup"
+
+msgid "Treinamento"
+msgstr "Training"
+
+msgid "Acompanhamento"
+msgstr "Follow-up"
+
+msgid "Concluído"
+msgstr "Done"
+
+msgid "descrição"
+msgstr "description"
+
+msgid "modelo de fluxo"
+msgstr "flow template"
+
+msgid "Colunas"
+msgstr "Columns"
+
+#, python-format
+msgid "até %(limite)s"
+msgstr "up to %(limite)s"
+
+#, python-format
+msgid "%(horas)s h"
+msgstr "%(horas)s h"
+
+msgid "Nome do fluxo"
+msgstr "Flow name"
+
+msgid "Privado"
+msgstr "Private"
+
+msgid "Criar com este modelo"
+msgstr "Create with this template"
+
+msgid "Apagar o modelo"
+msgstr "Delete the template"
+
+msgid "Novo fluxo em branco"
+msgstr "New blank flow"
+
+msgid "Comece um fluxo com colunas, limites e tempos previstos já pensados. Depois de criado, ele se configura como qualquer outro. Para guardar um fluxo seu como modelo, use o painel nas configurações dele."
+msgstr "Start a flow with columns, limits and expected times already thought out. Once created, it is set up like any other. To keep one of your flows as a template, use the panel in its settings."
+
+#, python-format
+msgid "Modelos de %(nome)s"
+msgstr "Templates of %(nome)s"
+
+msgid "Modelos do Cardume"
+msgstr "Cardume's templates"
+
+msgid "Modelo de fluxo"
+msgstr "Flow template"
+
+msgid "Guarde as colunas deste fluxo, com os tipos, limites e tempos previstos, para criar outros iguais. Os cards não vão junto."
+msgstr "Keep this flow's columns, with their types, limits and expected times, to create others like it. The cards do not go with them."
+
+msgid "Nome do modelo"
+msgstr "Template name"
+
+msgid "Salvar como modelo"
+msgstr "Save as template"
+
+msgid "Prefere não começar do zero?"
+msgstr "Rather not start from scratch?"
+
+msgid "Veja os modelos de fluxo"
+msgstr "See the flow templates"
+
+msgid "vendas, projetos, atendimento, conteúdo e mais."
+msgstr "sales, projects, support, content and more."
+
+#, python-format
+msgid "Fluxo %(nome)s criado a partir do modelo."
+msgstr "Flow %(nome)s created from the template."
+
+#, python-format
+msgid "O modelo %(nome)s foi salvo. Ele aparece ao criar um fluxo."
+msgstr "The template %(nome)s was saved. It shows up when you create a flow."
+
+#, python-format
+msgid "Modelo %(nome)s apagado. Os fluxos criados com ele continuam."
+msgstr "Template %(nome)s deleted. The flows created with it stay."
+
 msgid "Organização não encontrada."
 msgstr "Organization not found."
 
@@ -786,9 +1004,6 @@ msgstr "deleted the tag %(tag)s"
 
 msgid "apagou a própria conta e saiu da organização"
 msgstr "deleted their account and left the organization"
-
-msgid "descrição"
-msgstr "description"
 
 msgid "privacidade"
 msgstr "privacy"
@@ -1665,14 +1880,8 @@ msgstr "Past the column's expected time"
 msgid "Descrição"
 msgstr "Description"
 
-msgid "Privado"
-msgstr "Private"
-
 msgid "Só administradores e as pessoas que você incluir no fluxo vão vê-lo."
 msgstr "Only admins and the people you add to the flow will see it."
-
-msgid "Colunas"
-msgstr "Columns"
 
 msgid "Uma coluna por linha. A primeira recebe os cards novos e a última junta os finalizados."
 msgstr "One column per line. The first one gets new cards and the last one gathers the finished ones."
@@ -1899,14 +2108,14 @@ msgstr "To do"
 msgid "Fazendo"
 msgstr "Doing"
 
-msgid "Concluído"
-msgstr "Done"
-
 msgid "Os itens precisam ser da mesma organização."
 msgstr "The items must belong to the same organization."
 
 msgid "Só membros da organização podem participar."
 msgstr "Only members of the organization can take part."
+
+msgid "Tipo de coluna inválido."
+msgstr "Invalid column type."
 
 msgid "O card precisa de um título."
 msgstr "The card needs a title."
