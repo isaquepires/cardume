@@ -47,9 +47,13 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ![O quadro do fluxo Produção com quatro colunas, de Briefing a Entregue: um card que vence em 2 dias e outro muito acima do tempo previsto](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/production.png)
 
-**A página do card.** Tarefas e uma linha do tempo com comentários e cada mudança registrada, com o status, as pessoas, os fluxos, os cards filhos, os campos personalizados de cada fluxo e os sinais de cor do card ao lado.
+**A visão em lista.** O mesmo fluxo Comercial como uma tabela que se ordena por qualquer coluna, com os sinais de cor e o valor da proposta. Os cards marcados podem ser movidos, receber tags, um líder ou um status de uma vez.
 
-![A página do card #1, com tarefas, linha do tempo, os dois fluxos em que ele está, os campos personalizados de cada um e o sinal dele: vence em 2 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
+![O fluxo Comercial em lista: uma tabela de cards com coluna, status, líder, prazo, tarefas, tags, valor da proposta e sinais, abaixo de uma barra de ações em lote](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/list.png)
+
+**A página do card.** Tarefas em grupos e uma linha do tempo com comentários e cada mudança registrada, com o status, as pessoas, os fluxos, os cards filhos, os campos personalizados de cada fluxo e os sinais de cor do card ao lado.
+
+![A página do card #1, com tarefas em dois grupos, linha do tempo, os dois fluxos em que ele está, os campos personalizados de cada um e o sinal dele: vence em 2 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
 
 **O painel.** As tarefas abertas da pessoa (a renovação do domínio se repete todo ano), os cards em que ela está e os fluxos da organização.
 

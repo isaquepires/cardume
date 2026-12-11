@@ -49,9 +49,13 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
 ![The Production flow board with four columns, from Briefing to Delivered: one card due in 2 days and one far over its expected time](docs/images/production.png)
 
-**The card page.** Tasks and a timeline with comments and every recorded change, with the status, people, flows, child cards, the custom fields of each flow and the card's color signals alongside.
+**The list view.** The same Sales flow as a table that sorts by any column, with the color signals and the proposal value. Marked cards can be moved, tagged, given a lead or a status at once.
 
-![The page of card #1, with tasks, timeline, the two flows it belongs to, the custom fields of each one and its signal: due in 2 days](docs/images/card.png)
+![The Sales flow as a list: a table of cards with column, status, lead, due date, tasks, tags, proposal value and signals, under a bar of bulk actions](docs/images/list.png)
+
+**The card page.** Tasks in groups and a timeline with comments and every recorded change, with the status, people, flows, child cards, the custom fields of each flow and the card's color signals alongside.
+
+![The page of card #1, with tasks in two groups, timeline, the two flows it belongs to, the custom fields of each one and its signal: due in 2 days](docs/images/card.png)
 
 **The dashboard.** The person's open tasks (the domain renewal repeats every year), the cards they are on and the organization's flows.
 
