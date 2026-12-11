@@ -68,6 +68,10 @@ class Modulo:
     - `urls`: path of the module's URL module, if it has pages;
     - `permissoes`: what members may do in the module, checked with `membro.pode(codigo)`;
     - `ligado_por_padrao`: whether organizations that never chose start with it on;
+    - `por_fluxo`: whether it can also be turned off in a single flow (in the flow's settings), for modules whose
+      work belongs to flows (custom fields, automations, color signals); the core then leaves that flow's links out
+      of the module's card face hooks and the flow's pages out of its panels, and the module checks
+      `ligado_no_fluxo` in its own code;
     - `periodicas`: dotted paths of functions the worker (`manage.py trabalhador`) calls every round, with no
       arguments; each one checks for itself which organizations have the module on;
     - `sinais_de_cor`: dotted path of a function that receives flow links (with their card, flow and column loaded,
@@ -95,6 +99,7 @@ class Modulo:
     urls: str | None = None
     permissoes: tuple[Permissao, ...] = ()
     ligado_por_padrao: bool = True
+    por_fluxo: bool = False
     periodicas: tuple[str, ...] = ()
     sinais_de_cor: str | None = None
     detalhes_da_capa: str | None = None
@@ -129,6 +134,11 @@ def ligados(organizacao):
     return [modulo for modulo in disponiveis(organizacao) if _ligado(organizacao, modulo)]
 
 
+def ligados_no_fluxo(fluxo):
+    """The modules turned on in the flow's organization and not turned off in this flow."""
+    return [modulo for modulo in ligados(fluxo.organizacao) if modulo.codigo not in (fluxo.modulos_desligados or [])]
+
+
 def _disponivel(organizacao, modulo):
     plano = organizacao.plano
     return plano is None or modulo.codigo in plano.modulos
@@ -138,18 +148,41 @@ def _ligado(organizacao, modulo):
     return bool(organizacao.estado_dos_modulos.get(modulo.codigo, modulo.ligado_por_padrao))
 
 
+def ligado_no_fluxo(fluxo, codigo):
+    """Whether the module is on in the flow's organization and not turned off in this flow."""
+    return codigo not in (fluxo.modulos_desligados or []) and ligado(fluxo.organizacao, codigo)
+
+
+def fluxos_com_o_modulo_desligado(codigo, fluxos):
+    """Of these flow ids, the ones where the module is turned off."""
+    Fluxo = apps.get_model("trabalho", "Fluxo")
+    return set(Fluxo.objects.filter(pk__in=fluxos, modulos_desligados__contains=[codigo]).values_list("pk", flat=True))
+
+
+def _nos_fluxos_ligados(modulo, vinculos):
+    """The flow links whose flow does not have the module turned off."""
+    if not modulo.por_fluxo:
+        return vinculos
+    desligados = fluxos_com_o_modulo_desligado(modulo.codigo, {vinculo.fluxo_id for vinculo in vinculos})
+    return [vinculo for vinculo in vinculos if vinculo.fluxo_id not in desligados]
+
+
 def sinais_de_cor(organizacao, vinculos):
     """The color signals the organization's modules give these flow links, as `(vinculo, SinalDeCor)` pairs."""
     for modulo in ligados(organizacao):
         if modulo.sinais_de_cor:
-            yield from import_string(modulo.sinais_de_cor)(vinculos)
+            vinculos_do_modulo = _nos_fluxos_ligados(modulo, vinculos)
+            if vinculos_do_modulo:
+                yield from import_string(modulo.sinais_de_cor)(vinculos_do_modulo)
 
 
 def detalhes_da_capa(organizacao, vinculos):
     """The lines the organization's modules add to these card faces, as `(vinculo, Detalhe)` pairs."""
     for modulo in ligados(organizacao):
         if modulo.detalhes_da_capa:
-            yield from import_string(modulo.detalhes_da_capa)(vinculos)
+            vinculos_do_modulo = _nos_fluxos_ligados(modulo, vinculos)
+            if vinculos_do_modulo:
+                yield from import_string(modulo.detalhes_da_capa)(vinculos_do_modulo)
 
 
 def preparar_tarefas(organizacao, tarefas):

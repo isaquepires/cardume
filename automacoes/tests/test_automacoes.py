@@ -335,3 +335,34 @@ class PaginasTestes(Base):
         pagina = self.client.get(self.url)
         self.assertContains(pagina, "#%s Site" % aberto.numero)
         self.assertNotContains(pagina, "Demissão")
+
+
+class DesligadoNoFluxoTestes(Base):
+    def test_regras_nao_rodam_no_fluxo_desligado(self):
+        self.regra(self.proposta, adicionar_tag=self.vip.pk)
+        self.regra(self.cobranca, adicionar_tag=self.vip.pk, nome="No financeiro")
+        servicos.escolher_modulos_do_fluxo(self.comercial, ["automacoes"])
+        card = self.card()
+        self.mover(card, self.proposta)
+        self.assertFalse(Execucao.objects.exists())
+        self.assertFalse(card.tags.exists())
+        # the other flow keeps its automations
+        with self.captureOnCommitCallbacks(execute=True):
+            servicos.vincular_card(card, self.cobranca, self.ana)
+        self.assertTrue(card.tags.filter(pk=self.vip.pk).exists())
+
+    def test_agendada_pula_se_o_fluxo_desligou_depois(self):
+        self.regra(self.proposta, atraso=60, adicionar_tag=self.vip.pk)
+        card = self.card()
+        self.mover(card, self.proposta)
+        servicos.escolher_modulos_do_fluxo(self.comercial, ["automacoes"])
+        Execucao.objects.update(executar_em=timezone.now())
+        motor.rodar_agendadas()
+        self.assertEqual(motor.textos(self.ultima()), ["As automações foram desligadas neste fluxo antes da hora."])
+
+    def test_paginas(self):
+        servicos.escolher_modulos_do_fluxo(self.comercial, ["automacoes"])
+        self.client.force_login(self.ana)
+        url = reverse("automacoes:fluxo", args=[self.slug, self.comercial.pk])
+        self.assertNotContains(self.client.get(reverse("trabalho:quadro", args=[self.slug, self.comercial.pk])), url)
+        self.assertContains(self.client.get(url), "As automações estão desligadas neste fluxo")

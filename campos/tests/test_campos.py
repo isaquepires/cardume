@@ -313,3 +313,20 @@ class CardTestes(Base):
         self.assertContains(pagina, "Prefere falar à tarde.")
         self.assertContains(pagina, "Email, WhatsApp")
         self.assertContains(pagina, '<a href="https://arquivos.example.com/padaria" rel="noopener noreferrer" target="_blank">')
+
+
+class DesligadoNoFluxoTestes(Base):
+    def test_campos_somem_do_fluxo_desligado(self):
+        origem = self.campo("Origem", Tipo.LISTA, ["Site"], no_quadro=True)
+        servicos.salvar_valores(self.card, {origem: self.opcao(origem, "Site")}, self.ana)
+        trabalho.escolher_modulos_do_fluxo(self.comercial, ["campos"])
+        self.client.force_login(self.ana)
+        quadro = self.client.get(reverse("trabalho:quadro", args=[self.slug, self.comercial.pk]))
+        self.assertNotContains(quadro, "<dt>Origem</dt>", html=True)
+        pagina = self.client.get(reverse("trabalho:card", args=[self.slug, self.card.numero]))
+        self.assertNotContains(pagina, "Editar os campos")
+        salvar = reverse("campos:valores", args=[self.slug, self.card.numero, self.comercial.pk])
+        self.assertEqual(self.client.post(salvar, {}).status_code, 404)
+        lista = self.client.get(reverse("campos:fluxo", args=[self.slug, self.comercial.pk]))
+        self.assertContains(lista, "estão desligados neste fluxo")
+        self.assertTrue(Valor.objects.filter(campo=origem).exists(), "the values stay")

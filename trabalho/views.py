@@ -16,7 +16,7 @@ from django.utils.translation import gettext_lazy as _l
 from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
-from modulos.registro import preparar_tarefas
+from modulos.registro import ligados, preparar_tarefas
 from organizacoes.acesso import com_organizacao
 
 from . import capas, servicos
@@ -416,13 +416,28 @@ def lote(request, organizacao, membro, pk):
 @com_organizacao(permissao="fluxos.configurar")
 def configurar_fluxo(request, organizacao, membro, pk):
     fluxo = _fluxo_visivel(membro, pk)
+    # the modules on in the organization that can be turned off in a single flow
+    por_fluxo = [modulo for modulo in ligados(organizacao) if modulo.por_fluxo]
+    if request.method == "POST" and request.POST.get("secao") == "modulos":
+        marcados = set(request.POST.getlist("modulos"))
+        desligados = [modulo.codigo for modulo in por_fluxo if modulo.codigo not in marcados]
+        # modules off in the organization keep whatever this flow said about them
+        outros = [codigo for codigo in fluxo.modulos_desligados or [] if codigo not in {m.codigo for m in por_fluxo}]
+        servicos.escolher_modulos_do_fluxo(fluxo, desligados + outros, por=request.user)
+        messages.success(request, _("Módulos do fluxo salvos."))
+        return redirect("trabalho:configurar_fluxo", slug=organizacao.slug, pk=fluxo.pk)
     form = FluxoForm(request.POST or None, instance=fluxo, organizacao=organizacao, prefix="fluxo")
     colunas = ColunasFormSet(request.POST or None, instance=fluxo, prefix="colunas")
     if request.method == "POST" and form.is_valid() and colunas.is_valid():
         servicos.configurar_fluxo(form, colunas, por=request.user)
         messages.success(request, _("Fluxo salvo."))
         return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
-    return render(request, "trabalho/configurar_fluxo.html", {"fluxo": fluxo, "form": form, "colunas": colunas})
+    modulos = [(modulo, modulo.codigo not in (fluxo.modulos_desligados or [])) for modulo in por_fluxo]
+    return render(
+        request,
+        "trabalho/configurar_fluxo.html",
+        {"fluxo": fluxo, "form": form, "colunas": colunas, "modulos_do_fluxo": modulos},
+    )
 
 
 @require_POST

@@ -184,3 +184,17 @@ class PaginasTestes(Base):
         quadro = self.client.get(reverse("trabalho:quadro", args=[self.slug, self.comercial.pk]))
         self.assertNotContains(quadro, "Vence hoje")
         self.assertNotContains(self.client.get(reverse("trabalho:configurar_fluxo", args=[self.slug, self.comercial.pk])), self.url)
+
+
+class DesligadoNoFluxoTestes(Base):
+    def test_sinais_somem_so_no_fluxo_desligado(self):
+        self.prazo_em(1)
+        producao = fluxo(self.organizacao, self.ana, nome="Produção", colunas=("Briefing", "Entregue"))
+        servicos.vincular_card(self.card, producao.colunas.order_by("ordem").first(), self.ana)
+        servicos.escolher_modulos_do_fluxo(self.comercial, ["sinalizacao"])
+        self.client.force_login(self.ana)
+        comercial = self.client.get(reverse("trabalho:quadro", args=[self.slug, self.comercial.pk]))
+        self.assertNotContains(comercial, "Vence amanhã")
+        self.assertContains(self.client.get(reverse("trabalho:quadro", args=[self.slug, producao.pk])), "Vence amanhã")
+        pagina = self.client.get(reverse("sinalizacao:fluxo", args=[self.slug, self.comercial.pk]))
+        self.assertContains(pagina, "estão desligados neste fluxo")

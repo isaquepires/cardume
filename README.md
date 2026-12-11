@@ -39,7 +39,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Description history:** every change to a card's description is kept, with who changed it and when; you see what changed and can go back to an earlier text.
 - **Use kits:** one choice sets an organization up for a kind of work (communication agency, customer support, sales, content team, hiring, or just tasks): it turns on the modules that work needs, can turn off the others, and creates its tags and flows, ready with columns, custom fields, automations and color signals.
 - **Flow templates:** start a flow from a ready-made one or from one of your own; a template keeps the columns, limits and expected times and also the flow's custom fields, automations and color signal limits.
-- **Modules:** optional features plug into a small core, and each organization turns them on or off. Automations, color signals, custom fields, recurring tasks, description versions and flow templates with use kits are the first ones.
+- **Modules:** optional features plug into a small core; each organization turns them on or off, and the ones about flows (custom fields, automations, color signals) can also be turned off in a single flow. Automations, color signals, custom fields, recurring tasks, description versions and flow templates with use kits are the first ones.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
 ## Screenshots

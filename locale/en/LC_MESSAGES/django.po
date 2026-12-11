@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:57-0300\n"
+"POT-Creation-Date: 2026-12-11 12:21-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -199,6 +199,9 @@ msgstr "This automation already ran %(limite)s times today on this card."
 msgid "A automação foi desligada antes da hora."
 msgstr "The automation was turned off before its time."
 
+msgid "As automações foram desligadas neste fluxo antes da hora."
+msgstr "Automations were turned off in this flow before the time came."
+
 msgid "O card já não estava na coluna."
 msgstr "The card was no longer in the column."
 
@@ -379,6 +382,12 @@ msgstr "Delete the automation"
 
 msgid "Para parar só por um tempo, desmarque Automação ligada."
 msgstr "To stop it for a while only, untick Automation on."
+
+msgid "As automações estão desligadas neste fluxo: as regras ficam guardadas, mas não rodam. Para ligar de novo, use as configurações do fluxo."
+msgstr "Automations are turned off in this flow: the rules are kept, but they do not run. To turn them back on, use the flow settings."
+
+msgid "Configurações do fluxo"
+msgstr "Flow settings"
 
 msgid "Criar automação"
 msgstr "Create automation"
@@ -565,6 +574,9 @@ msgstr "Its values leave every card, for good."
 #, python-format
 msgid "Configurar %(nome)s"
 msgstr "Set up %(nome)s"
+
+msgid "Os campos personalizados estão desligados neste fluxo: eles e os valores ficam guardados, mas não aparecem nos cards. Para ligar de novo, use as configurações do fluxo."
+msgstr "Custom fields are turned off in this flow: they and their values are kept, but they do not show on the cards. To turn them back on, use the flow settings."
 
 msgid "Criar campo"
 msgstr "Create field"
@@ -1299,6 +1311,9 @@ msgstr "archiving"
 
 msgid "colunas"
 msgstr "columns"
+
+msgid "módulos do fluxo"
+msgstr "flow's modules"
 
 msgid "pessoa removida"
 msgstr "a removed person"
@@ -2092,6 +2107,9 @@ msgstr "Time in the column: red when over %(limite)s."
 msgid "Sinais de cor de %(nome)s"
 msgstr "Color signals of %(nome)s"
 
+msgid "Os sinais de cor deste módulo estão desligados neste fluxo: os limites ficam guardados, mas os cards não mudam de cor por eles. Para ligar de novo, use as configurações do fluxo."
+msgstr "This module's color signals are turned off in this flow: the limits are kept, but cards do not change color because of them. To turn them back on, use the flow settings."
+
 msgid "No quadro, o card fica amarelo quando pede atenção e vermelho quando pede ação, com o motivo escrito nele. Atrasado é sempre vermelho, e passar das horas previstas da coluna é sempre amarelo. Deixe um campo vazio para desligar aquele aviso."
 msgstr "On the board, a card turns yellow when it needs attention and red when it needs action, with the reason written on it. Overdue is always red, and going over the column's expected hours is always yellow. Leave a field empty to turn that warning off."
 
@@ -2716,6 +2734,15 @@ msgstr "The blank last row creates a new column. For more than one, save and rep
 msgid "Salvar fluxo"
 msgstr "Save flow"
 
+msgid "Módulos neste fluxo"
+msgstr "Modules in this flow"
+
+msgid "Desmarque um módulo para desligá-lo só neste fluxo: ele continua ligado nos outros, e o que ele guardou aqui (campos, regras, limites) fica salvo para quando voltar."
+msgstr "Unmark a module to turn it off in this flow only: it stays on in the others, and what it keeps here (fields, rules, limits) is saved for when it comes back."
+
+msgid "Salvar os módulos do fluxo"
+msgstr "Save the flow's modules"
+
 msgid "Criar fluxo"
 msgstr "Create flow"
 
@@ -2886,6 +2913,9 @@ msgid "%(total)s card alterado."
 msgid_plural "%(total)s cards alterados."
 msgstr[0] "%(total)s card changed."
 msgstr[1] "%(total)s cards changed."
+
+msgid "Módulos do fluxo salvos."
+msgstr "Flow's modules saved."
 
 msgid "Fluxo salvo."
 msgstr "Flow saved."

@@ -4,6 +4,7 @@
 {% block classe_main %}pagina pagina-estreita{% endblock %}
 {% block conteudo %}
 <p><a href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% blocktranslate with nome=fluxo.nome %}Configurar {{ nome }}{% endblocktranslate %}</a></p>
+{% if "campos" in fluxo.modulos_desligados %}<p class="aviso aviso-warning">{% translate "Os campos personalizados estão desligados neste fluxo: eles e os valores ficam guardados, mas não aparecem nos cards. Para ligar de novo, use as configurações do fluxo." %} <a href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% translate "Configurações do fluxo" %}</a></p>{% endif %}
 <div class="cabecalho">
   <h1>{% translate "Campos personalizados" %}</h1>
   <div class="acoes"><a class="botao" href="{% url 'campos:novo' organizacao.slug fluxo.pk %}">{% translate "Criar campo" %}</a></div>

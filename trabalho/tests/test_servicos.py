@@ -273,3 +273,37 @@ class FluxoComColunasDescritasTestes(TestCase):
         self.assertEqual(colunas, [("Novos", "entrada", None, 4), ("Fila", "entrada", 3, None), ("Feito", "finalizado", None, None)])
         with self.assertRaisesMessage(ValidationError, "Tipo de coluna inválido."):
             servicos.criar_fluxo(organizacao, "Errado", ana, colunas=[{"nome": "A", "tipo": "outro"}])
+
+
+class ModulosDoFluxoTestes(TestCase):
+    def test_desligar_modulos_num_fluxo(self):
+        from django.urls import reverse
+
+        from modulos import registro
+
+        organizacao, ana = organizacao_com_admin()
+        quadro = fluxo(organizacao, ana)
+        servicos.escolher_modulos_do_fluxo(quadro, ["sinalizacao", "campos", "campos"], por=ana)
+        quadro.refresh_from_db()
+        self.assertEqual(quadro.modulos_desligados, ["campos", "sinalizacao"])
+        self.assertEqual(registro.fluxos_com_o_modulo_desligado("campos", {quadro.pk}), {quadro.pk})
+        self.assertFalse(registro.ligado_no_fluxo(quadro, "campos"))
+        linhas = organizacao.auditoria.filter(acao="fluxo_configurado")
+        self.assertEqual(linhas.count(), 1)
+        servicos.escolher_modulos_do_fluxo(quadro, ["campos", "sinalizacao"], por=ana)
+        self.assertEqual(linhas.count(), 1, "nothing changed, nothing logged")
+        self.client.force_login(ana)
+        auditoria = self.client.get(reverse("auditoria", args=[organizacao.slug]))
+        self.assertContains(auditoria, "módulos do fluxo")
+
+        configuracao = reverse("trabalho:configurar_fluxo", args=[organizacao.slug, quadro.pk])
+        por_fluxo = [modulo for modulo in registro.ligados(organizacao) if modulo.por_fluxo]
+        pagina = self.client.get(configuracao)
+        if por_fluxo:
+            self.assertContains(pagina, "Módulos neste fluxo")
+            resposta = self.client.post(configuracao, {"secao": "modulos", "modulos": [m.codigo for m in por_fluxo]}, follow=True)
+            self.assertContains(resposta, "Módulos do fluxo salvos.")
+            quadro.refresh_from_db()
+            self.assertEqual(quadro.modulos_desligados, [])
+        else:
+            self.assertNotContains(pagina, "Módulos neste fluxo")

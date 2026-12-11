@@ -3,6 +3,7 @@
 {% block titulo %}{% blocktranslate with nome=fluxo.nome %}Automações de {{ nome }}{% endblocktranslate %}{% endblock %}
 {% block conteudo %}
 <p><a href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}">{{ fluxo.nome }}</a></p>
+{% if "automacoes" in fluxo.modulos_desligados %}<p class="aviso aviso-warning">{% translate "As automações estão desligadas neste fluxo: as regras ficam guardadas, mas não rodam. Para ligar de novo, use as configurações do fluxo." %} <a href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% translate "Configurações do fluxo" %}</a></p>{% endif %}
 <div class="cabecalho">
   <h1>{% translate "Automações" %}</h1>
   <div class="acoes"><a class="botao" href="{% url 'automacoes:nova' organizacao.slug fluxo.pk %}">{% translate "Criar automação" %}</a></div>

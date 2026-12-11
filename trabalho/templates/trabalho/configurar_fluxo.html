@@ -34,5 +34,25 @@
   <p class="ajuda">{% translate "A última linha em branco cria uma coluna nova. Para mais de uma, salve e repita." %}</p>
   <p><button type="submit">{% translate "Salvar fluxo" %}</button></p>
 </form>
+
+{% if modulos_do_fluxo %}
+  <section class="secao espaco-acima" aria-labelledby="titulo-modulos-do-fluxo">
+    <h2 id="titulo-modulos-do-fluxo">{% translate "Módulos neste fluxo" %}</h2>
+    <p class="suave">{% translate "Desmarque um módulo para desligá-lo só neste fluxo: ele continua ligado nos outros, e o que ele guardou aqui (campos, regras, limites) fica salvo para quando voltar." %}</p>
+    <form method="post" class="formulario">
+      {% csrf_token %}
+      <input type="hidden" name="secao" value="modulos">
+      <ul class="lista-de-modulos">
+        {% for modulo, ligado in modulos_do_fluxo %}
+          <li>
+            <label><input type="checkbox" name="modulos" value="{{ modulo.codigo }}"{% if ligado %} checked{% endif %}> <strong>{{ modulo.titulo }}</strong></label>
+            <p class="pequeno suave">{{ modulo.descricao }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+      <button type="submit" class="botao-secundario">{% translate "Salvar os módulos do fluxo" %}</button>
+    </form>
+  </section>
+{% endif %}
 {% paineis "configurar_fluxo" %}
 {% endblock %}

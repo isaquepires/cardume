@@ -36,6 +36,8 @@ class Fluxo(models.Model):
         settings.AUTH_USER_MODEL, blank=True, related_name="fluxos", verbose_name=_("membros do fluxo")
     )
     arquivado = models.BooleanField(_("arquivado"), default=False)
+    # codes of the modules turned off in this flow only, while they stay on in the organization's other flows
+    modulos_desligados = models.JSONField(default=list, blank=True)
     criado_por = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )

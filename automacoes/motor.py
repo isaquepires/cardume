@@ -37,6 +37,7 @@ NOTAS = {
     "sequencia": _("Parou aqui uma sequência de automações que disparam umas às outras."),
     "limite": _("Esta automação já rodou %(limite)s vezes hoje neste card."),
     "desligada": _("A automação foi desligada antes da hora."),
+    "desligada_no_fluxo": _("As automações foram desligadas neste fluxo antes da hora."),
     "fora_da_coluna": _("O card já não estava na coluna."),
     "sem_status": _("O card não estava com o status pedido."),
     "sem_a_tag": _("O card não tinha a tag pedida."),
@@ -100,7 +101,12 @@ def conectar():
 
 
 def _regras(coluna, gatilho):
-    return list(Automacao.objects.filter(coluna=coluna, gatilho=gatilho, ativa=True).select_related("coluna__fluxo"))
+    """The rules of the column for the trigger, unless automations are turned off in the column's flow."""
+    return list(
+        Automacao.objects.filter(coluna=coluna, gatilho=gatilho, ativa=True)
+        .exclude(coluna__fluxo__modulos_desligados__contains=["automacoes"])
+        .select_related("coluna__fluxo")
+    )
 
 
 def _entrou_na_coluna(sender, card, vinculo, de_coluna, **kwargs):
@@ -187,6 +193,8 @@ def executar(execucao):
     card = Card.objects.select_related("organizacao").get(pk=execucao.card_id)
     if not regra.ativa or not ligado(regra.organizacao, "automacoes"):
         return _terminar(execucao, Execucao.Estado.PULADA, [_nota("desligada")])
+    if "automacoes" in (regra.coluna.fluxo.modulos_desligados or []):
+        return _terminar(execucao, Execucao.Estado.PULADA, [_nota("desligada_no_fluxo")])
     if regra.gatilho != Automacao.Gatilho.SAIU and not Vinculo.objects.filter(card=card, coluna=regra.coluna).exists():
         return _terminar(execucao, Execucao.Estado.PULADA, [_nota("fora_da_coluna")])
     falha = _condicao_que_falha(regra, card)

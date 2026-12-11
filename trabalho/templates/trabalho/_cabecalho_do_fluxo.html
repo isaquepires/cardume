@@ -5,7 +5,7 @@
   {% if membro.permite.fluxos.configurar %}
     <a class="botao-texto" href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% translate "Configurar fluxo" %}</a>
   {% endif %}
-  {% paineis "quadro" %}
+  {% paineis "quadro" fluxo %}
   <nav class="visoes" aria-label="{% translate 'Como ver o fluxo' %}">
     <a href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" {% if visao == "quadro" %}aria-current="page"{% endif %}>{% translate "Quadro" %}</a>
     <a href="{% url 'trabalho:lista' organizacao.slug fluxo.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" {% if visao == "lista" %}aria-current="page"{% endif %}>{% translate "Lista" %}</a>

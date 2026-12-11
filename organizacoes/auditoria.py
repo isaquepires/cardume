@@ -36,6 +36,7 @@ CAMPOS_DO_FLUXO = {
     "membros": gettext_lazy("membros do fluxo"),
     "arquivado": gettext_lazy("arquivamento"),
     "colunas": gettext_lazy("colunas"),
+    "modulos": gettext_lazy("módulos do fluxo"),
 }
 
 

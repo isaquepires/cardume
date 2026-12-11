@@ -4,6 +4,7 @@
 {% block classe_main %}pagina pagina-estreita{% endblock %}
 {% block conteudo %}
 <p><a href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% blocktranslate with nome=fluxo.nome %}Configurar {{ nome }}{% endblocktranslate %}</a></p>
+{% if "sinalizacao" in fluxo.modulos_desligados %}<p class="aviso aviso-warning">{% translate "Os sinais de cor deste módulo estão desligados neste fluxo: os limites ficam guardados, mas os cards não mudam de cor por eles. Para ligar de novo, use as configurações do fluxo." %} <a href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% translate "Configurações do fluxo" %}</a></p>{% endif %}
 <h1>{% translate "Sinais de cor" %}</h1>
 <p class="suave">{% translate "No quadro, o card fica amarelo quando pede atenção e vermelho quando pede ação, com o motivo escrito nele. Atrasado é sempre vermelho, e passar das horas previstas da coluna é sempre amarelo. Deixe um campo vazio para desligar aquele aviso." %}</p>
 

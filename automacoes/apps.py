@@ -16,6 +16,7 @@ class AutomacoesConfig(AppConfig):
         ),
         paineis={"quadro": "automacoes/link_do_quadro.html", "configurar_fluxo": "automacoes/painel_do_fluxo.html"},
         urls="automacoes.urls",
+        por_fluxo=True,
         permissoes=(Permissao("automacoes.configurar", _("Criar e alterar as automações dos fluxos que vê")),),
         periodicas=("automacoes.motor.rodar_agendadas",),
         exportar_fluxo="automacoes.servicos.exportar_fluxo",

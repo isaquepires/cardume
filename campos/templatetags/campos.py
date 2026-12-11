@@ -16,7 +16,8 @@ def campos_do_card(context, card, vinculos):
     """The card's custom fields, grouped by the flows the member sees it in: each group has the flow, the fields with
     their values (None when empty) and, for whoever may edit the card, the form to change them."""
     organizacao, membro = context["organizacao"], context["membro"]
-    fluxos = [vinculo.fluxo for vinculo in vinculos]
+    # flows with the custom fields turned off keep their fields and values, out of sight
+    fluxos = [vinculo.fluxo for vinculo in vinculos if "campos" not in (vinculo.fluxo.modulos_desligados or [])]
     campos = list(Campo.objects.filter(fluxo__in=fluxos).prefetch_related("opcoes"))
     valores = {
         valor.campo_id: valor

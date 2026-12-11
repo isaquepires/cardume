@@ -56,7 +56,10 @@ def campo(request, organizacao, membro, fluxo=None, pk=None):
 def valores(request, organizacao, membro, numero, fluxo):
     """Saves a card's values for the custom fields of one of its flows."""
     card = get_object_or_404(Card.objects.visiveis_para(membro), numero=numero)
-    fluxo = get_object_or_404(Fluxo.objects.visiveis_para(membro).filter(vinculos__card=card), pk=fluxo)
+    fluxo = get_object_or_404(
+        Fluxo.objects.visiveis_para(membro).filter(vinculos__card=card).exclude(modulos_desligados__contains=["campos"]),
+        pk=fluxo,
+    )
     campos = list(fluxo.campos.all())
     atuais = {valor.campo_id: valor for valor in Valor.objects.filter(card=card, campo__in=campos)}
     form = ValoresForm(request.POST, campos=campos, valores=atuais, organizacao=organizacao, prefix=f"fluxo{fluxo.pk}")

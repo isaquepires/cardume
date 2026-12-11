@@ -393,6 +393,20 @@ def configurar_fluxo(form, colunas, *, por=None):
     return fluxo
 
 
+def escolher_modulos_do_fluxo(fluxo, desligados, *, por=None):
+    """Turns off in this flow only the given modules (codes of modules that can be turned off per flow), and on the
+    others; their data stays."""
+    desligados = sorted(set(desligados))
+    if desligados == sorted(fluxo.modulos_desligados or []):
+        return fluxo
+    fluxo.modulos_desligados = desligados
+    fluxo.save(update_fields=["modulos_desligados"])
+    auditoria.registrar(
+        fluxo.organizacao, auditoria.Acao.FLUXO_CONFIGURADO, por, fluxo=fluxo.nome, nome_antes="", campos=["modulos"]
+    )
+    return fluxo
+
+
 def criar_tag(organizacao, nome, cor=Tag.Cor.CINZA):
     nome = nome.strip()
     if not nome:
