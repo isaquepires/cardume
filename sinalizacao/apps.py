@@ -17,6 +17,8 @@ class SinalizacaoConfig(AppConfig):
         paineis={"card": "sinalizacao/painel_do_card.html", "configurar_fluxo": "sinalizacao/painel_do_fluxo.html"},
         urls="sinalizacao.urls",
         sinais_de_cor="sinalizacao.regras.sinais_de_cor",
+        exportar_fluxo="sinalizacao.servicos.exportar_fluxo",
+        importar_fluxo="sinalizacao.servicos.importar_fluxo",
     )
 
     def ready(self):

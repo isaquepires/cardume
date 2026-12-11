@@ -9,6 +9,7 @@ This document describes the concepts, the architecture decisions and the roadmap
 - **Self-hostable:** runs on Python and PostgreSQL, with no paid service required. Optional features (email, file storage, social login) use open standards (SMTP, S3, OIDC).
 - **A modular monolith:** a single Django project, with one app per area of the domain. Simpler to install, test and maintain than several services.
 - **Modules on top of a small core:** everything beyond the core (automations, contacts, forms, files, reports, time tracking, the client portal...) is a module that an installation can leave out and each organization can turn off. The core never depends on a module. See [Modules](#modules).
+- **Configurable for each use, simply:** what makes Cardume fit a kind of work (which modules are on, the flows' columns, custom fields, automations and color signals) can be set at once with a use kit, copied with a flow template and adjusted afterwards like anything else. See [Use kits](#use-kits).
 - **White-label:** the product's name, colors and logo come from configuration, for the whole installation and for each organization. See [Brand and white-label](#brand-and-white-label).
 - **Every state change goes through a service:** the pages, the API and the automations call the same functions in `servicos.py`, which validate, write the event to the timeline and notify whoever needs to react.
 - **Minimal data (LGPD, Brazil's data protection law):** the system keeps only what the work needs; no third-party tracking.
@@ -49,6 +50,8 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `Detalhe`, `capas` | detail (a line a module adds to a card face), card faces | `modulos/registro.py`, `trabalho/capas.py` |
 | `campos`, `Campo`, `Opcao`, `Valor`, `no_quadro` | custom fields, field, choice, value, show on the board | `campos/` |
 | `modelos`, `Modelo`, `embutidos`, `usar` | flow templates, a template, built-in (the ones that come with Cardume), use | `modelos/` |
+| `kits`, `Kit`, `aplicar`, `desligar_outros` | use kits, a kit, apply, turn off the others | `modelos/kits.py` |
+| `exportar_fluxo`, `importar_fluxo` | export, import a flow's setup | `modulos/registro.py` |
 | `versoes`, `Versao`, `historico`, `restaurar` | description versions, a saved text, history, bring back | `versoes/` |
 | `recorrencia`, `Recorrencia`, `repetir`, `anterior` | recurring tasks, a task's repeat rule, repeat, previous occurrence | `recorrencia/` |
 
@@ -68,7 +71,8 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | Recurring task | A task that repeats every day, week, month or year: when it is completed, the next occurrence is created with the series' next due date. See [Recurring tasks](#recurring-tasks). |
 | Custom field | Something a flow keeps on its cards beyond the built-in fields, such as a proposal's value: text, number, date, one or several choices from a list, yes or no, a link or a person. See [Custom fields](#custom-fields). |
 | Color signal | A color on a card's face on the board: yellow asks for attention, red for action, with the reason written on the card. See [Color signals](#color-signals). |
-| Flow template | A ready-made set of columns (with types, WIP limits and expected times) and a description to start a flow from: built in, or saved by the organization from one of its flows. See [Flow templates](#flow-templates). |
+| Flow template | A ready-made flow to start from: columns (with types, WIP limits and expected times), a description and the modules' setup of it (custom fields, automations, color signal limits); built in, or saved by the organization from one of its flows. See [Flow templates](#flow-templates). |
+| Use kit | One choice that sets an organization up for a kind of work: it turns on the modules that work needs and creates its tags and flows from templates. See [Use kits](#use-kits). |
 | Description version | A saved text of a card's description: each change keeps one, and an older one can be brought back. See [Description versions](#description-versions). |
 | Event | One line in the card's timeline: creation, comment, move, link, status change, completed task, edit. It is also the basis for the reports. |
 | Contact *(phase 3)* | A client, supplier or partner, linked to cards; gathers the history of all their cards. |
@@ -111,11 +115,12 @@ The **core** is what every installation has: organizations and people, flows, ca
 - **Plugging in:**
   - *routes:* the module's URLs are mounted under `/o/<slug>/<code>/`, and its views use `@com_organizacao(modulo="<code>")`, which answers 404 unless the module is in the plan and on;
   - *menu:* each menu item appears in the top bar for the organizations that have the module on;
-  - *panels:* templates the module renders in known places of the core's pages, through `{% paineis "<place>" %}`: `card` (the side column of the card page), `quadro` (the board's header), `configurar_fluxo` (under the flow settings form), `novo_fluxo` (above the new flow form) and `tarefa` (each task in a list, on the card page, the dashboard and My tasks);
+  - *panels:* templates the module renders in known places of the core's pages, through `{% paineis "<place>" %}`: `card` (the side column of the card page), `quadro` (the board's header), `configurar_fluxo` (under the flow settings form), `novo_fluxo` (above the new flow form), `painel` (the dashboard's flows section), `configuracoes` (the settings' modules section) and `tarefa` (each task in a list, on the card page, the dashboard and My tasks);
   - *signals:* the module listens to the domain signals (`trabalho/sinais.py`) and checks `modulos.ligado(organizacao, "<code>")` before acting. Receivers run in the context of the change that fired the signal, so `servicos.por_automacao` and similar context reach them;
   - *color signals:* `Modulo.sinais_de_cor` is the path of a function that receives flow links and yields `(link, SinalDeCor)` pairs; the core asks it for the board and the card page (see [Color signals](#color-signals));
   - *card faces:* `Modulo.detalhes_da_capa`, like `sinais_de_cor`, yields `(link, Detalhe)` pairs: short lines ("Source: Referral") the card faces on the board show under their tags;
   - *tasks:* `Modulo.preparar_tarefas` loads in one go, for a list of tasks, what the module's `tarefa` panel shows; the views that list tasks call it through `modulos.registro.preparar_tarefas`;
+  - *a flow's setup:* `Modulo.exportar_fluxo` gives the module's setup of a flow (custom fields, rules, limits) as JSON, with columns by position, tags by name and nothing that points to people or other flows; `Modulo.importar_fluxo` sets a new flow up with it, leaving out what does not fit. Flow templates and use kits go through `modulos.registro.exportar_fluxo` and `importar_fluxo`, so a module that is off, or not installed, simply has its part left out;
   - *personal data:* `Modulo.dados_pessoais` returns what the module keeps about a person, which goes into their data export under the module's code (see [Personal data](#personal-data));
   - *timeline:* a module that keeps its own data about cards writes "changed <fields>" in the card's timeline with `servicos.registrar_edicao`;
   - *periodic work:* `Modulo.periodicas` lists functions the platform's worker (`manage.py trabalhador`, the `trabalhador` service in Docker Compose) calls every 30 seconds; a failing one is logged and stops none of the others;
@@ -184,9 +189,17 @@ Every change to a card's description is kept, so the team can see what changed, 
 
 A flow can start from a template instead of a blank set of columns. The `modelos` module comes with Cardume and can be left out (`MODULOS`).
 
-- **Built in** (`modelos/embutidos.py`): sales, client projects, support, content, hiring and client onboarding, each with its columns, their types, WIP limits and expected hours, and a description. Their names follow the language of whoever uses them, and the flow keeps them in that language.
-- **The organization's own** (`Modelo`): whoever may configure a flow saves it as a template from the panel in its settings; the columns (with types, limits and expected hours) and the description go, the cards, members and the modules' settings do not. Saving and deleting templates goes to the audit log.
-- **Using one:** the new flow page points to the templates page, open to whoever may create flows (`fluxos.criar`), where each template shows its columns and creates a flow, private or not, with the name given. The module calls the core's `criar_fluxo`, which takes columns described in full.
+- **Built in** (`modelos/embutidos.py`): sales, client projects, support, content, hiring, client onboarding and a simple team task board, each with its columns (types, WIP limits, expected hours), a description and, for most, custom fields, automations and color signal limits suited to that work. Their texts follow the language of whoever uses them, and the flow keeps them in that language.
+- **The organization's own** (`Modelo`): whoever may configure a flow saves it as a template from the panel in its settings; the columns, the description and the modules' setup of the flow go (see *a flow's setup* under [Modules](#modules)), the cards and members do not. Saving and deleting templates goes to the audit log.
+- **Using one:** the new flow page points to the templates page, open to whoever may create flows (`fluxos.criar`), where each template shows its columns and what it includes, and creates a flow, private or not, with the name given. The module calls the core's `criar_fluxo`, which takes columns described in full, and then `importar_fluxo`; the parts of modules that are off in the organization are left out, and the page says which.
+
+## Use kits
+
+A use kit sets an organization up for a kind of work in one step, so that being modular does not mean being hard to configure. Kits live in the `modelos` module (`modelos/kits.py`) and only admins apply them, since they turn modules on and off.
+
+- **The kits:** communication agency (sales and production flows), customer support, sales, content team, hiring, and "just tasks", which keeps only recurring tasks for teams that want nothing else in the way. Each one names the modules it turns on, its tags (with colors) and its flows, made from the built-in templates.
+- **Applying one** turns on the kit's modules that the organization's plan includes (and the templates module itself), optionally turns off the others, creates the tags it lacks (an existing tag with the same name is reused) and creates the flows with their columns and modules' setup. Existing flows and cards do not change. Modules out of the plan are left out and the page says so. The audit log gets the modules changed, the flows created and the kit applied.
+- **Where:** a panel in the settings' modules section, and, on the dashboard of an organization with no flows yet, a suggestion to its admins to start with a kit.
 
 ## Brand and white-label
 

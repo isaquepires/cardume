@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Kits de uso" %}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'configuracoes' organizacao.slug %}">{% translate "Configurações" %}</a></p>
+<h1>{% translate "Kits de uso" %}</h1>
+<p class="suave">{% translate "Um kit prepara a organização para um tipo de trabalho de uma vez: liga os módulos que ele usa, cria as tags e os fluxos com colunas, campos, automações e sinais de cor. Depois, tudo se ajusta como qualquer outro fluxo. Os fluxos e cards que já existem não mudam." %}</p>
+
+<ul class="modelos kits">
+  {% for item in itens %}{% with kit=item.kit %}
+    <li class="modelo">
+      <h2>{{ kit.nome }}</h2>
+      <p class="suave">{{ kit.descricao }}</p>
+      <p class="pequeno"><strong>{% translate "Liga" %}:</strong> {% for modulo in item.liga %}{{ modulo.titulo }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "nenhum módulo além do núcleo" %}{% endfor %}.</p>
+      {% if item.fora_do_plano %}<p class="pequeno suave">{% blocktranslate with modulos=item.fora_do_plano|join:", " %}Fora do plano da organização, ficam de fora: {{ modulos }}.{% endblocktranslate %}</p>{% endif %}
+      {% for fluxo in item.fluxos %}
+        <div class="fluxo-do-kit">
+          <p class="pequeno"><strong>{% blocktranslate with nome=fluxo.nome %}Fluxo {{ nome }}{% endblocktranslate %}</strong></p>
+          {% include "modelos/_colunas.html" with colunas=fluxo.colunas %}
+          {% include "modelos/_inclui.html" with inclui=fluxo.inclui %}
+        </div>
+      {% endfor %}
+      {% if kit.tags %}<p class="pequeno"><strong>{% translate "Tags" %}:</strong> {% for nome, cor in kit.tags %}<span class="tag tag-{{ cor }}">{{ nome }}</span> {% endfor %}</p>{% endif %}
+      <form method="post" action="{% url 'modelos:aplicar' organizacao.slug kit.chave %}" class="formulario">
+        {% csrf_token %}
+        {% if item.desligaria %}
+          <p class="campo-marcar"><input id="desligar-{{ kit.chave }}" type="checkbox" name="desligar_outros"><label for="desligar-{{ kit.chave }}">{% blocktranslate with modulos=item.desligaria|join:", " %}Desligar o que o kit não usa: {{ modulos }}{% endblocktranslate %}</label></p>
+        {% endif %}
+        <button type="submit">{% translate "Aplicar o kit" %}</button>
+      </form>
+    </li>
+  {% endwith %}{% endfor %}
+</ul>
+{% endblock %}

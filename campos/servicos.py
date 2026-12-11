@@ -6,7 +6,7 @@ from django.db import models, transaction
 from organizacoes import auditoria
 from trabalho import servicos as trabalho
 
-from .models import Campo, Valor
+from .models import Campo, Opcao, Valor
 
 
 def _registrar(campo, acao, por):
@@ -82,3 +82,43 @@ def salvar_valores(card, valores, autor):
             valor.opcoes.set(novo if campo.tipo == Tipo.VARIAS else [novo])
     trabalho.registrar_edicao(card, autor, alterados)
     return alterados
+
+
+def exportar_fluxo(fluxo):
+    """The flow's fields, with their choices, for flow templates and use kits."""
+    campos = [
+        {
+            "nome": campo.nome,
+            "tipo": campo.tipo,
+            "no_quadro": campo.no_quadro,
+            "ordem": campo.ordem,
+            "opcoes": [opcao.nome for opcao in campo.opcoes.all()],
+        }
+        for campo in fluxo.campos.prefetch_related("opcoes")
+    ]
+    return {"campos": campos} if campos else None
+
+
+@transaction.atomic
+def importar_fluxo(fluxo, dados, por=None):
+    """Creates the fields `exportar_fluxo` gave in the new flow, leaving out names it already has and unknown types."""
+    existentes = {nome.casefold() for nome in fluxo.campos.values_list("nome", flat=True)}
+    for item in dados.get("campos", []):
+        nome = str(item.get("nome", "")).strip()[:60]
+        tipo = item.get("tipo")
+        if not nome or nome.casefold() in existentes or tipo not in Campo.Tipo.values:
+            continue
+        ordem = item.get("ordem")
+        campo = Campo.objects.create(
+            organizacao_id=fluxo.organizacao_id,
+            fluxo=fluxo,
+            nome=nome,
+            tipo=tipo,
+            no_quadro=bool(item.get("no_quadro")),
+            ordem=ordem if isinstance(ordem, int) and 0 <= ordem < 32768 else len(existentes) + 1,
+        )
+        if campo.tem_opcoes:
+            nomes = dict.fromkeys(str(opcao).strip()[:60] for opcao in item.get("opcoes", []) if str(opcao).strip())
+            Opcao.objects.bulk_create([Opcao(campo=campo, nome=opcao) for opcao in nomes])
+        existentes.add(nome.casefold())
+        _registrar(campo, "campo_criado", por)

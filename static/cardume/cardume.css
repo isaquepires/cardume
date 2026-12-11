@@ -338,6 +338,13 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .coluna-do-modelo.coluna-finalizado { background: var(--ok-claro); }
 .modelo form.linha-form { margin-top: auto; }
 .aviso-modelos { background: var(--agua-clara); border-radius: var(--raio); padding: .6rem .85rem; }
+.aviso-modelos p { margin: 0 0 .5rem; }
+.aviso-modelos p:last-child { margin-bottom: 0; }
+.inclui { color: var(--tinta-suave); }
+.kits .modelo h2 { margin: 0; font-size: var(--t1); }
+.fluxo-do-kit { border-top: 1px solid var(--linha); padding-top: .5rem; display: flex; flex-direction: column; gap: .35rem; }
+.fluxo-do-kit p { margin: 0; }
+.kits .formulario { margin-top: auto; }
 
 /* Recurring tasks */
 .repeticao { color: var(--agua); font-weight: 600; white-space: nowrap; }

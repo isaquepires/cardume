@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n modulos %}
 {% block titulo %}{% translate "Painel" %}{% endblock %}
 {% block conteudo %}
 <div class="cabecalho">
@@ -38,6 +38,8 @@
 
 <section class="secao">
   <h2>{% translate "Fluxos" %}</h2>
+  {# the modules turned on in the organization can suggest how to start here (use kits...) #}
+  {% paineis "painel" %}
   {% if fluxos %}
     {% include "trabalho/_fluxos.html" with lista=fluxos %}
   {% elif membro.permite.fluxos.criar %}

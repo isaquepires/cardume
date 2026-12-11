@@ -35,8 +35,9 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Campos personalizados** por fluxo: texto curto ou longo, número, data, uma ou várias opções de uma lista, sim ou não, link ou uma pessoa. Eles são preenchidos na página do card, cada mudança vai para a linha do tempo, e os que você marcar aparecem no quadro.
 - **Tarefas recorrentes:** uma tarefa pode se repetir todo dia, toda semana, todo mês ou todo ano; quando ela é concluída, a próxima é criada com o prazo seguinte.
 - **Histórico da descrição:** cada mudança na descrição de um card fica guardada, com quem mudou e quando; dá para ver o que mudou e voltar a um texto anterior.
-- **Modelos de fluxo:** comece um fluxo de um modelo pronto (vendas, projetos de clientes, atendimento, conteúdo, recrutamento, implantação) ou de um seu, salvo com as colunas, os limites e os tempos previstos.
-- **Módulos:** recursos opcionais se encaixam num núcleo pequeno, e cada organização liga ou desliga cada um. As automações, os sinais de cor, os campos personalizados, as tarefas recorrentes, as versões da descrição e os modelos de fluxo são os primeiros.
+- **Kits de uso:** uma escolha prepara a organização para um tipo de trabalho (agência de comunicação, atendimento ao cliente, vendas, equipe de conteúdo, recrutamento ou só tarefas): liga os módulos que esse trabalho usa, pode desligar os outros e cria as tags e os fluxos, prontos com colunas, campos personalizados, automações e sinais de cor.
+- **Modelos de fluxo:** comece um fluxo de um modelo pronto ou de um seu; o modelo guarda as colunas, os limites e os tempos previstos e também os campos personalizados, as automações e os limites dos sinais de cor do fluxo.
+- **Módulos:** recursos opcionais se encaixam num núcleo pequeno, e cada organização liga ou desliga cada um. As automações, os sinais de cor, os campos personalizados, as tarefas recorrentes, as versões da descrição e os modelos de fluxo com os kits de uso são os primeiros.
 - **Seus dados, sua decisão (LGPD, GDPR):** qualquer pessoa baixa tudo o que o Cardume guarda sobre ela, ou apaga a própria conta, em Minha conta.
 
 ## Telas

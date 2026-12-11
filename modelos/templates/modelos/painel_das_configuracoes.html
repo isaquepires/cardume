@@ -1,0 +1,4 @@
+{% load i18n %}{% if membro.e_admin %}<div class="aviso-modelos">
+  <p><strong>{% translate "Kits de uso" %}</strong>: {% translate "prepare a organização para um tipo de trabalho de uma vez, com os módulos certos e fluxos prontos (agência, atendimento, vendas, conteúdo, recrutamento ou só tarefas)." %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'modelos:kits' organizacao.slug %}">{% translate "Ver os kits" %}</a></p>
+</div>{% endif %}

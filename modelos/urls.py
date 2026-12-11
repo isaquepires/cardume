@@ -7,4 +7,6 @@ urlpatterns = [
     path("usar/<str:chave>/", views.usar, name="usar"),
     path("fluxos/<int:fluxo>/salvar/", views.salvar, name="salvar"),
     path("<int:pk>/apagar/", views.apagar, name="apagar"),
+    path("kits/", views.kits, name="kits"),
+    path("kits/<str:chave>/", views.aplicar, name="aplicar"),
 ]

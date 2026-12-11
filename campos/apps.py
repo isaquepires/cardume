@@ -18,6 +18,8 @@ class CamposConfig(AppConfig):
         urls="campos.urls",
         detalhes_da_capa="campos.regras.detalhes_da_capa",
         dados_pessoais="campos.regras.dados_pessoais",
+        exportar_fluxo="campos.servicos.exportar_fluxo",
+        importar_fluxo="campos.servicos.importar_fluxo",
     )
 
     def ready(self):

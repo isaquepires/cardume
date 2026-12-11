@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:40-0300\n"
+"POT-Creation-Date: 2026-12-11 11:57-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -715,11 +715,11 @@ msgstr "Name saved."
 msgid "Sua conta foi apagada."
 msgstr "Your account was deleted."
 
-msgid "Modelos de fluxo"
-msgstr "Flow templates"
+msgid "Modelos e kits de uso"
+msgstr "Templates and use kits"
 
-msgid "Fluxos prontos para começar (vendas, projetos, atendimento, conteúdo, recrutamento, implantação) e os que a organização salvar a partir dos seus fluxos, com as colunas, os limites e os tempos previstos."
-msgstr "Ready-made flows to start from (sales, projects, support, content, hiring, onboarding) and the ones the organization saves from its own flows, with their columns, limits and expected times."
+msgid "Fluxos prontos para começar, com colunas, campos, automações e sinais de cor, e os que a organização salvar a partir dos seus fluxos; e kits que ligam os módulos certos e criam os fluxos de um tipo de trabalho de uma vez."
+msgstr "Ready flows to start from, with columns, fields, automations and color signals, and the ones the organization saves from its own flows; and kits that turn on the right modules and create the flows for a kind of work at once."
 
 msgid "Modelo de fluxo salvo"
 msgstr "Flow template saved"
@@ -734,6 +734,13 @@ msgstr "Flow template deleted"
 #, python-format
 msgid "apagou o modelo de fluxo %(modelo)s"
 msgstr "deleted the flow template %(modelo)s"
+
+msgid "Kit de uso aplicado"
+msgstr "Use kit applied"
+
+#, python-format
+msgid "aplicou o kit de uso %(kit)s"
+msgstr "applied the use kit %(kit)s"
 
 msgid "Vendas"
 msgstr "Sales"
@@ -756,6 +763,36 @@ msgstr "Negotiation"
 msgid "Fechado"
 msgstr "Won"
 
+msgid "Valor"
+msgstr "Value"
+
+msgid "Origem"
+msgstr "Source"
+
+msgid "Indicação"
+msgstr "Referral"
+
+msgid "Site"
+msgstr "Website"
+
+msgid "Redes sociais"
+msgstr "Social media"
+
+msgid "Outro"
+msgstr "Other"
+
+msgid "Produto ou serviço"
+msgstr "Product or service"
+
+msgid "Proposta: cobrar o retorno"
+msgstr "Proposal: chase the reply"
+
+msgid "Cobrar o retorno da proposta"
+msgstr "Chase the reply to the proposal"
+
+msgid "Fechado: finalizar o card"
+msgstr "Won: mark the card done"
+
 msgid "Projetos de clientes"
 msgstr "Client projects"
 
@@ -777,6 +814,21 @@ msgstr "Changes"
 msgid "Entregue"
 msgstr "Delivered"
 
+msgid "Link dos arquivos"
+msgstr "Files link"
+
+msgid "Aprovado pelo cliente"
+msgstr "Approved by the client"
+
+msgid "Entrega combinada"
+msgstr "Agreed delivery"
+
+msgid "Revisão: cobrar o retorno do cliente"
+msgstr "Review: chase the client's reply"
+
+msgid "Cobrar o retorno do cliente"
+msgstr "Chase the client's reply"
+
 msgid "Atendimento"
 msgstr "Support"
 
@@ -794,6 +846,39 @@ msgstr "Waiting for the client"
 
 msgid "Resolvido"
 msgstr "Solved"
+
+msgid "Cliente"
+msgstr "Client"
+
+msgid "Canal"
+msgstr "Channel"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "WhatsApp"
+msgstr "WhatsApp"
+
+msgid "Telefone"
+msgstr "Phone"
+
+msgid "Chat"
+msgstr "Chat"
+
+msgid "Urgência"
+msgstr "Urgency"
+
+msgid "Baixa"
+msgstr "Low"
+
+msgid "Média"
+msgstr "Medium"
+
+msgid "Alta"
+msgstr "High"
+
+msgid "Resolvido: finalizar o card"
+msgstr "Solved: mark the card done"
 
 msgid "Conteúdo"
 msgstr "Content"
@@ -816,6 +901,33 @@ msgstr "Scheduled"
 msgid "Publicado"
 msgstr "Published"
 
+msgid "Canais"
+msgstr "Channels"
+
+msgid "Instagram"
+msgstr "Instagram"
+
+msgid "Blog"
+msgstr "Blog"
+
+msgid "YouTube"
+msgstr "YouTube"
+
+msgid "LinkedIn"
+msgstr "LinkedIn"
+
+msgid "Newsletter"
+msgstr "Newsletter"
+
+msgid "Data de publicação"
+msgstr "Publication date"
+
+msgid "Link publicado"
+msgstr "Published link"
+
+msgid "Publicado: finalizar o card"
+msgstr "Published: mark the card done"
+
 msgid "Recrutamento"
 msgstr "Hiring"
 
@@ -836,6 +948,18 @@ msgstr "Offer"
 
 msgid "Contratados"
 msgstr "Hired"
+
+msgid "Vaga"
+msgstr "Position"
+
+msgid "Currículo"
+msgstr "Résumé"
+
+msgid "Pretensão salarial"
+msgstr "Expected salary"
+
+msgid "Entrevistador"
+msgstr "Interviewer"
 
 msgid "Implantação de clientes"
 msgstr "Client onboarding"
@@ -858,6 +982,93 @@ msgstr "Follow-up"
 msgid "Concluído"
 msgstr "Done"
 
+msgid "Plano contratado"
+msgstr "Plan"
+
+msgid "Básico"
+msgstr "Basic"
+
+msgid "Profissional"
+msgstr "Professional"
+
+msgid "Empresa"
+msgstr "Business"
+
+msgid "Data de início"
+msgstr "Start date"
+
+msgid "Boas-vindas: agendar a reunião"
+msgstr "Welcome: schedule the meeting"
+
+msgid "Agendar a reunião de boas-vindas"
+msgstr "Schedule the welcome meeting"
+
+msgid "Tarefas da equipe"
+msgstr "Team tasks"
+
+msgid "Um quadro simples para o dia a dia: o que fazer, o que está sendo feito e o que já foi feito."
+msgstr "A simple board for every day: what to do, what is being done and what is done."
+
+msgid "A fazer"
+msgstr "To do"
+
+msgid "Fazendo"
+msgstr "Doing"
+
+msgid "Feito"
+msgstr "Done"
+
+msgid "Agência de comunicação"
+msgstr "Communication agency"
+
+msgid "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e aprovação do cliente, tarefas que se repetem e o histórico das descrições."
+msgstr "An agency's sales and production: proposals with value and source, projects with an agreed delivery and the client's approval, tasks that repeat and the descriptions' history."
+
+msgid "Comercial"
+msgstr "Sales"
+
+msgid "Produção"
+msgstr "Production"
+
+msgid "Cliente novo"
+msgstr "New client"
+
+msgid "Urgente"
+msgstr "Urgent"
+
+msgid "Recorrente"
+msgstr "Recurring"
+
+msgid "Atendimento ao cliente"
+msgstr "Customer support"
+
+msgid "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um chamado resolvido se finaliza sozinho."
+msgstr "Requests and tickets with client, channel and urgency, short times and alerts for whoever is waiting; a solved ticket marks itself done."
+
+msgid "Reclamação"
+msgstr "Complaint"
+
+msgid "Um funil de vendas com valor e origem, a cobrança das propostas sem retorno e alertas de negócios parados."
+msgstr "A sales pipeline with value and source, chasing proposals with no reply and alerts for stalled deals."
+
+msgid "Quente"
+msgstr "Hot"
+
+msgid "Equipe de conteúdo"
+msgstr "Content team"
+
+msgid "Pauta e produção de conteúdo, com canais, data de publicação e tarefas que se repetem toda semana."
+msgstr "A content calendar and production, with channels, publication date and tasks that repeat every week."
+
+msgid "Candidatos com vaga, currículo, pretensão e entrevistador, e alertas de candidatos esquecidos."
+msgstr "Candidates with position, résumé, expected salary and interviewer, and alerts for forgotten candidates."
+
+msgid "Só tarefas"
+msgstr "Just tasks"
+
+msgid "O essencial: um quadro de tarefas da equipe e tarefas que se repetem, sem mais nada na frente."
+msgstr "The essentials: a team task board and tasks that repeat, with nothing else in the way."
+
 msgid "descrição"
 msgstr "description"
 
@@ -875,6 +1086,15 @@ msgstr "up to %(limite)s"
 msgid "%(horas)s h"
 msgstr "%(horas)s h"
 
+msgid "Inclui"
+msgstr "Includes"
+
+msgid "Módulo desligado nesta organização: fica de fora"
+msgstr "Module turned off in this organization: left out"
+
+msgid "desligado"
+msgstr "off"
+
 msgid "Nome do fluxo"
 msgstr "Flow name"
 
@@ -886,6 +1106,42 @@ msgstr "Create with this template"
 
 msgid "Apagar o modelo"
 msgstr "Delete the template"
+
+msgid "Kits de uso"
+msgstr "Use kits"
+
+msgid "Configurações"
+msgstr "Settings"
+
+msgid "Um kit prepara a organização para um tipo de trabalho de uma vez: liga os módulos que ele usa, cria as tags e os fluxos com colunas, campos, automações e sinais de cor. Depois, tudo se ajusta como qualquer outro fluxo. Os fluxos e cards que já existem não mudam."
+msgstr "A kit sets the organization up for a kind of work at once: it turns on the modules it uses and creates the tags and the flows with columns, fields, automations and color signals. Afterwards, everything is adjusted like any other flow. The flows and cards that already exist do not change."
+
+msgid "Liga"
+msgstr "Turns on"
+
+msgid "nenhum módulo além do núcleo"
+msgstr "no module beyond the core"
+
+#, python-format
+msgid "Fora do plano da organização, ficam de fora: %(modulos)s."
+msgstr "Out of the organization's plan, left out: %(modulos)s."
+
+#, python-format
+msgid "Fluxo %(nome)s"
+msgstr "Flow %(nome)s"
+
+msgid "Tags"
+msgstr "Tags"
+
+#, python-format
+msgid "Desligar o que o kit não usa: %(modulos)s"
+msgstr "Turn off what the kit does not use: %(modulos)s"
+
+msgid "Aplicar o kit"
+msgstr "Apply the kit"
+
+msgid "Modelos de fluxo"
+msgstr "Flow templates"
 
 msgid "Novo fluxo em branco"
 msgstr "New blank flow"
@@ -899,6 +1155,12 @@ msgstr "Templates of %(nome)s"
 
 msgid "Modelos do Cardume"
 msgstr "Cardume's templates"
+
+msgid "prepare a organização para um tipo de trabalho de uma vez, com os módulos certos e fluxos prontos (agência, atendimento, vendas, conteúdo, recrutamento ou só tarefas)."
+msgstr "set the organization up for a kind of work at once, with the right modules and ready flows (agency, support, sales, content, hiring or just tasks)."
+
+msgid "Ver os kits"
+msgstr "See the kits"
 
 msgid "Modelo de fluxo"
 msgstr "Flow template"
@@ -921,9 +1183,22 @@ msgstr "See the flow templates"
 msgid "vendas, projetos, atendimento, conteúdo e mais."
 msgstr "sales, projects, support, content and more."
 
+msgid "Por onde começar?"
+msgstr "Where to start?"
+
+msgid "Um kit de uso liga os módulos certos e cria fluxos prontos para o seu tipo de trabalho, com colunas, campos e automações."
+msgstr "A use kit turns on the right modules and creates ready flows for your kind of work, with columns, fields and automations."
+
+msgid "Escolher um kit"
+msgstr "Choose a kit"
+
 #, python-format
 msgid "Fluxo %(nome)s criado a partir do modelo."
 msgstr "Flow %(nome)s created from the template."
+
+#, python-format
+msgid "Ficou de fora do modelo o que é de módulos desligados nesta organização: %(modulos)s."
+msgstr "What belongs to modules turned off in this organization was left out of the template: %(modulos)s."
 
 #, python-format
 msgid "O modelo %(nome)s foi salvo. Ele aparece ao criar um fluxo."
@@ -932,6 +1207,14 @@ msgstr "The template %(nome)s was saved. It shows up when you create a flow."
 #, python-format
 msgid "Modelo %(nome)s apagado. Os fluxos criados com ele continuam."
 msgstr "Template %(nome)s deleted. The flows created with it stay."
+
+#, python-format
+msgid "Kit %(kit)s aplicado. Fluxos criados: %(fluxos)s."
+msgstr "Kit %(kit)s applied. Flows created: %(fluxos)s."
+
+#, python-format
+msgid "Alguns módulos do kit não estão no plano da organização e ficaram de fora: %(modulos)s."
+msgstr "Some of the kit's modules are not in the organization's plan and were left out: %(modulos)s."
 
 msgid "Organização não encontrada."
 msgstr "Organization not found."
@@ -1329,9 +1612,6 @@ msgstr "Next"
 
 msgid "Nada registrado ainda."
 msgstr "Nothing logged yet."
-
-msgid "Configurações"
-msgstr "Settings"
 
 msgid "Marca"
 msgstr "Brand"
@@ -1917,9 +2197,6 @@ msgstr "No lead"
 msgid "Equipe"
 msgstr "Team"
 
-msgid "Tags"
-msgstr "Tags"
-
 msgid "Secreto"
 msgstr "Secret"
 
@@ -2035,17 +2312,8 @@ msgstr "%(card)s in %(coluna)s"
 msgid "grupo de tarefas"
 msgstr "task group"
 
-msgid "Baixa"
-msgstr "Low"
-
 msgid "Normal"
 msgstr "Normal"
-
-msgid "Alta"
-msgstr "High"
-
-msgid "Urgente"
-msgstr "Urgent"
 
 msgid "grupo"
 msgstr "group"
@@ -2101,12 +2369,6 @@ msgstr "Task reopened"
 #, python-format
 msgid "%(tipo)s em %(card)s"
 msgstr "%(tipo)s on %(card)s"
-
-msgid "A fazer"
-msgstr "To do"
-
-msgid "Fazendo"
-msgstr "Doing"
 
 msgid "Os itens precisam ser da mesma organização."
 msgstr "The items must belong to the same organization."

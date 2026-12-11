@@ -1,12 +1,43 @@
-"""The flow templates that come with Cardume. Their names follow the language of whoever uses them."""
+"""The flow templates that come with Cardume: the columns and, for the modules that have some, their setup of the flow
+(custom fields, automations, color signal limits), in the format `modulos.registro.importar_fluxo` takes. Their texts
+follow the language of whoever uses them, and the flow keeps them in that language."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
+from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
 
 from trabalho.models import Coluna
 
 ENTRADA, ANDAMENTO, FINALIZADO = Coluna.Tipo.ENTRADA, Coluna.Tipo.ANDAMENTO, Coluna.Tipo.FINALIZADO
+DIA = 24 * 60
+
+
+def _textos(valor):
+    """The value with its translatable texts turned into text in the current language."""
+    if isinstance(valor, dict):
+        return {chave: _textos(item) for chave, item in valor.items()}
+    if isinstance(valor, (list, tuple)):
+        return [_textos(item) for item in valor]
+    return str(valor) if isinstance(valor, Promise) else valor
+
+
+def _campo(nome, tipo, *, no_quadro=False, opcoes=()):
+    return {"nome": nome, "tipo": tipo, "no_quadro": no_quadro, "opcoes": list(opcoes)}
+
+
+def _regra(nome, coluna, *, atraso=0, condicoes=None, status="", tarefa=None, prazo_em_dias=0):
+    acoes = {"status": status}
+    if tarefa:
+        acoes["tarefa"] = {"titulo": tarefa, "responsavel": "lider", "prazo_em_dias": prazo_em_dias}
+    return {
+        "nome": nome,
+        "coluna": coluna,
+        "gatilho": "entrou",
+        "atraso_em_minutos": atraso,
+        "condicoes": condicoes or {},
+        "acoes": acoes,
+    }
 
 
 @dataclass(frozen=True)
@@ -16,12 +47,17 @@ class Embutido:
     descricao: str
     # (name, type, WIP limit, expected hours)
     colunas: tuple
+    # {module code: its setup of the flow}
+    modulos: dict = field(default_factory=dict, hash=False, compare=False)
 
     def colunas_para_criar(self):
         return [
             {"nome": str(nome), "tipo": tipo, "limite_wip": limite, "tempo_estimado_horas": horas}
             for nome, tipo, limite, horas in self.colunas
         ]
+
+    def modulos_para_criar(self):
+        return _textos(self.modulos)
 
 
 EMBUTIDOS = [
@@ -36,6 +72,25 @@ EMBUTIDOS = [
             (_("Negociação"), ANDAMENTO, None, None),
             (_("Fechado"), FINALIZADO, None, None),
         ),
+        {
+            "campos": {
+                "campos": [
+                    _campo(_("Valor"), "numero", no_quadro=True),
+                    _campo(_("Origem"), "lista", opcoes=(_("Indicação"), _("Site"), _("Redes sociais"), _("Outro"))),
+                    _campo(_("Produto ou serviço"), "texto"),
+                ]
+            },
+            "automacoes": {
+                "regras": [
+                    _regra(
+                        _("Proposta: cobrar o retorno"), 2, atraso=3 * DIA, condicoes={"status": "ativo"},
+                        tarefa=_("Cobrar o retorno da proposta"),
+                    ),
+                    _regra(_("Fechado: finalizar o card"), 4, status="finalizado"),
+                ]
+            },
+            "sinalizacao": {"dias_antes_do_prazo": 2, "dias_parado_amarelo": 3, "dias_parado_vermelho": 7},
+        },
     ),
     Embutido(
         "projetos",
@@ -48,6 +103,23 @@ EMBUTIDOS = [
             (_("Ajustes"), ANDAMENTO, None, 24),
             (_("Entregue"), FINALIZADO, None, None),
         ),
+        {
+            "campos": {
+                "campos": [
+                    _campo(_("Link dos arquivos"), "link"),
+                    _campo(_("Aprovado pelo cliente"), "sim_nao", no_quadro=True),
+                    _campo(_("Entrega combinada"), "data", no_quadro=True),
+                ]
+            },
+            "automacoes": {
+                "regras": [
+                    _regra(
+                        _("Revisão: cobrar o retorno do cliente"), 2, atraso=2 * DIA, condicoes={"status": "ativo"},
+                        tarefa=_("Cobrar o retorno do cliente"),
+                    ),
+                ]
+            },
+        },
     ),
     Embutido(
         "atendimento",
@@ -59,6 +131,19 @@ EMBUTIDOS = [
             (_("Aguardando o cliente"), ANDAMENTO, None, None),
             (_("Resolvido"), FINALIZADO, None, None),
         ),
+        {
+            "campos": {
+                "campos": [
+                    _campo(_("Cliente"), "texto", no_quadro=True),
+                    _campo(_("Canal"), "lista", opcoes=(_("Email"), _("WhatsApp"), _("Telefone"), _("Chat"))),
+                    _campo(_("Urgência"), "lista", no_quadro=True, opcoes=(_("Baixa"), _("Média"), _("Alta"))),
+                ]
+            },
+            "automacoes": {"regras": [_regra(_("Resolvido: finalizar o card"), 3, status="finalizado")]},
+            "sinalizacao": {
+                "dias_antes_do_prazo": 1, "dias_parado_amarelo": 1, "dias_parado_vermelho": 2, "coluna_vermelho": 150,
+            },
+        },
     ),
     Embutido(
         "conteudo",
@@ -71,6 +156,19 @@ EMBUTIDOS = [
             (_("Agendado"), ANDAMENTO, None, None),
             (_("Publicado"), FINALIZADO, None, None),
         ),
+        {
+            "campos": {
+                "campos": [
+                    _campo(
+                        _("Canais"), "varias", no_quadro=True,
+                        opcoes=(_("Instagram"), _("Blog"), _("YouTube"), _("LinkedIn"), _("Newsletter")),
+                    ),
+                    _campo(_("Data de publicação"), "data", no_quadro=True),
+                    _campo(_("Link publicado"), "link"),
+                ]
+            },
+            "automacoes": {"regras": [_regra(_("Publicado: finalizar o card"), 4, status="finalizado")]},
+        },
     ),
     Embutido(
         "recrutamento",
@@ -83,6 +181,17 @@ EMBUTIDOS = [
             (_("Proposta"), ANDAMENTO, None, 48),
             (_("Contratados"), FINALIZADO, None, None),
         ),
+        {
+            "campos": {
+                "campos": [
+                    _campo(_("Vaga"), "texto", no_quadro=True),
+                    _campo(_("Currículo"), "link"),
+                    _campo(_("Pretensão salarial"), "numero"),
+                    _campo(_("Entrevistador"), "pessoa"),
+                ]
+            },
+            "sinalizacao": {"dias_antes_do_prazo": 2, "dias_parado_amarelo": 5, "dias_parado_vermelho": 10},
+        },
     ),
     Embutido(
         "implantacao",
@@ -94,6 +203,32 @@ EMBUTIDOS = [
             (_("Treinamento"), ANDAMENTO, None, None),
             (_("Acompanhamento"), ANDAMENTO, None, None),
             (_("Concluído"), FINALIZADO, None, None),
+        ),
+        {
+            "campos": {
+                "campos": [
+                    _campo(_("Plano contratado"), "lista", no_quadro=True, opcoes=(_("Básico"), _("Profissional"), _("Empresa"))),
+                    _campo(_("Data de início"), "data"),
+                ]
+            },
+            "automacoes": {
+                "regras": [
+                    _regra(
+                        _("Boas-vindas: agendar a reunião"), 0, tarefa=_("Agendar a reunião de boas-vindas"),
+                        prazo_em_dias=2,
+                    ),
+                ]
+            },
+        },
+    ),
+    Embutido(
+        "tarefas",
+        _("Tarefas da equipe"),
+        _("Um quadro simples para o dia a dia: o que fazer, o que está sendo feito e o que já foi feito."),
+        (
+            (_("A fazer"), ENTRADA, None, None),
+            (_("Fazendo"), ANDAMENTO, 5, None),
+            (_("Feito"), FINALIZADO, None, None),
         ),
     ),
 ]

@@ -1,6 +1,12 @@
 """Creating, changing and deleting automations, with a line in the organization's audit log for each."""
 
+import copy
+
+from django.db import transaction
+
 from organizacoes import auditoria
+from trabalho import servicos as trabalho
+from trabalho.models import Card, Tag
 
 from .models import Automacao
 
@@ -26,3 +32,101 @@ def alterar_automacao(regra, campos, *, por=None):
 def apagar_automacao(regra, *, por=None):
     regra.delete()
     _registrar(regra, "automacao_apagada", por)
+
+
+ACOES_QUE_FAZEM_ALGO = ("mover_para", "vincular_a", "status", "adicionar_tag", "remover_tag", "lider")
+
+
+def exportar_fluxo(fluxo):
+    """The rules on the flow's columns, for flow templates and use kits: columns by their position, tags by their
+    name; what points to people or to other flows is left out, since a template does not carry them."""
+    colunas = {coluna.pk: indice for indice, coluna in enumerate(fluxo.colunas.order_by("ordem", "pk"))}
+    tags = dict(Tag.objects.filter(organizacao_id=fluxo.organizacao_id).values_list("pk", "nome"))
+    regras = []
+    for regra in Automacao.objects.filter(coluna__fluxo=fluxo).order_by("coluna__ordem", "criada_em", "pk"):
+        condicoes = dict(regra.condicoes)
+        for chave in ("com_tag", "sem_tag"):
+            if condicoes.get(chave):
+                condicoes[chave] = tags.get(condicoes[chave])
+        acoes = copy.deepcopy(regra.acoes)
+        acoes["mover_para"] = colunas.get(acoes.get("mover_para"))
+        acoes["vincular_a"] = None
+        acoes["lider"] = None
+        for chave in ("adicionar_tag", "remover_tag"):
+            acoes[chave] = tags.get(acoes.get(chave))
+        tarefa = acoes.get("tarefa") or {}
+        if tarefa.get("responsavel") not in ("", "lider"):
+            tarefa["responsavel"] = ""
+        regras.append(
+            {
+                "nome": regra.nome,
+                "coluna": colunas[regra.coluna_id],
+                "gatilho": regra.gatilho,
+                "atraso_em_minutos": regra.atraso_em_minutos,
+                "condicoes": {chave: valor for chave, valor in condicoes.items() if valor},
+                "acoes": acoes,
+                "ativa": regra.ativa,
+            }
+        )
+    return {"regras": regras} if regras else None
+
+
+def _tag(organizacao, nome):
+    """The organization's tag with this name, created when it has none."""
+    return trabalho.criar_tag(organizacao, str(nome).strip()[:40]) if nome and str(nome).strip() else None
+
+
+@transaction.atomic
+def importar_fluxo(fluxo, dados, por=None):
+    """Creates in the new flow the rules `exportar_fluxo` gave. Tags are found by name, or created; rules whose
+    column does not exist, with an unknown trigger or that end up doing nothing are left out."""
+    organizacao = fluxo.organizacao
+    colunas = list(fluxo.colunas.order_by("ordem", "pk"))
+
+    def coluna(indice):
+        return colunas[indice] if isinstance(indice, int) and 0 <= indice < len(colunas) else None
+
+    for item in dados.get("regras", []):
+        de_coluna = coluna(item.get("coluna"))
+        if de_coluna is None or item.get("gatilho") not in Automacao.Gatilho.values:
+            continue
+        condicoes = {
+            "status": item.get("condicoes", {}).get("status") or "",
+            "com_tag": getattr(_tag(organizacao, item.get("condicoes", {}).get("com_tag")), "pk", None),
+            "sem_tag": getattr(_tag(organizacao, item.get("condicoes", {}).get("sem_tag")), "pk", None),
+            "sem_lider": bool(item.get("condicoes", {}).get("sem_lider")),
+        }
+        acoes_dadas = item.get("acoes") or {}
+        destino = coluna(acoes_dadas.get("mover_para"))
+        tarefa = acoes_dadas.get("tarefa") or {}
+        acoes = {
+            "mover_para": destino.pk if destino else None,
+            "vincular_a": None,
+            "status": acoes_dadas.get("status") if acoes_dadas.get("status") in Card.Status.values else "",
+            "adicionar_tag": getattr(_tag(organizacao, acoes_dadas.get("adicionar_tag")), "pk", None),
+            "remover_tag": getattr(_tag(organizacao, acoes_dadas.get("remover_tag")), "pk", None),
+            "lider": None,
+            "tarefa": {
+                "titulo": str(tarefa.get("titulo") or "").strip()[:200],
+                "responsavel": tarefa.get("responsavel") if tarefa.get("responsavel") == "lider" else "",
+                "prazo_em_dias": tarefa.get("prazo_em_dias") if isinstance(tarefa.get("prazo_em_dias"), int) else None,
+            },
+            "card_filho": {"titulo": str((acoes_dadas.get("card_filho") or {}).get("titulo") or "").strip()[:200]},
+        }
+        faz_algo = any(acoes[chave] for chave in ACOES_QUE_FAZEM_ALGO)
+        if not (faz_algo or acoes["tarefa"]["titulo"] or acoes["card_filho"]["titulo"]):
+            continue
+        atraso = item.get("atraso_em_minutos")
+        criar_automacao(
+            organizacao,
+            {
+                "nome": str(item.get("nome") or "").strip()[:80] or de_coluna.nome,
+                "coluna": de_coluna,
+                "gatilho": item["gatilho"],
+                "atraso_em_minutos": atraso if isinstance(atraso, int) and atraso >= 0 else 0,
+                "condicoes": {chave: valor for chave, valor in condicoes.items() if valor},
+                "acoes": acoes,
+                "ativa": item.get("ativa", True) is not False,
+            },
+            por=por,
+        )

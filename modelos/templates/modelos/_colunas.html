@@ -1,0 +1,8 @@
+{% load i18n %}<ol class="colunas-do-modelo" aria-label="{% translate 'Colunas' %}">
+  {% for coluna in colunas %}
+    <li class="coluna-do-modelo coluna-{{ coluna.tipo }}">
+      <span>{{ coluna.nome }}</span>
+      {% if coluna.limite_wip or coluna.tempo_estimado_horas %}<span class="pequeno suave">{% if coluna.limite_wip %}{% blocktranslate with limite=coluna.limite_wip %}até {{ limite }}{% endblocktranslate %}{% endif %}{% if coluna.limite_wip and coluna.tempo_estimado_horas %}, {% endif %}{% if coluna.tempo_estimado_horas %}{% blocktranslate with horas=coluna.tempo_estimado_horas %}{{ horas }} h{% endblocktranslate %}{% endif %}</span>{% endif %}
+    </li>
+  {% endfor %}
+</ol>

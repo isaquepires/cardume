@@ -1,0 +1,80 @@
+"""Use kits: one choice that sets an organization up for a kind of work. A kit turns on the modules that work needs
+(and, if asked, off the others), creates its tags and creates its flows from the built-in templates, with their
+columns, custom fields, automations and color signal limits."""
+
+from dataclasses import dataclass
+
+from django.utils.translation import gettext_lazy as _
+
+from trabalho.models import Tag
+
+Cor = Tag.Cor
+
+
+@dataclass(frozen=True)
+class Kit:
+    chave: str
+    nome: str
+    descricao: str
+    # the codes of the modules it turns on; flow templates ("modelos") always stay on, since kits live there
+    modulos: tuple
+    # (built-in template key, flow name)
+    fluxos: tuple
+    # (tag name, color)
+    tags: tuple = ()
+
+
+KITS = [
+    Kit(
+        "agencia",
+        _("Agência de comunicação"),
+        _(
+            "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e "
+            "aprovação do cliente, tarefas que se repetem e o histórico das descrições."
+        ),
+        ("automacoes", "campos", "recorrencia", "sinalizacao", "versoes"),
+        (("vendas", _("Comercial")), ("projetos", _("Produção"))),
+        ((_("Cliente novo"), Cor.VERDE), (_("Urgente"), Cor.VERMELHO), (_("Recorrente"), Cor.AZUL)),
+    ),
+    Kit(
+        "atendimento",
+        _("Atendimento ao cliente"),
+        _(
+            "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um "
+            "chamado resolvido se finaliza sozinho."
+        ),
+        ("automacoes", "campos", "sinalizacao", "versoes"),
+        (("atendimento", _("Atendimento")),),
+        ((_("Urgente"), Cor.VERMELHO), (_("Reclamação"), Cor.LARANJA)),
+    ),
+    Kit(
+        "vendas",
+        _("Vendas"),
+        _("Um funil de vendas com valor e origem, a cobrança das propostas sem retorno e alertas de negócios parados."),
+        ("automacoes", "campos", "recorrencia", "sinalizacao"),
+        (("vendas", _("Vendas")),),
+        ((_("Cliente novo"), Cor.VERDE), (_("Quente"), Cor.VERMELHO)),
+    ),
+    Kit(
+        "conteudo",
+        _("Equipe de conteúdo"),
+        _("Pauta e produção de conteúdo, com canais, data de publicação e tarefas que se repetem toda semana."),
+        ("automacoes", "campos", "recorrencia", "sinalizacao", "versoes"),
+        (("conteudo", _("Conteúdo")),),
+    ),
+    Kit(
+        "recrutamento",
+        _("Recrutamento"),
+        _("Candidatos com vaga, currículo, pretensão e entrevistador, e alertas de candidatos esquecidos."),
+        ("campos", "sinalizacao", "versoes"),
+        (("recrutamento", _("Recrutamento")),),
+    ),
+    Kit(
+        "simples",
+        _("Só tarefas"),
+        _("O essencial: um quadro de tarefas da equipe e tarefas que se repetem, sem mais nada na frente."),
+        ("recorrencia",),
+        (("tarefas", _("Tarefas da equipe")),),
+    ),
+]
+POR_CHAVE = {kit.chave: kit for kit in KITS}

@@ -63,8 +63,8 @@ class Modulo:
     """What a module tells the core about itself. Set it as the `modulo` attribute of the app's AppConfig.
 
     - `codigo`: short and unique, also the start of its URLs (`/o/<slug>/<codigo>/`) and their namespace;
-    - `paineis`: places in the core's pages (`card`, `quadro`, `configurar_fluxo`, `tarefa`, `novo_fluxo`) and the
-      template the module renders in each one;
+    - `paineis`: places in the core's pages (`card`, `quadro`, `configurar_fluxo`, `tarefa`, `novo_fluxo`, `painel`,
+      `configuracoes`) and the template the module renders in each one;
     - `urls`: path of the module's URL module, if it has pages;
     - `permissoes`: what members may do in the module, checked with `membro.pode(codigo)`;
     - `ligado_por_padrao`: whether organizations that never chose start with it on;
@@ -77,6 +77,11 @@ class Modulo:
       show under their tags;
     - `preparar_tarefas`: dotted path of a function that receives a list of tasks and sets on them, in one go, what
       the module's `tarefa` panel shows, so a list of tasks does not cost a query per task;
+    - `exportar_fluxo`: dotted path of a function that receives a flow and returns the module's setup of it (custom
+      fields, automations...), ready for JSON, with columns referred to by their position and no ids of people or
+      other flows; flow templates and use kits keep it;
+    - `importar_fluxo`: dotted path of a function that receives a new flow, what `exportar_fluxo` gave and who is
+      doing it, and sets the flow up with it, leaving out what does not fit;
     - `dados_pessoais`: dotted path of a function that receives a person and the ids of the organizations they are
       in, and returns what the module keeps about that person, ready for JSON; it goes into the person's data export
       (LGPD, GDPR) whether the module is on or not, since the data stays when it is off.
@@ -94,6 +99,8 @@ class Modulo:
     sinais_de_cor: str | None = None
     detalhes_da_capa: str | None = None
     preparar_tarefas: str | None = None
+    exportar_fluxo: str | None = None
+    importar_fluxo: str | None = None
     dados_pessoais: str | None = None
 
 
@@ -152,6 +159,30 @@ def preparar_tarefas(organizacao, tarefas):
         if modulo.preparar_tarefas and tarefas:
             import_string(modulo.preparar_tarefas)(tarefas)
     return tarefas
+
+
+def exportar_fluxo(organizacao, fluxo):
+    """The setup the organization's modules keep for the flow, by module code (only the modules that have some)."""
+    dados = {}
+    for modulo in ligados(organizacao):
+        if modulo.exportar_fluxo:
+            parte = import_string(modulo.exportar_fluxo)(fluxo)
+            if parte:
+                dados[modulo.codigo] = parte
+    return dados
+
+
+def importar_fluxo(organizacao, fluxo, dados, por=None):
+    """Sets up the new flow with what `exportar_fluxo` gave, module by module. Returns the codes of the modules whose
+    part was left out because they are not installed or not on in the organization."""
+    deixados = []
+    for codigo, parte in (dados or {}).items():
+        modulo = obter(codigo)
+        if modulo is None or not modulo.importar_fluxo or not ligado(organizacao, codigo):
+            deixados.append(codigo)
+            continue
+        import_string(modulo.importar_fluxo)(fluxo, parte, por)
+    return deixados
 
 
 def dados_pessoais(usuario, organizacoes):

@@ -1,0 +1,4 @@
+{% load i18n %}{% if membro.e_admin and not fluxos %}<div class="aviso-modelos">
+  <p><strong>{% translate "Por onde começar?" %}</strong> {% translate "Um kit de uso liga os módulos certos e cria fluxos prontos para o seu tipo de trabalho, com colunas, campos e automações." %}</p>
+  <p><a class="botao" href="{% url 'modelos:kits' organizacao.slug %}">{% translate "Escolher um kit" %}</a></p>
+</div>{% endif %}

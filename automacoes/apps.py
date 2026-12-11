@@ -18,6 +18,8 @@ class AutomacoesConfig(AppConfig):
         urls="automacoes.urls",
         permissoes=(Permissao("automacoes.configurar", _("Criar e alterar as automações dos fluxos que vê")),),
         periodicas=("automacoes.motor.rodar_agendadas",),
+        exportar_fluxo="automacoes.servicos.exportar_fluxo",
+        importar_fluxo="automacoes.servicos.importar_fluxo",
     )
 
     def ready(self):

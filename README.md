@@ -37,8 +37,9 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Custom fields** per flow: short or long text, number, date, one or several choices from a list, yes or no, link or a person. They are filled on the card page, every change goes to the timeline, and the ones you mark show on the board.
 - **Recurring tasks:** a task can repeat every day, week, month or year; when it is completed, the next one is created with the next due date.
 - **Description history:** every change to a card's description is kept, with who changed it and when; you see what changed and can go back to an earlier text.
-- **Flow templates:** start a flow from a ready-made one (sales, client projects, support, content, hiring, onboarding) or from one of your own, saved with its columns, limits and expected times.
-- **Modules:** optional features plug into a small core, and each organization turns them on or off. Automations, color signals, custom fields, recurring tasks, description versions and flow templates are the first ones.
+- **Use kits:** one choice sets an organization up for a kind of work (communication agency, customer support, sales, content team, hiring, or just tasks): it turns on the modules that work needs, can turn off the others, and creates its tags and flows, ready with columns, custom fields, automations and color signals.
+- **Flow templates:** start a flow from a ready-made one or from one of your own; a template keeps the columns, limits and expected times and also the flow's custom fields, automations and color signal limits.
+- **Modules:** optional features plug into a small core, and each organization turns them on or off. Automations, color signals, custom fields, recurring tasks, description versions and flow templates with use kits are the first ones.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
 ## Screenshots
