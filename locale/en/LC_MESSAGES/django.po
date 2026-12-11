@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 06:35-0300\n"
+"POT-Creation-Date: 2026-12-11 07:04-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1328,6 +1328,137 @@ msgstr "Modules saved."
 
 msgid "Marca salva."
 msgstr "Brand saved."
+
+msgid "Tarefas recorrentes"
+msgstr "Recurring tasks"
+
+msgid "Tarefas que se repetem todo dia, toda semana, todo mês ou todo ano: quando uma é concluída, o Cardume cria a próxima, com o mesmo título, responsável e card, e o prazo seguinte."
+msgstr "Tasks that repeat every day, week, month or year: when one is completed, Cardume creates the next, with the same title, assignee and card, and the next due date."
+
+msgid "Repetir"
+msgstr "Repeat"
+
+msgid "Parar de repetir depois de"
+msgstr "Stop repeating after"
+
+msgid "Deixe vazio para repetir sem data para acabar."
+msgstr "Leave it empty to repeat with no end date."
+
+msgid "Escolha uma data depois do prazo desta tarefa."
+msgstr "Choose a date after this task's due date."
+
+msgid "dia"
+msgstr "day"
+
+msgid "semana"
+msgstr "week"
+
+msgid "mês"
+msgstr "month"
+
+msgid "ano"
+msgstr "year"
+
+msgid "parar de repetir depois de"
+msgstr "stop repeating after"
+
+msgid "todo dia"
+msgstr "every day"
+
+msgid "toda semana"
+msgstr "every week"
+
+msgid "todo mês"
+msgstr "every month"
+
+msgid "todo ano"
+msgstr "every year"
+
+#, python-format
+msgid "a cada %(n)s dia"
+msgid_plural "a cada %(n)s dias"
+msgstr[0] "every %(n)s day"
+msgstr[1] "every %(n)s days"
+
+#, python-format
+msgid "a cada %(n)s semana"
+msgid_plural "a cada %(n)s semanas"
+msgstr[0] "every %(n)s week"
+msgstr[1] "every %(n)s weeks"
+
+#, python-format
+msgid "a cada %(n)s mês"
+msgid_plural "a cada %(n)s meses"
+msgstr[0] "every %(n)s month"
+msgstr[1] "every %(n)s months"
+
+#, python-format
+msgid "a cada %(n)s ano"
+msgid_plural "a cada %(n)s anos"
+msgstr[0] "every %(n)s year"
+msgstr[1] "every %(n)s years"
+
+msgid "Mudar a repetição"
+msgstr "Change the repetition"
+
+#, python-format
+msgid "a próxima vence em %(data)s"
+msgstr "the next one is due on %(data)s"
+
+#, python-format
+msgid "Repetir a tarefa %(titulo)s"
+msgstr "Repeat the task %(titulo)s"
+
+msgid "repetir"
+msgstr "repeat"
+
+#, python-format
+msgid "Repetir %(titulo)s"
+msgstr "Repeat %(titulo)s"
+
+msgid "Voltar"
+msgstr "Back"
+
+#, python-format
+msgid "No card #%(numero)s %(titulo)s."
+msgstr "On card #%(numero)s %(titulo)s."
+
+#, python-format
+msgid "Prazo: %(data)s."
+msgstr "Due date: %(data)s."
+
+msgid "Sem prazo: a repetição conta a partir de hoje."
+msgstr "No due date: the repetition counts from today."
+
+msgid "Quando esta tarefa for concluída, o Cardume cria a próxima, com o mesmo título, descrição, responsável, prioridade e card, e o prazo seguinte da série. Se ela for concluída atrasada, a próxima já vem com um prazo que ainda não passou."
+msgstr "When this task is completed, Cardume creates the next one, with the same title, description, assignee, priority and card, and the series' next due date. If it is completed late, the next one gets a due date that has not passed yet."
+
+#, python-format
+msgid "As próximas vencem em %(primeira)s e %(segunda)s."
+msgstr "The next ones are due on %(primeira)s and %(segunda)s."
+
+msgid "Salvar a repetição"
+msgstr "Save the repetition"
+
+msgid "Repetir a tarefa"
+msgstr "Repeat the task"
+
+msgid "Parar de repetir"
+msgstr "Stop repeating"
+
+msgid "As tarefas que já foram criadas continuam como estão."
+msgstr "The tasks already created stay as they are."
+
+msgid "Só uma tarefa aberta pode se repetir."
+msgstr "Only an open task can repeat."
+
+#, python-format
+msgid "A tarefa %(titulo)s não se repete mais."
+msgstr "The task %(titulo)s no longer repeats."
+
+#, python-format
+msgid "A tarefa %(titulo)s se repete %(quando)s."
+msgstr "The task %(titulo)s repeats %(quando)s."
 
 msgid "Sinais de cor"
 msgstr "Color signals"

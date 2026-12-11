@@ -57,6 +57,8 @@ EM_INGLES = {
     "Link dos arquivos": "Files link",
     "Aprovado pelo cliente": "Approved by the client",
     "Designer": "Designer",
+    "Publicar os posts da semana": "Publish the week's posts",
+    "Enviar o relatório do mês": "Send the monthly report",
     "Comercial": "Sales",
     "Contatos": "Leads",
     "Reunião marcada": "Meeting booked",
@@ -107,6 +109,7 @@ class Command(BaseCommand):
             criado = self._criar()
         self._automacoes(*criado)
         self._campos(criado[0], criado[1])
+        self._recorrencia(criado[0], criado[1])
         self.stdout.write(self.style.SUCCESS(f"Organização de exemplo criada. Entre com {EMAIL_DE_EXEMPLO}."))
         self.stdout.write("A senha de todas as contas de exemplo está em SENHA_DE_EXEMPLO, neste comando.")
 
@@ -271,3 +274,26 @@ class Command(BaseCommand):
         )
         campos.salvar_valores(cards[3], {aprovado: False, designer: pessoas["Caio Prado"]}, pessoas["Caio Prado"])
         campos.salvar_valores(cards[10], {aprovado: True}, ana)
+
+    def _recorrencia(self, organizacao, ana):
+        """Tasks that repeat: the agency's domain every year, a client's posts every week and its report every month."""
+        if not apps.is_installed("recorrencia"):
+            return
+        from recorrencia import servicos as recorrencia
+        from recorrencia.models import Recorrencia
+
+        t = self.t
+        hoje = timezone.localdate()
+        Unidade = Recorrencia.Unidade
+        caio = get_user_model().objects.get(email="caio@exemplo.cardume.test")
+        cards = {card.numero: card for card in organizacao.cards.filter(numero__in=[3, 10])}
+        dominio = Tarefa.objects.get(organizacao=organizacao, titulo=t("Renovar o domínio da agência"))
+        recorrencia.repetir(dominio, Unidade.ANO, 1)
+        for numero, titulo, dias, unidade in (
+            (3, "Publicar os posts da semana", 3, Unidade.SEMANA),
+            (10, "Enviar o relatório do mês", 6, Unidade.MES),
+        ):
+            tarefa = servicos.criar_tarefa(
+                organizacao, t(titulo), ana, card=cards[numero], responsavel=caio, prazo=hoje + timedelta(days=dias)
+            )
+            recorrencia.repetir(tarefa, unidade, 1)

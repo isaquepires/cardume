@@ -17,7 +17,7 @@
       {% if sinal %}
         <span class="sinal-texto-{{ sinal.cor }}" title="{{ sinal.explicacao }} ({{ card.prazo|date:'SHORT_DATE_FORMAT' }})">{{ sinal.texto }}</span>
       {% elif card.prazo %}
-        <span title="{% translate 'Prazo' %}">{{ card.prazo|date:"MONTH_DAY_FORMAT" }}</span>
+        {% now "Y" as este_ano %}<span title="{% translate 'Prazo' %}">{% if card.prazo|date:"Y" == este_ano %}{{ card.prazo|date:"MONTH_DAY_FORMAT" }}{% else %}{{ card.prazo|date:"SHORT_DATE_FORMAT" }}{% endif %}</span>
       {% endif %}
     {% endwith %}
     {% if vinculo.total_de_tarefas %}

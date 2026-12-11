@@ -12,6 +12,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from modulos.registro import preparar_tarefas
 from organizacoes.acesso import com_organizacao
 
 from . import capas, servicos
@@ -103,7 +104,12 @@ def painel(request, organizacao, membro):
     return render(
         request,
         "trabalho/painel.html",
-        {"tarefas": tarefas, "meus_cards": meus_cards, "fluxos": fluxos, "hoje": timezone.localdate()},
+        {
+            "tarefas": preparar_tarefas(organizacao, tarefas),
+            "meus_cards": meus_cards,
+            "fluxos": fluxos,
+            "hoje": timezone.localdate(),
+        },
     )
 
 
@@ -164,9 +170,10 @@ def tarefas(request, organizacao, membro):
             messages.success(request, _("Tarefa criada."))
             return redirect("trabalho:tarefas", slug=organizacao.slug)
     hoje = timezone.localdate()
-    abertas = list(
+    abertas = preparar_tarefas(
+        organizacao,
         Tarefa.objects.filter(organizacao=organizacao, responsavel=request.user, concluida_em__isnull=True)
-        .select_related("card")
+        .select_related("card"),
     )
     grupos = [
         (_("Atrasadas"), [t for t in abertas if t.prazo and t.prazo < hoje]),
@@ -182,7 +189,12 @@ def tarefas(request, organizacao, membro):
     return render(
         request,
         "trabalho/tarefas.html",
-        {"form": form, "grupos": grupos, "nenhuma_aberta": not abertas, "concluidas": concluidas},
+        {
+            "form": form,
+            "grupos": grupos,
+            "nenhuma_aberta": not abertas,
+            "concluidas": preparar_tarefas(organizacao, concluidas),
+        },
     )
 
 
@@ -349,8 +361,12 @@ def card(request, organizacao, membro, numero):
             "vinculos": vinculos,
             "para_vincular": para_vincular,
             "filhos": filhos,
-            "tarefas": Tarefa.objects.visiveis_para(membro).filter(card=card).select_related("responsavel").order_by(
-                F("concluida_em").asc(nulls_first=True), F("prazo").asc(nulls_last=True)
+            "tarefas": preparar_tarefas(
+                organizacao,
+                Tarefa.objects.visiveis_para(membro)
+                .filter(card=card)
+                .select_related("responsavel")
+                .order_by(F("concluida_em").asc(nulls_first=True), F("prazo").asc(nulls_last=True)),
             ),
             "eventos": card.eventos.select_related("autor", "fluxo", "de_coluna", "para_coluna")[:200],
             "form": CardForm(organizacao=organizacao, card=card),
@@ -468,6 +484,7 @@ def alternar_tarefa(request, organizacao, membro, pk):
         servicos.concluir_tarefa(tarefa, request.user)
     if request.htmx:
         na_pagina_do_card = request.POST.get("na_pagina_do_card") == "1"
+        [tarefa] = preparar_tarefas(organizacao, [tarefa])
         contexto = {
             "tarefa": tarefa,
             "voltar": request.POST.get("voltar", ""),

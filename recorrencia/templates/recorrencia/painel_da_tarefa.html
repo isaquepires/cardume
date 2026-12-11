@@ -1,0 +1,15 @@
+{% load i18n %}{% url 'recorrencia:tarefa' organizacao.slug tarefa.pk as url_da_regra %}{% with pode=membro.permite.tarefas.gerenciar %}
+{% if tarefa.repeticao %}
+  {% if pode or tarefa.responsavel_id == request.user.pk or tarefa.criada_por_id == request.user.pk %}
+    <a class="repeticao" href="{{ url_da_regra }}?voltar={{ voltar|default:request.get_full_path|urlencode }}" title="{% translate 'Mudar a repetição' %}">↻ {{ tarefa.repeticao.descricao }}</a>
+  {% else %}
+    <span class="repeticao">↻ {{ tarefa.repeticao.descricao }}</span>
+  {% endif %}
+{% elif tarefa.repeticao_seguinte %}
+  <span class="repeticao">↻ {% blocktranslate with data=tarefa.repeticao_seguinte.prazo|date:"SHORT_DATE_FORMAT" %}a próxima vence em {{ data }}{% endblocktranslate %}</span>
+{% elif not tarefa.concluida %}
+  {% if pode or tarefa.responsavel_id == request.user.pk or tarefa.criada_por_id == request.user.pk %}
+    <a class="repetir" href="{{ url_da_regra }}?voltar={{ voltar|default:request.get_full_path|urlencode }}" aria-label="{% blocktranslate with titulo=tarefa.titulo %}Repetir a tarefa {{ titulo }}{% endblocktranslate %}">↻ {% translate "repetir" %}</a>
+  {% endif %}
+{% endif %}
+{% endwith %}

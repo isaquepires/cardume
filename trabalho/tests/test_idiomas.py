@@ -9,7 +9,7 @@ from pathlib import Path
 from django.conf import settings
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 
 from trabalho import servicos
 from trabalho.forms import NovoFluxoForm
@@ -96,7 +96,9 @@ class InterfaceEmInglesTestes(TestCase):
         self.card = servicos.criar_card(
             self.organizacao, "Site da padaria", self.ana, coluna=self.quadro.colunas.first()
         )
-        servicos.editar_card(self.card, self.ana, prazo=date(2027, 1, 15))
+        # a date of this year: the board shows other years' dates with the year
+        self.prazo = date(timezone.localdate().year, 1, 15)
+        servicos.editar_card(self.card, self.ana, prazo=self.prazo)
         self.client.force_login(self.ana)
 
     def url(self, nome, *args):
@@ -155,7 +157,7 @@ class InterfaceEmInglesTestes(TestCase):
         self.assertContains(self.client.get(quadro), "15/01")
         self.em_ingles()
         self.assertContains(self.client.get(quadro), "Jan 15")
-        self.assertContains(self.client.get(self.url("card", self.card.numero)), "01/15/2027")
+        self.assertContains(self.client.get(self.url("card", self.card.numero)), f"01/15/{self.prazo.year}")
 
     def test_quadro_entrega_os_textos_do_script_traduzidos(self):
         self.em_ingles()

@@ -74,6 +74,8 @@ class Modulo:
       card page of organizations that have the module on;
     - `detalhes_da_capa`: the same, yielding `(vinculo, Detalhe)` pairs, for the lines the card faces on the board
       show under their tags;
+    - `preparar_tarefas`: dotted path of a function that receives a list of tasks and sets on them, in one go, what
+      the module's `tarefa` panel shows, so a list of tasks does not cost a query per task;
     - `dados_pessoais`: dotted path of a function that receives a person and the ids of the organizations they are
       in, and returns what the module keeps about that person, ready for JSON; it goes into the person's data export
       (LGPD, GDPR) whether the module is on or not, since the data stays when it is off.
@@ -90,6 +92,7 @@ class Modulo:
     periodicas: tuple[str, ...] = ()
     sinais_de_cor: str | None = None
     detalhes_da_capa: str | None = None
+    preparar_tarefas: str | None = None
     dados_pessoais: str | None = None
 
 
@@ -139,6 +142,15 @@ def detalhes_da_capa(organizacao, vinculos):
     for modulo in ligados(organizacao):
         if modulo.detalhes_da_capa:
             yield from import_string(modulo.detalhes_da_capa)(vinculos)
+
+
+def preparar_tarefas(organizacao, tarefas):
+    """Lets the organization's modules load what their task panels show; returns the tasks as a list."""
+    tarefas = list(tarefas)
+    for modulo in ligados(organizacao):
+        if modulo.preparar_tarefas and tarefas:
+            import_string(modulo.preparar_tarefas)(tarefas)
+    return tarefas
 
 
 def dados_pessoais(usuario, organizacoes):

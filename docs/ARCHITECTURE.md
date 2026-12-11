@@ -47,6 +47,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `sinalizacao`, `Configuracao`, `parado` | color signals (the module), settings, idle | `sinalizacao/` |
 | `Detalhe`, `capas` | detail (a line a module adds to a card face), card faces | `modulos/registro.py`, `trabalho/capas.py` |
 | `campos`, `Campo`, `Opcao`, `Valor`, `no_quadro` | custom fields, field, choice, value, show on the board | `campos/` |
+| `recorrencia`, `Recorrencia`, `repetir`, `anterior` | recurring tasks, a task's repeat rule, repeat, previous occurrence | `recorrencia/` |
 
 ## Concepts
 
@@ -61,6 +62,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | Flow link | A card's presence in a flow: which column it is in, at what position and since when. A card has at most one link per flow, and as many links as it likes in different flows. |
 | Task | Something to do, with an assignee, due date and priority, attached to a card or not. It can be private. |
 | Tag | A colored label of the organization, used on cards for filtering and as a condition and action of automations. |
+| Recurring task | A task that repeats every day, week, month or year: when it is completed, the next occurrence is created with the series' next due date. See [Recurring tasks](#recurring-tasks). |
 | Custom field | Something a flow keeps on its cards beyond the built-in fields, such as a proposal's value: text, number, date, one or several choices from a list, yes or no, a link or a person. See [Custom fields](#custom-fields). |
 | Color signal | A color on a card's face on the board: yellow asks for attention, red for action, with the reason written on the card. See [Color signals](#color-signals). |
 | Event | One line in the card's timeline: creation, comment, move, link, status change, completed task, edit. It is also the basis for the reports. |
@@ -97,17 +99,18 @@ browser (HTML + HTMX)          mobile app / integrations (phase 5)
 The **core** is what every installation has: organizations and people, flows, cards, tasks, tags and the timeline (the `contas`, `organizacoes` and `trabalho` apps, plus `modulos`, which runs the modules). Everything else is a **module**: a Django app that declares itself to the core and plugs into it at known points.
 
 - **Declaring a module:** the app's `AppConfig` has a `modulo` attribute, a `modulos.Modulo` with a code (`contatos`), a title, a description, menu items, panels and the path of its URLs.
-- **Installing:** the `MODULOS` environment variable lists the modules of the installation, by app path or by the name a Python package publishes in the `cardume.modulos` entry point group. A module outside `MODULOS` does not exist for that installation: no tables, no routes, nothing on screen. Empty, it means the modules that come with Cardume (`MODULOS_EMBUTIDOS` in `config/settings.py`, today `automacoes`, `campos` and `sinalizacao`); `nenhum` means the core alone. The CI runs the tests both ways.
+- **Installing:** the `MODULOS` environment variable lists the modules of the installation, by app path or by the name a Python package publishes in the `cardume.modulos` entry point group. A module outside `MODULOS` does not exist for that installation: no tables, no routes, nothing on screen. Empty, it means the modules that come with Cardume (`MODULOS_EMBUTIDOS` in `config/settings.py`, today `automacoes`, `campos`, `recorrencia` and `sinalizacao`); `nenhum` means the core alone. The CI runs the tests both ways.
 - **Plans:** whoever runs the installation can create plans in the admin, each with the modules it includes, and put organizations on them, so a host can sell packages; billing stays out of the core. An organization without a plan can use every installed module, and the default plan, if one is marked, goes to new organizations. A plan in use cannot be deleted, and a module taken out of `MODULOS` stays in the plans for when it comes back.
 - **Turning on and off per organization:** admins choose, among their plan's modules, which ones the organization uses, in its settings page; the others show as out of the plan. A module that is off, or out of the plan, disappears from the menu and the card page, and its pages answer 404; its data and the organization's choice stay, and come back with it.
 - **Permissions:** a module declares what members may do in it (`permissoes`), and they show up in the access profiles beside the core's.
 - **Plugging in:**
   - *routes:* the module's URLs are mounted under `/o/<slug>/<code>/`, and its views use `@com_organizacao(modulo="<code>")`, which answers 404 unless the module is in the plan and on;
   - *menu:* each menu item appears in the top bar for the organizations that have the module on;
-  - *panels:* templates the module renders in known places of the core's pages, through `{% paineis "<place>" %}`: `card` (the side column of the card page), `quadro` (the board's header) and `configurar_fluxo` (under the flow settings form);
+  - *panels:* templates the module renders in known places of the core's pages, through `{% paineis "<place>" %}`: `card` (the side column of the card page), `quadro` (the board's header), `configurar_fluxo` (under the flow settings form) and `tarefa` (each task in a list, on the card page, the dashboard and My tasks);
   - *signals:* the module listens to the domain signals (`trabalho/sinais.py`) and checks `modulos.ligado(organizacao, "<code>")` before acting. Receivers run in the context of the change that fired the signal, so `servicos.por_automacao` and similar context reach them;
   - *color signals:* `Modulo.sinais_de_cor` is the path of a function that receives flow links and yields `(link, SinalDeCor)` pairs; the core asks it for the board and the card page (see [Color signals](#color-signals));
   - *card faces:* `Modulo.detalhes_da_capa`, like `sinais_de_cor`, yields `(link, Detalhe)` pairs: short lines ("Source: Referral") the card faces on the board show under their tags;
+  - *tasks:* `Modulo.preparar_tarefas` loads in one go, for a list of tasks, what the module's `tarefa` panel shows; the views that list tasks call it through `modulos.registro.preparar_tarefas`;
   - *personal data:* `Modulo.dados_pessoais` returns what the module keeps about a person, which goes into their data export under the module's code (see [Personal data](#personal-data));
   - *timeline:* a module that keeps its own data about cards writes "changed <fields>" in the card's timeline with `servicos.registrar_edicao`;
   - *periodic work:* `Modulo.periodicas` lists functions the platform's worker (`manage.py trabalhador`, the `trabalhador` service in Docker Compose) calls every 30 seconds; a failing one is logged and stops none of the others;
@@ -152,6 +155,16 @@ Each flow can keep on its cards what its work needs beyond the built-in fields: 
 - **Settings:** each flow's fields are on their own page, reached from the panel under the flow settings, for whoever may configure flows (`fluxos.configurar`); creating, changing and deleting fields goes to the audit log. Deleting a field deletes its values on every card.
 - **Numbers** are typed and shown in the reader's language, with or without thousand separators ("1.234,50" or "1,234.50").
 - **Personal data:** a person field points to someone in the organization. When that person's account goes, the value empties; while it exists, the cards that name the person go into their data export.
+
+## Recurring tasks
+
+A task can repeat: every day, every week or two, every month, three or six months, or every year, optionally until a date. The `recorrencia` module comes with Cardume and can be left out (`MODULOS`).
+
+- **The rule** (`Recorrencia`) sits on the task's open occurrence. It is set on its own page, reached from the "repeat" link on each open task, by whoever may manage tasks (`tarefas.gerenciar`), the task's assignee or its creator.
+- **The series** counts from the due date of the task the rule was set on (or the day it was set, for a task without one), so a task due on the 31st every month falls on the last day of shorter months and comes back to the 31st.
+- **On completion** the module listens to the core's `tarefa_concluida` signal and creates the next occurrence through `criar_tarefa`: same title, description, assignee, priority, card and privacy, created in the name of the series' creator (so a private task stays visible to them), with the first due date of the series after the completed one's that has not passed yet. The rule moves to it and remembers the one it came from, which then shows "the next one is due on ...". Reopening a completed occurrence does not bring the rule back.
+- **The series ends** after its last date, when the task's card is no longer active, or when someone stops it; the occurrences already created stay. An assignee who left the organization is not carried over.
+- **Failures** are logged and never undo the completion.
 
 ## Brand and white-label
 
@@ -227,7 +240,7 @@ From phase 2 on, each item is a [module](#modules), unless it changes the core. 
 1. **Core (done):** organizations and members; flows with columns (type, WIP limit, expected time); cards with number, description, lead, team, tags, due date, status, parent card and privacy; one card in several flows; kanban board with drag and drop and filters; tasks; timeline with comments; personal dashboard; card search; the interface in Portuguese and English.
    - **Platform (done):** modules (registry, installation, plans set by the installation, per-organization switches, routes, menu, panels, periodic work run by the worker, audit log actions), brand (installation and organization) and each organization's own domain with automatic HTTPS are done; billing for plans stays out of the core, at most as a module. The CI runs the tests with the built-in modules and with the core alone.
    - **Access and audit (done, before phase 2):** access profiles with fine-grained permissions, which modules also declare; private tasks; the organization's audit log; data subject requests (LGPD, GDPR: exporting, correcting and erasing a person's data); a security policy (`SECURITY.md`) and a backup guide (`docs/BACKUP.md`) checked by the CI. They come before the automations because every automation and module will check permissions and must leave a trail.
-2. **Automations (in progress):** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card) and the platform's worker are done, in the `automacoes` module, and so are the color signals (due date, time in the column, time without activity), in `sinalizacao`, and the custom fields, in `campos`. Next: recurring tasks and task groups, description versions, flow templates, a list view of the flow and bulk actions on cards (move, tag, assign, archive).
+2. **Automations (in progress):** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card) and the platform's worker are done, in the `automacoes` module, and so are the color signals (due date, time in the column, time without activity), in `sinalizacao`, the custom fields, in `campos`, and the recurring tasks, in `recorrencia`. Next: task groups, description versions, flow templates, a list view of the flow and bulk actions on cards (move, tag, assign, archive).
 3. **Relationships:** contacts and contact groups; forms that create cards; organization and card files, with a storage quota per organization; calendar and events, which can be private; email invitations and notifications; emails to the card's contacts; the service inbox, starting with email.
 4. **Reports and time:** the metrics above, flow report, custom dashboards, CSV and Excel export, Gantt view; time tracking on cards and timesheets.
 5. **Integrations:** REST API, tokens, webhooks; social and enterprise sign-in (Microsoft Entra ID, Google, OIDC, SAML) and provisioning people from the company's directory (SCIM); data import; WhatsApp through an official provider, in the contact's timeline and as a channel of the service inbox.

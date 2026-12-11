@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with titulo=tarefa.titulo %}Repetir {{ titulo }}{% endblocktranslate %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{{ destino }}">{% translate "Voltar" %}</a></p>
+<h1>{% blocktranslate with titulo=tarefa.titulo %}Repetir {{ titulo }}{% endblocktranslate %}</h1>
+<p class="suave">
+  {% if tarefa.card %}{% blocktranslate with numero=tarefa.card.numero titulo=tarefa.card.titulo %}No card #{{ numero }} {{ titulo }}.{% endblocktranslate %}{% endif %}
+  {% if tarefa.prazo %}{% blocktranslate with data=tarefa.prazo|date:"SHORT_DATE_FORMAT" %}Prazo: {{ data }}.{% endblocktranslate %}{% else %}{% translate "Sem prazo: a repetição conta a partir de hoje." %}{% endif %}
+</p>
+<p>{% translate "Quando esta tarefa for concluída, o Cardume cria a próxima, com o mesmo título, descrição, responsável, prioridade e card, e o prazo seguinte da série. Se ela for concluída atrasada, a próxima já vem com um prazo que ainda não passou." %}</p>
+
+<form method="post" class="formulario">
+  {% csrf_token %}
+  <input type="hidden" name="voltar" value="{{ destino }}">
+  {{ form.non_field_errors }}
+  <p>{{ form.frequencia.errors }}{{ form.frequencia.label_tag }} {{ form.frequencia }}</p>
+  <p>{{ form.termina_em.errors }}{{ form.termina_em.label_tag }} {{ form.termina_em }}</p>
+  <p class="ajuda">{{ form.termina_em.help_text }}</p>
+  {% if exemplos %}
+    <p class="pequeno">{% blocktranslate with primeira=exemplos.0|date:"SHORT_DATE_FORMAT" segunda=exemplos.1|date:"SHORT_DATE_FORMAT" %}As próximas vencem em {{ primeira }} e {{ segunda }}.{% endblocktranslate %}</p>
+  {% endif %}
+  <button type="submit">{% if regra %}{% translate "Salvar a repetição" %}{% else %}{% translate "Repetir a tarefa" %}{% endif %}</button>
+</form>
+
+{% if regra %}
+  <section class="secao espaco-acima">
+    <h2>{% translate "Parar de repetir" %}</h2>
+    <p class="suave">{% translate "As tarefas que já foram criadas continuam como estão." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="parar">
+      <input type="hidden" name="voltar" value="{{ destino }}">
+      <button type="submit" class="botao-texto botao-perigo">{% translate "Parar de repetir" %}</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

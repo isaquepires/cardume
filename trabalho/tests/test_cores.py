@@ -88,3 +88,22 @@ class DetalhesDaCapaTestes(TestCase):
         self.assertEqual(vinculo.cor, "")
         servicos.registrar_edicao(card, ana, [])
         self.assertFalse(card.eventos.filter(tipo="editado").exists())
+
+
+class DatasDeOutroAnoTestes(TestCase):
+    def test_tarefa_e_card_de_outro_ano_mostram_o_ano(self):
+        organizacao, ana = organizacao_com_admin()
+        quadro = fluxo(organizacao, ana)
+        card = servicos.criar_card(organizacao, "Site da padaria", ana, coluna=quadro.colunas.first())
+        hoje = timezone.localdate()
+        ano_que_vem = hoje.replace(year=hoje.year + 1, day=min(hoje.day, 28))
+        servicos.editar_card(card, ana, prazo=ano_que_vem)
+        servicos.criar_tarefa(organizacao, "Renovar o domínio", ana, responsavel=ana, prazo=ano_que_vem)
+        servicos.criar_tarefa(organizacao, "Pagar a conta", ana, responsavel=ana, prazo=hoje)
+        self.client.force_login(ana)
+        data_completa = ano_que_vem.strftime("%d/%m/%Y")
+        tarefas = self.client.get(reverse("trabalho:tarefas", args=[organizacao.slug]))
+        self.assertContains(tarefas, f"prazo {data_completa}")
+        self.assertContains(tarefas, f"prazo {hoje.strftime('%d/%m')}<")
+        quadro = self.client.get(reverse("trabalho:quadro", args=[organizacao.slug, quadro.pk]))
+        self.assertContains(quadro, f">{data_completa}</span>")

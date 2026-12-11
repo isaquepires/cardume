@@ -1,4 +1,4 @@
-{% load i18n %}<li class="tarefa{% if tarefa.concluida %} feita{% endif %}" id="tarefa-{{ tarefa.pk }}">
+{% load i18n modulos %}<li class="tarefa{% if tarefa.concluida %} feita{% endif %}" id="tarefa-{{ tarefa.pk }}">
   {% url 'trabalho:alternar_tarefa' organizacao.slug tarefa.pk as url_alternar %}
   <form method="post" action="{{ url_alternar }}" hx-post="{{ url_alternar }}" hx-target="#tarefa-{{ tarefa.pk }}" hx-swap="outerHTML">
     {% csrf_token %}
@@ -12,9 +12,11 @@
     <div class="pequeno suave">
       {% if tarefa.card and not esconder_card %}<a href="{% url 'trabalho:card' organizacao.slug tarefa.card.numero %}">#{{ tarefa.card.numero }} {{ tarefa.card.titulo }}</a>{% endif %}
       {% if tarefa.responsavel and mostrar_responsavel %}{{ tarefa.responsavel.nome_de_exibicao }}{% endif %}
-      {% if tarefa.prazo %}<span {% if tarefa.atrasada %}class="atrasado"{% endif %}>{% blocktranslate with data=tarefa.prazo|date:"MONTH_DAY_FORMAT" %}prazo {{ data }}{% endblocktranslate %}</span>{% endif %}
+      {% if tarefa.prazo %}<span {% if tarefa.atrasada %}class="atrasado"{% endif %}>{% now "Y" as este_ano %}{% if tarefa.prazo|date:"Y" == este_ano %}{% blocktranslate with data=tarefa.prazo|date:"MONTH_DAY_FORMAT" %}prazo {{ data }}{% endblocktranslate %}{% else %}{% blocktranslate with data=tarefa.prazo|date:"SHORT_DATE_FORMAT" %}prazo {{ data }}{% endblocktranslate %}{% endif %}</span>{% endif %}
       {% if tarefa.privada %}<span class="selo selo-neutro">{% translate "Privada" %}</span>{% endif %}
       {% if tarefa.prioridade >= 3 %}<span class="prioridade-{{ tarefa.prioridade }}">{{ tarefa.get_prioridade_display }}</span>{% endif %}
+      {# the modules turned on in the organization add to each task here (views prepare the tasks for them) #}
+      {% paineis "tarefa" %}
     </div>
   </div>
 </li>

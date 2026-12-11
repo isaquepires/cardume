@@ -43,7 +43,7 @@ INSTALLED_APPS = [
 # Modules (see docs/ARCHITECTURE.md, "Modules"): the ones that come with Cardume are listed here, and the MODULOS
 # variable replaces the list (app paths, or names from the "cardume.modulos" entry point group of installed packages)
 # (empty or unset: the built-in ones; "nenhum": the core alone)
-MODULOS_EMBUTIDOS = ["automacoes", "campos", "sinalizacao"]
+MODULOS_EMBUTIDOS = ["automacoes", "campos", "recorrencia", "sinalizacao"]
 _modulos = config("MODULOS", default="").strip() or ",".join(MODULOS_EMBUTIDOS)
 APPS_DOS_MODULOS = apps_dos_modulos([] if _modulos == "nenhum" else Csv()(_modulos))
 INSTALLED_APPS += APPS_DOS_MODULOS

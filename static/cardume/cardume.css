@@ -288,6 +288,13 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .editar-campos .formulario > div { margin-bottom: .75rem; }
 .linha-form.opcao { margin-bottom: .5rem; align-items: center; }
 .linha-form.opcao .campo-marcar { flex: 0 0 auto; }
+
+/* Recurring tasks */
+.repeticao { color: var(--agua); font-weight: 600; white-space: nowrap; }
+a.repeticao { text-decoration: none; }
+a.repeticao:hover { text-decoration: underline; }
+.repetir { color: var(--tinta-suave); text-decoration: none; white-space: nowrap; }
+.repetir:hover, .repetir:focus-visible { color: var(--agua); text-decoration: underline; }
 .capa a.capa-titulo { color: var(--tinta); text-decoration: none; display: block; font-weight: 500; overflow-wrap: anywhere; }
 .capa a.capa-titulo::after { content: ""; position: absolute; inset: 0; }
 .capa a.capa-titulo:hover { text-decoration: underline; }
