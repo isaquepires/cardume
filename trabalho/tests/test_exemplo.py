@@ -23,7 +23,7 @@ class ExemploTestes(TestCase):
         self.assertEqual(organizacao.nome, "Tide Agency (example)")
         self.assertEqual(sorted(organizacao.fluxos.values_list("nome", flat=True)), ["Production", "Sales"])
         site = organizacao.cards.get(titulo="Warm Loaf Bakery: new website")
-        self.assertEqual(site.descricao, "Example client. New website.")
+        self.assertEqual(site.descricao, "Example client. New website, with the menu and online orders.")
         self.assertTrue(site.filhos.filter(titulo="Contact page").exists())
 
     @override_settings(DEBUG=False)

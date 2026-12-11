@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:14-0300\n"
+"POT-Creation-Date: 2026-12-11 11:22-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -2386,3 +2386,44 @@ msgstr "Write the task's title."
 #, python-format
 msgid "Grupo %(nome)s apagado. As tarefas dele ficaram no card."
 msgstr "Group %(nome)s deleted. Its tasks stayed on the card."
+
+msgid "Versões da descrição"
+msgstr "Description versions"
+
+msgid "Cada mudança na descrição de um card fica guardada: dá para ver o que mudou, quem mudou e quando, e voltar a uma versão anterior."
+msgstr "Every change to a card's description is kept: you can see what changed, who changed it and when, and go back to an earlier version."
+
+msgid "versão da descrição"
+msgstr "description version"
+
+#, python-format
+msgid "Histórico da descrição do #%(numero)s"
+msgstr "Description history of #%(numero)s"
+
+msgid "Histórico da descrição"
+msgstr "Description history"
+
+msgid "Cada versão mostra o que mudou em relação à anterior: o que saiu aparece riscado, e o que entrou, destacado."
+msgstr "Each version shows what changed from the one before: what was taken out is struck through, and what was put in is highlighted."
+
+msgid "Texto anterior ao histórico"
+msgstr "Text from before the history"
+
+msgid "Atual"
+msgstr "Current"
+
+msgid "Voltar a este texto"
+msgstr "Go back to this text"
+
+msgid "(descrição vazia)"
+msgstr "(empty description)"
+
+#, python-format
+msgid "Ver o histórico (%(total)s versão)"
+msgid_plural "Ver o histórico (%(total)s versões)"
+msgstr[0] "See the history (%(total)s version)"
+msgstr[1] "See the history (%(total)s versions)"
+
+#, python-format
+msgid "A descrição voltou ao texto de %(quando)s."
+msgstr "The description went back to the text from %(quando)s."

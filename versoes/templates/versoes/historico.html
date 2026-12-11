@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with numero=card.numero %}Histórico da descrição do #{{ numero }}{% endblocktranslate %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:card' organizacao.slug card.numero %}">#{{ card.numero }} {{ card.titulo }}</a></p>
+<h1>{% translate "Histórico da descrição" %}</h1>
+<p class="suave">{% translate "Cada versão mostra o que mudou em relação à anterior: o que saiu aparece riscado, e o que entrou, destacado." %}</p>
+
+{% translate "alguém que saiu" as alguem_que_saiu %}
+<ol class="versoes">
+  {% for linha in linhas %}
+    {% with versao=linha.versao %}
+      <li class="versao">
+        <div class="versao-topo">
+          <strong>{% if versao.original %}{% translate "Texto anterior ao histórico" %}{% else %}{{ versao.autor.nome_de_exibicao|default:alguem_que_saiu }}{% endif %}</strong>
+          {% if not versao.original %}<time datetime="{{ versao.criada_em|date:'c' }}" class="suave">{{ versao.criada_em|date:"SHORT_DATETIME_FORMAT" }}</time>{% endif %}
+          {% if linha.atual %}<span class="selo selo-ativo">{% translate "Atual" %}</span>
+          {% elif membro.permite.cards.editar %}
+            <form method="post" action="{% url 'versoes:restaurar' organizacao.slug versao.pk %}" class="direita">
+              {% csrf_token %}
+              <button type="submit" class="botao-secundario">{% translate "Voltar a este texto" %}</button>
+            </form>
+          {% endif %}
+        </div>
+        <div class="versao-texto">{% if versao.texto %}{{ linha.mudancas }}{% else %}<span class="suave">{% translate "(descrição vazia)" %}</span>{% endif %}</div>
+      </li>
+    {% endwith %}
+  {% endfor %}
+</ol>
+{% endblock %}

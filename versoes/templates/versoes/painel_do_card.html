@@ -1,0 +1,6 @@
+{% load i18n versoes %}{% total_de_versoes card as total %}{% if total %}
+<section class="bloco" aria-labelledby="titulo-versoes">
+  <h2 id="titulo-versoes">{% translate "Descrição" %}</h2>
+  <p class="pequeno"><a href="{% url 'versoes:historico' organizacao.slug card.numero %}">{% blocktranslate count total=total %}Ver o histórico ({{ total }} versão){% plural %}Ver o histórico ({{ total }} versões){% endblocktranslate %}</a></p>
+</section>
+{% endif %}

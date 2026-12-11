@@ -51,6 +51,7 @@ EM_INGLES = {
     "Recorrente": "Recurring",
     "Site": "Website",
     "Escrever os textos das páginas": "Write the pages' copy",
+    "Cliente de exemplo. Site novo, com o cardápio e encomendas pela internet.": "Example client. New website, with the menu and online orders.",
     "Proposta (R$)": "Proposal (US$)",
     "Origem": "Source",
     "Indicação": "Referral",
@@ -110,6 +111,7 @@ class Command(BaseCommand):
             criado = self._criar()
         self._automacoes(*criado)
         self._campos(criado[0], criado[1])
+        self._nova_descricao(criado[0])
         self._recorrencia(criado[0], criado[1])
         self.stdout.write(self.style.SUCCESS(f"Organização de exemplo criada. Entre com {EMAIL_DE_EXEMPLO}."))
         self.stdout.write("A senha de todas as contas de exemplo está em SENHA_DE_EXEMPLO, neste comando.")
@@ -307,3 +309,10 @@ class Command(BaseCommand):
                 organizacao, t(titulo), ana, card=cards[numero], responsavel=caio, prazo=hoje + timedelta(days=dias)
             )
             recorrencia.repetir(tarefa, unidade, 1)
+
+    def _nova_descricao(self, organizacao):
+        """After the commit, so the first description is already saved: Bia rewrites card #1's description, which
+        the description versions module (when installed) keeps as a second version."""
+        bia = get_user_model().objects.get(email="bia@exemplo.cardume.test")
+        site = organizacao.cards.get(numero=1)
+        servicos.editar_card(site, bia, descricao=self.t("Cliente de exemplo. Site novo, com o cardápio e encomendas pela internet."))

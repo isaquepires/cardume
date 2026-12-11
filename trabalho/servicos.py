@@ -143,9 +143,11 @@ def editar_card(card, autor, **valores):
     _exigir_mesma_organizacao(card.organizacao_id, *valores.get("tags", []))
 
     alterados = []
+    antes = {}
     for campo, valor in valores.items():
         if campo in CAMPOS_SIMPLES:
             if getattr(card, campo) != valor:
+                antes[campo] = getattr(card, campo)
                 setattr(card, campo, valor)
                 alterados.append(campo)
         else:
@@ -157,6 +159,7 @@ def editar_card(card, autor, **valores):
         card.save()
         # field names, not labels, so the timeline shows them in the reader's language (Evento.campos_editados)
         _registrar(card, Evento.Tipo.EDITADO, autor, dados={"campos": alterados})
+        _avisar_depois_do_commit(sinais.card_editado, card=card, campos=alterados, antes=antes, autor=autor)
     return alterados
 
 

@@ -35,7 +35,8 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Color signals** on the board: a card turns yellow when its due date is near or it has been idle for a few days, and red when it is overdue, idle for longer or far over the column's expected time, with the reason written on it. Each flow sets its own limits.
 - **Custom fields** per flow: short or long text, number, date, one or several choices from a list, yes or no, link or a person. They are filled on the card page, every change goes to the timeline, and the ones you mark show on the board.
 - **Recurring tasks:** a task can repeat every day, week, month or year; when it is completed, the next one is created with the next due date.
-- **Modules:** optional features plug into a small core, and each organization turns them on or off. Automations, color signals, custom fields and recurring tasks are the first ones.
+- **Description history:** every change to a card's description is kept, with who changed it and when; you see what changed and can go back to an earlier text.
+- **Modules:** optional features plug into a small core, and each organization turns them on or off. Automations, color signals, custom fields, recurring tasks and description versions are the first ones.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
 ## Screenshots
@@ -126,7 +127,7 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `MARCA_NOME`, `MARCA_COR` and `MARCA_LOGO` give the installation your product's name, main color and icon. Each organization's admins can set their own name, color and logo in **Settings**.
 - `CODIGO_FONTE` is the address of the source code, linked in the footer of every page. If you change the code, point it to your repository: the AGPL requires offering the source to everyone who uses your version over the network.
 - `DOMINIOS_PROPRIOS=True` lets an organization answer at its own address, with its brand from the sign-in page on. Point the domain's DNS at the server, set it on the organization in the admin (`/admin/`) and, with Caddy (`--profile https`), its HTTPS certificate comes on the first visit. Keep your own hosts in `ALLOWED_HOSTS`: the others are only accepted if an organization owns them.
-- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, automations, color signals, custom fields and recurring tasks), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
+- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, automations, color signals, custom fields, recurring tasks and description versions), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
 - **Plans:** to offer different packages, create plans in the admin, each with the modules it includes, and put organizations on them. An organization without a plan can use every installed module; the default plan, if you mark one, goes to new organizations.
 
 You may run Cardume under another name; keep the license notices and the source code link, and don't present a modified version as the official Cardume.
@@ -154,6 +155,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `sinalizacao/` | The color signals module: when cards turn yellow or red, and each flow's limits |
 | `campos/` | The custom fields module: each flow's fields, the cards' values and what the board shows |
 | `recorrencia/` | The recurring tasks module: repeat rules and the next occurrence on completion |
+| `versoes/` | The description versions module: each text of a card's description, the changes and going back |
 | `organizacoes/` | Organizations, members, access profiles (`permissoes.py`), access control (`acesso.py`), the audit log (`auditoria.py`) and the brand (`marca.py`) |
 | `trabalho/` | Flows, columns, cards, flow links, tasks, tags and the timeline |
 | `locale/` | The translations of the interface (the texts are written in Portuguese in the code) |

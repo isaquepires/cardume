@@ -8,6 +8,8 @@ from django.dispatch import Signal
 
 # card
 card_criado = Signal()
+# card, campos (the names of the fields that changed), antes ({field: old value} for the single-value fields)
+card_editado = Signal()
 # card, vinculo, de_coluna (None when the card has just entered the flow)
 card_entrou_na_coluna = Signal()
 # card, fluxo, de_coluna
