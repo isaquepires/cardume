@@ -22,6 +22,7 @@ FRASES = {
     Acao.MARCA_ALTERADA: gettext_lazy("alterou a marca da organização"),
     Acao.MODULOS_ALTERADOS: gettext_lazy("ligou ou desligou módulos"),
     Acao.RECURSOS_ALTERADOS: gettext_lazy("ligou ou desligou recursos do núcleo"),
+    Acao.VOCABULARIO_ALTERADO: gettext_lazy("mudou o vocabulário"),
     Acao.FLUXO_CRIADO: gettext_lazy("criou o fluxo %(fluxo)s"),
     Acao.FLUXO_CONFIGURADO: gettext_lazy("configurou o fluxo %(fluxo)s"),
     Acao.TAG_APAGADA: gettext_lazy("apagou a tag %(tag)s"),
@@ -132,6 +133,9 @@ def detalhes(registro):
         linhas.append(_("Ligou: %(lista)s") % {"lista": _recursos(dados["recursos_ligados"])})
     if dados.get("recursos_desligados"):
         linhas.append(_("Desligou: %(lista)s") % {"lista": _recursos(dados["recursos_desligados"])})
+    for idioma, termos in dados.get("vocabulario", {}).items():
+        for chave, (antes, depois) in termos.items():
+            linhas.append(f"{chave} ({idioma}): {antes or '—'} → {depois or '—'}")
     for campo, rotulo in (("nome", _("Nome")), ("cor", _("Cor"))):
         if campo in dados.get("marca", {}):
             antes, depois = dados["marca"][campo]

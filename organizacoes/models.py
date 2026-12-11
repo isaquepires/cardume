@@ -55,6 +55,8 @@ class Organizacao(models.Model):
     estado_dos_modulos = models.JSONField(default=dict, blank=True, editable=False)
     # codes of the core features the organization turned off (see organizacoes/recursos.py)
     recursos_desligados = models.JSONField(default=list, blank=True, editable=False)
+    # the organization's own words for "card" and "flow", by language (see organizacoes/vocabulario.py)
+    vocabulario = models.JSONField(default=dict, blank=True, editable=False)
     plano = models.ForeignKey(
         Plano,
         verbose_name=_("plano"),
@@ -239,6 +241,7 @@ class RegistroDeAuditoria(models.Model):
         MARCA_ALTERADA = "marca_alterada", _("Marca alterada")
         MODULOS_ALTERADOS = "modulos_alterados", _("Módulos ligados ou desligados")
         RECURSOS_ALTERADOS = "recursos_alterados", _("Recursos do núcleo ligados ou desligados")
+        VOCABULARIO_ALTERADO = "vocabulario_alterado", _("Vocabulário alterado")
         FLUXO_CRIADO = "fluxo_criado", _("Fluxo criado")
         FLUXO_CONFIGURADO = "fluxo_configurado", _("Fluxo configurado")
         TAG_APAGADA = "tag_apagada", _("Tag apagada")

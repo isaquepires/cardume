@@ -2,7 +2,7 @@
 (and, if asked, off the others), creates its tags and creates its flows from the built-in templates, with their
 columns, custom fields, automations and color signal limits."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from django.utils.translation import gettext_lazy as _
 
@@ -24,6 +24,8 @@ class Kit:
     tags: tuple = ()
     # codes of core features (organizacoes/recursos.py) it turns off when asked to turn off what it does not use
     recursos_desligados: tuple = ()
+    # its words for "card" and "flow", by language (see organizacoes/vocabulario.py)
+    vocabulario: dict = field(default_factory=dict, hash=False, compare=False)
 
 
 KITS = [
@@ -48,6 +50,7 @@ KITS = [
         ("automacoes", "campos", "sinalizacao", "versoes"),
         (("atendimento", _("Atendimento")),),
         ((_("Urgente"), Cor.VERMELHO), (_("Reclamação"), Cor.LARANJA)),
+        vocabulario={"pt-br": {"card": "chamado", "cards": "chamados"}, "en": {"card": "ticket", "cards": "tickets"}},
     ),
     Kit(
         "vendas",
@@ -56,6 +59,10 @@ KITS = [
         ("automacoes", "campos", "recorrencia", "sinalizacao"),
         (("vendas", _("Vendas")),),
         ((_("Cliente novo"), Cor.VERDE), (_("Quente"), Cor.VERMELHO)),
+        vocabulario={
+            "pt-br": {"card": "negócio", "cards": "negócios", "fluxo": "funil", "fluxos": "funis"},
+            "en": {"card": "deal", "cards": "deals", "fluxo": "pipeline", "fluxos": "pipelines"},
+        },
     ),
     Kit(
         "conteudo",
@@ -63,6 +70,7 @@ KITS = [
         _("Pauta e produção de conteúdo, com canais, data de publicação e tarefas que se repetem toda semana."),
         ("automacoes", "campos", "recorrencia", "sinalizacao", "versoes"),
         (("conteudo", _("Conteúdo")),),
+        vocabulario={"pt-br": {"card": "conteúdo", "cards": "conteúdos"}, "en": {"card": "post", "cards": "posts"}},
     ),
     Kit(
         "recrutamento",
@@ -70,6 +78,7 @@ KITS = [
         _("Candidatos com vaga, currículo, pretensão e entrevistador, e alertas de candidatos esquecidos."),
         ("campos", "sinalizacao", "versoes"),
         (("recrutamento", _("Recrutamento")),),
+        vocabulario={"pt-br": {"card": "candidato", "cards": "candidatos"}, "en": {"card": "candidate", "cards": "candidates"}},
     ),
     Kit(
         "simples",

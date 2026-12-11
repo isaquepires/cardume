@@ -23,6 +23,9 @@
       {% if kit.tags %}<p class="pequeno"><strong>{% translate "Tags" %}:</strong> {% for nome, cor in kit.tags %}<span class="tag tag-{{ cor }}">{{ nome }}</span> {% endfor %}</p>{% endif %}
       <form method="post" action="{% url 'modelos:aplicar' organizacao.slug kit.chave %}" class="formulario">
         {% csrf_token %}
+        {% if item.vocabulario %}
+          <p class="campo-marcar"><input id="vocabulario-{{ kit.chave }}" type="checkbox" name="usar_vocabulario" checked><label for="vocabulario-{{ kit.chave }}">{% if item.vocabulario.fluxos %}{% blocktranslate with cards=item.vocabulario.cards fluxos=item.vocabulario.fluxos %}Chamar os cards de {{ cards }} e os fluxos de {{ fluxos }}{% endblocktranslate %}{% else %}{% blocktranslate with cards=item.vocabulario.cards %}Chamar os cards de {{ cards }}{% endblocktranslate %}{% endif %}</label></p>
+        {% endif %}
         {% if item.desligaria %}
           <p class="campo-marcar"><input id="desligar-{{ kit.chave }}" type="checkbox" name="desligar_outros"><label for="desligar-{{ kit.chave }}">{% blocktranslate with modulos=item.desligaria|join:", " %}Desligar o que o kit não usa: {{ modulos }}{% endblocktranslate %}</label></p>
         {% endif %}

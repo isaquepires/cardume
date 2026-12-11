@@ -32,6 +32,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - A personal **dashboard** and card **search** by text or number.
 - The whole interface in **Portuguese and English**, dates included, ready for more languages.
 - **White-label:** your product name, color and logo for the whole installation, and each organization's own color, logo and domain, with automatic HTTPS.
+- **Your own words:** each organization can call its cards and flows what its work calls them (tickets, deals, candidates; pipelines), in Portuguese and English, on every screen.
 - **Automations** on the columns of each flow: when a card enters, leaves or has all its tasks done, right away or after a wait, and if the conditions hold, Cardume moves it, puts it in another flow, changes its status, adds or removes tags, sets the lead, creates tasks or a child card. Every run shows in the card's timeline and in the flow's automation history.
 - **Color signals** on the board: a card turns yellow when its due date is near or it has been idle for a few days, and red when it is overdue, idle for longer or far over the column's expected time, with the reason written on it. Each flow sets its own limits.
 - **Custom fields** per flow: short or long text, number, date, one or several choices from a list, yes or no, link or a person. They are filled on the card page, every change goes to the timeline, and the ones you mark show on the board.

@@ -4,6 +4,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
+from django.core.validators import RegexValidator
 from django.db.models import Count
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from modulos.registro import disponiveis, instalados, ligado
 
-from . import auditoria, permissoes, servicos
+from . import auditoria, permissoes, servicos, vocabulario
 from .acesso import com_organizacao
 from .marca import validar_cor, validar_logo
 from .models import Logo, Membro, Perfil
@@ -167,6 +168,51 @@ def perfil(request, organizacao, membro, pk=None):
     return render(request, "organizacoes/perfil.html", contexto)
 
 
+PALAVRA = RegexValidator(r"^[^\W\d_]+(?:[ -][^\W\d_]+)*$", _("Use só letras, espaços e hífens."))
+
+
+class VocabularioForm(forms.Form):
+    """The organization's words for "card" and "flow", singular and plural, in each language; `<language>__<key>`."""
+
+    def __init__(self, *args, organizacao, **kwargs):
+        super().__init__(*args, **kwargs)
+        atual = organizacao.vocabulario or {}
+        for idioma, padrao in vocabulario.PADRAO.items():
+            for chave in vocabulario.CHAVES:
+                nome = f"{idioma}__{chave}"
+                # the label is the interface's own word, out of the translations, so the swap never touches it
+                self.fields[nome] = forms.CharField(
+                    label=padrao[chave],
+                    required=False,
+                    max_length=30,
+                    validators=[PALAVRA],
+                    widget=forms.TextInput(attrs={"placeholder": padrao[chave], "lang": idioma}),
+                )
+                self.initial[nome] = atual.get(idioma, {}).get(chave, "")
+
+    def clean(self):
+        dados = super().clean()
+        for idioma in vocabulario.PADRAO:
+            for um, varios in (("card", "cards"), ("fluxo", "fluxos")):
+                if bool(dados.get(f"{idioma}__{um}")) != bool(dados.get(f"{idioma}__{varios}")):
+                    self.add_error(f"{idioma}__{varios}", _("Preencha a palavra no singular e no plural, ou deixe as duas vazias."))
+        return dados
+
+    def idiomas(self):
+        """For the template: (language name, its fields)."""
+        nomes = dict(settings.LANGUAGES)
+        return [
+            (nomes.get(idioma, idioma), [self[f"{idioma}__{chave}"] for chave in vocabulario.CHAVES])
+            for idioma in vocabulario.PADRAO
+        ]
+
+    def vocabulario(self):
+        return {
+            idioma: {chave: self.cleaned_data[f"{idioma}__{chave}"] for chave in vocabulario.CHAVES}
+            for idioma in vocabulario.PADRAO
+        }
+
+
 class MarcaForm(forms.Form):
     nome = forms.CharField(label=gettext_lazy("Nome da organização"), max_length=120)
     cor = forms.CharField(
@@ -232,6 +278,13 @@ def auditoria_da_organizacao(request, organizacao, membro):
 @com_organizacao(admin=True)
 def configuracoes(request, organizacao, membro):
     form = MarcaForm(organizacao=organizacao)
+    form_vocabulario = VocabularioForm(organizacao=organizacao)
+    if request.method == "POST" and request.POST.get("secao") == "vocabulario":
+        form_vocabulario = VocabularioForm(request.POST, organizacao=organizacao)
+        if form_vocabulario.is_valid():
+            servicos.alterar_vocabulario(organizacao, form_vocabulario.vocabulario(), por=request.user)
+            messages.success(request, _("Vocabulário salvo."))
+            return redirect("configuracoes", slug=organizacao.slug)
     if request.method == "POST" and request.POST.get("secao") == "recursos":
         servicos.escolher_recursos(organizacao, request.POST.getlist("recursos"), por=request.user)
         messages.success(request, _("Recursos salvos."))
@@ -262,6 +315,7 @@ def configuracoes(request, organizacao, membro):
     modulos = [(modulo, modulo in do_plano, ligado(organizacao, modulo.codigo)) for modulo in instalados()]
     contexto = {
         "form": form,
+        "form_vocabulario": form_vocabulario,
         "modulos": modulos,
         "algum_no_plano": bool(do_plano),
         "recursos": [(recurso, organizacao.recursos[recurso.codigo]) for recurso in RECURSOS],

@@ -9,6 +9,7 @@ from django.utils.translation import gettext as _
 
 from modulos.registro import ligado
 
+from . import vocabulario
 from .models import Membro
 
 
@@ -48,7 +49,9 @@ def com_organizacao(permissao=None, admin=False, modulo=None, recurso=None):
                 raise PermissionDenied(_("Seu perfil de acesso não permite fazer isso."))
             request.organizacao = membro.organizacao
             request.membro = membro
-            return view(request, *args, organizacao=membro.organizacao, membro=membro, **kwargs)
+            # the page says the organization's own words for "card" and "flow"
+            with vocabulario.ativar(membro.organizacao):
+                return view(request, *args, organizacao=membro.organizacao, membro=membro, **kwargs)
 
         return envolvida
 

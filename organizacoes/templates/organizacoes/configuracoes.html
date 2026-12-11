@@ -30,6 +30,26 @@
     {% endif %}
   </section>
 
+  <section class="secao" aria-labelledby="titulo-vocabulario">
+    <h2 id="titulo-vocabulario">{% translate "Vocabulário" %}</h2>
+    <p class="suave">{% translate "Troque as palavras que o Cardume usa em todas as telas da organização pelas do seu trabalho: um atendimento pode falar em chamados; uma equipe de vendas, em negócios e funis. Deixe vazio para manter as de sempre. O que as pessoas escrevem nos títulos, descrições e comentários não muda." %}</p>
+    <p class="pequeno suave">{% blocktranslate with card="card" fluxo="fluxo" %}Em português, use palavras masculinas, como chamado, negócio, candidato, projeto ou funil: as frases do Cardume falam em “o {{ card }}” e “o {{ fluxo }}”.{% endblocktranslate %}</p>
+    <form method="post" class="formulario vocabulario">
+      {% csrf_token %}
+      <input type="hidden" name="secao" value="vocabulario">
+      {{ form_vocabulario.non_field_errors }}
+      {% for idioma, campos in form_vocabulario.idiomas %}
+        <fieldset class="etapa">
+          <legend>{{ idioma }}</legend>
+          <div class="linha-form">
+            {% for campo in campos %}<div>{{ campo.errors }}{{ campo.label_tag }} {{ campo }}</div>{% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+      <button type="submit" class="botao-secundario">{% translate "Salvar o vocabulário" %}</button>
+    </form>
+  </section>
+
   <section class="secao" aria-labelledby="titulo-recursos">
     <h2 id="titulo-recursos">{% translate "Recursos" %}</h2>
     <p class="suave">{% translate "Desligue o que a organização não usa para deixar as telas mais simples. O que já existe continua como está e volta a aparecer se o recurso for ligado de novo." %}</p>

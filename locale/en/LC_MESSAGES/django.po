@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 13:06-0300\n"
+"POT-Creation-Date: 2026-12-11 13:16-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1152,6 +1152,14 @@ msgid "Tags"
 msgstr "Tags"
 
 #, python-format
+msgid "Chamar os cards de %(cards)s e os fluxos de %(fluxos)s"
+msgstr "Call the cards %(cards)s and the flows %(fluxos)s"
+
+#, python-format
+msgid "Chamar os cards de %(cards)s"
+msgstr "Call the cards %(cards)s"
+
+#, python-format
 msgid "Desligar o que o kit não usa: %(modulos)s"
 msgstr "Turn off what the kit does not use: %(modulos)s"
 
@@ -1296,6 +1304,9 @@ msgstr "turned modules on or off"
 
 msgid "ligou ou desligou recursos do núcleo"
 msgstr "turned core features on or off"
+
+msgid "mudou o vocabulário"
+msgstr "changed the vocabulary"
 
 #, python-format
 msgid "criou o fluxo %(fluxo)s"
@@ -1503,6 +1514,9 @@ msgstr "Modules turned on or off"
 msgid "Recursos do núcleo ligados ou desligados"
 msgstr "Core features turned on or off"
 
+msgid "Vocabulário alterado"
+msgstr "Vocabulary changed"
+
 msgid "Fluxo criado"
 msgstr "Flow created"
 
@@ -1706,6 +1720,19 @@ msgstr "People can also come in through <a href=\"https://%(dominio)s/\">%(domin
 msgid "A organização pode ter um endereço próprio, como projetos.suaempresa.com.br. Peça a quem cuida da instalação."
 msgstr "The organization can have its own address, like projects.yourcompany.com. Ask whoever runs the installation."
 
+msgid "Vocabulário"
+msgstr "Vocabulary"
+
+msgid "Troque as palavras que o Cardume usa em todas as telas da organização pelas do seu trabalho: um atendimento pode falar em chamados; uma equipe de vendas, em negócios e funis. Deixe vazio para manter as de sempre. O que as pessoas escrevem nos títulos, descrições e comentários não muda."
+msgstr "Swap the words Cardume uses on every screen of the organization for the ones of your work: a support team can speak of tickets; a sales team, of deals and pipelines. Leave a field empty to keep the usual word. What people write in titles, descriptions and comments does not change."
+
+#, python-format
+msgid "Em português, use palavras masculinas, como chamado, negócio, candidato, projeto ou funil: as frases do Cardume falam em “o %(card)s” e “o %(fluxo)s”."
+msgstr "In Portuguese, use masculine words, such as chamado, negócio, candidato, projeto or funil: Cardume's sentences say “o %(card)s” and “o %(fluxo)s”."
+
+msgid "Salvar o vocabulário"
+msgstr "Save the vocabulary"
+
 msgid "Recursos"
 msgstr "Features"
 
@@ -1879,6 +1906,12 @@ msgstr "Profile %(nome)s deleted."
 msgid "Perfil %(nome)s salvo."
 msgstr "Profile %(nome)s saved."
 
+msgid "Use só letras, espaços e hífens."
+msgstr "Use only letters, spaces and hyphens."
+
+msgid "Preencha a palavra no singular e no plural, ou deixe as duas vazias."
+msgstr "Fill in the word in the singular and the plural, or leave both empty."
+
 msgid "Cor principal"
 msgstr "Main color"
 
@@ -1896,6 +1929,9 @@ msgstr "PNG, JPEG, WebP or SVG, up to 256 KB. It shows in the top bar, in place 
 
 msgid "Remover o logo"
 msgstr "Remove the logo"
+
+msgid "Vocabulário salvo."
+msgstr "Vocabulary saved."
 
 msgid "Recursos salvos."
 msgstr "Features saved."

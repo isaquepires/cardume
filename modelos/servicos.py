@@ -50,10 +50,11 @@ def criar_fluxo(organizacao, nome, colunas, descricao, autor, *, privado=False, 
 
 
 @transaction.atomic
-def aplicar_kit(organizacao, kit, *, por=None, desligar_outros=False):
+def aplicar_kit(organizacao, kit, *, por=None, desligar_outros=False, usar_vocabulario=False):
     """Turns on the kit's modules that the organization's plan has (and, with `desligar_outros`, off the others and
     off the core features the kit does without), creates the kit's tags and its flows. Returns the flows and the
-    codes of the kit's modules out of the plan."""
+    codes of the kit's modules out of the plan. With `usar_vocabulario`, the organization takes the kit's words for
+    "card" and "flow" (keeping its own for what the kit does not name)."""
     do_plano = {modulo.codigo for modulo in registro.disponiveis(organizacao)}
     pedidos = set(kit.modulos) | {"modelos"}
     ligar = pedidos & do_plano
@@ -63,6 +64,13 @@ def aplicar_kit(organizacao, kit, *, por=None, desligar_outros=False):
         ligados = [codigo for codigo, ligado in organizacao.recursos.items() if ligado]
         organizacoes.escolher_recursos(
             organizacao, [codigo for codigo in ligados if codigo not in kit.recursos_desligados], por=por
+        )
+    if usar_vocabulario and kit.vocabulario:
+        atual = organizacao.vocabulario or {}
+        organizacoes.alterar_vocabulario(
+            organizacao,
+            {idioma: {**atual.get(idioma, {}), **termos} for idioma, termos in kit.vocabulario.items()},
+            por=por,
         )
     for nome, cor in kit.tags:
         trabalho.criar_tag(organizacao, str(nome), cor)

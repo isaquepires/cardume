@@ -30,6 +30,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - Um **painel** pessoal e **busca** de cards por texto ou número.
 - A interface inteira em **português e inglês**, datas incluídas, pronta para mais idiomas.
 - **Marca branca:** o nome, a cor e o logo do seu produto em toda a instalação, e a cor, o logo e o domínio próprios de cada organização, com HTTPS automático.
+- **As palavras do seu trabalho:** cada organização pode chamar os cards e os fluxos como o seu trabalho chama (chamados, negócios, candidatos; funis), em português e em inglês, em todas as telas.
 - **Automações** nas colunas de cada fluxo: quando um card entra, sai ou tem todas as tarefas concluídas, na hora ou depois de uma espera, e se as condições valem, o Cardume move o card, coloca em outro fluxo, muda o status, põe ou tira tags, define o líder, cria tarefas ou um card filho. Cada execução aparece na linha do tempo do card e no histórico de automações do fluxo.
 - **Sinais de cor** no quadro: o card fica amarelo quando o prazo está perto ou quando está parado há alguns dias, e vermelho quando está atrasado, parado há mais tempo ou muito acima do tempo previsto da coluna, com o motivo escrito nele. Cada fluxo define os próprios limites.
 - **Campos personalizados** por fluxo: texto curto ou longo, número, data, uma ou várias opções de uma lista, sim ou não, link ou uma pessoa. Eles são preenchidos na página do card, cada mudança vai para a linha do tempo, e os que você marcar aparecem no quadro.

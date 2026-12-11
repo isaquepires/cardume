@@ -162,6 +162,18 @@ class KitsTestes(TestCase):
         )
         self.assertEqual(self.client.post(reverse("modelos:aplicar", args=[self.slug, "inventado"])).status_code, 404)
 
+    def test_vocabulario_do_kit(self):
+        self.client.post(reverse("modelos:aplicar", args=[self.slug, "recrutamento"]))
+        self.organizacao.refresh_from_db()
+        self.assertEqual(self.organizacao.vocabulario, {})
+        pagina = self.client.get(self.url)
+        self.assertContains(pagina, "Chamar os cards de chamados")
+        self.assertContains(pagina, "Chamar os cards de negócios e os fluxos de funis")
+        self.client.post(reverse("modelos:aplicar", args=[self.slug, "atendimento"]), {"usar_vocabulario": "on"})
+        self.organizacao.refresh_from_db()
+        self.assertEqual(self.organizacao.vocabulario["pt-br"], {"card": "chamado", "cards": "chamados"})
+        self.assertEqual(self.organizacao.vocabulario["en"], {"card": "ticket", "cards": "tickets"})
+
     def test_plano_e_quem_pode(self):
         plano = Plano.objects.create(nome="Básico", modulos=["modelos", "recorrencia"])
         self.organizacao.plano = plano

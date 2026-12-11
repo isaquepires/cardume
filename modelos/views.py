@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
@@ -137,6 +138,8 @@ def kits(request, organizacao, membro):
                     ),
                 ],
                 "fluxos": fluxos,
+                # its words in the language of whoever looks
+                "vocabulario": kit.vocabulario.get((get_language() or "").lower(), {}),
             }
         )
     return render(request, "modelos/kits.html", {"itens": itens})
@@ -149,7 +152,11 @@ def aplicar(request, organizacao, membro, chave):
     if kit is None:
         raise Http404
     fluxos, fora_do_plano = servicos.aplicar_kit(
-        organizacao, kit, por=request.user, desligar_outros=request.POST.get("desligar_outros") == "on"
+        organizacao,
+        kit,
+        por=request.user,
+        desligar_outros=request.POST.get("desligar_outros") == "on",
+        usar_vocabulario=request.POST.get("usar_vocabulario") == "on",
     )
     messages.success(
         request,

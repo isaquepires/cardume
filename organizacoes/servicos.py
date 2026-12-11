@@ -191,6 +191,31 @@ def alterar_marca(organizacao, *, nome=None, cor=None, logo=None, remover_logo=F
         registrar(organizacao, Acao.MARCA_ALTERADA, por, marca=mudancas)
 
 
+def alterar_vocabulario(organizacao, vocabulario, *, por=None):
+    """Sets the organization's words for "card" and "flow", {language: {key: word}}; an empty word goes back to the
+    interface's own."""
+    from .vocabulario import CHAVES, PADRAO
+
+    novo = {}
+    for idioma in PADRAO:
+        termos = {chave: (vocabulario.get(idioma, {}).get(chave) or "").strip() for chave in CHAVES}
+        termos = {chave: palavra for chave, palavra in termos.items() if palavra and palavra != PADRAO[idioma][chave]}
+        if termos:
+            novo[idioma] = termos
+    antes = organizacao.vocabulario or {}
+    if novo == antes:
+        return
+    mudancas = {}
+    for idioma in PADRAO:
+        de, para = antes.get(idioma, {}), novo.get(idioma, {})
+        diferentes = {chave: [de.get(chave, ""), para.get(chave, "")] for chave in CHAVES if de.get(chave) != para.get(chave)}
+        if diferentes:
+            mudancas[idioma] = diferentes
+    organizacao.vocabulario = novo
+    organizacao.save(update_fields=["vocabulario"])
+    registrar(organizacao, Acao.VOCABULARIO_ALTERADO, por, vocabulario=mudancas)
+
+
 def escolher_recursos(organizacao, ligados, *, por=None):
     """Turns on the given core features (codes from organizacoes/recursos.py) and off the others."""
     from .recursos import CODIGOS

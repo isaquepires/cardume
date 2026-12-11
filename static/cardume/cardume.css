@@ -339,6 +339,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .modelo form.linha-form { margin-top: auto; }
 .aviso-modelos { background: var(--agua-clara); border-radius: var(--raio); padding: .6rem .85rem; }
 .aviso-modelos p { margin: 0 0 .5rem; }
+.vocabulario .linha-form > * { flex: 1 1 40%; }
 .aviso-modelos p:last-child { margin-bottom: 0; }
 .inclui { color: var(--tinta-suave); }
 .kits .modelo h2 { margin: 0; font-size: var(--t1); }
