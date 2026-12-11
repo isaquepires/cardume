@@ -25,6 +25,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Flows** as kanban boards, public or private, with intake, in-progress and done columns, **WIP limits** (the column fills up like a water level and turns yellow once it goes over the limit) and an **expected time** per column (a card gets a warning when it stays too long).
 - **Cards** with a sequential number, description, lead, team, tags, due date, status (active, done, canceled), parent and child cards, and an option to make a card secret.
 - **One card in several flows**, moved independently in each one.
+- **A list view** of each flow: a sortable table with the board's filters, the color signals and the custom fields shown on the board as columns, where you mark cards to move them, add or remove a tag, set the lead or change the status all at once.
 - **Drag and drop** on the board, and from the keyboard too (Alt + arrow keys), with filters by text, tag and lead.
 - **Tasks** with an assignee, due date and priority, inside a card (in named groups, each with its progress) or on their own and private if you want, plus a "My tasks" page (overdue, today, upcoming).
 - A **timeline** on every card, with comments and an automatic record of each change: creation, moves, flow links, status, edits and tasks.

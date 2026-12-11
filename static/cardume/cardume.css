@@ -217,6 +217,26 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .filtros { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-left: auto; }
 .filtros input[type="search"] { width: 13rem; }
 .filtros select { width: auto; }
+.visoes { display: flex; gap: .25rem; background: var(--raia); padding: .2rem; border-radius: var(--raio); }
+.visoes a { padding: .25rem .7rem; border-radius: calc(var(--raio) - 2px); text-decoration: none; color: var(--tinta-suave); font-weight: 600; font-size: var(--t-1); }
+.visoes a[aria-current="page"] { background: var(--papel); color: var(--tinta); box-shadow: 0 1px 2px rgba(16, 24, 40, .08); }
+.lista-do-fluxo { padding: 0 1.25rem 1.5rem; }
+.acoes-em-lote { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .6rem .75rem; background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); }
+.acoes-em-lote .acao { display: flex; gap: .35rem; align-items: center; }
+.acoes-em-lote select { width: auto; max-width: 12rem; padding: .35rem .5rem; }
+.marcar-card { width: 2rem; }
+.marcar-card input { width: 1rem; height: 1rem; min-width: 0; accent-color: var(--agua); }
+.tabela-de-cards th, .tabela-de-cards td { vertical-align: top; white-space: nowrap; }
+.tabela-de-cards th[scope="row"] { white-space: normal; min-width: 14rem; font-weight: 600; font-size: var(--t0); color: var(--tinta); }
+.tabela-de-cards thead a { color: inherit; text-decoration: none; }
+.tabela-de-cards thead a:hover { text-decoration: underline; }
+.tabela-de-cards th[aria-sort="ascending"] a::after { content: " ↑"; }
+.tabela-de-cards th[aria-sort="descending"] a::after { content: " ↓"; }
+.tabela-de-cards .numero { color: var(--agua); font-weight: 700; }
+.tabela-de-cards .tags { flex-wrap: nowrap; }
+.tabela-de-cards tr.sinal-amarelo > :first-child { box-shadow: inset 3px 0 var(--boia); }
+.tabela-de-cards tr.sinal-vermelho > :first-child { box-shadow: inset 3px 0 var(--alerta); }
+.tabela-de-cards tr.cancelado { opacity: .6; }
 .filtros label { display: inline-flex; gap: 0.35rem; align-items: center; font-weight: 400; margin: 0; font-size: var(--t-1); }
 
 .quadro {

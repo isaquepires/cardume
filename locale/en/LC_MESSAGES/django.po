@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:22-0300\n"
+"POT-Creation-Date: 2026-12-11 11:33-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1936,6 +1936,45 @@ msgstr "The group needs a name."
 msgid "A tag precisa de um nome."
 msgstr "The tag needs a name."
 
+msgid "Arquivado"
+msgstr "Archived"
+
+msgid "Configurar fluxo"
+msgstr "Set up flow"
+
+msgid "Como ver o fluxo"
+msgstr "How to see the flow"
+
+msgid "Quadro"
+msgstr "Board"
+
+msgid "Lista"
+msgstr "List"
+
+msgid "Filtrar cards do fluxo"
+msgstr "Filter the flow's cards"
+
+msgid "Buscar no fluxo"
+msgstr "Search the flow"
+
+msgid "Buscar neste fluxo"
+msgstr "Search this flow"
+
+msgid "Tag"
+msgstr "Tag"
+
+msgid "Todas as tags"
+msgstr "All tags"
+
+msgid "Liderados por mim"
+msgstr "Led by me"
+
+msgid "Mostrar cancelados"
+msgstr "Show canceled"
+
+msgid "Limpar"
+msgstr "Clear"
+
 msgid "Tarefas concluídas"
 msgstr "Completed tasks"
 
@@ -2215,6 +2254,47 @@ msgstr "No active flows."
 msgid "Arquivados"
 msgstr "Archived"
 
+msgid "Ações nos cards marcados"
+msgstr "Actions on the marked cards"
+
+msgid "Nos cards marcados:"
+msgstr "On the marked cards:"
+
+msgid "Pôr tag"
+msgstr "Add tag"
+
+msgid "Tirar tag"
+msgstr "Remove tag"
+
+msgid "Definir líder"
+msgstr "Set lead"
+
+msgid "Mudar status"
+msgstr "Change status"
+
+#, python-format
+msgid "Cards de %(nome)s"
+msgstr "Cards of %(nome)s"
+
+msgid "Marcar todos os cards"
+msgstr "Mark every card"
+
+#, python-format
+msgid "Marcar o card #%(numero)s"
+msgstr "Mark card #%(numero)s"
+
+#, python-format
+msgid "%(total)s card."
+msgid_plural "%(total)s cards."
+msgstr[0] "%(total)s card."
+msgstr[1] "%(total)s cards."
+
+msgid "Nenhum card com esses filtros."
+msgstr "No cards match these filters."
+
+msgid "Nenhum card neste fluxo ainda. Crie o primeiro pelo quadro."
+msgstr "No cards in this flow yet. Create the first one on the board."
+
 msgid "Novo fluxo"
 msgstr "New flow"
 
@@ -2246,36 +2326,6 @@ msgstr "No flows yet. A flow is a board with the stages of your work, like Intak
 
 msgid "Você ainda não foi incluído em nenhum fluxo."
 msgstr "You haven't been added to any flow yet."
-
-msgid "Arquivado"
-msgstr "Archived"
-
-msgid "Configurar fluxo"
-msgstr "Set up flow"
-
-msgid "Filtrar cards do fluxo"
-msgstr "Filter the flow's cards"
-
-msgid "Buscar no fluxo"
-msgstr "Search the flow"
-
-msgid "Buscar neste fluxo"
-msgstr "Search this flow"
-
-msgid "Tag"
-msgstr "Tag"
-
-msgid "Todas as tags"
-msgstr "All tags"
-
-msgid "Liderados por mim"
-msgstr "Led by me"
-
-msgid "Mostrar cancelados"
-msgstr "Show canceled"
-
-msgid "Limpar"
-msgstr "Clear"
 
 msgid "Arraste para mover. Pelo teclado, Alt e as setas para os lados trocam de coluna; Alt e as setas para cima e para baixo mudam a ordem."
 msgstr "Drag to move. From the keyboard, Alt with the left and right arrows changes the column; Alt with the up and down arrows changes the order."
@@ -2353,6 +2403,18 @@ msgstr "Tag created."
 #, python-format
 msgid "Tag %(nome)s apagada."
 msgstr "Tag %(nome)s deleted."
+
+msgid "Marque pelo menos um card."
+msgstr "Mark at least one card."
+
+msgid "Escolha o que fazer com os cards marcados."
+msgstr "Choose what to do with the marked cards."
+
+#, python-format
+msgid "%(total)s card alterado."
+msgid_plural "%(total)s cards alterados."
+msgstr[0] "%(total)s card changed."
+msgstr[1] "%(total)s cards changed."
 
 msgid "Fluxo salvo."
 msgstr "Flow saved."

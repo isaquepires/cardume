@@ -3,20 +3,33 @@ from datetime import timedelta
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
+from django.db import transaction
 from django.db.models import Count, F, Prefetch, Q
+from django.db.models.functions import Lower
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _l
+from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from modulos.registro import preparar_tarefas
 from organizacoes.acesso import com_organizacao
 
 from . import capas, servicos
-from .forms import CardForm, ColunasFormSet, FluxoForm, NovoFluxoForm, TagForm, TarefaDoCardForm, TarefaForm
+from .forms import (
+    CardForm,
+    ColunasFormSet,
+    FluxoForm,
+    NovoFluxoForm,
+    TagForm,
+    TarefaDoCardForm,
+    TarefaForm,
+    pessoas_da_organizacao,
+)
 from .models import Card, Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo, privacidade_das_tarefas
 
 
@@ -242,11 +255,9 @@ def novo_fluxo(request, organizacao, membro):
     return render(request, "trabalho/novo_fluxo.html", {"form": form})
 
 
-@com_organizacao()
-def quadro(request, organizacao, membro, pk):
-    fluxo = _fluxo_visivel(membro, pk)
-    vinculos = _vinculos_do_quadro(fluxo, membro)
-
+def _filtrar(request, vinculos):
+    """The board's and the list's filters, from the query string: the filtered links, the filters and whether any
+    of them narrows the cards."""
     filtros = {
         "q": request.GET.get("q", "").strip(),
         "tag": request.GET.get("tag", ""),
@@ -264,6 +275,13 @@ def quadro(request, organizacao, membro, pk):
         vinculos = vinculos.filter(card__lider=request.user)
     if not filtros["cancelados"]:
         vinculos = vinculos.exclude(card__status=Card.Status.CANCELADO)
+    return vinculos, filtros, bool(filtros["q"] or filtros["tag"] or filtros["lider"])
+
+
+@com_organizacao()
+def quadro(request, organizacao, membro, pk):
+    fluxo = _fluxo_visivel(membro, pk)
+    vinculos, filtros, filtrando = _filtrar(request, _vinculos_do_quadro(fluxo, membro))
 
     por_coluna = {}
     for vinculo in capas.preparar(organizacao, vinculos):
@@ -271,7 +289,6 @@ def quadro(request, organizacao, membro, pk):
     colunas = list(fluxo.colunas.all())
     for coluna in colunas:
         coluna.lista = por_coluna.get(coluna.pk, [])
-    filtrando = bool(filtros["q"] or filtros["tag"] or filtros["lider"])
     return render(
         request,
         "trabalho/quadro.html",
@@ -285,6 +302,115 @@ def quadro(request, organizacao, membro, pk):
             "hoje": timezone.localdate(),
         },
     )
+
+
+# the list's sortable columns: their label and the fields they sort by
+ORDENS_DA_LISTA = {
+    "numero": (_l("Número"), ["card__numero"]),
+    "titulo": (_l("Título"), [Lower("card__titulo"), "card__numero"]),
+    "coluna": (_l("Coluna"), ["coluna__ordem", "posicao", "id"]),
+    "status": (_l("Status"), ["card__status", "card__numero"]),
+    "lider": (_l("Líder"), [Lower("card__lider__nome"), "card__numero"]),
+    "prazo": (_l("Prazo"), ["card__prazo", "card__numero"]),
+}
+
+
+def _ordenar(campos, decrescente):
+    ordem = []
+    for campo in campos:
+        expressao = F(campo) if isinstance(campo, str) else campo
+        ordem.append(expressao.desc(nulls_last=True) if decrescente else expressao.asc(nulls_last=True))
+    return ordem
+
+
+@com_organizacao()
+def lista(request, organizacao, membro, pk):
+    """The flow's cards as a table, with the board's filters, sortable by column. The modules' card face lines
+    (custom fields shown on the board...) become columns of their own."""
+    fluxo = _fluxo_visivel(membro, pk)
+    vinculos, filtros, filtrando = _filtrar(request, _vinculos_do_quadro(fluxo, membro))
+    ordem = request.GET.get("ordem", "coluna")
+    chave = ordem.removeprefix("-") if ordem.removeprefix("-") in ORDENS_DA_LISTA else "coluna"
+    decrescente = ordem.startswith("-") and chave == ordem[1:]
+    vinculos = capas.preparar(organizacao, vinculos.order_by(*_ordenar(ORDENS_DA_LISTA[chave][1], decrescente)))
+
+    rotulos = list(dict.fromkeys(detalhe.rotulo for vinculo in vinculos for detalhe in vinculo.detalhes))
+    for vinculo in vinculos:
+        por_rotulo = {detalhe.rotulo: detalhe.texto for detalhe in vinculo.detalhes}
+        vinculo.extras = [por_rotulo.get(rotulo, "") for rotulo in rotulos]
+
+    consulta = request.GET.copy()
+    cabecalhos = []
+    for nome, (rotulo, _campos) in ORDENS_DA_LISTA.items():
+        consulta["ordem"] = f"-{nome}" if nome == chave and not decrescente else nome
+        sentido = ("descending" if decrescente else "ascending") if nome == chave else ""
+        cabecalhos.append({"chave": nome, "rotulo": rotulo, "url": "?" + consulta.urlencode(), "sentido": sentido})
+    return render(
+        request,
+        "trabalho/lista.html",
+        {
+            "fluxo": fluxo,
+            "vinculos": vinculos,
+            "filtros": filtros,
+            "filtrando": filtrando,
+            "ordem": ordem if ordem != "coluna" else "",
+            "cabecalhos": {cabecalho["chave"]: cabecalho for cabecalho in cabecalhos},
+            "rotulos": rotulos,
+            "tags": Tag.objects.filter(organizacao=organizacao),
+            "colunas": fluxo.colunas.all(),
+            "pessoas": pessoas_da_organizacao(organizacao),
+            "status_opcoes": Card.Status.choices,
+        },
+    )
+
+
+@require_POST
+@com_organizacao(permissao="cards.editar")
+def lote(request, organizacao, membro, pk):
+    """Moves, tags, sets the lead or the status of the cards marked in the flow's list, through the same services as
+    one card at a time, so each change reaches the timeline and the automations."""
+    fluxo = _fluxo_visivel(membro, pk)
+    voltar = _voltar(request, reverse("trabalho:lista", args=[organizacao.slug, fluxo.pk]))
+    marcados = [_id(valor) for valor in request.POST.getlist("vinculos")]
+    vinculos = list(
+        Vinculo.objects.filter(fluxo=fluxo, pk__in=marcados, card__in=Card.objects.visiveis_para(membro))
+        .select_related("card", "coluna")
+        .prefetch_related("card__tags")
+    )
+    if not vinculos:
+        messages.error(request, _("Marque pelo menos um card."))
+        return voltar
+    acao = request.POST.get("acao")
+    alterados = 0
+    try:
+        with transaction.atomic():
+            if acao == "mover":
+                coluna = get_object_or_404(Coluna, pk=_id(request.POST.get("coluna")), fluxo=fluxo)
+                alterados = sum(1 for vinculo in vinculos if servicos.mover_card(vinculo, coluna, request.user))
+            elif acao in ("por_tag", "tirar_tag"):
+                tag = get_object_or_404(Tag, pk=_id(request.POST.get("tag")), organizacao=organizacao)
+                for vinculo in vinculos:
+                    tags = set(vinculo.card.tags.all())
+                    novas = tags | {tag} if acao == "por_tag" else tags - {tag}
+                    alterados += bool(servicos.editar_card(vinculo.card, request.user, tags=list(novas)))
+            elif acao == "lider":
+                lider = None
+                if request.POST.get("lider"):
+                    lider = get_object_or_404(pessoas_da_organizacao(organizacao), pk=_id(request.POST.get("lider")))
+                alterados = sum(1 for vinculo in vinculos if servicos.editar_card(vinculo.card, request.user, lider=lider))
+            elif acao == "status" and request.POST.get("status") in Card.Status.values:
+                status = request.POST["status"]
+                alterados = sum(1 for vinculo in vinculos if servicos.alterar_status(vinculo.card, status, request.user))
+            else:
+                messages.error(request, _("Escolha o que fazer com os cards marcados."))
+                return voltar
+    except ValidationError as erro:
+        messages.error(request, _mensagem(erro))
+        return voltar
+    messages.success(
+        request, ngettext("%(total)s card alterado.", "%(total)s cards alterados.", alterados) % {"total": alterados}
+    )
+    return voltar
 
 
 @com_organizacao(permissao="fluxos.configurar")

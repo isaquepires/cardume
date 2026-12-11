@@ -23,6 +23,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Fluxos** como quadros kanban, públicos ou privados, com colunas de entrada, andamento e finalizado, **limites de WIP** (a coluna enche como um nível de água e fica amarela quando passa do limite) e um **tempo previsto** por coluna (o card ganha um aviso quando fica tempo demais).
 - **Cards** com número sequencial, descrição, líder, equipe, tags, prazo, status (ativo, finalizado, cancelado), card pai e cards filhos, e a opção de deixar um card secreto.
 - **Um card em vários fluxos**, movido de forma independente em cada um.
+- **Visão em lista** de cada fluxo: uma tabela que se ordena pelas colunas, com os filtros do quadro, os sinais de cor e os campos personalizados do quadro como colunas, onde você marca cards para mover, pôr ou tirar uma tag, definir o líder ou mudar o status de uma vez.
 - **Arrastar e soltar** no quadro, também pelo teclado (Alt + setas), com filtros por texto, tag e líder.
 - **Tarefas** com responsável, prazo e prioridade, dentro de um card (em grupos com nome, cada um com o seu progresso) ou avulsas, e privadas se você quiser, mais a página "Minhas tarefas" (atrasadas, hoje, próximas).
 - Uma **linha do tempo** em cada card, com comentários e o registro automático de cada mudança: criação, movimentações, vínculos com fluxos, status, edições e tarefas.

@@ -4,31 +4,7 @@
 {% block classe_main %}pagina-quadro{% endblock %}
 
 {% block conteudo %}
-<div class="quadro-cabecalho">
-  <h1>{{ fluxo.nome }}</h1>
-  {% if fluxo.privado %}<span class="selo selo-secreto">{% translate "Privado" %}</span>{% endif %}
-  {% if fluxo.arquivado %}<span class="selo">{% translate "Arquivado" %}</span>{% endif %}
-  {% if membro.permite.fluxos.configurar %}
-    <a class="botao-texto" href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% translate "Configurar fluxo" %}</a>
-  {% endif %}
-  {% paineis "quadro" %}
-
-  <form class="filtros" method="get" role="search" aria-label="{% translate 'Filtrar cards do fluxo' %}">
-    <label class="oculto" for="filtro-q">{% translate "Buscar no fluxo" %}</label>
-    <input id="filtro-q" type="search" name="q" value="{{ filtros.q }}" placeholder="{% translate 'Buscar neste fluxo' %}">
-    {% if tags %}
-      <label class="oculto" for="filtro-tag">{% translate "Tag" %}</label>
-      <select id="filtro-tag" name="tag">
-        <option value="">{% translate "Todas as tags" %}</option>
-        {% for tag in tags %}<option value="{{ tag.pk }}" {% if filtros.tag == tag.pk|stringformat:"s" %}selected{% endif %}>{{ tag.nome }}</option>{% endfor %}
-      </select>
-    {% endif %}
-    <label><input type="checkbox" name="lider" value="eu" {% if filtros.lider == "eu" %}checked{% endif %}> {% translate "Liderados por mim" %}</label>
-    <label><input type="checkbox" name="cancelados" value="1" {% if filtros.cancelados %}checked{% endif %}> {% translate "Mostrar cancelados" %}</label>
-    <button type="submit" class="botao-secundario">{% translate "Filtrar" %}</button>
-    {% if filtrando or filtros.cancelados %}<a class="botao-texto" href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}">{% translate "Limpar" %}</a>{% endif %}
-  </form>
-</div>
+{% include "trabalho/_cabecalho_do_fluxo.html" with visao="quadro" %}
 
 <p id="como-mover" class="oculto">{% translate "Arraste para mover. Pelo teclado, Alt e as setas para os lados trocam de coluna; Alt e as setas para cima e para baixo mudam a ordem." %}</p>
 <p id="aviso-do-quadro" class="oculto" aria-live="polite"></p>

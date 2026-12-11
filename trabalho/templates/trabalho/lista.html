@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{% block titulo %}{{ fluxo.nome }}{% endblock %}
+{% block classe_main %}pagina-quadro{% endblock %}
+
+{% block conteudo %}
+{% include "trabalho/_cabecalho_do_fluxo.html" with visao="lista" %}
+
+<div class="lista-do-fluxo">
+  {% if vinculos and membro.permite.cards.editar %}
+    <form id="lote" method="post" action="{% url 'trabalho:lote' organizacao.slug fluxo.pk %}" class="acoes-em-lote" aria-label="{% translate 'Ações nos cards marcados' %}">
+      {% csrf_token %}
+      <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+      <span class="pequeno suave">{% translate "Nos cards marcados:" %}</span>
+      <div class="acao">
+        <label class="oculto" for="lote-coluna">{% translate "Coluna" %}</label>
+        <select id="lote-coluna" name="coluna">{% for coluna in colunas %}<option value="{{ coluna.pk }}">{{ coluna.nome }}</option>{% endfor %}</select>
+        <button type="submit" name="acao" value="mover" class="botao-secundario">{% translate "Mover" %}</button>
+      </div>
+      {% if tags %}
+        <div class="acao">
+          <label class="oculto" for="lote-tag">{% translate "Tag" %}</label>
+          <select id="lote-tag" name="tag">{% for tag in tags %}<option value="{{ tag.pk }}">{{ tag.nome }}</option>{% endfor %}</select>
+          <button type="submit" name="acao" value="por_tag" class="botao-secundario">{% translate "Pôr tag" %}</button>
+          <button type="submit" name="acao" value="tirar_tag" class="botao-secundario">{% translate "Tirar tag" %}</button>
+        </div>
+      {% endif %}
+      <div class="acao">
+        <label class="oculto" for="lote-lider">{% translate "Líder" %}</label>
+        <select id="lote-lider" name="lider"><option value="">{% translate "Sem líder" %}</option>{% for pessoa in pessoas %}<option value="{{ pessoa.pk }}">{{ pessoa.nome_de_exibicao }}</option>{% endfor %}</select>
+        <button type="submit" name="acao" value="lider" class="botao-secundario">{% translate "Definir líder" %}</button>
+      </div>
+      <div class="acao">
+        <label class="oculto" for="lote-status">{% translate "Status" %}</label>
+        <select id="lote-status" name="status">{% for valor, rotulo in status_opcoes %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}</select>
+        <button type="submit" name="acao" value="status" class="botao-secundario">{% translate "Mudar status" %}</button>
+      </div>
+    </form>
+  {% endif %}
+  {% if vinculos %}
+    <div class="tabela-rolavel">
+      <table class="tabela-de-cards">
+        <caption class="oculto">{% blocktranslate with nome=fluxo.nome %}Cards de {{ nome }}{% endblocktranslate %}</caption>
+        <thead>
+          <tr>
+            {% if membro.permite.cards.editar %}<td class="marcar-card"><input type="checkbox" data-marcar-todos aria-label="{% translate 'Marcar todos os cards' %}"></td>{% endif %}
+            {% with c=cabecalhos.numero %}<th scope="col" {% if c.sentido %}aria-sort="{{ c.sentido }}"{% endif %}><a href="{{ c.url }}">#</a></th>{% endwith %}
+            {% with c=cabecalhos.titulo %}<th scope="col" {% if c.sentido %}aria-sort="{{ c.sentido }}"{% endif %}><a href="{{ c.url }}">{{ c.rotulo }}</a></th>{% endwith %}
+            {% with c=cabecalhos.coluna %}<th scope="col" {% if c.sentido %}aria-sort="{{ c.sentido }}"{% endif %}><a href="{{ c.url }}">{{ c.rotulo }}</a></th>{% endwith %}
+            {% with c=cabecalhos.status %}<th scope="col" {% if c.sentido %}aria-sort="{{ c.sentido }}"{% endif %}><a href="{{ c.url }}">{{ c.rotulo }}</a></th>{% endwith %}
+            {% with c=cabecalhos.lider %}<th scope="col" {% if c.sentido %}aria-sort="{{ c.sentido }}"{% endif %}><a href="{{ c.url }}">{{ c.rotulo }}</a></th>{% endwith %}
+            {% with c=cabecalhos.prazo %}<th scope="col" {% if c.sentido %}aria-sort="{{ c.sentido }}"{% endif %}><a href="{{ c.url }}">{{ c.rotulo }}</a></th>{% endwith %}
+            <th scope="col">{% translate "Tarefas" %}</th>
+            <th scope="col">{% translate "Tags" %}</th>
+            {% for rotulo in rotulos %}<th scope="col">{{ rotulo }}</th>{% endfor %}
+            <th scope="col">{% translate "Sinais" %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for vinculo in vinculos %}{% with card=vinculo.card %}
+            <tr class="{{ card.status }}{% if vinculo.cor %} sinal-{{ vinculo.cor }}{% endif %}">
+              {% if membro.permite.cards.editar %}<td class="marcar-card"><input type="checkbox" name="vinculos" value="{{ vinculo.pk }}" form="lote" aria-label="{% blocktranslate with numero=card.numero %}Marcar o card #{{ numero }}{% endblocktranslate %}"></td>{% endif %}
+              <td class="numero">#{{ card.numero }}</td>
+              <th scope="row"><a href="{% url 'trabalho:card' organizacao.slug card.numero %}">{{ card.titulo }}</a></th>
+              <td>{{ vinculo.coluna.nome }}</td>
+              <td>{{ card.get_status_display }}</td>
+              <td>{{ card.lider.nome_de_exibicao|default:"—" }}</td>
+              <td>
+                {% if vinculo.sinal_do_prazo %}<span class="sinal-texto-{{ vinculo.sinal_do_prazo.cor }}" title="{{ vinculo.sinal_do_prazo.explicacao }}">{{ vinculo.sinal_do_prazo.texto }}</span>
+                {% elif card.prazo %}{{ card.prazo|date:"SHORT_DATE_FORMAT" }}{% else %}—{% endif %}
+              </td>
+              <td>{% if vinculo.total_de_tarefas %}{{ vinculo.tarefas_feitas }}/{{ vinculo.total_de_tarefas }}{% else %}—{% endif %}</td>
+              <td>{% if card.tags.all %}<ul class="tags">{% for tag in card.tags.all %}<li class="tag tag-{{ tag.cor }}">{{ tag.nome }}</li>{% endfor %}</ul>{% else %}—{% endif %}</td>
+              {% for extra in vinculo.extras %}<td>{{ extra|default:"—" }}</td>{% endfor %}
+              <td>{% for sinal in vinculo.sinais_de_cor %}<span class="sinal-texto-{{ sinal.cor }}" title="{{ sinal.explicacao }}">{{ sinal.texto }}</span>{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</td>
+            </tr>
+          {% endwith %}{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="pequeno suave">{% blocktranslate count total=vinculos|length %}{{ total }} card.{% plural %}{{ total }} cards.{% endblocktranslate %}</p>
+  {% elif filtrando %}
+    <p class="vazio">{% translate "Nenhum card com esses filtros." %}</p>
+  {% else %}
+    <p class="vazio">{% translate "Nenhum card neste fluxo ainda. Crie o primeiro pelo quadro." %}</p>
+  {% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'cardume/lista.js' %}" defer></script>{% endblock %}

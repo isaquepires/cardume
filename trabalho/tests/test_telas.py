@@ -4,6 +4,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from organizacoes import servicos as servicos_de_organizacao
 from organizacoes.models import Membro
 from trabalho import servicos
 from trabalho.models import Card, Coluna, Evento, Tag, Tarefa
@@ -292,3 +293,109 @@ class AcessoTestes(TestCase):
         self.assertEqual(self.client.post(self.url("alternar_tarefa", solta.pk)).status_code, 404)
         self.assertFalse(Tarefa.objects.get(pk=solta.pk).concluida)
         self.assertNotContains(self.client.get(self.url("quadro", self.quadro.pk)), "Site")
+
+
+class ListaDoFluxoTestes(TestCase):
+    def setUp(self):
+        self.organizacao, self.ana = organizacao_com_admin()
+        self.slug = self.organizacao.slug
+        self.quadro = fluxo(self.organizacao, self.ana)
+        entrada, proposta, _fechado = self.quadro.colunas.order_by("ordem")
+        self.b = servicos.criar_card(self.organizacao, "Banner", self.ana, coluna=proposta)
+        self.a = servicos.criar_card(self.organizacao, "Anúncio", self.ana, coluna=entrada)
+        servicos.editar_card(self.a, self.ana, prazo=timezone.localdate() + timedelta(days=30))
+        self.url = reverse("trabalho:lista", args=[self.slug, self.quadro.pk])
+        self.client.force_login(self.ana)
+
+    def titulos(self, resposta):
+        return [vinculo.card.titulo for vinculo in resposta.context["vinculos"]]
+
+    def test_lista_ordem_e_filtros(self):
+        resposta = self.client.get(self.url)
+        self.assertEqual(self.titulos(resposta), ["Anúncio", "Banner"])
+        self.assertContains(resposta, 'aria-current="page">Lista</a>')
+        self.assertContains(resposta, "2 cards.")
+        self.assertEqual(self.titulos(self.client.get(self.url, {"ordem": "-coluna"})), ["Banner", "Anúncio"])
+        self.assertEqual(self.titulos(self.client.get(self.url, {"ordem": "titulo"})), ["Anúncio", "Banner"])
+        self.assertEqual(self.titulos(self.client.get(self.url, {"ordem": "-prazo"})), ["Anúncio", "Banner"])
+        ordenada = self.client.get(self.url, {"ordem": "prazo"})
+        self.assertEqual(self.titulos(ordenada), ["Anúncio", "Banner"], "cards without a due date come last")
+        self.assertContains(ordenada, 'aria-sort="ascending"')
+        self.assertContains(ordenada, "ordem=-prazo")
+        self.assertEqual(self.titulos(self.client.get(self.url, {"ordem": "inventada"})), ["Anúncio", "Banner"])
+        filtrada = self.client.get(self.url, {"q": "ban", "ordem": "titulo"})
+        self.assertEqual(self.titulos(filtrada), ["Banner"])
+        self.assertContains(filtrada, '<input type="hidden" name="ordem" value="titulo">', html=True)
+        self.assertContains(self.client.get(self.url, {"q": "nada"}), "Nenhum card com esses filtros.")
+        quadro = self.client.get(reverse("trabalho:quadro", args=[self.slug, self.quadro.pk]), {"q": "ban"})
+        self.assertContains(quadro, f'href="{self.url}?q=ban"')
+
+    def test_fluxo_vazio(self):
+        vazio = fluxo(self.organizacao, self.ana, nome="Vazio")
+        resposta = self.client.get(reverse("trabalho:lista", args=[self.slug, vazio.pk]))
+        self.assertContains(resposta, "Nenhum card neste fluxo ainda.")
+
+
+class AcoesEmLoteTestes(TestCase):
+    def setUp(self):
+        self.organizacao, self.ana = organizacao_com_admin()
+        self.slug = self.organizacao.slug
+        self.bia = membro(self.organizacao, "bia@example.com", nome="Bia Lima")
+        self.quadro = fluxo(self.organizacao, self.ana)
+        self.entrada, self.proposta, self.fechado = self.quadro.colunas.order_by("ordem")
+        self.cards = [servicos.criar_card(self.organizacao, titulo, self.ana, coluna=self.entrada) for titulo in ("A", "B", "C")]
+        self.vinculos = [card.vinculos.get() for card in self.cards]
+        self.url = reverse("trabalho:lote", args=[self.slug, self.quadro.pk])
+        self.lista = reverse("trabalho:lista", args=[self.slug, self.quadro.pk])
+        self.vip = servicos.criar_tag(self.organizacao, "VIP")
+        self.client.force_login(self.ana)
+
+    def lote(self, acao, marcados, **mais):
+        dados = {"acao": acao, "vinculos": [vinculo.pk for vinculo in marcados], "voltar": self.lista, **mais}
+        return self.client.post(self.url, dados, follow=True)
+
+    def test_acoes(self):
+        pagina = self.client.get(self.lista)
+        self.assertContains(pagina, "Nos cards marcados:")
+        self.assertContains(pagina, 'form="lote"', count=3)
+
+        resposta = self.lote("mover", self.vinculos[:2], coluna=self.proposta.pk)
+        self.assertRedirects(resposta, self.lista)
+        self.assertContains(resposta, "2 cards alterados.")
+        self.assertEqual(Card.objects.filter(vinculos__coluna=self.proposta).count(), 2)
+        self.assertTrue(Evento.objects.filter(card=self.cards[0], tipo=Evento.Tipo.MOVIDO).exists())
+
+        self.assertContains(self.lote("por_tag", self.vinculos, tag=self.vip.pk), "3 cards alterados.")
+        self.assertContains(self.lote("por_tag", self.vinculos, tag=self.vip.pk), "0 cards alterados.")
+        self.lote("tirar_tag", self.vinculos[:1], tag=self.vip.pk)
+        self.assertEqual(Card.objects.filter(tags=self.vip).count(), 2)
+
+        self.assertContains(self.lote("lider", self.vinculos, lider=self.bia.pk), "3 cards alterados.")
+        self.assertEqual(Card.objects.filter(lider=self.bia).count(), 3)
+        self.lote("lider", self.vinculos[:1], lider="")
+        self.assertEqual(Card.objects.filter(lider__isnull=True).count(), 1)
+
+        self.assertContains(self.lote("status", self.vinculos[1:], status=Card.Status.FINALIZADO), "2 cards alterados.")
+        self.assertEqual(Card.objects.filter(status=Card.Status.FINALIZADO).count(), 2)
+
+    def test_erros(self):
+        self.assertContains(self.lote("mover", []), "Marque pelo menos um card.")
+        self.assertContains(self.lote("inventada", self.vinculos), "Escolha o que fazer com os cards marcados.")
+        self.assertContains(self.lote("status", self.vinculos, status="sumido"), "Escolha o que fazer com os cards marcados.")
+        outro = fluxo(self.organizacao, self.ana, nome="Outro")
+        self.assertEqual(self.lote("mover", self.vinculos, coluna=outro.colunas.first().pk).status_code, 404)
+        estranho = membro(organizacao_com_admin("Outra", "zeca@example.com")[0], "eva@example.com")
+        self.assertEqual(self.lote("lider", self.vinculos, lider=estranho.pk).status_code, 404)
+        # cards of another flow or that the person cannot see are left out
+        de_outro_fluxo = servicos.criar_card(self.organizacao, "D", self.ana, coluna=outro.colunas.first())
+        resposta = self.lote("status", [de_outro_fluxo.vinculos.get()], status=Card.Status.CANCELADO)
+        self.assertContains(resposta, "Marque pelo menos um card.")
+
+    def test_quem_so_ve(self):
+        perfil = servicos_de_organizacao.criar_perfil(self.organizacao, "Leitura", ["fluxos.ver_publicos"])
+        servicos_de_organizacao.alterar_papel(Membro.objects.get(usuario=self.bia), f"perfil:{perfil.pk}")
+        self.client.force_login(self.bia)
+        pagina = self.client.get(self.lista)
+        self.assertNotContains(pagina, "Nos cards marcados:")
+        self.assertNotContains(pagina, 'name="vinculos"')
+        self.assertEqual(self.client.post(self.url, {"acao": "mover"}).status_code, 403)
