@@ -15,7 +15,7 @@ No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo c
 
 A interface está em português do Brasil e em inglês. Ela segue o idioma do navegador, e um botão na barra de cima troca.
 
-> Situação: **fase 3 (relacionamentos) em andamento**, depois das fases 1 e 2: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. Os contatos, os formulários, os arquivos, a agenda, os convites e as notificações por e-mail estão prontos; vêm a seguir e-mails para os contatos de um card, uma caixa de atendimento, relatórios e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
+> Situação: **fase 3 (relacionamentos) em andamento**, depois das fases 1 e 2: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. Os contatos, os formulários, os arquivos, a agenda, os convites, as notificações por e-mail e os e-mails para os contatos de um card estão prontos; vêm a seguir uma caixa de atendimento, relatórios e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
 
 ## Recursos
 
@@ -39,7 +39,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Kits de uso:** uma escolha prepara a organização para um tipo de trabalho (agência de comunicação, atendimento ao cliente, vendas, equipe de conteúdo, recrutamento ou só tarefas): liga os módulos que esse trabalho usa, pode desligar os outros e cria as tags e os fluxos, prontos com colunas, campos personalizados, automações e sinais de cor.
 - **Modelos de fluxo:** comece um fluxo de um modelo pronto ou de um seu; o modelo guarda as colunas, os limites e os tempos previstos e também os campos personalizados, as automações e os limites dos sinais de cor do fluxo.
 - **Só o que você usa:** cada organização pode desligar recursos do núcleo de que não precisa (a visão em lista, um card em vários fluxos, cards filhos, grupos de tarefas, tarefas privadas, cards secretos), para as telas ficarem simples.
-- **Contatos:** clientes, fornecedores e parceiros, pessoas e empresas, em grupos e ligados aos cards; a página de cada contato junta todos os cards dele, e os dados podem ser baixados ou apagados quando a pessoa pedir.
+- **Contatos:** clientes, fornecedores e parceiros, pessoas e empresas, em grupos e ligados aos cards; a página de cada contato junta todos os cards e e-mails dele, cada card manda e-mails aos seus contatos e guarda a conversa, e os dados de um contato podem ser baixados ou apagados quando a pessoa pedir.
 - **Formulários:** páginas com perguntas, públicas ou para a equipe, cujas respostas viram cards num fluxo, como um pedido de orçamento; protegidas contra robôs sem rastrear ninguém.
 - **Arquivos** nos cards e da organização, guardados no banco junto com todo o resto, então um só backup guarda tudo; com limite por arquivo e cota de espaço por organização.
 - **Agenda:** compromissos de um card ou da equipe, privados se for preciso, num calendário do mês com os prazos de cards e tarefas; cada pessoa acompanha a sua no Google Agenda, no Outlook ou no celular por um link só dela.
@@ -182,7 +182,7 @@ Os nomes no código são em português, como a interface; o [glossário](https:/
 | `arquivos/` | O módulo de arquivos: envio, download e a cota de espaço |
 | `notificacoes/` | O módulo de notificações por e-mail: a fila, o e-mail único por pessoa e as escolhas de cada uma |
 | `formularios/` | O módulo de formulários: as perguntas, a página pública e os cards que as respostas viram |
-| `contatos/` | O módulo de contatos: pessoas e empresas, os grupos e as ligações com os cards |
+| `contatos/` | O módulo de contatos: pessoas e empresas, os grupos, as ligações com os cards e os e-mails dos cards para eles |
 | `versoes/` | O módulo de versões da descrição: cada texto da descrição de um card, o que mudou e a volta a um texto anterior |
 | `modelos/` | O módulo de modelos de fluxo: os modelos que vêm com o Cardume, os da organização e a criação de fluxos a partir deles |
 | `organizacoes/` | Organizações, membros, perfis de acesso (`permissoes.py`), controle de acesso (`acesso.py`), o registro de auditoria (`auditoria.py`) e a marca (`marca.py`) |

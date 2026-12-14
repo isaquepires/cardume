@@ -183,6 +183,13 @@ def editar_card(card, autor, **valores):
     return alterados
 
 
+def registrar_no_card(card, autor, frase, **valores):
+    """For modules: writes a line of their own in the card's timeline. `frase` follows the author's name ("sent an
+    email to the contacts: %(assunto)s."), untranslated (gettext_noop), and the timeline shows it in each reader's
+    language; `valores` fill it and must be ready for JSON."""
+    return _registrar(card, Evento.Tipo.MODULO, autor, dados={"frase": frase, "valores": valores})
+
+
 def registrar_edicao(card, autor, campos):
     """For modules that keep their own data about a card (custom fields...): writes the timeline line saying which of
     those fields the author changed. `campos` are the names as people see them; a module's own word goes in

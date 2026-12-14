@@ -17,7 +17,7 @@ In Cardume, every project, client, ticket or request is a **card**, and the same
 
 The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
-> Status: **phase 3 (relationships) under way**, after phases 1 and 2: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Contacts, forms, files, the calendar, email invitations and email notifications are done; emails to a card's contacts, a service inbox, reports and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
+> Status: **phase 3 (relationships) under way**, after phases 1 and 2: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Contacts, forms, files, the calendar, email invitations, email notifications and emails to a card's contacts are done; a service inbox, reports and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
@@ -41,7 +41,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Use kits:** one choice sets an organization up for a kind of work (communication agency, customer support, sales, content team, hiring, or just tasks): it turns on the modules that work needs, can turn off the others, and creates its tags and flows, ready with columns, custom fields, automations and color signals.
 - **Flow templates:** start a flow from a ready-made one or from one of your own; a template keeps the columns, limits and expected times and also the flow's custom fields, automations and color signal limits.
 - **Only what you use:** each organization can turn off core features it does not need (the list view, one card in several flows, child cards, task groups, private tasks, secret cards), so its screens stay simple.
-- **Contacts:** clients, suppliers and partners, people and companies, in groups and linked to cards; each contact's page gathers all their cards, and its data can be downloaded or deleted when the person asks.
+- **Contacts:** clients, suppliers and partners, people and companies, in groups and linked to cards; each contact's page gathers all their cards and emails, each card emails its contacts and keeps the conversation, and a contact's data can be downloaded or deleted when the person asks.
 - **Forms:** pages with questions, public or for your team, whose answers become cards in a flow, like a quote request; protected against robots without tracking anyone.
 - **Files** on cards and of the organization, kept in the database with everything else, so one backup holds it all; a size limit per file and a storage quota per organization.
 - **Calendar:** events of a card or of the team, private if need be, on a month calendar with the due dates of cards and tasks; anyone follows theirs in Google Calendar, Outlook or on their phone through a private link.
@@ -184,7 +184,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `arquivos/` | The files module: uploads, downloads and the storage quota |
 | `notificacoes/` | The email notifications module: the queue, the single email per person and each person's choices |
 | `formularios/` | The forms module: questions, the public page and the cards answers become |
-| `contatos/` | The contacts module: people and companies, their groups and their links to cards |
+| `contatos/` | The contacts module: people and companies, their groups, their links to cards and the cards' emails to them |
 | `versoes/` | The description versions module: each text of a card's description, the changes and going back |
 | `modelos/` | The flow templates module: the built-in templates, the organization's own and creating flows from them |
 | `organizacoes/` | Organizations, members, access profiles (`permissoes.py`), access control (`acesso.py`), the audit log (`auditoria.py`) and the brand (`marca.py`) |

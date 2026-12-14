@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 11:03-0300\n"
+"POT-Creation-Date: 2026-12-14 11:18-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1071,14 +1071,17 @@ msgstr "Your account was deleted."
 msgid "Contatos"
 msgstr "Contacts"
 
-msgid "Clientes, fornecedores e parceiros, pessoas e empresas, em grupos e ligados aos cards: a página de cada contato junta o histórico de todos os cards dele."
-msgstr "Clients, suppliers and partners, people and companies, in groups and linked to cards: each contact's page gathers the history of all their cards."
+msgid "Clientes, fornecedores e parceiros, pessoas e empresas, em grupos e ligados aos cards: a página de cada contato junta o histórico de todos os cards dele, e cada card manda e-mails aos seus contatos."
+msgstr "Clients, suppliers and partners, people and companies, in groups and linked to cards: each contact's page gathers the history of all their cards, and each card emails its contacts."
 
 msgid "Ver os contatos da organização"
 msgstr "See the organization's contacts"
 
 msgid "Criar, alterar e apagar contatos e grupos de contatos"
 msgstr "Create, change and delete contacts and contact groups"
+
+msgid "Mandar e-mails aos contatos dos cards"
+msgstr "Email the cards' contacts"
 
 msgid "Contato apagado"
 msgstr "Contact deleted"
@@ -1105,6 +1108,18 @@ msgstr "Name"
 
 msgid "Email"
 msgstr "Email"
+
+msgid "Para"
+msgstr "To"
+
+msgid "Assunto"
+msgstr "Subject"
+
+msgid "Mensagem"
+msgstr "Message"
+
+msgid "Mandar uma cópia para mim"
+msgstr "Send me a copy"
 
 msgid "grupo de contatos"
 msgstr "contact group"
@@ -1139,6 +1154,28 @@ msgstr "groups"
 msgid "contato"
 msgstr "contact"
 
+msgid "Enviada"
+msgstr "Sent"
+
+msgid "Recebida"
+msgstr "Received"
+
+msgid "direção"
+msgstr "direction"
+
+msgid "assunto"
+msgstr "subject"
+
+msgid "mensagem"
+msgstr "message"
+
+msgid "mensagens"
+msgstr "messages"
+
+#, python-format
+msgid "enviou um e-mail aos contatos: “%(assunto)s”."
+msgstr "emailed the contacts: “%(assunto)s”."
+
 msgid "A empresa precisa ser um contato do tipo empresa desta organização."
 msgstr "The company must be a company contact of this organization."
 
@@ -1156,6 +1193,18 @@ msgstr "The group needs a name."
 
 msgid "Já existe um grupo com esse nome."
 msgstr "There is already a group with that name."
+
+msgid "Escolha contatos deste card que tenham e-mail."
+msgstr "Choose contacts of this card who have an email."
+
+msgid "Escreva o assunto e a mensagem."
+msgstr "Write the subject and the message."
+
+msgid "A organização já mandou muitos e-mails na última hora. Tente de novo mais tarde."
+msgstr "The organization has sent too many emails in the last hour. Try again later."
+
+msgid "O e-mail não saiu: o servidor de e-mail não aceitou. Tente de novo em instantes."
+msgstr "The email did not go out: the mail server did not accept it. Try again in a moment."
 
 msgid "Salvar contato"
 msgstr "Save contact"
@@ -1177,6 +1226,15 @@ msgstr "Cards"
 
 msgid "Nenhum card ligado a este contato. Ligue um pela página do card."
 msgstr "No cards linked to this contact. Link one from the card's page."
+
+msgid "E-mails"
+msgstr "Emails"
+
+msgid "recebido"
+msgstr "received"
+
+msgid "enviado"
+msgstr "sent"
 
 msgid "Histórico"
 msgstr "History"
@@ -1204,6 +1262,41 @@ msgstr "Download the contact's data"
 
 msgid "Apagar o contato"
 msgstr "Delete the contact"
+
+#, python-format
+msgid "E-mails do card #%(numero)s"
+msgstr "Emails of card #%(numero)s"
+
+msgid "E-mails com os contatos"
+msgstr "Emails with the contacts"
+
+msgid "Recebido"
+msgstr "Received"
+
+msgid "Alguém"
+msgstr "Someone"
+
+msgid "para"
+msgstr "to"
+
+msgid "um contato apagado"
+msgstr "a deleted contact"
+
+msgid "Nenhum e-mail com os contatos deste card ainda."
+msgstr "No emails with this card's contacts yet."
+
+msgid "Novo e-mail"
+msgstr "New email"
+
+#, python-format
+msgid "O e-mail sai do endereço do %(produto)s, com o seu nome, e as respostas vão para %(email)s. Quem você escolher recebe o mesmo e-mail e vê o endereço dos outros."
+msgstr "The email goes from %(produto)s's address, under your name, and replies go to %(email)s. Whoever you choose gets the same email and sees the others' addresses."
+
+msgid "Enviar o e-mail"
+msgstr "Send the email"
+
+msgid "Nenhum contato deste card tem e-mail. Ligue ao card um contato com e-mail, pela página do card."
+msgstr "None of this card's contacts has an email. Link a contact with an email to the card, from the card's page."
 
 msgid "Buscar contatos"
 msgstr "Search contacts"
@@ -1274,6 +1367,15 @@ msgstr "Remove"
 msgid "Nenhum contato ligado."
 msgstr "No contacts linked."
 
+#, python-format
+msgid "%(total)s e-mail com os contatos"
+msgid_plural "%(total)s e-mails com os contatos"
+msgstr[0] "%(total)s email with the contacts"
+msgstr[1] "%(total)s emails with the contacts"
+
+msgid "Escrever um e-mail aos contatos"
+msgstr "Email the contacts"
+
 msgid "Ligar um contato"
 msgstr "Link a contact"
 
@@ -1304,6 +1406,9 @@ msgstr "Write the contact's name and, if you have it, a valid email."
 #, python-format
 msgid "%(nome)s está ligado ao card."
 msgstr "%(nome)s is linked to the card."
+
+msgid "E-mail enviado."
+msgstr "Email sent."
 
 msgid "Formulários"
 msgstr "Forms"
@@ -1654,9 +1759,6 @@ msgstr "Open a ticket"
 
 msgid "Descreva o seu pedido. Respondemos por email."
 msgstr "Describe your request. We reply by email."
-
-msgid "Assunto"
-msgstr "Subject"
 
 msgid "Descreva o pedido"
 msgstr "Describe the request"
@@ -2072,9 +2174,6 @@ msgstr "%(autor)s changed the status of card #%(numero)s “%(card)s” to %(sta
 #, python-format
 msgid "A automação “%(nome)s”"
 msgstr "The automation “%(nome)s”"
-
-msgid "Alguém"
-msgstr "Someone"
 
 #, python-format
 msgid "%(total)s novidade em %(organizacao)s"
@@ -3450,6 +3549,9 @@ msgstr "Task created"
 
 msgid "Tarefa concluída"
 msgstr "Task completed"
+
+msgid "Registro de um módulo"
+msgstr "A module's line"
 
 msgid "Tarefa reaberta"
 msgstr "Task reopened"

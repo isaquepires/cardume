@@ -17,6 +17,7 @@
       {% elif evento.tipo == "tarefa_criada" %}{% blocktranslate with titulo=evento.dados.titulo %}criou a tarefa {{ titulo }}.{% endblocktranslate %}
       {% elif evento.tipo == "tarefa_concluida" %}{% blocktranslate with titulo=evento.dados.titulo %}concluiu a tarefa {{ titulo }}.{% endblocktranslate %}
       {% elif evento.tipo == "tarefa_reaberta" %}{% blocktranslate with titulo=evento.dados.titulo %}reabriu a tarefa {{ titulo }}.{% endblocktranslate %}
+      {% elif evento.tipo == "modulo" %}{{ evento.frase_do_modulo }}
       {% else %}{{ evento.get_tipo_display|lower }}.{% endif %}
     </div>
     <time datetime="{{ evento.quando|date:'c' }}">{{ evento.quando|date:"SHORT_DATETIME_FORMAT" }}</time>

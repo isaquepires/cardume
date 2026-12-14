@@ -42,6 +42,23 @@
       {% endif %}
     </section>
 
+    {% if mensagens %}
+      <section class="secao" aria-labelledby="titulo-emails-do-contato">
+        <h2 id="titulo-emails-do-contato">{% translate "E-mails" %}</h2>
+        <ul class="lista">
+          {% for mensagem in mensagens %}
+            <li>
+              <div>
+                <a href="{% url 'contatos:emails' organizacao.slug mensagem.card.numero %}#email-{{ mensagem.pk }}">{{ mensagem.assunto }}</a>
+                <div class="pequeno suave">#{{ mensagem.card.numero }} {{ mensagem.card.titulo }} · {% if mensagem.direcao == "recebida" %}{% translate "recebido" %}{% else %}{% firstof mensagem.enviada_por.nome_de_exibicao _("enviado") %}{% endif %}</div>
+              </div>
+              <time class="direita pequeno suave" datetime="{{ mensagem.enviada_em|date:'c' }}">{{ mensagem.enviada_em|date:"SHORT_DATETIME_FORMAT" }}</time>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+
     {% if eventos %}
       <section class="secao" aria-labelledby="titulo-historico">
         <h2 id="titulo-historico">{% translate "Histórico" %}</h2>

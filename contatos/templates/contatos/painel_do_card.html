@@ -22,6 +22,10 @@
   {% else %}
     <p class="vazio pequeno">{% translate "Nenhum contato ligado." %}</p>
   {% endif %}
+  {% total_de_emails card as total %}
+  {% if total or membro.permite.contatos.enviar_email %}
+    <p class="pequeno"><a href="{% url 'contatos:emails' organizacao.slug card.numero %}">{% if total %}{% blocktranslate count total=total %}{{ total }} e-mail com os contatos{% plural %}{{ total }} e-mails com os contatos{% endblocktranslate %}{% else %}{% translate "Escrever um e-mail aos contatos" %}{% endif %}</a></p>
+  {% endif %}
   {% if membro.permite.cards.editar %}
     {% contatos_para_ligar organizacao card as opcoes %}
     {% if opcoes %}

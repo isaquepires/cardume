@@ -15,8 +15,8 @@ from organizacoes.acesso import com_organizacao
 from trabalho.models import Card, Evento
 
 from . import servicos
-from .forms import ContatoForm, ContatoRapidoForm
-from .models import Contato, GrupoDeContatos
+from .forms import ContatoForm, ContatoRapidoForm, EmailForm
+from .models import Contato, GrupoDeContatos, Mensagem
 
 
 def _contato(organizacao, pk):
@@ -84,12 +84,22 @@ def contato(request, organizacao, membro, pk=None):
         .exclude(tipo=Evento.Tipo.TAREFA_CRIADA)
         .select_related("autor", "card", "fluxo", "de_coluna", "para_coluna")[:20]
     )
+    do_contato_ou_pessoas = Q(contatos=contato)
+    if contato.tipo == Contato.Tipo.EMPRESA:
+        do_contato_ou_pessoas |= Q(contatos__empresa=contato)
+    mensagens = (
+        Mensagem.objects.filter(do_contato_ou_pessoas, card__in=visiveis)
+        .distinct()
+        .select_related("card", "enviada_por")
+        .order_by("-enviada_em", "-pk")[:20]
+    )
     contexto = {
         "contato": contato,
         "form": form,
         "pode_gerenciar": pode_gerenciar,
         "cards": cards,
         "eventos": eventos,
+        "mensagens": mensagens,
         "pessoas": contato.pessoas.all() if contato.tipo == Contato.Tipo.EMPRESA else None,
     }
     return render(request, "contatos/contato.html", contexto)
@@ -158,3 +168,33 @@ def do_card(request, organizacao, membro, numero):
     servicos.vincular(card, contato, request.user)
     messages.success(request, _("%(nome)s está ligado ao card.") % {"nome": contato.nome})
     return voltar
+
+
+@com_organizacao(modulo="contatos", permissao="contatos.ver")
+def emails(request, organizacao, membro, numero):
+    """A card's email conversation with its contacts, and a new email for whoever may send them."""
+    card = get_object_or_404(Card.objects.visiveis_para(membro), numero=numero)
+    pode_enviar = membro.pode("contatos.enviar_email")
+    mensagens = list(card.mensagens.select_related("enviada_por").prefetch_related("contatos"))
+    assunto = card.titulo
+    if mensagens:
+        assunto = mensagens[-1].assunto
+        if not assunto.lower().startswith("re:"):
+            assunto = f"Re: {assunto}"
+    form = EmailForm(request.POST or None, card=card, initial={"assunto": assunto})
+    if request.method == "POST":
+        if not pode_enviar:
+            raise PermissionDenied
+        if form.is_valid():
+            dados = form.cleaned_data
+            try:
+                servicos.enviar_email(
+                    card, dados["para"], dados["assunto"], dados["corpo"], request.user, copia=dados["copia"]
+                )
+            except ValidationError as erro:
+                form.add_error(None, erro)
+            else:
+                messages.success(request, _("E-mail enviado."))
+                return redirect("contatos:emails", slug=organizacao.slug, numero=card.numero)
+    contexto = {"card": card, "mensagens": mensagens, "form": form, "pode_enviar": pode_enviar}
+    return render(request, "contatos/emails.html", contexto)

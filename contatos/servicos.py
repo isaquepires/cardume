@@ -2,18 +2,28 @@
 personal data. Deleting and exporting a contact go to the audit log, by its number only, so the log keeps no copy
 of a person who asked to be forgotten."""
 
+from datetime import timedelta
+from email.headerregistry import Address
+from email.utils import make_msgid, parseaddr
+
+from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.mail import EmailMessage
 from django.db import transaction
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
 from organizacoes import auditoria
 from trabalho import servicos as trabalho
 
-from .models import Contato, GrupoDeContatos
+from .models import Contato, GrupoDeContatos, Mensagem
 
 # the timeline keeps the interface's own word, and shows it in each reader's language
 CONTATOS = gettext_noop("Contatos")
+ENVIOU = gettext_noop("enviou um e-mail aos contatos: “%(assunto)s”.")
+# how many emails an organization may send from its cards in an hour, so an account taken over cannot spam
+LIMITE_POR_HORA = 60
 
 
 def _validar(organizacao, campos, grupos):
@@ -66,6 +76,16 @@ def exportar_contato(contato, *, por=None):
         "site": contato.site,
         "observacoes": contato.observacoes,
         "grupos": [grupo.nome for grupo in contato.grupos.all()],
+        "emails": [
+            {
+                "direcao": mensagem.direcao,
+                "assunto": mensagem.assunto,
+                "mensagem": mensagem.corpo,
+                "quando": mensagem.enviada_em.isoformat(),
+                "card": mensagem.card.numero,
+            }
+            for mensagem in contato.mensagens.select_related("card")
+        ],
         "cards": [{"numero": card.numero, "titulo": card.titulo} for card in contato.cards.order_by("numero")],
         "criado_em": contato.criado_em.isoformat(),
         "atualizado_em": contato.atualizado_em.isoformat(),
@@ -99,3 +119,48 @@ def criar_grupo(organizacao, nome):
 def apagar_grupo(grupo):
     """Deletes the group; its contacts stay."""
     grupo.delete()
+
+
+def enviar_email(card, contatos, assunto, corpo, por, *, copia=True):
+    """Sends an email from the card to some of its contacts, keeps it in the card's conversation and writes a line
+    in the card's timeline. It goes from the installation's address, under the sender's name and the organization's,
+    and replies go to the sender, who gets a copy if they want. Raises ValidationError when it cannot go."""
+    organizacao = card.organizacao
+    contatos = [contato for contato in contatos if contato.email]
+    ligados = set(card.contatos.values_list("pk", flat=True))
+    if not contatos or any(contato.pk not in ligados for contato in contatos):
+        raise ValidationError(_("Escolha contatos deste card que tenham e-mail."))
+    assunto, corpo = " ".join(assunto.split())[:200], corpo.strip()
+    if not assunto or not corpo:
+        raise ValidationError(_("Escreva o assunto e a mensagem."))
+    uma_hora = timezone.now() - timedelta(hours=1)
+    if Mensagem.objects.filter(organizacao=organizacao, direcao=Mensagem.Direcao.ENVIADA, enviada_em__gte=uma_hora).count() >= LIMITE_POR_HORA:
+        raise ValidationError(_("A organização já mandou muitos e-mails na última hora. Tente de novo mais tarde."))
+
+    endereco = parseaddr(settings.DEFAULT_FROM_EMAIL)[1]
+    message_id = make_msgid(domain=endereco.rpartition("@")[2] or None)
+    cabecalhos = {"Message-ID": message_id}
+    anterior = card.mensagens.exclude(message_id="").order_by("-enviada_em", "-pk").first()
+    if anterior is not None:
+        cabecalhos.update({"In-Reply-To": anterior.message_id, "References": anterior.message_id})
+    assinatura = f"{por.nome_de_exibicao}\n{organizacao.nome}"
+    email = EmailMessage(
+        subject=assunto,
+        body=f"{corpo}\n\n-- \n{assinatura}\n",
+        from_email=str(Address(f"{por.nome_de_exibicao} ({organizacao.nome})", addr_spec=endereco)),
+        to=[str(Address(contato.nome, addr_spec=contato.email)) for contato in contatos],
+        bcc=[por.email] if copia else [],
+        reply_to=[por.email],
+        headers=cabecalhos,
+    )
+    try:
+        email.send()
+    except Exception as erro:
+        raise ValidationError(_("O e-mail não saiu: o servidor de e-mail não aceitou. Tente de novo em instantes.")) from erro
+    with transaction.atomic():
+        mensagem = Mensagem.objects.create(
+            organizacao=organizacao, card=card, assunto=assunto, corpo=corpo, enviada_por=por, message_id=message_id
+        )
+        mensagem.contatos.set(contatos)
+        trabalho.registrar_no_card(card, por, ENVIOU, assunto=assunto)
+    return mensagem

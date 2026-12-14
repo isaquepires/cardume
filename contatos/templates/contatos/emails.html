@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with numero=card.numero %}E-mails do card #{{ numero }}{% endblocktranslate %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:card' organizacao.slug card.numero %}">#{{ card.numero }} {{ card.titulo }}</a></p>
+<h1>{% translate "E-mails com os contatos" %}</h1>
+
+{% if mensagens %}
+  <ol class="conversa">
+    {% for mensagem in mensagens %}
+      <li id="email-{{ mensagem.pk }}" class="mensagem mensagem-{{ mensagem.direcao }}">
+        <p class="pequeno suave">
+          {% if mensagem.direcao == "recebida" %}{% translate "Recebido" %}{% else %}<strong>{% firstof mensagem.enviada_por.nome_de_exibicao _("Alguém") %}</strong>{% endif %}
+          · {% translate "para" %} {% for contato in mensagem.contatos.all %}{{ contato.nome }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "um contato apagado" %}{% endfor %}
+          · <time datetime="{{ mensagem.enviada_em|date:'c' }}">{{ mensagem.enviada_em|date:"SHORT_DATETIME_FORMAT" }}</time>
+        </p>
+        <h2>{{ mensagem.assunto }}</h2>
+        <div class="texto">{{ mensagem.corpo|linebreaks }}</div>
+      </li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <p class="vazio">{% translate "Nenhum e-mail com os contatos deste card ainda." %}</p>
+{% endif %}
+
+{% if pode_enviar %}
+  <section class="secao" aria-labelledby="titulo-novo-email">
+    <h2 id="titulo-novo-email">{% translate "Novo e-mail" %}</h2>
+    {% if form.fields.para.queryset.exists %}
+      <p class="pequeno suave">{% blocktranslate with produto=marca.nome email=user.email %}O e-mail sai do endereço do {{ produto }}, com o seu nome, e as respostas vão para {{ email }}. Quem você escolher recebe o mesmo e-mail e vê o endereço dos outros.{% endblocktranslate %}</p>
+      <form method="post" class="formulario">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">{% translate "Enviar o e-mail" %}</button>
+      </form>
+    {% else %}
+      <p class="vazio">{% translate "Nenhum contato deste card tem e-mail. Ligue ao card um contato com e-mail, pela página do card." %}</p>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

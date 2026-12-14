@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
@@ -69,3 +70,34 @@ class Contato(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+class Mensagem(models.Model):
+    """An email of a card's conversation with its contacts: one sent from the card, and later the replies that come
+    back. It stays with the card, like a comment, when a contact is deleted; only the link to the contact goes."""
+
+    class Direcao(models.TextChoices):
+        ENVIADA = "enviada", _("Enviada")
+        RECEBIDA = "recebida", _("Recebida")
+
+    organizacao = models.ForeignKey("organizacoes.Organizacao", on_delete=models.CASCADE, related_name="+")
+    card = models.ForeignKey("trabalho.Card", on_delete=models.CASCADE, related_name="mensagens")
+    direcao = models.CharField(_("direção"), max_length=8, choices=Direcao.choices, default=Direcao.ENVIADA)
+    # the contacts it went to (or, received, the one it came from)
+    contatos = models.ManyToManyField(Contato, blank=True, related_name="mensagens")
+    assunto = models.CharField(_("assunto"), max_length=200)
+    corpo = models.TextField(_("mensagem"))
+    enviada_por = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+    enviada_em = models.DateTimeField(auto_now_add=True)
+    # the Message-ID header, so the next email of the conversation answers it and mail apps keep them together
+    message_id = models.CharField(max_length=250, blank=True)
+
+    class Meta:
+        ordering = ["enviada_em", "pk"]
+        verbose_name = _("mensagem")
+        verbose_name_plural = _("mensagens")
+
+    def __str__(self):
+        return self.assunto

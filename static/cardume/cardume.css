@@ -377,6 +377,14 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .pergunta .ordem { flex: 0 0 6rem; }
 .formulario-publico h1 { margin-bottom: .75rem; }
 
+/* A card's emails */
+.conversa { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: .75rem; }
+.mensagem { padding: .75rem 1rem; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--papel); }
+.mensagem p { margin: 0; }
+.mensagem h2 { font-size: var(--t1); margin: .35rem 0 .5rem; }
+.mensagem .texto p { margin: 0 0 .6rem; }
+.mensagem-recebida { border-left: 3px solid var(--agua); }
+
 /* Invitations */
 .convites li { align-items: flex-start; }
 .convites li > div { flex: 1; min-width: 0; }

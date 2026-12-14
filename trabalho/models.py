@@ -323,6 +323,8 @@ class Evento(models.Model):
         CARD_FILHO = "card_filho", _("Card filho criado")
         TAREFA_CRIADA = "tarefa_criada", _("Tarefa criada")
         TAREFA_CONCLUIDA = "tarefa_concluida", _("Tarefa concluída")
+        # a module's own line (servicos.registrar_no_card): dados holds its sentence and the sentence's values
+        MODULO = "modulo", _("Registro de um módulo")
         TAREFA_REABERTA = "tarefa_reaberta", _("Tarefa reaberta")
 
     card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="eventos")
@@ -358,6 +360,14 @@ class Evento(models.Model):
     @property
     def status_para(self):
         return self._rotulo_de_status(self.dados.get("para"))
+
+    @property
+    def frase_do_modulo(self):
+        """A module's line, in the reader's language; empty when its values no longer fit the sentence."""
+        try:
+            return gettext(self.dados["frase"]) % self.dados.get("valores", {})
+        except (KeyError, ValueError, TypeError):
+            return ""
 
     @property
     def campos_editados(self):

@@ -12,7 +12,7 @@ class ContatosConfig(AppConfig):
         titulo=_("Contatos"),
         descricao=_(
             "Clientes, fornecedores e parceiros, pessoas e empresas, em grupos e ligados aos cards: a página de cada "
-            "contato junta o histórico de todos os cards dele."
+            "contato junta o histórico de todos os cards dele, e cada card manda e-mails aos seus contatos."
         ),
         menu=(ItemDeMenu(_("Contatos"), "contatos:lista"),),
         paineis={"card": "contatos/painel_do_card.html"},
@@ -20,6 +20,7 @@ class ContatosConfig(AppConfig):
         permissoes=(
             Permissao("contatos.ver", _("Ver os contatos da organização")),
             Permissao("contatos.gerenciar", _("Criar, alterar e apagar contatos e grupos de contatos")),
+            Permissao("contatos.enviar_email", _("Mandar e-mails aos contatos dos cards")),
         ),
     )
 

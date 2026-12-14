@@ -31,3 +31,22 @@ class ContatoRapidoForm(forms.Form):
 
     nome = forms.CharField(label=_("Nome"), max_length=120)
     email = forms.EmailField(label=_("Email"), required=False)
+
+
+class EmailForm(forms.Form):
+    """An email from a card to some of its contacts."""
+
+    para = forms.ModelMultipleChoiceField(
+        label=_("Para"), queryset=Contato.objects.none(), widget=forms.CheckboxSelectMultiple
+    )
+    assunto = forms.CharField(label=_("Assunto"), max_length=200)
+    corpo = forms.CharField(label=_("Mensagem"), widget=forms.Textarea(attrs={"rows": 8}))
+    copia = forms.BooleanField(label=_("Mandar uma cópia para mim"), required=False, initial=True)
+
+    def __init__(self, *args, card, **kwargs):
+        super().__init__(*args, **kwargs)
+        destinatarios = card.contatos.exclude(email="").order_by("nome")
+        self.fields["para"].queryset = destinatarios
+        self.fields["para"].label_from_instance = lambda contato: f"{contato.nome} <{contato.email}>"
+        if not self.is_bound:
+            self.initial.setdefault("para", list(destinatarios))
