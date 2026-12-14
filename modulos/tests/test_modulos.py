@@ -13,7 +13,7 @@ from django.urls import reverse
 from modulos import Modulo, Permissao, ligado
 from modulos.checks import conferir_modulos
 from modulos.instalacao import apps_dos_modulos
-from modulos.registro import disponiveis, instalados, obter
+from modulos.registro import disponiveis, instalados, obter, requisitos
 from organizacoes import servicos as organizacoes
 from organizacoes.admin import PlanoForm
 from organizacoes.models import Membro, Plano
@@ -60,6 +60,22 @@ class ConferenciasTestes(SimpleTestCase):
         self.assertEqual(self.conferir(horas("horas")), ["modulos.E004"])
         self.assertEqual(self.conferir(horas("horas.Registrar!")), ["modulos.E004"])
         self.assertEqual(self.conferir(horas("horas.registrar", "horas.registrar")), ["modulos.E005"])
+
+    def test_modulo_que_precisa_de_outro(self):
+        caixa = Modulo("caixa", "Caixa", requer=("contatos",))
+        self.assertEqual(self.conferir(caixa, Modulo("contatos", "Contatos")), [])
+        self.assertEqual(self.conferir(caixa), ["modulos.E006"])
+
+    def test_requisitos_em_cadeia(self):
+        modulos = [Modulo("a", "A", requer=("b",)), Modulo("b", "B", requer=("c", "a")), Modulo("c", "C")]
+        with mock.patch("modulos.registro.instalados", return_value=modulos):
+            self.assertEqual(requisitos("a"), {"a", "b", "c"})
+            self.assertEqual(requisitos("c"), set())
+            self.assertEqual(requisitos("nao-existe"), set())
+            organizacao = mock.Mock(plano=None, estado_dos_modulos={})
+            self.assertTrue(ligado(organizacao, "a"), "a cycle does not loop forever")
+            organizacao.estado_dos_modulos = {"c": False}
+            self.assertFalse(ligado(organizacao, "a"))
 
     def test_codigo_nao_pode_esconder_rotas_do_nucleo(self):
         self.assertEqual(self.conferir(Modulo("fluxos", "Fluxos")), ["modulos.E003"])

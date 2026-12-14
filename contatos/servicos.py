@@ -17,6 +17,7 @@ from django.utils.translation import gettext_noop
 from organizacoes import auditoria
 from trabalho import servicos as trabalho
 
+from . import sinais
 from .models import Contato, GrupoDeContatos, Mensagem
 
 # the timeline keeps the interface's own word, and shows it in each reader's language
@@ -121,10 +122,17 @@ def apagar_grupo(grupo):
     grupo.delete()
 
 
+def endereco_de_resposta(card, por):
+    """Where replies to the card's emails go: the address a module gives (the service inbox's), or the sender's."""
+    respostas = [valor for _receptor, valor in sinais.endereco_de_resposta.send(sender=Mensagem, card=card, por=por) if valor]
+    return respostas[0] if respostas else por.email
+
+
 def enviar_email(card, contatos, assunto, corpo, por, *, copia=True):
     """Sends an email from the card to some of its contacts, keeps it in the card's conversation and writes a line
-    in the card's timeline. It goes from the installation's address, under the sender's name and the organization's,
-    and replies go to the sender, who gets a copy if they want. Raises ValidationError when it cannot go."""
+    in the card's timeline. It goes from the installation's address, under the sender's name and the organization's;
+    replies go to the service inbox when there is one, or else to the sender, who gets a copy if they want. Raises
+    ValidationError when it cannot go."""
     organizacao = card.organizacao
     contatos = [contato for contato in contatos if contato.email]
     ligados = set(card.contatos.values_list("pk", flat=True))
@@ -150,7 +158,7 @@ def enviar_email(card, contatos, assunto, corpo, por, *, copia=True):
         from_email=str(Address(f"{por.nome_de_exibicao} ({organizacao.nome})", addr_spec=endereco)),
         to=[str(Address(contato.nome, addr_spec=contato.email)) for contato in contatos],
         bcc=[por.email] if copia else [],
-        reply_to=[por.email],
+        reply_to=[endereco_de_resposta(card, por)],
         headers=cabecalhos,
     )
     try:

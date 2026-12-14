@@ -82,6 +82,8 @@ class Modulo:
     - `urls`: path of the module's URL module, if it has pages;
     - `permissoes`: what members may do in the module, checked with `membro.pode(codigo)`;
     - `ligado_por_padrao`: whether organizations that never chose start with it on;
+    - `requer`: codes of other modules it builds on (the service inbox needs contacts); it is only on where they are
+      on too, choosing it turns them on, and it may use their code and data;
     - `por_fluxo`: whether it can also be turned off in a single flow (in the flow's settings), for modules whose
       work belongs to flows (custom fields, automations, color signals); the core then leaves that flow's links out
       of the module's card face hooks and the flow's pages out of its panels, and the module checks
@@ -115,6 +117,7 @@ class Modulo:
     urls: str | None = None
     permissoes: tuple[Permissao, ...] = ()
     ligado_por_padrao: bool = True
+    requer: tuple[str, ...] = ()
     por_fluxo: bool = False
     periodicas: tuple[str, ...] = ()
     sinais_de_cor: str | None = None
@@ -124,6 +127,11 @@ class Modulo:
     importar_fluxo: str | None = None
     avisos: tuple[Aviso, ...] = ()
     dados_pessoais: str | None = None
+
+    @property
+    def titulos_requeridos(self):
+        """The names of the modules it builds on, for the settings page."""
+        return ", ".join(str(obter(codigo).titulo) for codigo in self.requer if obter(codigo))
 
 
 def instalados():
@@ -141,14 +149,30 @@ def disponiveis(organizacao):
 
 
 def ligado(organizacao, codigo):
-    """Whether the module is installed, in the organization's plan and turned on by it."""
-    modulo = obter(codigo)
-    return modulo is not None and _disponivel(organizacao, modulo) and _ligado(organizacao, modulo)
+    """Whether the module is installed, in the organization's plan and turned on by it, and so are the modules it
+    builds on."""
+    for necessario in (codigo, *requisitos(codigo)):
+        modulo = obter(necessario)
+        if modulo is None or not _disponivel(organizacao, modulo) or not _ligado(organizacao, modulo):
+            return False
+    return True
 
 
 def ligados(organizacao):
     """The modules turned on in the organization."""
-    return [modulo for modulo in disponiveis(organizacao) if _ligado(organizacao, modulo)]
+    return [modulo for modulo in disponiveis(organizacao) if ligado(organizacao, modulo.codigo)]
+
+
+def requisitos(codigo):
+    """The codes of the modules this one builds on, directly or through others."""
+    modulo, vistos = obter(codigo), set()
+    pendentes = list(modulo.requer) if modulo else []
+    while pendentes:
+        outro = pendentes.pop()
+        if outro not in vistos:
+            vistos.add(outro)
+            pendentes.extend(obter(outro).requer if obter(outro) else ())
+    return vistos
 
 
 def ligados_no_fluxo(fluxo):

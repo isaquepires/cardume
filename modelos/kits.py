@@ -46,9 +46,10 @@ KITS = [
         _("Atendimento ao cliente"),
         _(
             "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um "
-            "chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário abre chamados."
+            "chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário e a caixa de "
+            "atendimento abrem chamados."
         ),
-        ("arquivos", "automacoes", "campos", "contatos", "formularios", "notificacoes", "sinalizacao", "versoes"),
+        ("arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "notificacoes", "sinalizacao", "versoes"),
         (("atendimento", _("Atendimento")),),
         ((_("Urgente"), Cor.VERMELHO), (_("Reclamação"), Cor.LARANJA)),
         vocabulario={"pt-br": {"card": "chamado", "cards": "chamados"}, "en": {"card": "ticket", "cards": "tickets"}},

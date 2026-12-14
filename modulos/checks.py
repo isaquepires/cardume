@@ -39,6 +39,16 @@ def conferir_modulos(app_configs, **kwargs):
                 )
         if len(set(codigos)) != len(codigos):
             erros.append(Error(f"Module {modulo.codigo!r} declares a permission twice.", id="modulos.E005"))
+        instalados_agora = {outro.codigo for outro in instalados()}
+        for outro in modulo.requer:
+            if outro not in instalados_agora:
+                erros.append(
+                    Error(
+                        f"Module {modulo.codigo!r} needs module {outro!r}, which is not installed.",
+                        hint="Add it to MODULOS, or leave this module out.",
+                        id="modulos.E006",
+                    )
+                )
         # a core route answering at /o/<slug>/<code>/ would hide the module's pages
         try:
             rota = resolve(f"/o/conferencia/{modulo.codigo}/")

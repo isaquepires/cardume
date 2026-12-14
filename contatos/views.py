@@ -196,5 +196,11 @@ def emails(request, organizacao, membro, numero):
             else:
                 messages.success(request, _("E-mail enviado."))
                 return redirect("contatos:emails", slug=organizacao.slug, numero=card.numero)
-    contexto = {"card": card, "mensagens": mensagens, "form": form, "pode_enviar": pode_enviar}
+    contexto = {
+        "card": card,
+        "mensagens": mensagens,
+        "form": form,
+        "pode_enviar": pode_enviar,
+        "resposta": servicos.endereco_de_resposta(card, request.user),
+    }
     return render(request, "contatos/emails.html", contexto)

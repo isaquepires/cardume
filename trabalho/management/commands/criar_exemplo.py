@@ -4,6 +4,7 @@ Only runs with DEBUG=True: the example accounts have a known password and must n
 """
 
 from datetime import timedelta
+from email.utils import make_msgid
 
 from django.apps import apps
 from django.conf import settings
@@ -81,6 +82,12 @@ EM_INGLES = {
     "Sócia": "Partner",
     "Sócio": "Partner",
     "Fornecedor dos encartes e folhetos.": "Supplier of the flyers and leaflets.",
+    "Oi, Marta!\n\nSegue o link da primeira versão do layout. Podemos conversar amanhã?": (
+        "Hi, Marta!\n\nHere is the link to the first version of the layout. Can we talk tomorrow?"
+    ),
+    "Oi, Ana!\n\nAdorei as cores. Só queria a foto dos pães maior na página inicial. Amanhã às 10h está ótimo.": (
+        "Hi, Ana!\n\nI love the colors. I'd just like the bread photo bigger on the home page. Tomorrow at 10 works."
+    ),
     "Proposta (R$)": "Proposal (US$)",
     "Origem": "Source",
     "Indicação": "Referral",
@@ -143,6 +150,7 @@ class Command(BaseCommand):
         self._nova_descricao(criado[0])
         self._contatos(criado[0], criado[1])
         self._formulario(criado[0], criado[2])
+        self._atendimento(criado[0], criado[2])
         self._arquivos(criado[0], criado[1])
         self._agenda(criado[0], criado[1])
         self._recorrencia(criado[0], criado[1])
@@ -360,7 +368,7 @@ class Command(BaseCommand):
         if not apps.is_installed("contatos"):
             return
         from contatos import servicos as contatos
-        from contatos.models import Contato
+        from contatos.models import Contato, Mensagem
 
         t = self.t
         clientes = contatos.criar_grupo(organizacao, t("Clientes"))
@@ -378,6 +386,22 @@ class Command(BaseCommand):
             )
             for contato in (da_empresa, alguem):
                 contatos.vincular(cards[numero], contato, ana)
+            if numero == 1:
+                marta = alguem
+        # the bakery's first email, two days ago (written here, not sent: the demo emails nobody)
+        card = cards[1]
+        enviada = Mensagem.objects.create(
+            organizacao=organizacao,
+            card=card,
+            direcao=Mensagem.Direcao.ENVIADA,
+            assunto=card.titulo,
+            corpo=t("Oi, Marta!\n\nSegue o link da primeira versão do layout. Podemos conversar amanhã?"),
+            enviada_por=ana,
+            message_id=make_msgid(domain="cardume.example"),
+        )
+        enviada.contatos.set([marta])
+        Mensagem.objects.filter(pk=enviada.pk).update(enviada_em=timezone.now() - timedelta(days=2, hours=3))
+        servicos.registrar_no_card(card, ana, contatos.ENVIOU, assunto=card.titulo)
         contatos.criar_contato(
             organizacao,
             {
@@ -417,6 +441,36 @@ class Command(BaseCommand):
                 formulario=formulario, rotulo=t(rotulo), tipo=tipo, obrigatoria=obrigatoria,
                 opcoes=t(opcoes) if opcoes else "", titulo=titulo, ordem=ordem,
             )
+
+    def _atendimento(self, organizacao, colunas_comercial):
+        """The service inbox drops new conversations in the sales flow's first column, and the bakery has answered
+        the agency's email on card #1 (yesterday)."""
+        if not apps.is_installed("atendimento"):
+            return
+        from atendimento import servicos as atendimento
+        from contatos.models import Contato, Mensagem
+
+        caixa = atendimento.caixa_de(organizacao)
+        caixa.coluna = colunas_comercial[0]
+        caixa.save(update_fields=["coluna"])
+        card = organizacao.cards.get(numero=1)
+        enviada = card.mensagens.first()
+        if enviada is None:
+            return
+        assunto = f"Re: {enviada.assunto}"
+        recebida = Mensagem.objects.create(
+            organizacao=organizacao,
+            card=card,
+            direcao=Mensagem.Direcao.RECEBIDA,
+            assunto=assunto,
+            corpo=self.t(
+                "Oi, Ana!\n\nAdorei as cores. Só queria a foto dos pães maior na página inicial. Amanhã às 10h está ótimo."
+            ),
+            message_id="<resposta-1@paoquente.example>",
+        )
+        recebida.contatos.set(Contato.objects.filter(organizacao=organizacao, email="marta@paoquente.example"))
+        Mensagem.objects.filter(pk=recebida.pk).update(enviada_em=timezone.now() - timedelta(days=1, hours=5))
+        servicos.registrar_no_card(card, None, atendimento.RECEBEU, assunto=assunto)
 
     def _arquivos(self, organizacao, ana):
         """A briefing on card #1 and a brand guide of the agency, as small text files."""

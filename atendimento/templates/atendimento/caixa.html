@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Caixa de atendimento" %}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>{% translate "Caixa de atendimento" %}</h1></div>
+
+<div class="colunas-do-painel">
+  <section class="secao" aria-labelledby="titulo-recebidos">
+    <h2 id="titulo-recebidos">{% translate "E-mails recebidos" %}</h2>
+    {% if recebidas %}
+      <ul class="lista">
+        {% for mensagem in recebidas %}
+          <li>
+            <div>
+              <a href="{% url 'contatos:emails' organizacao.slug mensagem.card.numero %}#email-{{ mensagem.pk }}">{{ mensagem.assunto }}</a>
+              <div class="pequeno suave">{% for contato in mensagem.contatos.all %}{{ contato.nome }}{% empty %}{% translate "um contato apagado" %}{% endfor %} · #{{ mensagem.card.numero }} {{ mensagem.card.titulo }}</div>
+            </div>
+            <time class="direita pequeno suave" datetime="{{ mensagem.enviada_em|date:'c' }}">{{ mensagem.enviada_em|date:"SHORT_DATETIME_FORMAT" }}</time>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="vazio">{% translate "Nenhum e-mail recebido ainda." %}</p>
+    {% endif %}
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-endereco">
+    <h2 id="titulo-endereco">{% translate "Endereço" %}</h2>
+    {% if configurada %}
+      <p><label class="oculto" for="endereco-da-caixa">{% translate "Endereço da caixa" %}</label><input id="endereco-da-caixa" type="text" readonly value="{{ endereco }}" onclick="this.select()"></p>
+      <p class="pequeno suave">{% translate "Dê este endereço aos clientes, ou faça o e-mail de atendimento da organização encaminhar para ele. As respostas aos e-mails que vocês mandam pelos cards também chegam aqui." %}</p>
+      {% if not caixa.ativa %}<p class="aviso aviso-warning">{% translate "A caixa está parada: os e-mails para ela são ignorados." %}</p>
+      {% elif not caixa.coluna %}<p class="aviso aviso-warning">{% translate "Escolha a coluna dos cards novos: até lá, as conversas novas esperam na caixa." %}</p>{% endif %}
+    {% else %}
+      <p class="vazio">{% blocktranslate with produto=marca.nome %}Esta instalação do {{ produto }} ainda não tem uma caixa de e-mail. Quem cuida dela configura as variáveis CAIXA_* (veja o README).{% endblocktranslate %}</p>
+    {% endif %}
+    {% if pode_configurar %}
+      <form method="post" class="formulario">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">{% translate "Salvar" %}</button>
+      </form>
+    {% else %}
+      <p class="pequeno">{% if caixa.coluna %}{% blocktranslate with fluxo=caixa.coluna.fluxo.nome coluna=caixa.coluna.nome %}Conversas novas viram cards em {{ fluxo }}, na coluna {{ coluna }}.{% endblocktranslate %}{% endif %}</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

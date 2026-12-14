@@ -15,7 +15,7 @@ No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo c
 
 A interface está em português do Brasil e em inglês. Ela segue o idioma do navegador, e um botão na barra de cima troca.
 
-> Situação: **fase 3 (relacionamentos) em andamento**, depois das fases 1 e 2: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. Os contatos, os formulários, os arquivos, a agenda, os convites, as notificações por e-mail e os e-mails para os contatos de um card estão prontos; vêm a seguir uma caixa de atendimento, relatórios e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
+> Situação: **fases 1 a 3 prontas**: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. A fase 3 trouxe os contatos, os formulários, os arquivos, a agenda, os convites, as notificações por e-mail, os e-mails para os contatos de um card e a caixa de atendimento; vêm a seguir relatórios e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
 
 ## Recursos
 
@@ -43,6 +43,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Formulários:** páginas com perguntas, públicas ou para a equipe, cujas respostas viram cards num fluxo, como um pedido de orçamento; protegidas contra robôs sem rastrear ninguém.
 - **Arquivos** nos cards e da organização, guardados no banco junto com todo o resto, então um só backup guarda tudo; com limite por arquivo e cota de espaço por organização.
 - **Agenda:** compromissos de um card ou da equipe, privados se for preciso, num calendário do mês com os prazos de cards e tarefas; cada pessoa acompanha a sua no Google Agenda, no Outlook ou no celular por um link só dela.
+- **Caixa de atendimento:** um endereço de e-mail da organização; cada conversa nova vira um card na coluna que você escolher, com o remetente como contato, e as respostas, de um lado e do outro, ficam no card.
 - **Notificações por e-mail:** a pessoa fica sabendo por e-mail quando alguém dá uma tarefa para ela, a faz líder de um card ou a inclui na equipe dele, comenta nos cards de que ela participa, move os cards que ela lidera ou a inclui num compromisso. O que acontece perto vem junto num e-mail só, no idioma de cada pessoa, e cada uma escolhe o que recebe.
 - **Módulos:** recursos opcionais se encaixam num núcleo pequeno; cada organização liga ou desliga cada um, e os que dizem respeito aos fluxos (campos personalizados, automações, sinais de cor) também podem ser desligados num fluxo só. As automações, os sinais de cor, os campos personalizados, as tarefas recorrentes, as versões da descrição e os modelos de fluxo com os kits de uso são os primeiros.
 - **Seus dados, sua decisão (LGPD, GDPR):** qualquer pessoa baixa tudo o que o Cardume guarda sobre ela, ou apaga a própria conta, em Minha conta.
@@ -102,7 +103,7 @@ Para explorar com dados inventados (uma agência com dois fluxos, cards, tarefas
 
 ### Com Docker Compose
 
-O jeito mais curto de pôr o Cardume num servidor. O `compose.yaml` sobe o PostgreSQL, o Cardume (que aplica as migrações ao iniciar), o processo de fundo dele (que roda as automações com espera e envia as notificações por e-mail) e, com `--profile https`, o [Caddy](https://caddyserver.com), que obtém e renova sozinho o certificado HTTPS.
+O jeito mais curto de pôr o Cardume num servidor. O `compose.yaml` sobe o PostgreSQL, o Cardume (que aplica as migrações ao iniciar), o processo de fundo dele (que roda as automações com espera, envia as notificações por e-mail e lê a caixa de atendimento) e, com `--profile https`, o [Caddy](https://caddyserver.com), que obtém e renova sozinho o certificado HTTPS.
 
 ```bash
 git clone https://github.com/isaquepires/cardume.git
@@ -116,7 +117,7 @@ No `.env`:
 - `ALLOWED_HOSTS` e `DOMINIO`: o seu domínio, que já deve apontar para o servidor, com as portas 80 e 443 abertas.
 - `ACESSO_POR_HTTPS=True` e `PROXY_COM_HTTPS=True`.
 - `ENDERECO_DO_SITE`: `https://` e o seu domínio, para os links das notificações por e-mail.
-- E-mail por SMTP, como na lista mais abaixo.
+- E-mail por SMTP, como na lista mais abaixo, e as variáveis `CAIXA_*` se quiser a caixa de atendimento.
 
 Depois:
 
@@ -139,8 +140,9 @@ O banco fica no volume `cardume_banco`, que sobrevive às atualizações e ao `d
 - `DEBUG=False`, uma `SECRET_KEY` longa, `ALLOWED_HOSTS` com o seu domínio e `ACESSO_POR_HTTPS=True` (mais `PROXY_COM_HTTPS=True` e `CSRF_TRUSTED_ORIGINS` quando houver um proxy com TLS na frente).
 - E-mail por SMTP (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` e as variáveis `EMAIL_*`), para o cadastro, a troca de senha e os convites.
 - `python manage.py collectstatic` antes de iniciar, e o servidor com `gunicorn config.wsgi`.
-- O processo de fundo, `python manage.py trabalhador`, sempre rodando ao lado do servidor (systemd, supervisor...): é ele que faz as automações com espera e envia as notificações por e-mail.
+- O processo de fundo, `python manage.py trabalhador`, sempre rodando ao lado do servidor (systemd, supervisor...): é ele que faz as automações com espera, envia as notificações por e-mail e lê a caixa de atendimento.
 - `ENDERECO_DO_SITE` com o endereço do site (`https://` e o seu domínio), para os links dos e-mails que o processo de fundo envia.
+- Para a caixa de atendimento, uma caixa de e-mail que aceite endereços com "+" (a maioria aceita, Gmail e Microsoft 365 inclusive): `CAIXA_ENDERECO` com o endereço dela e `CAIXA_IMAP_SERVIDOR`, `CAIXA_IMAP_USUARIO` e `CAIXA_IMAP_SENHA` (uma senha de app, onde o provedor tiver); o processo de fundo lê a caixa a cada 2 minutos. Cada organização ganha um endereço próprio nela. Sem essas variáveis, a página da caixa avisa que ela não está configurada, e o resto funciona.
 - Confira tudo com `python manage.py check --deploy --fail-level WARNING`.
 - Faça backup do banco todo dia: veja o [docs/BACKUP.md](https://github.com/isaquepires/cardume/blob/main/docs/BACKUP.md). O [SECURITY.md](https://github.com/isaquepires/cardume/blob/main/SECURITY.md) tem uma lista curta para rodar o Cardume com segurança (os dois em inglês).
 
@@ -149,7 +151,7 @@ O banco fica no volume `cardume_banco`, que sobrevive às atualizações e ao `d
 - `MARCA_NOME`, `MARCA_COR` e `MARCA_LOGO` dão à instalação o nome, a cor principal e o ícone do seu produto. Os administradores de cada organização podem definir o nome, a cor e o logo dela em **Configurações**.
 - `CODIGO_FONTE` é o endereço do código-fonte, com link no rodapé de todas as páginas. Se você mudar o código, aponte para o seu repositório: a AGPL exige oferecer o código a todos que usam a sua versão pela rede.
 - `DOMINIOS_PROPRIOS=True` deixa uma organização atender no próprio endereço, com a marca dela desde a página de entrada. Aponte o DNS do domínio para o servidor, cadastre o domínio na organização pelo admin (`/admin/`) e, com o Caddy (`--profile https`), o certificado HTTPS sai na primeira visita. Mantenha os seus próprios hosts em `ALLOWED_HOSTS`: os outros só são aceitos se uma organização for dona deles.
-- `MODULOS` lista os módulos da instalação; vazio, vale os que vêm com o Cardume (hoje, a agenda, os arquivos, as automações, os sinais de cor, os contatos, os campos personalizados, os formulários, as notificações por e-mail, as tarefas recorrentes, as versões da descrição e os modelos de fluxo), e `nenhum` deixa só o núcleo. Os administradores de cada organização ligam ou desligam cada módulo em **Configurações**. Veja [Modules](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#modules) (em inglês) para escrever o seu.
+- `MODULOS` lista os módulos da instalação; vazio, vale os que vêm com o Cardume (hoje, a agenda, os arquivos, a caixa de atendimento, as automações, os sinais de cor, os contatos, os campos personalizados, os formulários, as notificações por e-mail, as tarefas recorrentes, as versões da descrição e os modelos de fluxo), e `nenhum` deixa só o núcleo. Os administradores de cada organização ligam ou desligam cada módulo em **Configurações**. Veja [Modules](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#modules) (em inglês) para escrever o seu.
 - **Planos:** para oferecer pacotes diferentes, crie planos no admin, cada um com os módulos que inclui, e coloque as organizações neles. Uma organização sem plano usa todos os módulos instalados; o plano padrão, se você marcar um, vai para as organizações novas.
 - `ARQUIVOS_COTA_MB` (1024 por padrão) é quanto cada organização pode guardar em arquivos, e `ARQUIVOS_TAMANHO_MAXIMO_MB` (20), o maior arquivo. Um plano pode dar outra cota às suas organizações. Os arquivos ficam no banco, então entram no backup dele.
 
@@ -182,6 +184,7 @@ Os nomes no código são em português, como a interface; o [glossário](https:/
 | `arquivos/` | O módulo de arquivos: envio, download e a cota de espaço |
 | `notificacoes/` | O módulo de notificações por e-mail: a fila, o e-mail único por pessoa e as escolhas de cada uma |
 | `formularios/` | O módulo de formulários: as perguntas, a página pública e os cards que as respostas viram |
+| `atendimento/` | O módulo da caixa de atendimento: a leitura da caixa, as conversas novas como cards e as respostas nos seus |
 | `contatos/` | O módulo de contatos: pessoas e empresas, os grupos, as ligações com os cards e os e-mails dos cards para eles |
 | `versoes/` | O módulo de versões da descrição: cada texto da descrição de um card, o que mudou e a volta a um texto anterior |
 | `modelos/` | O módulo de modelos de fluxo: os modelos que vêm com o Cardume, os da organização e a criação de fluxos a partir deles |

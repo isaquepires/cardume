@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 11:18-0300\n"
+"POT-Creation-Date: 2026-12-14 11:31-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -359,6 +359,112 @@ msgstr "%(nome)s uploaded."
 msgid "%(nome)s apagado."
 msgstr "%(nome)s deleted."
 
+msgid "Caixa de atendimento"
+msgstr "Service inbox"
+
+msgid "Um endereço de e-mail da organização: cada conversa nova vira um card numa coluna escolhida, com o remetente como contato, e as respostas voltam para o card certo."
+msgstr "An email address for the organization: each new conversation becomes a card in a chosen column, with the sender as a contact, and replies come back to the right card."
+
+msgid "Atendimento"
+msgstr "Support"
+
+msgid "Ver a caixa de atendimento"
+msgstr "See the service inbox"
+
+msgid "Escolher onde os e-mails da caixa viram cards"
+msgstr "Choose where the inbox's emails become cards"
+
+msgid "Quando chega um e-mail num card de que participo"
+msgstr "When an email arrives on a card I take part in"
+
+#, python-format
+msgid "Chegou um e-mail de %(remetente)s no card #%(numero)s “%(card)s”: “%(assunto)s”."
+msgstr "An email from %(remetente)s arrived on card #%(numero)s “%(card)s”: “%(assunto)s”."
+
+msgid "Caixa de atendimento configurada"
+msgstr "Service inbox set up"
+
+msgid "configurou a caixa de atendimento"
+msgstr "set up the service inbox"
+
+msgid "Coluna dos cards novos"
+msgstr "Column for new cards"
+
+msgid "Nenhuma (os e-mails novos esperam na caixa)"
+msgstr "None (new emails wait in the mailbox)"
+
+msgid "Cada conversa nova vira um card aqui. As respostas vão para o card da conversa, onde ele estiver."
+msgstr "Each new conversation becomes a card here. Replies go to the conversation's card, wherever it is."
+
+msgid "Líder dos cards novos"
+msgstr "Lead of new cards"
+
+msgid "Ninguém"
+msgstr "No one"
+
+msgid "Receber e-mails"
+msgstr "Receive emails"
+
+msgid "coluna"
+msgstr "column"
+
+msgid "líder"
+msgstr "lead"
+
+msgid "recebendo e-mails"
+msgstr "receiving emails"
+
+msgid "caixa de atendimento"
+msgstr "service inbox"
+
+msgid "caixas de atendimento"
+msgstr "service inboxes"
+
+#, python-format
+msgid "recebeu um e-mail dos contatos: “%(assunto)s”."
+msgstr "received an email from the contacts: “%(assunto)s”."
+
+msgid "(sem assunto)"
+msgstr "(no subject)"
+
+msgid "E-mails recebidos"
+msgstr "Emails received"
+
+msgid "um contato apagado"
+msgstr "a deleted contact"
+
+msgid "Nenhum e-mail recebido ainda."
+msgstr "No emails received yet."
+
+msgid "Endereço"
+msgstr "Address"
+
+msgid "Endereço da caixa"
+msgstr "The inbox's address"
+
+msgid "Dê este endereço aos clientes, ou faça o e-mail de atendimento da organização encaminhar para ele. As respostas aos e-mails que vocês mandam pelos cards também chegam aqui."
+msgstr "Give this address to clients, or have the organization's support email forward to it. Replies to the emails you send from cards arrive here too."
+
+msgid "A caixa está parada: os e-mails para ela são ignorados."
+msgstr "The inbox is paused: emails sent to it are ignored."
+
+msgid "Escolha a coluna dos cards novos: até lá, as conversas novas esperam na caixa."
+msgstr "Choose the column for new cards: until then, new conversations wait in the mailbox."
+
+#, python-format
+msgid "Esta instalação do %(produto)s ainda não tem uma caixa de e-mail. Quem cuida dela configura as variáveis CAIXA_* (veja o README)."
+msgstr "This %(produto)s installation has no mailbox yet. Whoever runs it sets the CAIXA_* variables (see the README)."
+
+msgid "Salvar"
+msgstr "Save"
+
+#, python-format
+msgid "Conversas novas viram cards em %(fluxo)s, na coluna %(coluna)s."
+msgstr "New conversations become cards in %(fluxo)s, in the %(coluna)s column."
+
+msgid "Caixa de atendimento salva."
+msgstr "Service inbox saved."
+
 msgid "Automações"
 msgstr "Automations"
 
@@ -467,9 +573,6 @@ msgstr "The child card gets the same lead."
 msgid "Automação ligada"
 msgstr "Automation on"
 
-msgid "Ninguém"
-msgstr "No one"
-
 msgid "O líder do card"
 msgstr "The card's lead"
 
@@ -496,9 +599,6 @@ msgstr "When a card leaves the column"
 
 msgid "Quando todas as tarefas de um card da coluna estão concluídas"
 msgstr "When all the tasks of a card in the column are done"
-
-msgid "coluna"
-msgstr "column"
 
 msgid "quando"
 msgstr "when"
@@ -1270,17 +1370,11 @@ msgstr "Emails of card #%(numero)s"
 msgid "E-mails com os contatos"
 msgstr "Emails with the contacts"
 
-msgid "Recebido"
-msgstr "Received"
-
 msgid "Alguém"
 msgstr "Someone"
 
 msgid "para"
 msgstr "to"
-
-msgid "um contato apagado"
-msgstr "a deleted contact"
 
 msgid "Nenhum e-mail com os contatos deste card ainda."
 msgstr "No emails with this card's contacts yet."
@@ -1709,9 +1803,6 @@ msgstr "Review: chase the client's reply"
 msgid "Cobrar o retorno do cliente"
 msgstr "Chase the client's reply"
 
-msgid "Atendimento"
-msgstr "Support"
-
 msgid "Pedidos e chamados de clientes, com prazo para a primeira resposta e para resolver."
 msgstr "Client requests and tickets, with a time for the first reply and for solving them."
 
@@ -1938,8 +2029,8 @@ msgstr "Recurring"
 msgid "Atendimento ao cliente"
 msgstr "Customer support"
 
-msgid "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário abre chamados."
-msgstr "Requests and tickets with client, channel and urgency, short times and alerts for whoever is waiting; a solved ticket marks itself done. Clients live in contacts, and a form opens tickets."
+msgid "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário e a caixa de atendimento abrem chamados."
+msgstr "Requests and tickets with client, channel and urgency, short times and alerts for whoever is waiting; a solved ticket marks itself done. Clients live in contacts, and a form and the service inbox open tickets."
 
 msgid "Reclamação"
 msgstr "Complaint"
@@ -2198,9 +2289,6 @@ msgstr "Notifications from %(organizacao)s come by email to <strong>%(email)s</s
 
 msgid "Quero receber um e-mail"
 msgstr "Email me"
-
-msgid "Salvar"
-msgstr "Save"
 
 msgid "Notificações salvas."
 msgstr "Notifications saved."
@@ -2729,6 +2817,10 @@ msgstr "The organization is on the %(plano)s plan. Whoever runs the installation
 
 msgid "Fora do plano"
 msgstr "Not in the plan"
+
+#, python-format
+msgid "Liga junto: %(outros)s."
+msgstr "Turns on with it: %(outros)s."
 
 msgid "Salvar módulos"
 msgstr "Save modules"
@@ -3474,9 +3566,6 @@ msgstr "secret"
 msgid "Só administradores e quem participa do card (líder, equipe, quem criou) o veem."
 msgstr "Only admins and the people on the card (lead, team, whoever created it) see it."
 
-msgid "líder"
-msgstr "lead"
-
 msgid "equipe"
 msgstr "team"
 
@@ -3843,6 +3932,10 @@ msgstr "New child card"
 #, python-format
 msgid "Criado por %(nome)s em %(data)s."
 msgstr "Created by %(nome)s on %(data)s."
+
+#, python-format
+msgid "Criado em %(data)s."
+msgstr "Created on %(data)s."
 
 msgid "Título, descrição ou #número"
 msgstr "Title, description or #number"

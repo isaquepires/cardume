@@ -25,6 +25,13 @@ if DOMINIOS_PROPRIOS:
 CSRF_TRUSTED_ORIGINS = config("CSRF_TRUSTED_ORIGINS", default="", cast=Csv())
 # The site's address, for the links in what is sent with nobody's request at hand (emails from the worker)
 ENDERECO_DO_SITE = config("ENDERECO_DO_SITE", default="http://localhost:8000").rstrip("/")
+# The service inbox (the atendimento module): one mailbox of the installation, which the worker reads over IMAP. Each
+# organization's address is this one with a key after a "+", so the mailbox must take plus addressing
+CAIXA_ENDERECO = config("CAIXA_ENDERECO", default="").strip().lower()
+CAIXA_IMAP_SERVIDOR = config("CAIXA_IMAP_SERVIDOR", default="")
+CAIXA_IMAP_PORTA = config("CAIXA_IMAP_PORTA", default=993, cast=int)
+CAIXA_IMAP_USUARIO = config("CAIXA_IMAP_USUARIO", default="")
+CAIXA_IMAP_SENHA = config("CAIXA_IMAP_SENHA", default="")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -45,7 +52,7 @@ INSTALLED_APPS = [
 # Modules (see docs/ARCHITECTURE.md, "Modules"): the ones that come with Cardume are listed here, and the MODULOS
 # variable replaces the list (app paths, or names from the "cardume.modulos" entry point group of installed packages)
 # (empty or unset: the built-in ones; "nenhum": the core alone)
-MODULOS_EMBUTIDOS = ["agenda", "arquivos", "automacoes", "campos", "contatos", "formularios", "modelos", "notificacoes", "recorrencia", "sinalizacao", "versoes"]
+MODULOS_EMBUTIDOS = ["agenda", "arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "modelos", "notificacoes", "recorrencia", "sinalizacao", "versoes"]
 _modulos = config("MODULOS", default="").strip() or ",".join(MODULOS_EMBUTIDOS)
 APPS_DOS_MODULOS = apps_dos_modulos([] if _modulos == "nenhum" else Csv()(_modulos))
 INSTALLED_APPS += APPS_DOS_MODULOS

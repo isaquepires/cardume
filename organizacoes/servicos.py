@@ -12,7 +12,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
-from modulos.registro import disponiveis, instalados, ligados
+from modulos.registro import disponiveis, instalados, ligados, requisitos
 
 from . import permissoes
 from .auditoria import Acao, registrar
@@ -344,12 +344,13 @@ def escolher_recursos(organizacao, ligados, *, por=None):
 
 
 def escolher_modulos(organizacao, codigos, *, por=None):
-    """Turns on the given modules of the organization's plan and turns off its other ones. The choices about modules
-    outside the plan stay stored, for when the plan includes them again."""
+    """Turns on the given modules of the organization's plan, and the modules they build on, and turns off its other
+    ones. The choices about modules outside the plan stay stored, for when the plan includes them again."""
     codigos = set(codigos)
     desconhecidos = codigos - {modulo.codigo for modulo in instalados()}
     if desconhecidos:
         raise ValidationError(_("Módulo desconhecido: %(codigos)s.") % {"codigos": ", ".join(sorted(desconhecidos))})
+    codigos |= {outro for codigo in list(codigos) for outro in requisitos(codigo)}
     do_plano = {modulo.codigo for modulo in disponiveis(organizacao)}
     if codigos - do_plano:
         raise ValidationError(

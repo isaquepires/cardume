@@ -11,8 +11,12 @@
     {% for mensagem in mensagens %}
       <li id="email-{{ mensagem.pk }}" class="mensagem mensagem-{{ mensagem.direcao }}">
         <p class="pequeno suave">
-          {% if mensagem.direcao == "recebida" %}{% translate "Recebido" %}{% else %}<strong>{% firstof mensagem.enviada_por.nome_de_exibicao _("Alguém") %}</strong>{% endif %}
-          · {% translate "para" %} {% for contato in mensagem.contatos.all %}{{ contato.nome }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "um contato apagado" %}{% endfor %}
+          {% if mensagem.direcao == "recebida" %}
+            <strong>{% for contato in mensagem.contatos.all %}{{ contato.nome }}{% empty %}{% translate "um contato apagado" %}{% endfor %}</strong> · {% translate "recebido" %}
+          {% else %}
+            <strong>{% firstof mensagem.enviada_por.nome_de_exibicao _("Alguém") %}</strong>
+            · {% translate "para" %} {% for contato in mensagem.contatos.all %}{{ contato.nome }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "um contato apagado" %}{% endfor %}
+          {% endif %}
           · <time datetime="{{ mensagem.enviada_em|date:'c' }}">{{ mensagem.enviada_em|date:"SHORT_DATETIME_FORMAT" }}</time>
         </p>
         <h2>{{ mensagem.assunto }}</h2>
@@ -28,7 +32,7 @@
   <section class="secao" aria-labelledby="titulo-novo-email">
     <h2 id="titulo-novo-email">{% translate "Novo e-mail" %}</h2>
     {% if form.fields.para.queryset.exists %}
-      <p class="pequeno suave">{% blocktranslate with produto=marca.nome email=user.email %}O e-mail sai do endereço do {{ produto }}, com o seu nome, e as respostas vão para {{ email }}. Quem você escolher recebe o mesmo e-mail e vê o endereço dos outros.{% endblocktranslate %}</p>
+      <p class="pequeno suave">{% blocktranslate with produto=marca.nome email=resposta %}O e-mail sai do endereço do {{ produto }}, com o seu nome, e as respostas vão para {{ email }}. Quem você escolher recebe o mesmo e-mail e vê o endereço dos outros.{% endblocktranslate %}</p>
       <form method="post" class="formulario">
         {% csrf_token %}
         {{ form.as_p }}

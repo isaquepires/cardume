@@ -17,7 +17,7 @@ In Cardume, every project, client, ticket or request is a **card**, and the same
 
 The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
-> Status: **phase 3 (relationships) under way**, after phases 1 and 2: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Contacts, forms, files, the calendar, email invitations, email notifications and emails to a card's contacts are done; a service inbox, reports and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
+> Status: **phases 1 to 3 done**: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Phase 3 added contacts, forms, files, the calendar, email invitations, email notifications, emails to a card's contacts and a service inbox; reports and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
@@ -45,6 +45,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Forms:** pages with questions, public or for your team, whose answers become cards in a flow, like a quote request; protected against robots without tracking anyone.
 - **Files** on cards and of the organization, kept in the database with everything else, so one backup holds it all; a size limit per file and a storage quota per organization.
 - **Calendar:** events of a card or of the team, private if need be, on a month calendar with the due dates of cards and tasks; anyone follows theirs in Google Calendar, Outlook or on their phone through a private link.
+- **Service inbox:** an email address for the organization; each new conversation becomes a card in the column you choose, with the sender as a contact, and the replies, both ways, stay on the card.
 - **Email notifications:** people hear by email when someone gives them a task, makes them a card's lead or adds them to its team, comments on the cards they take part in, moves the cards they lead or adds them to an event. What happens close together comes in a single email, in each person's language, and each person chooses what they get.
 - **Modules:** optional features plug into a small core; each organization turns them on or off, and the ones about flows (custom fields, automations, color signals) can also be turned off in a single flow. Automations, color signals, custom fields, recurring tasks, description versions and flow templates with use kits are the first ones.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
@@ -104,7 +105,7 @@ To explore with made-up data (an agency with two flows, cards, tasks, custom fie
 
 ### With Docker Compose
 
-The shortest way to put Cardume on a server. `compose.yaml` starts PostgreSQL, Cardume (which applies its migrations on startup), its worker (which runs the automations that wait and sends the notification emails) and, with `--profile https`, [Caddy](https://caddyserver.com), which gets and renews the HTTPS certificate on its own.
+The shortest way to put Cardume on a server. `compose.yaml` starts PostgreSQL, Cardume (which applies its migrations on startup), its worker (which runs the automations that wait, sends the notification emails and reads the service inbox) and, with `--profile https`, [Caddy](https://caddyserver.com), which gets and renews the HTTPS certificate on its own.
 
 ```bash
 git clone https://github.com/isaquepires/cardume.git
@@ -118,7 +119,7 @@ In `.env`:
 - `ALLOWED_HOSTS` and `DOMINIO`: your domain, which must already point to the server, with ports 80 and 443 open.
 - `ACESSO_POR_HTTPS=True` and `PROXY_COM_HTTPS=True`.
 - `ENDERECO_DO_SITE`: `https://` and your domain, for the links in the notification emails.
-- SMTP email, as in the list below.
+- SMTP email, as in the list below, and the `CAIXA_*` variables if you want the service inbox.
 
 Then:
 
@@ -141,8 +142,9 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `DEBUG=False`, a long `SECRET_KEY`, `ALLOWED_HOSTS` with your domain and `ACESSO_POR_HTTPS=True` (plus `PROXY_COM_HTTPS=True` and `CSRF_TRUSTED_ORIGINS` when a TLS proxy sits in front).
 - SMTP email (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` and the `EMAIL_*` variables), for sign-up, password resets and invitations.
 - `python manage.py collectstatic` before starting, and the server with `gunicorn config.wsgi`.
-- The worker, `python manage.py trabalhador`, always running beside the server (systemd, supervisor...): it carries out the automations that wait and sends the notification emails.
+- The worker, `python manage.py trabalhador`, always running beside the server (systemd, supervisor...): it carries out the automations that wait, sends the notification emails and reads the service inbox.
 - `ENDERECO_DO_SITE` with the site's address (`https://` and your domain), for the links in the emails the worker sends.
+- For the service inbox, a mailbox that takes plus addressing (most do, Gmail and Microsoft 365 included): `CAIXA_ENDERECO` with its address and `CAIXA_IMAP_SERVIDOR`, `CAIXA_IMAP_USUARIO` and `CAIXA_IMAP_SENHA` (an app password, where the provider has them); the worker reads it every 2 minutes. Each organization gets its own address on it. Without these, the inbox page says it is not set up and everything else works.
 - Check everything with `python manage.py check --deploy --fail-level WARNING`.
 - Back up the database every day: see [docs/BACKUP.md](docs/BACKUP.md). [SECURITY.md](SECURITY.md) has a short checklist for running Cardume safely.
 
@@ -151,7 +153,7 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `MARCA_NOME`, `MARCA_COR` and `MARCA_LOGO` give the installation your product's name, main color and icon. Each organization's admins can set their own name, color and logo in **Settings**.
 - `CODIGO_FONTE` is the address of the source code, linked in the footer of every page. If you change the code, point it to your repository: the AGPL requires offering the source to everyone who uses your version over the network.
 - `DOMINIOS_PROPRIOS=True` lets an organization answer at its own address, with its brand from the sign-in page on. Point the domain's DNS at the server, set it on the organization in the admin (`/admin/`) and, with Caddy (`--profile https`), its HTTPS certificate comes on the first visit. Keep your own hosts in `ALLOWED_HOSTS`: the others are only accepted if an organization owns them.
-- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, the calendar, files, automations, color signals, contacts, custom fields, forms, email notifications, recurring tasks, description versions and flow templates), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
+- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, the calendar, files, the service inbox, automations, color signals, contacts, custom fields, forms, email notifications, recurring tasks, description versions and flow templates), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
 - **Plans:** to offer different packages, create plans in the admin, each with the modules it includes, and put organizations on them. An organization without a plan can use every installed module; the default plan, if you mark one, goes to new organizations.
 - `ARQUIVOS_COTA_MB` (1024 by default) is how much each organization may store in files, and `ARQUIVOS_TAMANHO_MAXIMO_MB` (20) the largest file. A plan can give its organizations another quota. Files live in the database, so they go into its backup.
 
@@ -184,6 +186,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `arquivos/` | The files module: uploads, downloads and the storage quota |
 | `notificacoes/` | The email notifications module: the queue, the single email per person and each person's choices |
 | `formularios/` | The forms module: questions, the public page and the cards answers become |
+| `atendimento/` | The service inbox module: reading the mailbox, new conversations as cards and replies on theirs |
 | `contatos/` | The contacts module: people and companies, their groups, their links to cards and the cards' emails to them |
 | `versoes/` | The description versions module: each text of a card's description, the changes and going back |
 | `modelos/` | The flow templates module: the built-in templates, the organization's own and creating flows from them |
