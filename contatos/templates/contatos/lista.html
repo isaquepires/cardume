@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Contatos" %}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>{% translate "Contatos" %}</h1>
+  {% if membro.permite.contatos.gerenciar %}<div class="acoes"><a class="botao" href="{% url 'contatos:novo' organizacao.slug %}">{% translate "Novo contato" %}</a></div>{% endif %}
+</div>
+
+<div class="contatos">
+  <div>
+    <form class="filtros filtros-contatos" method="get" role="search" aria-label="{% translate 'Buscar contatos' %}">
+      <label class="oculto" for="busca-contatos">{% translate "Buscar" %}</label>
+      <input id="busca-contatos" type="search" name="q" value="{{ filtros.q }}" placeholder="{% translate 'Nome, email, telefone ou empresa' %}">
+      {% if grupos %}
+        <label class="oculto" for="filtro-grupo">{% translate "Grupo" %}</label>
+        <select id="filtro-grupo" name="grupo">
+          <option value="">{% translate "Todos os grupos" %}</option>
+          {% for grupo in grupos %}<option value="{{ grupo.pk }}" {% if filtros.grupo == grupo.pk|stringformat:"s" %}selected{% endif %}>{{ grupo.nome }}</option>{% endfor %}
+        </select>
+      {% endif %}
+      <label class="oculto" for="filtro-tipo">{% translate "Tipo" %}</label>
+      <select id="filtro-tipo" name="tipo">
+        <option value="">{% translate "Pessoas e empresas" %}</option>
+        {% for valor, rotulo in tipos %}<option value="{{ valor }}" {% if filtros.tipo == valor %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="botao-secundario">{% translate "Filtrar" %}</button>
+      {% if filtrando %}<a class="botao-texto" href="{% url 'contatos:lista' organizacao.slug %}">{% translate "Limpar" %}</a>{% endif %}
+    </form>
+
+    {% if pagina.object_list %}
+      <div class="tabela-rolavel">
+        <table>
+          <thead><tr><th scope="col">{% translate "Nome" %}</th><th scope="col">{% translate "Empresa" %}</th><th scope="col">{% translate "Email" %}</th><th scope="col">{% translate "Telefone" %}</th><th scope="col">{% translate "Cards" %}</th></tr></thead>
+          <tbody>
+            {% for contato in pagina.object_list %}
+              <tr>
+                <th scope="row"><a href="{% url 'contatos:contato' organizacao.slug contato.pk %}">{{ contato.nome }}</a>{% if contato.tipo == "empresa" %} <span class="selo selo-neutro">{% translate "Empresa" %}</span>{% endif %}</th>
+                <td>{{ contato.empresa.nome|default:"—" }}</td>
+                <td>{% if contato.email %}<a href="mailto:{{ contato.email }}">{{ contato.email }}</a>{% else %}—{% endif %}</td>
+                <td>{{ contato.telefone|default:"—" }}</td>
+                <td>{{ contato.total_de_cards }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if pagina.paginator.num_pages > 1 %}
+        <nav class="paginacao" aria-label="{% translate 'Páginas' %}">
+          {% if pagina.has_previous %}<a href="?q={{ filtros.q|urlencode }}&grupo={{ filtros.grupo }}&tipo={{ filtros.tipo }}&pagina={{ pagina.previous_page_number }}">{% translate "Anterior" %}</a>{% endif %}
+          <span class="suave">{% blocktranslate with numero=pagina.number total=pagina.paginator.num_pages %}Página {{ numero }} de {{ total }}{% endblocktranslate %}</span>
+          {% if pagina.has_next %}<a href="?q={{ filtros.q|urlencode }}&grupo={{ filtros.grupo }}&tipo={{ filtros.tipo }}&pagina={{ pagina.next_page_number }}">{% translate "Próxima" %}</a>{% endif %}
+        </nav>
+      {% endif %}
+    {% elif filtrando %}
+      <p class="vazio">{% translate "Nenhum contato com esses filtros." %}</p>
+    {% else %}
+      <p class="vazio">{% translate "Nenhum contato ainda. Cadastre os clientes, fornecedores e parceiros e ligue-os aos cards: a página de cada um junta todos os cards dele." %}</p>
+    {% endif %}
+  </div>
+
+  <aside class="bloco" aria-labelledby="titulo-grupos">
+    <h2 id="titulo-grupos">{% translate "Grupos" %}</h2>
+    {% if grupos %}
+      <ul class="lista">
+        {% for grupo in grupos %}
+          <li>
+            <a href="?grupo={{ grupo.pk }}">{{ grupo.nome }}</a> <span class="suave pequeno">{{ grupo.total }}</span>
+            {% if membro.permite.contatos.gerenciar %}
+              <form method="post" action="{% url 'contatos:grupos' organizacao.slug %}" class="direita">
+                {% csrf_token %}<input type="hidden" name="acao" value="apagar"><input type="hidden" name="grupo" value="{{ grupo.pk }}">
+                <button type="submit" class="botao-texto botao-perigo" aria-label="{% blocktranslate with nome=grupo.nome %}Apagar o grupo {{ nome }}{% endblocktranslate %}">{% translate "Apagar" %}</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="pequeno suave">{% translate "Grupos juntam contatos, como clientes ou fornecedores." %}</p>
+    {% endif %}
+    {% if membro.permite.contatos.gerenciar %}
+      <form method="post" action="{% url 'contatos:grupos' organizacao.slug %}" class="linha-form">
+        {% csrf_token %}
+        <div><label for="novo-grupo">{% translate "Novo grupo" %}</label><input id="novo-grupo" type="text" name="nome" maxlength="60" required></div>
+        <button type="submit" class="botao-secundario">{% translate "Criar" %}</button>
+      </form>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

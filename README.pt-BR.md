@@ -15,7 +15,7 @@ No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo c
 
 A interface está em português do Brasil e em inglês. Ela segue o idioma do navegador, e um botão na barra de cima troca.
 
-> Situação: **fases 1 e 2 prontas**: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. Uma equipe pequena já consegue usar. Vêm a seguir contatos, formulários, arquivos, uma caixa de atendimento, relatórios e uma API (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
+> Situação: **fase 3 (relacionamentos) em andamento**, depois das fases 1 e 2: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. Os contatos estão prontos; vêm a seguir formulários, arquivos, agenda, notificações por email, uma caixa de atendimento, relatórios e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
 
 ## Recursos
 
@@ -39,6 +39,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Kits de uso:** uma escolha prepara a organização para um tipo de trabalho (agência de comunicação, atendimento ao cliente, vendas, equipe de conteúdo, recrutamento ou só tarefas): liga os módulos que esse trabalho usa, pode desligar os outros e cria as tags e os fluxos, prontos com colunas, campos personalizados, automações e sinais de cor.
 - **Modelos de fluxo:** comece um fluxo de um modelo pronto ou de um seu; o modelo guarda as colunas, os limites e os tempos previstos e também os campos personalizados, as automações e os limites dos sinais de cor do fluxo.
 - **Só o que você usa:** cada organização pode desligar recursos do núcleo de que não precisa (a visão em lista, um card em vários fluxos, cards filhos, grupos de tarefas, tarefas privadas, cards secretos), para as telas ficarem simples.
+- **Contatos:** clientes, fornecedores e parceiros, pessoas e empresas, em grupos e ligados aos cards; a página de cada contato junta todos os cards dele, e os dados podem ser baixados ou apagados quando a pessoa pedir.
 - **Módulos:** recursos opcionais se encaixam num núcleo pequeno; cada organização liga ou desliga cada um, e os que dizem respeito aos fluxos (campos personalizados, automações, sinais de cor) também podem ser desligados num fluxo só. As automações, os sinais de cor, os campos personalizados, as tarefas recorrentes, as versões da descrição e os modelos de fluxo com os kits de uso são os primeiros.
 - **Seus dados, sua decisão (LGPD, GDPR):** qualquer pessoa baixa tudo o que o Cardume guarda sobre ela, ou apaga a própria conta, em Minha conta.
 
@@ -57,6 +58,10 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 **A página do card.** Tarefas em grupos e uma linha do tempo com comentários e cada mudança registrada, com o status, as pessoas, os fluxos, os cards filhos, os campos personalizados de cada fluxo e os sinais de cor do card ao lado.
 
 ![A página do card #1, com tarefas em dois grupos, linha do tempo, os dois fluxos em que ele está, os campos personalizados de cada um e o sinal dele: vence em 2 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
+
+**Um contato.** A página da padaria: a pessoa dela, os cards sobre ela com os fluxos, as últimas linhas das linhas do tempo desses cards e a opção de baixar ou apagar os dados do contato quando a pessoa pedir.
+
+![A página do contato Padaria Pão Quente: a pessoa dela, o card, o histórico desse card e o painel de dados pessoais](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/contact.png)
 
 **O painel.** As tarefas abertas da pessoa (a renovação do domínio se repete todo ano), os cards em que ela está e os fluxos da organização.
 
@@ -166,6 +171,7 @@ Os nomes no código são em português, como a interface; o [glossário](https:/
 | `sinalizacao/` | O módulo de sinais de cor: quando os cards ficam amarelos ou vermelhos, e os limites de cada fluxo |
 | `campos/` | O módulo de campos personalizados: os campos de cada fluxo, os valores dos cards e o que o quadro mostra |
 | `recorrencia/` | O módulo de tarefas recorrentes: as regras de repetição e a próxima tarefa a cada conclusão |
+| `contatos/` | O módulo de contatos: pessoas e empresas, os grupos e as ligações com os cards |
 | `versoes/` | O módulo de versões da descrição: cada texto da descrição de um card, o que mudou e a volta a um texto anterior |
 | `modelos/` | O módulo de modelos de fluxo: os modelos que vêm com o Cardume, os da organização e a criação de fluxos a partir deles |
 | `organizacoes/` | Organizações, membros, perfis de acesso (`permissoes.py`), controle de acesso (`acesso.py`), o registro de auditoria (`auditoria.py`) e a marca (`marca.py`) |

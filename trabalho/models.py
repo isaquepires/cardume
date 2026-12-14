@@ -3,6 +3,7 @@ from django.core.exceptions import FieldDoesNotExist
 from django.db import models
 from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone, translation
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from organizacoes.models import Organizacao
@@ -373,7 +374,8 @@ class Evento(models.Model):
             try:
                 campo = Card._meta.get_field(por_nome_antigo.get(item, item))
             except FieldDoesNotExist:
-                nomes.append(item)
+                # a module's own word (kept untranslated, see servicos.registrar_edicao) or a custom field's name
+                nomes.append(gettext(item))
             else:
                 nomes.append(str(campo.verbose_name))
         return nomes

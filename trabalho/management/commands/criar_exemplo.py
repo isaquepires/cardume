@@ -52,6 +52,18 @@ EM_INGLES = {
     "Site": "Website",
     "Escrever os textos das páginas": "Write the pages' copy",
     "Cliente de exemplo. Site novo, com o cardápio e encomendas pela internet.": "Example client. New website, with the menu and online orders.",
+    "Clientes": "Clients",
+    "Fornecedores": "Suppliers",
+    "Padaria Pão Quente": "Warm Loaf Bakery",
+    "Clínica Sorriso": "Smile Clinic",
+    "Pet Shop Patas": "Paws Pet Shop",
+    "Café Grão": "Bean Café",
+    "Gráfica Ponto": "Dot Print Shop",
+    "Proprietária": "Owner",
+    "Gerente de marketing": "Marketing manager",
+    "Sócia": "Partner",
+    "Sócio": "Partner",
+    "Fornecedor dos encartes e folhetos.": "Supplier of the flyers and leaflets.",
     "Proposta (R$)": "Proposal (US$)",
     "Origem": "Source",
     "Indicação": "Referral",
@@ -112,6 +124,7 @@ class Command(BaseCommand):
         self._automacoes(*criado)
         self._campos(criado[0], criado[1])
         self._nova_descricao(criado[0])
+        self._contatos(criado[0], criado[1])
         self._recorrencia(criado[0], criado[1])
         self.stdout.write(self.style.SUCCESS(f"Organização de exemplo criada. Entre com {EMAIL_DE_EXEMPLO}."))
         self.stdout.write("A senha de todas as contas de exemplo está em SENHA_DE_EXEMPLO, neste comando.")
@@ -316,3 +329,37 @@ class Command(BaseCommand):
         bia = get_user_model().objects.get(email="bia@exemplo.cardume.test")
         site = organizacao.cards.get(numero=1)
         servicos.editar_card(site, bia, descricao=self.t("Cliente de exemplo. Site novo, com o cardápio e encomendas pela internet."))
+
+    def _contatos(self, organizacao, ana):
+        """The clients behind some cards, each a company with a person to talk to, and a supplier."""
+        if not apps.is_installed("contatos"):
+            return
+        from contatos import servicos as contatos
+        from contatos.models import Contato
+
+        t = self.t
+        clientes = contatos.criar_grupo(organizacao, t("Clientes"))
+        fornecedores = contatos.criar_grupo(organizacao, t("Fornecedores"))
+        cards = {card.numero: card for card in organizacao.cards.filter(numero__in=[1, 2, 5, 10])}
+        for empresa, pessoa, cargo, email, numero in (
+            ("Padaria Pão Quente", "Marta Lopes", "Proprietária", "marta@paoquente.example", 1),
+            ("Clínica Sorriso", "Renato Alves", "Gerente de marketing", "renato@clinicasorriso.example", 2),
+            ("Pet Shop Patas", "Júlia Prado", "Sócia", "julia@petshoppatas.example", 5),
+            ("Café Grão", "Davi Rocha", "Sócio", "davi@cafegrao.example", 10),
+        ):
+            da_empresa = contatos.criar_contato(organizacao, {"tipo": Contato.Tipo.EMPRESA, "nome": t(empresa)}, [clientes])
+            alguem = contatos.criar_contato(
+                organizacao, {"nome": pessoa, "empresa": da_empresa, "cargo": t(cargo), "email": email}, [clientes]
+            )
+            for contato in (da_empresa, alguem):
+                contatos.vincular(cards[numero], contato, ana)
+        contatos.criar_contato(
+            organizacao,
+            {
+                "tipo": Contato.Tipo.EMPRESA,
+                "nome": t("Gráfica Ponto"),
+                "telefone": "(11) 3000-0000",
+                "observacoes": t("Fornecedor dos encartes e folhetos."),
+            },
+            [fornecedores],
+        )

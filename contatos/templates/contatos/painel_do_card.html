@@ -1,0 +1,49 @@
+{% load i18n contatos %}{% if membro.permite.contatos.ver %}{% contatos_do_card card as contatos %}
+<section class="bloco" aria-labelledby="titulo-contatos-do-card">
+  <h2 id="titulo-contatos-do-card">{% translate "Contatos" %}</h2>
+  {% if contatos %}
+    <ul class="lista">
+      {% for contato in contatos %}
+        <li>
+          <div>
+            <a href="{% url 'contatos:contato' organizacao.slug contato.pk %}">{{ contato.nome }}</a>
+            {% if contato.empresa %}<span class="pequeno suave">{{ contato.empresa.nome }}</span>{% endif %}
+            {% if contato.email %}<div class="pequeno"><a href="mailto:{{ contato.email }}">{{ contato.email }}</a></div>{% endif %}
+          </div>
+          {% if membro.permite.cards.editar %}
+            <form method="post" action="{% url 'contatos:do_card' organizacao.slug card.numero %}" class="direita">
+              {% csrf_token %}<input type="hidden" name="acao" value="tirar"><input type="hidden" name="contato" value="{{ contato.pk }}">
+              <button type="submit" class="botao-texto botao-perigo" aria-label="{% blocktranslate with nome=contato.nome %}Tirar {{ nome }} do card{% endblocktranslate %}">{% translate "Tirar" %}</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio pequeno">{% translate "Nenhum contato ligado." %}</p>
+  {% endif %}
+  {% if membro.permite.cards.editar %}
+    {% contatos_para_ligar organizacao card as opcoes %}
+    {% if opcoes %}
+      <form method="post" action="{% url 'contatos:do_card' organizacao.slug card.numero %}" class="linha-form">
+        {% csrf_token %}
+        <div><label for="ligar-contato">{% translate "Ligar um contato" %}</label>
+          <select id="ligar-contato" name="contato">{% for contato in opcoes %}<option value="{{ contato.pk }}">{{ contato.nome }}{% if contato.empresa %} ({{ contato.empresa.nome }}){% endif %}</option>{% endfor %}</select>
+        </div>
+        <button type="submit" class="botao-secundario">{% translate "Ligar" %}</button>
+      </form>
+    {% endif %}
+    {% if membro.permite.contatos.gerenciar %}
+      <details class="editar-campos">
+        <summary>{% translate "Novo contato" %}</summary>
+        <form method="post" action="{% url 'contatos:do_card' organizacao.slug card.numero %}" class="formulario">
+          {% csrf_token %}<input type="hidden" name="acao" value="novo">
+          <p><label for="novo-contato-nome">{% translate "Nome" %}</label><input id="novo-contato-nome" type="text" name="nome" maxlength="120" required></p>
+          <p><label for="novo-contato-email">{% translate "Email" %}</label><input id="novo-contato-email" type="email" name="email"></p>
+          <button type="submit" class="botao-secundario">{% translate "Criar e ligar" %}</button>
+        </form>
+      </details>
+    {% endif %}
+  {% endif %}
+</section>
+{% endif %}

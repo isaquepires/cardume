@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 
 from trabalho.models import Coluna
 
@@ -66,7 +67,7 @@ EMBUTIDOS = [
         _("Vendas"),
         _("Do primeiro contato ao fechamento, com tempo previsto para responder e um limite de propostas abertas."),
         (
-            (_("Contatos"), ENTRADA, None, 48),
+            (pgettext_lazy("coluna de vendas", "Contatos"), ENTRADA, None, 48),
             (_("Qualificação"), ANDAMENTO, None, 72),
             (_("Proposta enviada"), ANDAMENTO, 10, 120),
             (_("Negociação"), ANDAMENTO, None, None),
@@ -207,7 +208,7 @@ EMBUTIDOS = [
         {
             "campos": {
                 "campos": [
-                    _campo(_("Plano contratado"), "lista", no_quadro=True, opcoes=(_("Básico"), _("Profissional"), _("Empresa"))),
+                    _campo(_("Plano contratado"), "lista", no_quadro=True, opcoes=(_("Básico"), _("Profissional"), pgettext_lazy("plano", "Empresa"))),
                     _campo(_("Data de início"), "data"),
                 ]
             },

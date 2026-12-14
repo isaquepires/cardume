@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% if contato %}{{ contato.nome }}{% else %}{% translate "Novo contato" %}{% endif %}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'contatos:lista' organizacao.slug %}">{% translate "Contatos" %}</a></p>
+{% if not contato %}
+  <div class="pagina-estreita">
+    <h1>{% translate "Novo contato" %}</h1>
+    {% include "contatos/_formulario.html" %}
+  </div>
+{% else %}
+<div class="card-pagina">
+  <div>
+    <h1>{{ contato.nome }}</h1>
+    <p>
+      <span class="selo selo-neutro">{{ contato.get_tipo_display }}</span>
+      {% for grupo in contato.grupos.all %}<span class="tag tag-cinza">{{ grupo.nome }}</span> {% endfor %}
+    </p>
+    <dl class="dados-do-contato">
+      {% if contato.empresa %}<div><dt>{% translate "Empresa" %}</dt><dd><a href="{% url 'contatos:contato' organizacao.slug contato.empresa.pk %}">{{ contato.empresa.nome }}</a>{% if contato.cargo %}, {{ contato.cargo }}{% endif %}</dd></div>{% elif contato.cargo %}<div><dt>{% translate "Cargo" %}</dt><dd>{{ contato.cargo }}</dd></div>{% endif %}
+      {% if contato.email %}<div><dt>{% translate "Email" %}</dt><dd><a href="mailto:{{ contato.email }}">{{ contato.email }}</a></dd></div>{% endif %}
+      {% if contato.telefone %}<div><dt>{% translate "Telefone" %}</dt><dd>{{ contato.telefone }}</dd></div>{% endif %}
+      {% if contato.site %}<div><dt>{% translate "Site" %}</dt><dd><a href="{{ contato.site }}" rel="noopener noreferrer" target="_blank">{{ contato.site }}</a></dd></div>{% endif %}
+    </dl>
+    {% if contato.observacoes %}<div class="descricao">{{ contato.observacoes|linebreaks }}</div>{% endif %}
+
+    <section class="secao" aria-labelledby="titulo-cards-do-contato">
+      <h2 id="titulo-cards-do-contato">{% translate "Cards" %}</h2>
+      {% if cards %}
+        <ul class="lista">
+          {% for card in cards %}
+            <li>
+              <span class="capa-numero">#{{ card.numero }}</span>
+              <a href="{% url 'trabalho:card' organizacao.slug card.numero %}">{{ card.titulo }}</a>
+              <span class="pequeno suave">{% for vinculo in card.vinculos.all %}{{ vinculo.fluxo.nome }}: {{ vinculo.coluna.nome }}{% if not forloop.last %}; {% endif %}{% endfor %}</span>
+              <span class="selo selo-{{ card.status }} direita">{{ card.get_status_display }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="vazio">{% translate "Nenhum card ligado a este contato. Ligue um pela página do card." %}</p>
+      {% endif %}
+    </section>
+
+    {% if eventos %}
+      <section class="secao" aria-labelledby="titulo-historico">
+        <h2 id="titulo-historico">{% translate "Histórico" %}</h2>
+        <p class="pequeno suave">{% translate "As últimas linhas das linhas do tempo desses cards." %}</p>
+        <ol class="linha-do-tempo">
+          {% for evento in eventos %}
+            <li class="evento-do-contato"><a class="pequeno" href="{% url 'trabalho:card' organizacao.slug evento.card.numero %}">#{{ evento.card.numero }} {{ evento.card.titulo }}</a></li>
+            {% include "trabalho/_evento.html" %}
+          {% endfor %}
+        </ol>
+      </section>
+    {% endif %}
+  </div>
+
+  <aside class="lateral" aria-label="{% translate 'Mais sobre o contato' %}">
+    {% if pessoas %}
+      <section class="bloco">
+        <h2>{% translate "Pessoas" %}</h2>
+        <ul class="lista">{% for pessoa in pessoas %}<li><a href="{% url 'contatos:contato' organizacao.slug pessoa.pk %}">{{ pessoa.nome }}</a>{% if pessoa.cargo %} <span class="pequeno suave">{{ pessoa.cargo }}</span>{% endif %}</li>{% endfor %}</ul>
+      </section>
+    {% endif %}
+    {% if pode_gerenciar %}
+      <section class="bloco">
+        <details class="editar-campos"{% if form.errors %} open{% endif %}>
+          <summary>{% translate "Editar o contato" %}</summary>
+          {% include "contatos/_formulario.html" %}
+        </details>
+      </section>
+      <section class="bloco">
+        <h2>{% translate "Dados pessoais" %}</h2>
+        <p class="pequeno suave">{% translate "Se a pessoa pedir o que a organização guarda sobre ela, baixe os dados; se pedir para ser esquecida, apague o contato. As duas coisas ficam no registro de auditoria, só pelo número do contato." %}</p>
+        <form method="post" action="{% url 'contatos:exportar' organizacao.slug contato.pk %}">{% csrf_token %}<button type="submit" class="botao-secundario">{% translate "Baixar os dados do contato" %}</button></form>
+        <form method="post" action="{% url 'contatos:apagar' organizacao.slug contato.pk %}" class="espaco-acima">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o contato" %}</button></form>
+      </section>
+    {% endif %}
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

@@ -17,7 +17,7 @@ In Cardume, every project, client, ticket or request is a **card**, and the same
 
 The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
-> Status: **phases 1 and 2 done**: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. It is already usable by a small team. Contacts, forms, files, a service inbox, reports and an API come next (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
+> Status: **phase 3 (relationships) under way**, after phases 1 and 2: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Contacts are done; forms, files, a calendar, email notifications, a service inbox, reports and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
@@ -41,6 +41,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Use kits:** one choice sets an organization up for a kind of work (communication agency, customer support, sales, content team, hiring, or just tasks): it turns on the modules that work needs, can turn off the others, and creates its tags and flows, ready with columns, custom fields, automations and color signals.
 - **Flow templates:** start a flow from a ready-made one or from one of your own; a template keeps the columns, limits and expected times and also the flow's custom fields, automations and color signal limits.
 - **Only what you use:** each organization can turn off core features it does not need (the list view, one card in several flows, child cards, task groups, private tasks, secret cards), so its screens stay simple.
+- **Contacts:** clients, suppliers and partners, people and companies, in groups and linked to cards; each contact's page gathers all their cards, and its data can be downloaded or deleted when the person asks.
 - **Modules:** optional features plug into a small core; each organization turns them on or off, and the ones about flows (custom fields, automations, color signals) can also be turned off in a single flow. Automations, color signals, custom fields, recurring tasks, description versions and flow templates with use kits are the first ones.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
@@ -59,6 +60,10 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 **The card page.** Tasks in groups and a timeline with comments and every recorded change, with the status, people, flows, child cards, the custom fields of each flow and the card's color signals alongside.
 
 ![The page of card #1, with tasks in two groups, timeline, the two flows it belongs to, the custom fields of each one and its signal: due in 2 days](docs/images/card.png)
+
+**A contact.** The bakery's page: its person, the cards about it with their flows, the latest lines of their timelines, and downloading or deleting the contact's data when the person asks.
+
+![The page of the contact Warm Loaf Bakery: its person, its card, the history of that card and the personal data panel](docs/images/contact.png)
 
 **The dashboard.** The person's open tasks (the domain renewal repeats every year), the cards they are on and the organization's flows.
 
@@ -168,6 +173,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `sinalizacao/` | The color signals module: when cards turn yellow or red, and each flow's limits |
 | `campos/` | The custom fields module: each flow's fields, the cards' values and what the board shows |
 | `recorrencia/` | The recurring tasks module: repeat rules and the next occurrence on completion |
+| `contatos/` | The contacts module: people and companies, their groups and their links to cards |
 | `versoes/` | The description versions module: each text of a card's description, the changes and going back |
 | `modelos/` | The flow templates module: the built-in templates, the organization's own and creating flows from them |
 | `organizacoes/` | Organizations, members, access profiles (`permissoes.py`), access control (`acesso.py`), the audit log (`auditoria.py`) and the brand (`marca.py`) |

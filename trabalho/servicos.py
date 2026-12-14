@@ -179,7 +179,8 @@ def editar_card(card, autor, **valores):
 
 def registrar_edicao(card, autor, campos):
     """For modules that keep their own data about a card (custom fields...): writes the timeline line saying which of
-    those fields the author changed. `campos` are the names as people see them."""
+    those fields the author changed. `campos` are the names as people see them; a module's own word goes in
+    untranslated (gettext_noop), and the timeline shows it in each reader's language."""
     if campos:
         _registrar(card, Evento.Tipo.EDITADO, autor, dados={"campos": list(campos)})
 

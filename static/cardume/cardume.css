@@ -347,6 +347,16 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .fluxo-do-kit p { margin: 0; }
 .kits .formulario { margin-top: auto; }
 
+/* Contacts */
+.contatos { display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: 1.5rem; align-items: start; }
+@media (max-width: 52rem) { .contatos { grid-template-columns: 1fr; } }
+.filtros-contatos { margin: 0 0 1rem; }
+.filtros-contatos input[type="search"] { width: 18rem; }
+.dados-do-contato { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .75rem 1.5rem; margin: 1rem 0; }
+.dados-do-contato dt { color: var(--tinta-suave); font-size: var(--t-1); font-weight: 600; }
+.dados-do-contato dd { margin: 0; overflow-wrap: anywhere; }
+.evento-do-contato { list-style: none; margin: 1rem 0 -.25rem; }
+
 /* Recurring tasks */
 .repeticao { color: var(--agua); font-weight: 600; white-space: nowrap; }
 a.repeticao { text-decoration: none; }

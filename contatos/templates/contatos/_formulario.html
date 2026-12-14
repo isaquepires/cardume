@@ -1,0 +1,8 @@
+{% load i18n %}<form method="post" class="formulario">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for campo in form %}
+    <p>{{ campo.errors }}{{ campo.label_tag }} {{ campo }}{% if campo.help_text %}<span class="ajuda">{{ campo.help_text }}</span>{% endif %}</p>
+  {% endfor %}
+  <button type="submit">{% translate "Salvar contato" %}</button>
+</form>

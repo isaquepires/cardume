@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 13:16-0300\n"
+"POT-Creation-Date: 2026-12-14 09:43-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -733,6 +733,246 @@ msgstr "Name saved."
 msgid "Sua conta foi apagada."
 msgstr "Your account was deleted."
 
+msgid "Contatos"
+msgstr "Contacts"
+
+msgid "Clientes, fornecedores e parceiros, pessoas e empresas, em grupos e ligados aos cards: a página de cada contato junta o histórico de todos os cards dele."
+msgstr "Clients, suppliers and partners, people and companies, in groups and linked to cards: each contact's page gathers the history of all their cards."
+
+msgid "Ver os contatos da organização"
+msgstr "See the organization's contacts"
+
+msgid "Criar, alterar e apagar contatos e grupos de contatos"
+msgstr "Create, change and delete contacts and contact groups"
+
+msgid "Contato apagado"
+msgstr "Contact deleted"
+
+#, python-format
+msgid "apagou o contato número %(contato)s"
+msgstr "deleted contact number %(contato)s"
+
+msgid "Dados de contato exportados"
+msgstr "Contact data exported"
+
+#, python-format
+msgid "exportou os dados do contato número %(contato)s"
+msgstr "exported the data of contact number %(contato)s"
+
+msgid "Nenhuma"
+msgstr "None"
+
+msgid "Só para pessoas: a empresa onde a pessoa trabalha, se for um contato."
+msgstr "For people only: the company where the person works, if it is a contact."
+
+msgid "Nome"
+msgstr "Name"
+
+msgid "Email"
+msgstr "Email"
+
+msgid "grupo de contatos"
+msgstr "contact group"
+
+msgid "Pessoa"
+msgstr "Person"
+
+msgid "Empresa"
+msgstr "Company"
+
+msgid "empresa"
+msgstr "company"
+
+msgid "cargo"
+msgstr "job title"
+
+msgid "email"
+msgstr "email"
+
+msgid "telefone"
+msgstr "phone"
+
+msgid "site"
+msgstr "website"
+
+msgid "observações"
+msgstr "notes"
+
+msgid "grupos"
+msgstr "groups"
+
+msgid "contato"
+msgstr "contact"
+
+msgid "A empresa precisa ser um contato do tipo empresa desta organização."
+msgstr "The company must be a company contact of this organization."
+
+msgid "Grupo de outra organização."
+msgstr "Group of another organization."
+
+msgid "Um contato não pode ser a própria empresa."
+msgstr "A contact cannot be its own company."
+
+msgid "O contato é de outra organização."
+msgstr "The contact belongs to another organization."
+
+msgid "O grupo precisa de um nome."
+msgstr "The group needs a name."
+
+msgid "Já existe um grupo com esse nome."
+msgstr "There is already a group with that name."
+
+msgid "Salvar contato"
+msgstr "Save contact"
+
+msgid "Novo contato"
+msgstr "New contact"
+
+msgid "Cargo"
+msgstr "Job title"
+
+msgid "Telefone"
+msgstr "Phone"
+
+msgid "Site"
+msgstr "Website"
+
+msgid "Cards"
+msgstr "Cards"
+
+msgid "Nenhum card ligado a este contato. Ligue um pela página do card."
+msgstr "No cards linked to this contact. Link one from the card's page."
+
+msgid "Histórico"
+msgstr "History"
+
+msgid "As últimas linhas das linhas do tempo desses cards."
+msgstr "The latest lines of these cards' timelines."
+
+msgid "Mais sobre o contato"
+msgstr "More about the contact"
+
+msgid "Pessoas"
+msgstr "People"
+
+msgid "Editar o contato"
+msgstr "Edit the contact"
+
+msgid "Dados pessoais"
+msgstr "Personal data"
+
+msgid "Se a pessoa pedir o que a organização guarda sobre ela, baixe os dados; se pedir para ser esquecida, apague o contato. As duas coisas ficam no registro de auditoria, só pelo número do contato."
+msgstr "If the person asks what the organization keeps about them, download the data; if they ask to be forgotten, delete the contact. Both go to the audit log, by the contact's number only."
+
+msgid "Baixar os dados do contato"
+msgstr "Download the contact's data"
+
+msgid "Apagar o contato"
+msgstr "Delete the contact"
+
+msgid "Buscar contatos"
+msgstr "Search contacts"
+
+msgid "Buscar"
+msgstr "Search"
+
+msgid "Nome, email, telefone ou empresa"
+msgstr "Name, email, phone or company"
+
+msgid "Grupo"
+msgstr "Group"
+
+msgid "Todos os grupos"
+msgstr "All groups"
+
+msgid "Tipo"
+msgstr "Type"
+
+msgid "Pessoas e empresas"
+msgstr "People and companies"
+
+msgid "Filtrar"
+msgstr "Filter"
+
+msgid "Limpar"
+msgstr "Clear"
+
+msgid "Páginas"
+msgstr "Pages"
+
+msgid "Anterior"
+msgstr "Previous"
+
+#, python-format
+msgid "Página %(numero)s de %(total)s"
+msgstr "Page %(numero)s of %(total)s"
+
+msgid "Próxima"
+msgstr "Next"
+
+msgid "Nenhum contato com esses filtros."
+msgstr "No contacts match these filters."
+
+msgid "Nenhum contato ainda. Cadastre os clientes, fornecedores e parceiros e ligue-os aos cards: a página de cada um junta todos os cards dele."
+msgstr "No contacts yet. Add the clients, suppliers and partners and link them to cards: each one's page gathers all their cards."
+
+msgid "Grupos"
+msgstr "Groups"
+
+#, python-format
+msgid "Apagar o grupo %(nome)s"
+msgstr "Delete the group %(nome)s"
+
+msgid "Grupos juntam contatos, como clientes ou fornecedores."
+msgstr "Groups gather contacts, such as clients or suppliers."
+
+msgid "Novo grupo"
+msgstr "New group"
+
+msgid "Criar"
+msgstr "Create"
+
+#, python-format
+msgid "Tirar %(nome)s do card"
+msgstr "Remove %(nome)s from the card"
+
+msgid "Tirar"
+msgstr "Remove"
+
+msgid "Nenhum contato ligado."
+msgstr "No contacts linked."
+
+msgid "Ligar um contato"
+msgstr "Link a contact"
+
+msgid "Ligar"
+msgstr "Link"
+
+msgid "Criar e ligar"
+msgstr "Create and link"
+
+#, python-format
+msgid "Contato %(nome)s salvo."
+msgstr "Contact %(nome)s saved."
+
+msgid "Contato apagado. Os cards dele continuam."
+msgstr "Contact deleted. Its cards stay."
+
+#, python-format
+msgid "Grupo %(nome)s apagado. Os contatos dele continuam."
+msgstr "Group %(nome)s deleted. Its contacts stay."
+
+#, python-format
+msgid "Grupo %(nome)s criado."
+msgstr "Group %(nome)s created."
+
+msgid "Escreva o nome do contato e, se tiver, um email válido."
+msgstr "Write the contact's name and, if you have it, a valid email."
+
+#, python-format
+msgid "%(nome)s está ligado ao card."
+msgstr "%(nome)s is linked to the card."
+
 msgid "Modelos e kits de uso"
 msgstr "Templates and use kits"
 
@@ -766,6 +1006,7 @@ msgstr "Sales"
 msgid "Do primeiro contato ao fechamento, com tempo previsto para responder e um limite de propostas abertas."
 msgstr "From first contact to closing, with an expected time to reply and a limit of open proposals."
 
+msgctxt "coluna de vendas"
 msgid "Contatos"
 msgstr "Leads"
 
@@ -789,9 +1030,6 @@ msgstr "Source"
 
 msgid "Indicação"
 msgstr "Referral"
-
-msgid "Site"
-msgstr "Website"
 
 msgid "Redes sociais"
 msgstr "Social media"
@@ -871,14 +1109,8 @@ msgstr "Client"
 msgid "Canal"
 msgstr "Channel"
 
-msgid "Email"
-msgstr "Email"
-
 msgid "WhatsApp"
 msgstr "WhatsApp"
-
-msgid "Telefone"
-msgstr "Phone"
 
 msgid "Chat"
 msgstr "Chat"
@@ -1009,6 +1241,7 @@ msgstr "Basic"
 msgid "Profissional"
 msgstr "Professional"
 
+msgctxt "plano"
 msgid "Empresa"
 msgstr "Business"
 
@@ -1375,9 +1608,6 @@ msgstr "Turned on: %(lista)s"
 msgid "Desligou: %(lista)s"
 msgstr "Turned off: %(lista)s"
 
-msgid "Nome"
-msgstr "Name"
-
 msgid "Cor"
 msgstr "Color"
 
@@ -1553,9 +1783,6 @@ msgstr "Create flows"
 msgid "Configurar os fluxos que vê: nome, colunas, privacidade e membros"
 msgstr "Configure the flows they see: name, columns, privacy and members"
 
-msgid "Cards"
-msgstr "Cards"
-
 msgid "Criar cards"
 msgstr "Create cards"
 
@@ -1675,24 +1902,8 @@ msgstr "Action"
 msgid "Todas as ações"
 msgstr "All actions"
 
-msgid "Filtrar"
-msgstr "Filter"
-
 msgid "Quem mudou as pessoas, os perfis, as configurações, os fluxos e as tags da organização, e quando. Só administradores veem este registro."
 msgstr "Who changed the organization's people, profiles, settings, flows and tags, and when. Only admins see this log."
-
-msgid "Páginas"
-msgstr "Pages"
-
-msgid "Anterior"
-msgstr "Previous"
-
-#, python-format
-msgid "Página %(numero)s de %(total)s"
-msgstr "Page %(numero)s of %(total)s"
-
-msgid "Próxima"
-msgstr "Next"
 
 msgid "Nada registrado ainda."
 msgstr "Nothing logged yet."
@@ -1763,12 +1974,6 @@ msgstr "Your organizations"
 
 msgid "Criar organização"
 msgstr "Create organization"
-
-msgid "Pessoas"
-msgstr "People"
-
-msgid "Pessoa"
-msgstr "Person"
 
 msgid "Perfil de acesso"
 msgstr "Access profile"
@@ -2522,9 +2727,6 @@ msgstr "The task needs a title."
 msgid "O grupo é de outro card."
 msgstr "The group belongs to another card."
 
-msgid "O grupo precisa de um nome."
-msgstr "The group needs a name."
-
 msgid "A tag precisa de um nome."
 msgstr "The tag needs a name."
 
@@ -2563,9 +2765,6 @@ msgstr "Led by me"
 
 msgid "Mostrar cancelados"
 msgstr "Show canceled"
-
-msgid "Limpar"
-msgstr "Clear"
 
 msgid "Tarefas concluídas"
 msgstr "Completed tasks"
@@ -2777,18 +2976,12 @@ msgstr "No child cards."
 msgid "Novo card filho"
 msgstr "New child card"
 
-msgid "Criar"
-msgstr "Create"
-
 msgid "alguém que saiu"
 msgstr "someone who left"
 
 #, python-format
 msgid "Criado por %(nome)s em %(data)s."
 msgstr "Created by %(nome)s on %(data)s."
-
-msgid "Buscar"
-msgstr "Search"
 
 msgid "Título, descrição ou #número"
 msgstr "Title, description or #number"
@@ -2814,9 +3007,6 @@ msgstr "Back to the board"
 
 msgid "A ordem vai do menor número para o maior. O tipo Entrada marca onde os cards começam, e Finalizado conta como concluído nos indicadores. O limite de WIP e as horas previstas são opcionais: o quadro avisa quando passam."
 msgstr "Columns go from the lowest order number to the highest. The Intake type marks where cards start, and Done counts as finished in the reports. The WIP limit and the expected hours are optional: the board warns when they are exceeded."
-
-msgid "Tipo"
-msgstr "Type"
 
 msgid "Ordem"
 msgstr "Order"
