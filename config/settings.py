@@ -43,7 +43,7 @@ INSTALLED_APPS = [
 # Modules (see docs/ARCHITECTURE.md, "Modules"): the ones that come with Cardume are listed here, and the MODULOS
 # variable replaces the list (app paths, or names from the "cardume.modulos" entry point group of installed packages)
 # (empty or unset: the built-in ones; "nenhum": the core alone)
-MODULOS_EMBUTIDOS = ["automacoes", "campos", "contatos", "formularios", "modelos", "recorrencia", "sinalizacao", "versoes"]
+MODULOS_EMBUTIDOS = ["arquivos", "automacoes", "campos", "contatos", "formularios", "modelos", "recorrencia", "sinalizacao", "versoes"]
 _modulos = config("MODULOS", default="").strip() or ",".join(MODULOS_EMBUTIDOS)
 APPS_DOS_MODULOS = apps_dos_modulos([] if _modulos == "nenhum" else Csv()(_modulos))
 INSTALLED_APPS += APPS_DOS_MODULOS
@@ -149,6 +149,10 @@ FORMAT_MODULE_PATH = ["config.formatos"]
 TIME_ZONE = config("TIME_ZONE", default="America/Sao_Paulo")
 USE_I18N = True
 USE_TZ = True
+
+# Files (the arquivos module): they live in the database, so the database copy keeps being a copy of Cardume
+ARQUIVOS_COTA_MB = config("ARQUIVOS_COTA_MB", default=1024, cast=int)
+ARQUIVOS_TAMANHO_MAXIMO_MB = config("ARQUIVOS_TAMANHO_MAXIMO_MB", default=20, cast=int)
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "estaticos"

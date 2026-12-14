@@ -1,6 +1,6 @@
 # Backup and restore
 
-Everything Cardume keeps is in its PostgreSQL database: accounts, organizations, flows, cards, tasks, the audit log, and even the organizations' logos. A copy of the database is a copy of Cardume.
+Everything Cardume keeps is in its PostgreSQL database: accounts, organizations, flows, cards, tasks, the audit log, and even the organizations' logos and the files people upload. A copy of the database is a copy of Cardume.
 
 ## What to keep
 

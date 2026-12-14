@@ -363,6 +363,13 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .pergunta .ordem { flex: 0 0 6rem; }
 .formulario-publico h1 { margin-bottom: .75rem; }
 
+/* Files */
+.uso-de-arquivos { margin: 1rem 0; }
+.uso-de-arquivos progress { width: 100%; height: .5rem; accent-color: var(--agua); }
+.enviar-arquivos { margin: .75rem 0; }
+.enviar-arquivos input[type="file"] { font-size: var(--t-1); max-width: 100%; }
+.arquivos a { overflow-wrap: anywhere; }
+
 /* Recurring tasks */
 .repeticao { color: var(--agua); font-weight: 600; white-space: nowrap; }
 a.repeticao { text-decoration: none; }

@@ -18,6 +18,12 @@ class Plano(models.Model):
 
     nome = models.CharField(_("nome"), max_length=60, unique=True)
     modulos = models.JSONField(_("módulos"), default=list, blank=True)
+    cota_de_arquivos_mb = models.PositiveIntegerField(
+        _("cota de arquivos (MB)"),
+        null=True,
+        blank=True,
+        help_text=_("Espaço para arquivos de cada organização do plano. Vazio: o da instalação (ARQUIVOS_COTA_MB)."),
+    )
     padrao = models.BooleanField(
         _("plano padrão"),
         default=False,

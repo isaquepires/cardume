@@ -15,7 +15,7 @@ No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo c
 
 A interface está em português do Brasil e em inglês. Ela segue o idioma do navegador, e um botão na barra de cima troca.
 
-> Situação: **fase 3 (relacionamentos) em andamento**, depois das fases 1 e 2: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. Os contatos e os formulários estão prontos; vêm a seguir arquivos, agenda, notificações por email, uma caixa de atendimento, relatórios e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
+> Situação: **fase 3 (relacionamentos) em andamento**, depois das fases 1 e 2: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. Os contatos, os formulários e os arquivos estão prontos; vêm a seguir agenda, notificações por email, uma caixa de atendimento, relatórios e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
 
 ## Recursos
 
@@ -41,6 +41,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Só o que você usa:** cada organização pode desligar recursos do núcleo de que não precisa (a visão em lista, um card em vários fluxos, cards filhos, grupos de tarefas, tarefas privadas, cards secretos), para as telas ficarem simples.
 - **Contatos:** clientes, fornecedores e parceiros, pessoas e empresas, em grupos e ligados aos cards; a página de cada contato junta todos os cards dele, e os dados podem ser baixados ou apagados quando a pessoa pedir.
 - **Formulários:** páginas com perguntas, públicas ou para a equipe, cujas respostas viram cards num fluxo, como um pedido de orçamento; protegidas contra robôs sem rastrear ninguém.
+- **Arquivos** nos cards e da organização, guardados no banco junto com todo o resto, então um só backup guarda tudo; com limite por arquivo e cota de espaço por organização.
 - **Módulos:** recursos opcionais se encaixam num núcleo pequeno; cada organização liga ou desliga cada um, e os que dizem respeito aos fluxos (campos personalizados, automações, sinais de cor) também podem ser desligados num fluxo só. As automações, os sinais de cor, os campos personalizados, as tarefas recorrentes, as versões da descrição e os modelos de fluxo com os kits de uso são os primeiros.
 - **Seus dados, sua decisão (LGPD, GDPR):** qualquer pessoa baixa tudo o que o Cardume guarda sobre ela, ou apaga a própria conta, em Minha conta.
 
@@ -144,8 +145,9 @@ O banco fica no volume `cardume_banco`, que sobrevive às atualizações e ao `d
 - `MARCA_NOME`, `MARCA_COR` e `MARCA_LOGO` dão à instalação o nome, a cor principal e o ícone do seu produto. Os administradores de cada organização podem definir o nome, a cor e o logo dela em **Configurações**.
 - `CODIGO_FONTE` é o endereço do código-fonte, com link no rodapé de todas as páginas. Se você mudar o código, aponte para o seu repositório: a AGPL exige oferecer o código a todos que usam a sua versão pela rede.
 - `DOMINIOS_PROPRIOS=True` deixa uma organização atender no próprio endereço, com a marca dela desde a página de entrada. Aponte o DNS do domínio para o servidor, cadastre o domínio na organização pelo admin (`/admin/`) e, com o Caddy (`--profile https`), o certificado HTTPS sai na primeira visita. Mantenha os seus próprios hosts em `ALLOWED_HOSTS`: os outros só são aceitos se uma organização for dona deles.
-- `MODULOS` lista os módulos da instalação; vazio, vale os que vêm com o Cardume (hoje, as automações, os sinais de cor, os campos personalizados, as tarefas recorrentes, as versões da descrição e os modelos de fluxo), e `nenhum` deixa só o núcleo. Os administradores de cada organização ligam ou desligam cada módulo em **Configurações**. Veja [Modules](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#modules) (em inglês) para escrever o seu.
+- `MODULOS` lista os módulos da instalação; vazio, vale os que vêm com o Cardume (hoje, os arquivos, as automações, os sinais de cor, os contatos, os campos personalizados, os formulários, as tarefas recorrentes, as versões da descrição e os modelos de fluxo), e `nenhum` deixa só o núcleo. Os administradores de cada organização ligam ou desligam cada módulo em **Configurações**. Veja [Modules](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#modules) (em inglês) para escrever o seu.
 - **Planos:** para oferecer pacotes diferentes, crie planos no admin, cada um com os módulos que inclui, e coloque as organizações neles. Uma organização sem plano usa todos os módulos instalados; o plano padrão, se você marcar um, vai para as organizações novas.
+- `ARQUIVOS_COTA_MB` (1024 por padrão) é quanto cada organização pode guardar em arquivos, e `ARQUIVOS_TAMANHO_MAXIMO_MB` (20), o maior arquivo. Um plano pode dar outra cota às suas organizações. Os arquivos ficam no banco, então entram no backup dele.
 
 Você pode rodar o Cardume com outro nome; mantenha os avisos de licença e o link para o código-fonte, e não apresente uma versão modificada como se fosse o Cardume oficial.
 
@@ -172,6 +174,7 @@ Os nomes no código são em português, como a interface; o [glossário](https:/
 | `sinalizacao/` | O módulo de sinais de cor: quando os cards ficam amarelos ou vermelhos, e os limites de cada fluxo |
 | `campos/` | O módulo de campos personalizados: os campos de cada fluxo, os valores dos cards e o que o quadro mostra |
 | `recorrencia/` | O módulo de tarefas recorrentes: as regras de repetição e a próxima tarefa a cada conclusão |
+| `arquivos/` | O módulo de arquivos: envio, download e a cota de espaço |
 | `formularios/` | O módulo de formulários: as perguntas, a página pública e os cards que as respostas viram |
 | `contatos/` | O módulo de contatos: pessoas e empresas, os grupos e as ligações com os cards |
 | `versoes/` | O módulo de versões da descrição: cada texto da descrição de um card, o que mudou e a volta a um texto anterior |

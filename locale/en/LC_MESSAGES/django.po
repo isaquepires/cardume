@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 10:01-0300\n"
+"POT-Creation-Date: 2026-12-14 10:11-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -14,6 +14,95 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Arquivos"
+msgstr "Files"
+
+msgid "Arquivos nos cards e da organização, guardados no próprio banco do Cardume, com um limite por arquivo e uma cota de espaço por organização."
+msgstr "Files on cards and of the organization, kept in Cardume's own database, with a limit per file and a storage quota per organization."
+
+msgid "Ver os arquivos da organização (os dos cards seguem quem vê o card)"
+msgstr "See the organization's files (a card's files follow who sees the card)"
+
+msgid "Enviar arquivos e apagar os que enviou"
+msgstr "Upload files and delete the ones they uploaded"
+
+msgid "Apagar arquivos enviados por outras pessoas"
+msgstr "Delete files uploaded by other people"
+
+msgid "nome"
+msgstr "name"
+
+msgid "arquivo"
+msgstr "file"
+
+msgid "O card é de outra organização."
+msgstr "The card belongs to another organization."
+
+#, python-format
+msgid "%(nome)s passa do tamanho máximo de %(limite)s."
+msgstr "%(nome)s is over the maximum size of %(limite)s."
+
+#, python-format
+msgid "Não há espaço para %(nome)s: a organização tem %(livre)s livres."
+msgstr "There is no room for %(nome)s: the organization has %(livre)s free."
+
+msgid "Enviar arquivos"
+msgstr "Upload files"
+
+msgctxt "arquivo"
+msgid "Enviar"
+msgstr "Upload"
+
+msgid "alguém que saiu"
+msgstr "someone who left"
+
+#, python-format
+msgid "%(tamanho)s, enviado por %(nome)s em %(data)s"
+msgstr "%(tamanho)s, uploaded by %(nome)s on %(data)s"
+
+#, python-format
+msgid "Apagar %(nome)s"
+msgstr "Delete %(nome)s"
+
+msgid "Apagar"
+msgstr "Delete"
+
+msgid "Os arquivos da organização, para todos que podem vê-los. Os arquivos de cada card ficam na página do card, para quem vê o card."
+msgstr "The organization's files, for everyone who may see them. Each card's files are on the card's page, for whoever sees the card."
+
+#, python-format
+msgid "%(usado)s de %(cota)s usados, contando os arquivos dos cards."
+msgstr "%(usado)s of %(cota)s used, counting the cards' files."
+
+msgid "Buscar arquivos"
+msgstr "Search files"
+
+msgid "Nome do arquivo"
+msgstr "File name"
+
+msgid "Buscar"
+msgstr "Search"
+
+msgid "Nenhum arquivo com esse nome."
+msgstr "No file with that name."
+
+msgid "Nenhum arquivo da organização ainda."
+msgstr "No organization files yet."
+
+msgid "Nenhum arquivo neste card."
+msgstr "No files on this card."
+
+msgid "Escolha um arquivo para enviar."
+msgstr "Choose a file to upload."
+
+#, python-format
+msgid "%(nome)s enviado."
+msgstr "%(nome)s uploaded."
+
+#, python-format
+msgid "%(nome)s apagado."
+msgstr "%(nome)s deleted."
 
 msgid "Automações"
 msgstr "Automations"
@@ -158,9 +247,6 @@ msgstr "When all the tasks of a card in the column are done"
 
 msgid "coluna"
 msgstr "column"
-
-msgid "nome"
-msgstr "name"
 
 msgid "quando"
 msgstr "when"
@@ -559,9 +645,6 @@ msgstr "Only for list fields. A deleted choice leaves the cards that had it; to 
 msgid "Opção"
 msgstr "Choice"
 
-msgid "Apagar"
-msgstr "Delete"
-
 msgid "Para mais opções, salve e volte: aparecem novas linhas em branco."
 msgstr "For more choices, save and come back: new blank rows show up."
 
@@ -872,9 +955,6 @@ msgstr "Delete the contact"
 
 msgid "Buscar contatos"
 msgstr "Search contacts"
-
-msgid "Buscar"
-msgstr "Search"
 
 msgid "Nome, email, telefone ou empresa"
 msgstr "Name, email, phone or company"
@@ -1809,6 +1889,12 @@ msgstr "The logo can be up to 256 KB."
 
 msgid "Envie o logo em PNG, JPEG, WebP ou SVG."
 msgstr "Upload the logo as PNG, JPEG, WebP or SVG."
+
+msgid "cota de arquivos (MB)"
+msgstr "file quota (MB)"
+
+msgid "Espaço para arquivos de cada organização do plano. Vazio: o da instalação (ARQUIVOS_COTA_MB)."
+msgstr "Storage for files of each organization on the plan. Empty: the installation's (ARQUIVOS_COTA_MB)."
 
 msgid "plano padrão"
 msgstr "default plan"
@@ -3153,9 +3239,6 @@ msgstr "No child cards."
 
 msgid "Novo card filho"
 msgstr "New child card"
-
-msgid "alguém que saiu"
-msgstr "someone who left"
 
 #, python-format
 msgid "Criado por %(nome)s em %(data)s."

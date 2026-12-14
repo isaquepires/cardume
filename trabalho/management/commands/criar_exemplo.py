@@ -61,6 +61,8 @@ EM_INGLES = {
     "O que você precisa?": "What do you need?",
     "Site\nCampanha\nIdentidade visual\nRedes sociais": "Website\nCampaign\nBrand identity\nSocial media",
     "Detalhes": "Details",
+    "Briefing da padaria.txt": "Bakery briefing.txt",
+    "Guia da marca da agência.txt": "Agency brand guide.txt",
     "Clientes": "Clients",
     "Fornecedores": "Suppliers",
     "Padaria Pão Quente": "Warm Loaf Bakery",
@@ -135,6 +137,7 @@ class Command(BaseCommand):
         self._nova_descricao(criado[0])
         self._contatos(criado[0], criado[1])
         self._formulario(criado[0], criado[2])
+        self._arquivos(criado[0], criado[1])
         self._recorrencia(criado[0], criado[1])
         self.stdout.write(self.style.SUCCESS(f"Organização de exemplo criada. Entre com {EMAIL_DE_EXEMPLO}."))
         self.stdout.write("A senha de todas as contas de exemplo está em SENHA_DE_EXEMPLO, neste comando.")
@@ -402,3 +405,19 @@ class Command(BaseCommand):
                 formulario=formulario, rotulo=t(rotulo), tipo=tipo, obrigatoria=obrigatoria,
                 opcoes=t(opcoes) if opcoes else "", titulo=titulo, ordem=ordem,
             )
+
+    def _arquivos(self, organizacao, ana):
+        """A briefing on card #1 and a brand guide of the agency, as small text files."""
+        if not apps.is_installed("arquivos"):
+            return
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        from arquivos import servicos as arquivos
+
+        t = self.t
+        site = organizacao.cards.get(numero=1)
+        bia = get_user_model().objects.get(email="bia@exemplo.cardume.test")
+        briefing = "Padaria Pão Quente\n\n- Site com cardápio e encomendas\n- Fotos da vitrine\n"
+        arquivos.enviar(organizacao, SimpleUploadedFile(t("Briefing da padaria.txt"), briefing.encode()), bia, card=site)
+        guia = "Agência Maré\n\nCores, fontes e o uso do logo.\n"
+        arquivos.enviar(organizacao, SimpleUploadedFile(t("Guia da marca da agência.txt"), guia.encode()), ana)

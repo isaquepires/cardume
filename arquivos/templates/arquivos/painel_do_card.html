@@ -1,0 +1,7 @@
+{% load i18n arquivos %}{% arquivos_do_card card as arquivos %}{% if arquivos or membro.permite.arquivos.enviar and membro.permite.cards.editar %}
+<section class="bloco" aria-labelledby="titulo-arquivos-do-card">
+  <h2 id="titulo-arquivos-do-card">{% translate "Arquivos" %}</h2>
+  {% if arquivos %}{% include "arquivos/_lista_de_arquivos.html" %}{% else %}<p class="vazio pequeno">{% translate "Nenhum arquivo neste card." %}</p>{% endif %}
+  {% if membro.permite.arquivos.enviar and membro.permite.cards.editar %}{% include "arquivos/_enviar.html" %}{% endif %}
+</section>
+{% endif %}

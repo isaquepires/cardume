@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Arquivos" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<h1>{% translate "Arquivos" %}</h1>
+<p class="suave">{% translate "Os arquivos da organização, para todos que podem vê-los. Os arquivos de cada card ficam na página do card, para quem vê o card." %}</p>
+<div class="uso-de-arquivos">
+  <p class="pequeno">{% blocktranslate with usado=usado|filesizeformat cota=cota|filesizeformat %}{{ usado }} de {{ cota }} usados, contando os arquivos dos cards.{% endblocktranslate %}</p>
+  <progress value="{{ por_cento }}" max="100" aria-hidden="true"></progress>
+</div>
+{% if membro.permite.arquivos.enviar %}{% include "arquivos/_enviar.html" %}{% endif %}
+<form class="filtros-contatos" method="get" role="search">
+  <label class="oculto" for="busca-arquivos">{% translate "Buscar arquivos" %}</label>
+  <input id="busca-arquivos" type="search" name="q" value="{{ busca }}" placeholder="{% translate 'Nome do arquivo' %}">
+  <button type="submit" class="botao-secundario">{% translate "Buscar" %}</button>
+</form>
+{% if arquivos %}
+  {% include "arquivos/_lista_de_arquivos.html" %}
+{% elif busca %}
+  <p class="vazio">{% translate "Nenhum arquivo com esse nome." %}</p>
+{% else %}
+  <p class="vazio">{% translate "Nenhum arquivo da organização ainda." %}</p>
+{% endif %}
+{% endblock %}

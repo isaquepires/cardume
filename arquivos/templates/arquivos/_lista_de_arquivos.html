@@ -1,0 +1,17 @@
+{% load i18n %}<ul class="lista arquivos">
+  {% for arquivo in arquivos %}
+    <li>
+      <div>
+        <a href="{% url 'arquivos:baixar' organizacao.slug arquivo.pk %}">{{ arquivo.nome }}</a>
+        {% translate "alguém que saiu" as alguem_que_saiu %}
+        <div class="pequeno suave">{% blocktranslate with tamanho=arquivo.tamanho|filesizeformat nome=arquivo.enviado_por.nome_de_exibicao|default:alguem_que_saiu data=arquivo.enviado_em|date:"SHORT_DATE_FORMAT" %}{{ tamanho }}, enviado por {{ nome }} em {{ data }}{% endblocktranslate %}</div>
+      </div>
+      {% if membro.permite.arquivos.gerenciar or arquivo.enviado_por_id == request.user.pk and membro.permite.arquivos.enviar %}
+        <form method="post" action="{% url 'arquivos:apagar' organizacao.slug arquivo.pk %}" class="direita">
+          {% csrf_token %}<input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+          <button type="submit" class="botao-texto botao-perigo" aria-label="{% blocktranslate with nome=arquivo.nome %}Apagar {{ nome }}{% endblocktranslate %}">{% translate "Apagar" %}</button>
+        </form>
+      {% endif %}
+    </li>
+  {% endfor %}
+</ul>

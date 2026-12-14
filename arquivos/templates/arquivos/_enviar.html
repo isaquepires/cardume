@@ -1,0 +1,7 @@
+{% load i18n %}<form method="post" action="{% url 'arquivos:enviar' organizacao.slug %}" enctype="multipart/form-data" class="linha-form enviar-arquivos">
+  {% csrf_token %}
+  <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+  {% if card %}<input type="hidden" name="card" value="{{ card.numero }}">{% endif %}
+  <div><label for="arquivos-{{ card.numero|default:'organizacao' }}">{% translate "Enviar arquivos" %}</label><input id="arquivos-{{ card.numero|default:'organizacao' }}" type="file" name="arquivos" multiple required></div>
+  <button type="submit" class="botao-secundario">{% translate "Enviar" context "arquivo" %}</button>
+</form>

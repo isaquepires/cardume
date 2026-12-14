@@ -17,7 +17,7 @@ In Cardume, every project, client, ticket or request is a **card**, and the same
 
 The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
-> Status: **phase 3 (relationships) under way**, after phases 1 and 2: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Contacts and forms are done; files, a calendar, email notifications, a service inbox, reports and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
+> Status: **phase 3 (relationships) under way**, after phases 1 and 2: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Contacts, forms and files are done; a calendar, email notifications, a service inbox, reports and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
@@ -43,6 +43,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Only what you use:** each organization can turn off core features it does not need (the list view, one card in several flows, child cards, task groups, private tasks, secret cards), so its screens stay simple.
 - **Contacts:** clients, suppliers and partners, people and companies, in groups and linked to cards; each contact's page gathers all their cards, and its data can be downloaded or deleted when the person asks.
 - **Forms:** pages with questions, public or for your team, whose answers become cards in a flow, like a quote request; protected against robots without tracking anyone.
+- **Files** on cards and of the organization, kept in the database with everything else, so one backup holds it all; a size limit per file and a storage quota per organization.
 - **Modules:** optional features plug into a small core; each organization turns them on or off, and the ones about flows (custom fields, automations, color signals) can also be turned off in a single flow. Automations, color signals, custom fields, recurring tasks, description versions and flow templates with use kits are the first ones.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
@@ -146,8 +147,9 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `MARCA_NOME`, `MARCA_COR` and `MARCA_LOGO` give the installation your product's name, main color and icon. Each organization's admins can set their own name, color and logo in **Settings**.
 - `CODIGO_FONTE` is the address of the source code, linked in the footer of every page. If you change the code, point it to your repository: the AGPL requires offering the source to everyone who uses your version over the network.
 - `DOMINIOS_PROPRIOS=True` lets an organization answer at its own address, with its brand from the sign-in page on. Point the domain's DNS at the server, set it on the organization in the admin (`/admin/`) and, with Caddy (`--profile https`), its HTTPS certificate comes on the first visit. Keep your own hosts in `ALLOWED_HOSTS`: the others are only accepted if an organization owns them.
-- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, automations, color signals, custom fields, recurring tasks, description versions and flow templates), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
+- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, files, automations, color signals, contacts, custom fields, forms, recurring tasks, description versions and flow templates), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
 - **Plans:** to offer different packages, create plans in the admin, each with the modules it includes, and put organizations on them. An organization without a plan can use every installed module; the default plan, if you mark one, goes to new organizations.
+- `ARQUIVOS_COTA_MB` (1024 by default) is how much each organization may store in files, and `ARQUIVOS_TAMANHO_MAXIMO_MB` (20) the largest file. A plan can give its organizations another quota. Files live in the database, so they go into its backup.
 
 You may run Cardume under another name; keep the license notices and the source code link, and don't present a modified version as the official Cardume.
 
@@ -174,6 +176,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `sinalizacao/` | The color signals module: when cards turn yellow or red, and each flow's limits |
 | `campos/` | The custom fields module: each flow's fields, the cards' values and what the board shows |
 | `recorrencia/` | The recurring tasks module: repeat rules and the next occurrence on completion |
+| `arquivos/` | The files module: uploads, downloads and the storage quota |
 | `formularios/` | The forms module: questions, the public page and the cards answers become |
 | `contatos/` | The contacts module: people and companies, their groups and their links to cards |
 | `versoes/` | The description versions module: each text of a card's description, the changes and going back |

@@ -23,7 +23,7 @@ class PlanoForm(forms.ModelForm):
 
     class Meta:
         model = Plano
-        fields = ["nome", "modulos", "padrao"]
+        fields = ["nome", "modulos", "cota_de_arquivos_mb", "padrao"]
 
     def clean_modulos(self):
         # a module taken out of MODULOS stays in the plan, for when it comes back
@@ -35,7 +35,7 @@ class PlanoForm(forms.ModelForm):
 @admin.register(Plano)
 class PlanoAdmin(admin.ModelAdmin):
     form = PlanoForm
-    list_display = ["nome", "padrao", "lista_de_modulos", "organizacoes"]
+    list_display = ["nome", "padrao", "lista_de_modulos", "cota_de_arquivos_mb", "organizacoes"]
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(quantas_organizacoes=Count("organizacoes"))
