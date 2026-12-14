@@ -1,8 +1,10 @@
 """Forms: building them, answering them (public or for members only) and the cards their answers become."""
 
 import time
+import unittest
 from unittest import mock
 
+from django.apps import apps
 from django.core import signing
 from django.core.cache import cache
 from django.test import TestCase
@@ -152,3 +154,32 @@ class EditorTestes(Base):
         perfil = organizacoes.criar_perfil(self.organizacao, "Leitura", ["fluxos.ver_publicos"])
         organizacoes.alterar_papel(membro_de(self.organizacao, self.bia), f"perfil:{perfil.pk}")
         self.assertEqual(self.client.get(reverse("formularios:lista", args=[self.slug])).status_code, 403)
+
+
+class ModelosTestes(Base):
+    def test_exportar_e_importar(self):
+        dados = servicos.exportar_fluxo(self.comercial)
+        self.assertEqual(dados["formularios"][0]["coluna"], 0)
+        dados["formularios"].append({"nome": "Sem coluna", "coluna": 9})
+        perguntas = dados["formularios"][0]["perguntas"]
+        perguntas += [{"rotulo": "Estranha", "tipo": "nada"}, {"rotulo": "Outro título", "tipo": "texto", "titulo": True}]
+        copia_do_fluxo = fluxo(self.organizacao, self.ana, nome="Cópia")
+        servicos.importar_fluxo(copia_do_fluxo, dados, self.ana)
+        copia = Formulario.objects.get(coluna__fluxo=copia_do_fluxo)
+        self.assertNotEqual(copia.chave, self.formulario.chave)
+        self.assertEqual(
+            list(copia.perguntas.values_list("rotulo", "titulo")),
+            [("Seu nome", True), ("Email", False), ("Serviço", False), ("Outro título", False)],
+        )
+        self.assertEqual(copia.perguntas.get(rotulo="Serviço").lista_de_opcoes(), ["Site", "Campanha"])
+        self.assertIsNone(servicos.exportar_fluxo(fluxo(self.organizacao, self.ana, nome="Vazio")))
+
+    @unittest.skipUnless(apps.is_installed("modelos"), "needs the flow templates")
+    def test_kit_traz_o_formulario(self):
+        from modelos.kits import POR_CHAVE
+        from modelos.servicos import aplicar_kit
+
+        aplicar_kit(self.organizacao, POR_CHAVE["atendimento"], por=self.ana)
+        chamado = Formulario.objects.get(nome="Abrir um chamado")
+        self.assertEqual((chamado.coluna.nome, chamado.perguntas.get(titulo=True).rotulo), ("Novos pedidos", "Assunto"))
+

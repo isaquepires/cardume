@@ -41,6 +41,21 @@ def _regra(nome, coluna, *, atraso=0, condicoes=None, status="", tarefa=None, pr
     }
 
 
+def _formulario(nome, descricao, perguntas):
+    """A public form that drops its answers in the flow's first column. Each question: (label, type, required,
+    names the card), plus a list's choices."""
+    return {
+        "nome": nome,
+        "descricao": descricao,
+        "coluna": 0,
+        "publico": True,
+        "perguntas": [
+            {"rotulo": rotulo, "tipo": tipo, "obrigatoria": obrigatoria, "titulo": titulo, "opcoes": list(opcoes)}
+            for rotulo, tipo, obrigatoria, titulo, *opcoes in perguntas
+        ],
+    }
+
+
 @dataclass(frozen=True)
 class Embutido:
     chave: str
@@ -91,6 +106,21 @@ EMBUTIDOS = [
                 ]
             },
             "sinalizacao": {"dias_antes_do_prazo": 2, "dias_parado_amarelo": 3, "dias_parado_vermelho": 7},
+            "formularios": {
+                "formularios": [
+                    _formulario(
+                        _("Pedido de orçamento"),
+                        _("Conte o que você precisa e entraremos em contato."),
+                        (
+                            (_("Seu nome"), "texto", True, True),
+                            (_("Empresa"), "texto", False, False),
+                            (_("Email"), "email", True, False),
+                            (_("Telefone"), "telefone", False, False),
+                            (_("O que você precisa?"), "paragrafo", True, False),
+                        ),
+                    )
+                ]
+            },
         },
     ),
     Embutido(
@@ -144,6 +174,20 @@ EMBUTIDOS = [
             "sinalizacao": {
                 "dias_antes_do_prazo": 1, "dias_parado_amarelo": 1, "dias_parado_vermelho": 2, "coluna_vermelho": 150,
             },
+            "formularios": {
+                "formularios": [
+                    _formulario(
+                        _("Abrir um chamado"),
+                        _("Descreva o seu pedido. Respondemos por email."),
+                        (
+                            (_("Assunto"), "texto", True, True),
+                            (_("Seu nome"), "texto", True, False),
+                            (_("Email"), "email", True, False),
+                            (_("Descreva o pedido"), "paragrafo", True, False),
+                        ),
+                    )
+                ]
+            },
         },
     ),
     Embutido(
@@ -192,6 +236,22 @@ EMBUTIDOS = [
                 ]
             },
             "sinalizacao": {"dias_antes_do_prazo": 2, "dias_parado_amarelo": 5, "dias_parado_vermelho": 10},
+            "formularios": {
+                "formularios": [
+                    _formulario(
+                        _("Candidatura"),
+                        _("Conte um pouco sobre você e a vaga que te interessa."),
+                        (
+                            (_("Nome"), "texto", True, True),
+                            (_("Email"), "email", True, False),
+                            (_("Telefone"), "telefone", False, False),
+                            (_("Vaga"), "texto", True, False),
+                            (_("Link do currículo ou do LinkedIn"), "texto", True, False),
+                            (_("Por que você quer trabalhar conosco?"), "paragrafo", False, False),
+                        ),
+                    )
+                ]
+            },
         },
     ),
     Embutido(

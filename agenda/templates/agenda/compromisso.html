@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load i18n agenda %}
+{% block titulo %}{% if compromisso %}{{ compromisso.titulo }}{% else %}{% translate "Novo compromisso" %}{% endif %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p class="pequeno"><a href="{% url 'agenda:mes' organizacao.slug %}{% if compromisso %}?mes={{ compromisso.inicio|date:'Y-m' }}{% endif %}">{% translate "Agenda" %}</a></p>
+{% if compromisso %}
+  <div class="cabecalho">
+    <h1>{{ compromisso.titulo }}</h1>
+    {% if compromisso.privado %}<span class="selo selo-secreto">{% translate "Privado" %}</span>{% endif %}
+  </div>
+  <dl class="detalhes-do-compromisso">
+    <dt>{% translate "Quando" %}</dt><dd>{% quando compromisso %}</dd>
+    {% if compromisso.local %}<dt>{% translate "Local" %}</dt><dd>{{ compromisso.local }}</dd>{% endif %}
+    {% if compromisso.card %}
+      <dt>{% translate "Card" %}</dt>
+      <dd>{% if card_visivel %}<a href="{% url 'trabalho:card' organizacao.slug compromisso.card.numero %}">#{{ compromisso.card.numero }} {{ compromisso.card.titulo }}</a>{% else %}#{{ compromisso.card.numero }}{% endif %}</dd>
+    {% endif %}
+    <dt>{% translate "Participantes" %}</dt>
+    <dd>{% for pessoa in participantes %}{{ pessoa.nome_de_exibicao }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Ninguém marcado" %}{% endfor %}</dd>
+    <dt>{% translate "Marcado por" %}</dt><dd>{% firstof compromisso.criado_por.nome_de_exibicao _("alguém que saiu") %}</dd>
+  </dl>
+  {% if compromisso.descricao %}<div class="texto-do-compromisso">{{ compromisso.descricao|linebreaks }}</div>{% endif %}
+{% else %}
+  <h1>{% translate "Novo compromisso" %}</h1>
+{% endif %}
+
+{% if pode_editar %}
+  {% if compromisso %}<details class="alterar-compromisso"{% if form.errors %} open{% endif %}><summary>{% translate "Alterar o compromisso" %}</summary>{% endif %}
+  <form method="post" class="formulario formulario-do-compromisso">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <p>{{ form.titulo.errors }}{{ form.titulo.label_tag }} {{ form.titulo }}</p>
+    <div class="quando-do-compromisso">
+      {% for campo in form.campos_do_quando %}{% include "agenda/_campo.html" %}{% endfor %}
+    </div>
+    {% for campo in form.outros_campos %}{% include "agenda/_campo.html" %}{% endfor %}
+    <fieldset class="participantes">
+      <legend>{{ form.participantes.label }}</legend>
+      {{ form.participantes.errors }}{{ form.participantes }}
+    </fieldset>
+    <button type="submit">{% if compromisso %}{% translate "Salvar alterações" %}{% else %}{% translate "Marcar compromisso" %}{% endif %}</button>
+  </form>
+  {% if compromisso %}</details>
+    <form method="post" class="espaco-acima">
+      {% csrf_token %}<input type="hidden" name="acao" value="apagar">
+      <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o compromisso" %}</button>
+    </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

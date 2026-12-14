@@ -34,6 +34,8 @@
       <p class="vazio">{% translate "Você ainda não lidera nem está na equipe de nenhum card ativo." %}</p>
     {% endif %}
   </section>
+  {# the modules can add a section of their own beside these, such as the calendar's next events #}
+  {% paineis "painel_colunas" %}
 </div>
 
 <section class="secao">

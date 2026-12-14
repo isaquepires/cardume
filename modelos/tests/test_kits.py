@@ -15,7 +15,7 @@ from trabalho import servicos as trabalho
 from trabalho.models import Fluxo, Tag
 from trabalho.tests.fabrica import fluxo, membro, organizacao_com_admin
 
-TODOS = all(apps.is_installed(app) for app in ("automacoes", "campos", "sinalizacao", "recorrencia", "versoes"))
+TODOS = all(apps.is_installed(app) for app in ("automacoes", "campos", "formularios", "sinalizacao", "recorrencia", "versoes"))
 
 
 @unittest.skipUnless(TODOS, "needs the modules that come with Cardume")
@@ -206,7 +206,7 @@ class KitsTestes(TestCase):
             self.assertContains(
                 pagina,
                 '<p class="pequeno inclui">Inclui: <span>Campos personalizados</span>, <span>Automações</span>, '
-                "<span>Sinais de cor</span>.</p>",
+                "<span>Sinais de cor</span>, <span>Formulários</span>.</p>",
                 html=True,
             )
             organizacoes.escolher_modulos(self.organizacao, ["modelos"])

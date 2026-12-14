@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Agenda" %}{% endblock %}
+{% block classe_main %}pagina pagina-agenda{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>{% translate "Agenda" %}</h1>
+  <div class="acoes">
+    <a class="botao-texto" href="{% url 'agenda:assinar' organizacao.slug %}">{% translate "Ver em outro app" %}</a>
+    {% if membro.permite.agenda.criar %}<a class="botao" href="{% url 'agenda:novo' organizacao.slug %}">{% translate "Novo compromisso" %}</a>{% endif %}
+  </div>
+</div>
+
+<div class="navegacao-do-mes">
+  <a class="botao botao-secundario" href="?mes={{ anterior }}{% if so_meus %}&amp;meus=1{% endif %}" aria-label="{% translate 'Mês anterior' %}">‹</a>
+  <h2>{{ primeiro|date:"YEAR_MONTH_FORMAT" }}</h2>
+  <a class="botao botao-secundario" href="?mes={{ seguinte }}{% if so_meus %}&amp;meus=1{% endif %}" aria-label="{% translate 'Mês seguinte' %}">›</a>
+  {% if primeiro|date:"Y-m" != este_mes %}<a class="botao-texto" href="?mes={{ este_mes }}{% if so_meus %}&amp;meus=1{% endif %}">{% translate "Voltar para hoje" %}</a>{% endif %}
+  <nav class="visoes direita" aria-label="{% translate 'O que mostrar' %}">
+    <a href="?mes={{ primeiro|date:'Y-m' }}" {% if not so_meus %}aria-current="page"{% endif %}>{% translate "Tudo" %}</a>
+    <a href="?mes={{ primeiro|date:'Y-m' }}&amp;meus=1" {% if so_meus %}aria-current="page"{% endif %}>{% translate "Só o meu" %}</a>
+  </nav>
+</div>
+
+<table class="calendario">
+  <thead>
+    <tr>{% for dia in dias_da_semana %}<th scope="col"><abbr title="{{ dia|date:'l' }}">{{ dia|date:"D" }}</abbr></th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+    {% for semana in semanas %}
+      <tr>
+        {% for dia, itens in semana %}
+          <td class="{% if dia.month != primeiro.month %}fora-do-mes{% endif %}{% if dia == hoje %} hoje{% endif %}{% if not itens %} sem-itens{% endif %}">
+            <div class="dia-do-mes">
+              <span aria-hidden="true">{{ dia.day }}</span>
+              <span class="oculto">{{ dia|date:"l" }}, {{ dia|date:"SHORT_DATE_FORMAT" }}{% if dia == hoje %} ({% translate "hoje" %}){% endif %}</span>
+              <span class="dia-por-extenso" aria-hidden="true">{{ dia|date:"l" }}, {{ dia|date:"MONTH_DAY_FORMAT" }}</span>
+              {% if membro.permite.agenda.criar %}<a class="novo-no-dia" href="{% url 'agenda:novo' organizacao.slug %}?dia={{ dia|date:'Y-m-d' }}" title="{% translate 'Novo compromisso neste dia' %}"><span aria-hidden="true">+</span><span class="oculto">{% blocktranslate with dia=dia|date:"SHORT_DATE_FORMAT" %}Novo compromisso em {{ dia }}{% endblocktranslate %}</span></a>{% endif %}
+            </div>
+            {% if itens %}
+              <ul class="itens-do-dia">
+                {% for item in itens %}
+                  <li class="item-{{ item.tipo }}{% if item.atrasado %} atrasado{% endif %}">
+                    <a href="{{ item.url }}">
+                      {% if item.tipo == "compromisso" %}<span class="oculto">{% translate "Compromisso:" %}</span>{% if item.hora %}<time>{{ item.hora|time:"TIME_FORMAT" }}</time> {% endif %}{% elif item.tipo == "card" %}<span class="oculto">{% translate "Prazo do card" %}</span> <span class="capa-numero">#{{ item.numero }}</span> {% else %}<span class="oculto">{% translate "Prazo da tarefa:" %}</span>{% endif %}{{ item.titulo }}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </td>
+        {% endfor %}
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="legenda-da-agenda pequeno suave">
+  <span class="item-compromisso">{% translate "Compromissos" %}</span>
+  <span class="item-card">{% translate "Prazos de cards" %}</span>
+  <span class="item-tarefa">{% translate "Prazos de tarefas" %}</span>
+</p>
+{% endblock %}

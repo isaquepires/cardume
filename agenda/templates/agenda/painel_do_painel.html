@@ -1,0 +1,16 @@
+{% load i18n agenda %}{% if membro.permite.agenda.ver %}{% proximos_compromissos membro as compromissos %}
+<section class="secao">
+  <h2>{% translate "Sua agenda" %}</h2>
+  {% if compromissos %}
+    <ul class="lista">
+      {% for compromisso in compromissos %}
+        <li><div><a href="{% url 'agenda:compromisso' organizacao.slug compromisso.pk %}">{{ compromisso.titulo }}</a>
+        <div class="pequeno suave">{% quando compromisso %}</div></div></li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio">{% translate "Nenhum compromisso seu nos próximos 7 dias." %}</p>
+  {% endif %}
+  <p><a href="{% url 'agenda:mes' organizacao.slug %}">{% translate "Abrir a agenda" %}</a></p>
+</section>
+{% endif %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Ver a agenda em outro app" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p class="pequeno"><a href="{% url 'agenda:mes' organizacao.slug %}">{% translate "Agenda" %}</a></p>
+<h1>{% translate "Ver a agenda em outro app" %}</h1>
+<p>{% translate "Com este link, o Google Agenda, o Outlook ou o calendário do celular mostram os compromissos que você vê no Cardume e os prazos das suas tarefas, e se atualizam sozinhos de tempos em tempos." %}</p>
+<section class="aviso-modelos" aria-labelledby="titulo-link-da-agenda">
+  <p><strong id="titulo-link-da-agenda">{% translate "Seu link" %}</strong></p>
+  <p><input type="text" readonly value="{{ endereco }}" aria-labelledby="titulo-link-da-agenda" onclick="this.select()"></p>
+  <p class="pequeno"><a href="{{ webcal }}">{% translate "Abrir no app de agenda deste aparelho" %}</a></p>
+</section>
+<h2>{% translate "Como usar" %}</h2>
+<ul>
+  <li>{% translate "Google Agenda: em Outras agendas, escolha Adicionar pelo URL e cole o link." %}</li>
+  <li>{% translate "Outlook: em Adicionar calendário, escolha Assinar da Web e cole o link." %}</li>
+  <li>{% translate "Celular: toque no link acima, ou adicione uma agenda por assinatura e cole o link." %}</li>
+</ul>
+<p class="pequeno suave">{% translate "Quem tiver este link vê o mesmo que você vê aqui, sem precisar entrar. Não o compartilhe; se ele vazar, crie um novo." %}</p>
+<form method="post">
+  {% csrf_token %}
+  <button type="submit" class="botao-secundario">{% translate "Criar um link novo" %}</button>
+</form>
+{% endblock %}

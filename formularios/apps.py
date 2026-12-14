@@ -17,6 +17,8 @@ class FormulariosConfig(AppConfig):
         menu=(ItemDeMenu(_("Formulários"), "formularios:lista"),),
         paineis={"configurar_fluxo": "formularios/painel_do_fluxo.html"},
         urls="formularios.urls",
+        exportar_fluxo="formularios.servicos.exportar_fluxo",
+        importar_fluxo="formularios.servicos.importar_fluxo",
         permissoes=(Permissao("formularios.gerenciar", _("Criar e alterar formulários e ver as respostas")),),
     )
 

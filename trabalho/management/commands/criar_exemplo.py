@@ -63,6 +63,12 @@ EM_INGLES = {
     "Detalhes": "Details",
     "Briefing da padaria.txt": "Bakery briefing.txt",
     "Guia da marca da agência.txt": "Agency brand guide.txt",
+    "Reunião de equipe": "Team meeting",
+    "Briefing com a padaria": "Briefing with the bakery",
+    "Padaria Pão Quente, centro": "Warm Loaf Bakery, downtown",
+    "Sessão de fotos da ótica": "Optician photo shoot",
+    "Dentista": "Dentist",
+    "Apresentação do encarte": "Flyer presentation",
     "Clientes": "Clients",
     "Fornecedores": "Suppliers",
     "Padaria Pão Quente": "Warm Loaf Bakery",
@@ -138,6 +144,7 @@ class Command(BaseCommand):
         self._contatos(criado[0], criado[1])
         self._formulario(criado[0], criado[2])
         self._arquivos(criado[0], criado[1])
+        self._agenda(criado[0], criado[1])
         self._recorrencia(criado[0], criado[1])
         self.stdout.write(self.style.SUCCESS(f"Organização de exemplo criada. Entre com {EMAIL_DE_EXEMPLO}."))
         self.stdout.write("A senha de todas as contas de exemplo está em SENHA_DE_EXEMPLO, neste comando.")
@@ -421,3 +428,35 @@ class Command(BaseCommand):
         arquivos.enviar(organizacao, SimpleUploadedFile(t("Briefing da padaria.txt"), briefing.encode()), bia, card=site)
         guia = "Agência Maré\n\nCores, fontes e o uso do logo.\n"
         arquivos.enviar(organizacao, SimpleUploadedFile(t("Guia da marca da agência.txt"), guia.encode()), ana)
+
+    def _agenda(self, organizacao, ana):
+        """A week of events around today: a team meeting, a briefing and a shoot on cards, a private appointment of
+        Ana's, and a past presentation."""
+        if not apps.is_installed("agenda"):
+            return
+        from datetime import datetime, time
+
+        from agenda.models import Compromisso
+
+        t = self.t
+        Usuario = get_user_model()
+        bia = Usuario.objects.get(email="bia@exemplo.cardume.test")
+        caio = Usuario.objects.get(email="caio@exemplo.cardume.test")
+        hoje = timezone.localdate()
+
+        def momento(dias, hora=0, minuto=0):
+            return timezone.make_aware(datetime.combine(hoje + timedelta(days=dias), time(hora, minuto)))
+
+        cards = {card.numero: card for card in organizacao.cards.filter(numero__in=[1, 3, 11])}
+        for titulo, inicio, fim, dia_inteiro, card, local, privado, pessoas in (
+            ("Reunião de equipe", momento(1, 9), momento(1, 9, 30), False, None, "", False, (ana, bia, caio)),
+            ("Briefing com a padaria", momento(2, 10), momento(2, 11), False, cards[1], "Padaria Pão Quente, centro", False, (ana, bia)),
+            ("Sessão de fotos da ótica", momento(5), momento(6), True, cards[3], "", False, (bia, caio)),
+            ("Dentista", momento(3, 16), momento(3, 17), False, None, "", True, (ana,)),
+            ("Apresentação do encarte", momento(-2, 14), momento(-2, 15), False, cards[11], "", False, (ana, caio)),
+        ):
+            compromisso = Compromisso.objects.create(
+                organizacao=organizacao, titulo=t(titulo), inicio=inicio, fim=fim, dia_inteiro=dia_inteiro, card=card,
+                local=t(local) if local else "", privado=privado, criado_por=ana,
+            )
+            compromisso.participantes.set(pessoas)

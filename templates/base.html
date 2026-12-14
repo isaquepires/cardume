@@ -36,13 +36,9 @@
         <a href="{{ url_fluxos }}" {% if request.path == url_fluxos %}aria-current="page"{% endif %}>{% translate "Fluxos" %}</a>
         <a href="{{ url_cards }}" {% if request.path == url_cards %}aria-current="page"{% endif %}>{% translate "Cards" %}</a>
         <a href="{{ url_tarefas }}" {% if request.path == url_tarefas %}aria-current="page"{% endif %}>{% translate "Minhas tarefas" %}</a>
-        <a href="{{ url_membros }}" {% if request.path == url_membros %}aria-current="page"{% endif %}>{% translate "Pessoas" %}</a>
         {% for item in menu_dos_modulos %}
           <a href="{{ item.url }}" {% if item.atual %}aria-current="page"{% endif %}>{{ item.titulo }}</a>
         {% endfor %}
-        {% if membro.e_admin %}
-          <a href="{{ url_configuracoes }}" {% if request.path == url_configuracoes %}aria-current="page"{% endif %}>{% translate "Configurações" %}</a>
-        {% endif %}
       </nav>
       <form class="busca-rapida" action="{{ url_cards }}" method="get" role="search">
         <label class="oculto" for="busca-topo">{% translate "Buscar cards" %}</label>
@@ -60,11 +56,22 @@
       {% endif %}
     </form>
     {% if user.is_authenticated %}
-      <form class="sair" action="{% url 'account_logout' %}" method="post">
-        {% csrf_token %}
-        <a class="avatar" href="{% url 'contas:conta' %}" title="{% translate 'Minha conta' %}"><span class="oculto">{% translate "Minha conta" %}: </span>{{ user.iniciais }}</a>
-        <button type="submit" class="botao-texto">{% translate "Sair" %}</button>
-      </form>
+      {# the organization's people and settings, and the account: out of the main menu, which the modules fill #}
+      <details class="menu-da-conta">
+        <summary class="avatar" title="{{ user.nome_de_exibicao }}"><span class="oculto">{% translate "Menu da conta" %}: </span>{{ user.iniciais }}</summary>
+        <div class="menu-suspenso">
+          <p class="quem"><strong>{{ user.nome_de_exibicao }}</strong><span class="pequeno suave">{{ user.email }}</span></p>
+          {% if organizacao %}
+            <a href="{{ url_membros }}" {% if request.path == url_membros %}aria-current="page"{% endif %}>{% translate "Pessoas" %}</a>
+            {% if membro.e_admin %}<a href="{{ url_configuracoes }}" {% if request.path == url_configuracoes %}aria-current="page"{% endif %}>{% translate "Configurações" %}</a>{% endif %}
+          {% endif %}
+          <a href="{% url 'contas:conta' %}">{% translate "Minha conta" %}</a>
+          <form action="{% url 'account_logout' %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="botao-texto">{% translate "Sair" %}</button>
+          </form>
+        </div>
+      </details>
     {% endif %}
   </header>
 
@@ -81,6 +88,7 @@
   <footer class="rodape">
     <p>{% blocktranslate with url=marca.codigo_fonte %}Software livre (AGPL): <a href="{{ url }}">código-fonte</a>.{% endblocktranslate %}</p>
   </footer>
+  <script src="{% static 'cardume/cardume.js' %}" defer></script>
   {% block scripts %}{% endblock %}
   {% block extra_body %}{% endblock %}
 </body>

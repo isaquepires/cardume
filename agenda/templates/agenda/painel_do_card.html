@@ -1,0 +1,18 @@
+{% load i18n agenda %}{% if membro.permite.agenda.ver %}{% compromissos_do_card membro card as compromissos %}{% if compromissos or membro.permite.agenda.criar %}
+<section class="bloco" aria-labelledby="titulo-agenda-do-card">
+  <h2 id="titulo-agenda-do-card">{% translate "Agenda" %}</h2>
+  {% if compromissos %}
+    <ul class="lista">
+      {% for compromisso in compromissos %}
+        <li{% if compromisso|ja_passou %} class="ja-passou"{% endif %}>
+          <div><a href="{% url 'agenda:compromisso' organizacao.slug compromisso.pk %}">{{ compromisso.titulo }}</a>
+          <div class="pequeno suave">{% quando compromisso %}</div></div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio pequeno">{% translate "Nenhum compromisso neste card." %}</p>
+  {% endif %}
+  {% if membro.permite.agenda.criar %}<p><a class="botao-secundario" href="{% url 'agenda:novo' organizacao.slug %}?card={{ card.numero }}">{% translate "Marcar compromisso" %}</a></p>{% endif %}
+</section>
+{% endif %}{% endif %}

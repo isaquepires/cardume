@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 10:11-0300\n"
+"POT-Creation-Date: 2026-12-14 10:29-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -14,6 +14,257 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Agenda"
+msgstr "Calendar"
+
+msgid "Compromissos com dia e hora, de um card ou da equipe, que podem ser privados; um calendário do mês com os prazos de cards e tarefas, e um link para acompanhar tudo no Google Agenda, no Outlook ou no celular."
+msgstr "Events with a date and time, of a card or of the team, which can be private; a month calendar with the due dates of cards and tasks, and a link to follow it all in Google Calendar, Outlook or on a phone."
+
+msgid "Ver a agenda da organização"
+msgstr "See the organization's calendar"
+
+msgid "Marcar compromissos e mudar os que marcou"
+msgstr "Schedule events and change the ones they scheduled"
+
+msgid "Mudar e apagar compromissos marcados por outras pessoas"
+msgstr "Change and delete events scheduled by other people"
+
+msgid "Título"
+msgstr "Title"
+
+msgid "Dia"
+msgstr "Day"
+
+msgid "Começa às"
+msgstr "Starts at"
+
+msgid "Vazio: o dia todo."
+msgstr "Empty: all day."
+
+msgid "Termina às"
+msgstr "Ends at"
+
+msgid "Vazio: uma hora depois."
+msgstr "Empty: an hour later."
+
+msgid "Até o dia"
+msgstr "Until"
+
+msgid "Para o que dura mais de um dia."
+msgstr "For what lasts more than a day."
+
+msgid "Local"
+msgstr "Location"
+
+msgid "Descrição"
+msgstr "Description"
+
+msgid "Card nº"
+msgstr "Card no."
+
+msgid "Participantes"
+msgstr "Participants"
+
+msgid "Privado"
+msgstr "Private"
+
+msgid "Só quem criou e os participantes veem."
+msgstr "Only whoever created it and the participants see it."
+
+msgid "Nenhum card com esse número."
+msgstr "No card with that number."
+
+msgid "O último dia vem antes do primeiro."
+msgstr "The last day comes before the first."
+
+msgid "Diga a hora de início, ou deixe as duas vazias para o dia todo."
+msgstr "Give the start time, or leave both empty for all day."
+
+msgid "O compromisso precisa terminar depois de começar."
+msgstr "The event has to end after it starts."
+
+msgid "título"
+msgstr "title"
+
+msgid "descrição"
+msgstr "description"
+
+msgid "local"
+msgstr "location"
+
+msgid "início"
+msgstr "start"
+
+msgid "fim"
+msgstr "end"
+
+msgid "o dia todo"
+msgstr "all day"
+
+msgid "card"
+msgstr "card"
+
+msgid "participantes"
+msgstr "participants"
+
+msgid "privado"
+msgstr "private"
+
+msgid "compromisso"
+msgstr "event"
+
+msgid "Ver a agenda em outro app"
+msgstr "See the calendar in another app"
+
+msgid "Com este link, o Google Agenda, o Outlook ou o calendário do celular mostram os compromissos que você vê no Cardume e os prazos das suas tarefas, e se atualizam sozinhos de tempos em tempos."
+msgstr "With this link, Google Calendar, Outlook or your phone's calendar show the events you see in Cardume and your tasks' due dates, and update themselves now and then."
+
+msgid "Seu link"
+msgstr "Your link"
+
+msgid "Abrir no app de agenda deste aparelho"
+msgstr "Open in this device's calendar app"
+
+msgid "Como usar"
+msgstr "How to use it"
+
+msgid "Google Agenda: em Outras agendas, escolha Adicionar pelo URL e cole o link."
+msgstr "Google Calendar: under Other calendars, choose From URL and paste the link."
+
+msgid "Outlook: em Adicionar calendário, escolha Assinar da Web e cole o link."
+msgstr "Outlook: under Add calendar, choose Subscribe from web and paste the link."
+
+msgid "Celular: toque no link acima, ou adicione uma agenda por assinatura e cole o link."
+msgstr "Phone: tap the link above, or add a subscribed calendar and paste the link."
+
+msgid "Quem tiver este link vê o mesmo que você vê aqui, sem precisar entrar. Não o compartilhe; se ele vazar, crie um novo."
+msgstr "Whoever has this link sees what you see here, without signing in. Do not share it; if it leaks, create a new one."
+
+msgid "Criar um link novo"
+msgstr "Create a new link"
+
+msgid "Novo compromisso"
+msgstr "New event"
+
+msgid "Quando"
+msgstr "When"
+
+msgid "Card"
+msgstr "Card"
+
+msgid "Ninguém marcado"
+msgstr "No one added"
+
+msgid "Marcado por"
+msgstr "Scheduled by"
+
+msgid "alguém que saiu"
+msgstr "someone who left"
+
+msgid "Alterar o compromisso"
+msgstr "Change the event"
+
+msgid "Salvar alterações"
+msgstr "Save changes"
+
+msgid "Marcar compromisso"
+msgstr "Schedule an event"
+
+msgid "Apagar o compromisso"
+msgstr "Delete the event"
+
+msgid "Ver em outro app"
+msgstr "See in another app"
+
+msgid "Mês anterior"
+msgstr "Previous month"
+
+msgid "Mês seguinte"
+msgstr "Next month"
+
+msgid "Voltar para hoje"
+msgstr "Back to today"
+
+msgid "O que mostrar"
+msgstr "What to show"
+
+msgid "Tudo"
+msgstr "Everything"
+
+msgid "Só o meu"
+msgstr "Only mine"
+
+msgid "hoje"
+msgstr "today"
+
+msgid "Novo compromisso neste dia"
+msgstr "New event on this day"
+
+#, python-format
+msgid "Novo compromisso em %(dia)s"
+msgstr "New event on %(dia)s"
+
+msgid "Compromisso:"
+msgstr "Event:"
+
+msgid "Prazo do card"
+msgstr "Card due"
+
+msgid "Prazo da tarefa:"
+msgstr "Task due:"
+
+msgid "Compromissos"
+msgstr "Events"
+
+msgid "Prazos de cards"
+msgstr "Card due dates"
+
+msgid "Prazos de tarefas"
+msgstr "Task due dates"
+
+msgid "Nenhum compromisso neste card."
+msgstr "No events on this card."
+
+msgid "Sua agenda"
+msgstr "Your calendar"
+
+msgid "Nenhum compromisso seu nos próximos 7 dias."
+msgstr "No events of yours in the next 7 days."
+
+msgid "Abrir a agenda"
+msgstr "Open the calendar"
+
+#, python-format
+msgid "%(dia)s, o dia todo"
+msgstr "%(dia)s, all day"
+
+#, python-format
+msgid "De %(de)s a %(ate)s, o dia todo"
+msgstr "From %(de)s to %(ate)s, all day"
+
+#, python-format
+msgid "%(dia)s, das %(inicio)s às %(fim)s"
+msgstr "%(dia)s, from %(inicio)s to %(fim)s"
+
+#, python-format
+msgid "De %(de)s, às %(inicio)s, a %(ate)s, às %(fim)s"
+msgstr "From %(de)s, at %(inicio)s, to %(ate)s, at %(fim)s"
+
+#, python-format
+msgid "Compromisso %(titulo)s apagado."
+msgstr "Event %(titulo)s deleted."
+
+#, python-format
+msgid "Compromisso %(titulo)s salvo."
+msgstr "Event %(titulo)s saved."
+
+msgid "Link novo criado. O anterior parou de funcionar."
+msgstr "New link created. The previous one stopped working."
+
+#, python-format
+msgid "Prazo: %(tarefa)s"
+msgstr "Due: %(tarefa)s"
 
 msgid "Arquivos"
 msgstr "Files"
@@ -53,9 +304,6 @@ msgstr "Upload files"
 msgctxt "arquivo"
 msgid "Enviar"
 msgstr "Upload"
-
-msgid "alguém que saiu"
-msgstr "someone who left"
 
 #, python-format
 msgid "%(tamanho)s, enviado por %(nome)s em %(data)s"
@@ -142,9 +390,6 @@ msgstr "Automation name"
 
 msgid "Coluna"
 msgstr "Column"
-
-msgid "Quando"
-msgstr "When"
 
 msgid "Esperar"
 msgstr "Wait"
@@ -501,9 +746,6 @@ msgstr "Create in this column"
 
 msgid "Últimas execuções"
 msgstr "Latest runs"
-
-msgid "Card"
-msgstr "Card"
 
 msgid "Automação"
 msgstr "Automation"
@@ -1307,6 +1549,15 @@ msgstr "Chase the reply to the proposal"
 msgid "Fechado: finalizar o card"
 msgstr "Won: mark the card done"
 
+msgid "Pedido de orçamento"
+msgstr "Quote request"
+
+msgid "Conte o que você precisa e entraremos em contato."
+msgstr "Tell us what you need and we will get in touch."
+
+msgid "O que você precisa?"
+msgstr "What do you need?"
+
 msgid "Projetos de clientes"
 msgstr "Client projects"
 
@@ -1387,6 +1638,18 @@ msgstr "High"
 
 msgid "Resolvido: finalizar o card"
 msgstr "Solved: mark the card done"
+
+msgid "Abrir um chamado"
+msgstr "Open a ticket"
+
+msgid "Descreva o seu pedido. Respondemos por email."
+msgstr "Describe your request. We reply by email."
+
+msgid "Assunto"
+msgstr "Subject"
+
+msgid "Descreva o pedido"
+msgstr "Describe the request"
 
 msgid "Conteúdo"
 msgstr "Content"
@@ -1469,6 +1732,18 @@ msgstr "Expected salary"
 msgid "Entrevistador"
 msgstr "Interviewer"
 
+msgid "Candidatura"
+msgstr "Application"
+
+msgid "Conte um pouco sobre você e a vaga que te interessa."
+msgstr "Tell us a little about yourself and the position you are interested in."
+
+msgid "Link do currículo ou do LinkedIn"
+msgstr "Link to your résumé or LinkedIn"
+
+msgid "Por que você quer trabalhar conosco?"
+msgstr "Why do you want to work with us?"
+
 msgid "Implantação de clientes"
 msgstr "Client onboarding"
 
@@ -1530,8 +1805,8 @@ msgstr "Done"
 msgid "Agência de comunicação"
 msgstr "Communication agency"
 
-msgid "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e aprovação do cliente, tarefas que se repetem e o histórico das descrições."
-msgstr "An agency's sales and production: proposals with value and source, projects with an agreed delivery and the client's approval, tasks that repeat and the descriptions' history."
+msgid "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e aprovação do cliente, os clientes nos contatos, pedidos de orçamento por formulário, a agenda, os arquivos de cada trabalho e tarefas que se repetem."
+msgstr "An agency's sales and production: proposals with value and source, projects with an agreed delivery and the client's approval, clients in contacts, quote requests through a form, the calendar, each job's files and tasks that repeat."
 
 msgid "Comercial"
 msgstr "Sales"
@@ -1551,14 +1826,14 @@ msgstr "Recurring"
 msgid "Atendimento ao cliente"
 msgstr "Customer support"
 
-msgid "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um chamado resolvido se finaliza sozinho."
-msgstr "Requests and tickets with client, channel and urgency, short times and alerts for whoever is waiting; a solved ticket marks itself done."
+msgid "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário abre chamados."
+msgstr "Requests and tickets with client, channel and urgency, short times and alerts for whoever is waiting; a solved ticket marks itself done. Clients live in contacts, and a form opens tickets."
 
 msgid "Reclamação"
 msgstr "Complaint"
 
-msgid "Um funil de vendas com valor e origem, a cobrança das propostas sem retorno e alertas de negócios parados."
-msgstr "A sales pipeline with value and source, chasing proposals with no reply and alerts for stalled deals."
+msgid "Um funil de vendas com valor e origem, a cobrança das propostas sem retorno, alertas de negócios parados, os clientes nos contatos, um formulário de pedido de orçamento e a agenda das reuniões."
+msgstr "A sales pipeline with value and source, chasing proposals with no reply, alerts for stalled deals, clients in contacts, a quote request form and the meetings' calendar."
 
 msgid "Quente"
 msgstr "Hot"
@@ -1566,20 +1841,17 @@ msgstr "Hot"
 msgid "Equipe de conteúdo"
 msgstr "Content team"
 
-msgid "Pauta e produção de conteúdo, com canais, data de publicação e tarefas que se repetem toda semana."
-msgstr "A content calendar and production, with channels, publication date and tasks that repeat every week."
+msgid "Pauta e produção de conteúdo, com canais, data de publicação, tarefas que se repetem toda semana, a agenda das gravações e os arquivos de cada peça."
+msgstr "A content calendar and production, with channels, publication date, tasks that repeat every week, the shoots' calendar and each piece's files."
 
-msgid "Candidatos com vaga, currículo, pretensão e entrevistador, e alertas de candidatos esquecidos."
-msgstr "Candidates with position, résumé, expected salary and interviewer, and alerts for forgotten candidates."
+msgid "Candidatos com vaga, currículo, pretensão e entrevistador, alertas de candidatos esquecidos, um formulário de inscrição, a agenda das entrevistas e os currículos em arquivo."
+msgstr "Candidates with position, résumé, expected salary and interviewer, alerts for forgotten candidates, an application form, the interviews' calendar and résumés as files."
 
 msgid "Só tarefas"
 msgstr "Just tasks"
 
 msgid "O essencial: um quadro de tarefas da equipe e tarefas que se repetem, sem mais nada na frente."
 msgstr "The essentials: a team task board and tasks that repeat, with nothing else in the way."
-
-msgid "descrição"
-msgstr "description"
 
 msgid "modelo de fluxo"
 msgstr "flow template"
@@ -1606,9 +1878,6 @@ msgstr "off"
 
 msgid "Nome do fluxo"
 msgstr "Flow name"
-
-msgid "Privado"
-msgstr "Private"
 
 msgid "Criar com este modelo"
 msgstr "Create with this template"
@@ -2727,6 +2996,9 @@ msgstr "Search cards"
 msgid "Buscar card ou #número"
 msgstr "Search cards or #number"
 
+msgid "Menu da conta"
+msgstr "Account menu"
+
 msgid "Sair"
 msgstr "Sign out"
 
@@ -2746,9 +3018,6 @@ msgstr "Over time"
 
 msgid "Passou do tempo previsto para a coluna"
 msgstr "Past the column's expected time"
-
-msgid "Descrição"
-msgstr "Description"
 
 msgid "Só administradores e as pessoas que você incluir no fluxo vão vê-lo."
 msgstr "Only admins and the people you add to the flow will see it."
@@ -2775,9 +3044,6 @@ msgstr "The column %(nome)s has cards. Move them before deleting it."
 msgid "O fluxo precisa de pelo menos uma coluna."
 msgstr "The flow needs at least one column."
 
-msgid "Título"
-msgstr "Title"
-
 msgid "Líder"
 msgstr "Lead"
 
@@ -2795,9 +3061,6 @@ msgstr "Only admins and the people on the card (lead, team, whoever created it) 
 
 msgid "Sem grupo"
 msgstr "No group"
-
-msgid "privado"
-msgstr "private"
 
 msgid "Só administradores e os membros do fluxo veem um fluxo privado."
 msgstr "Only admins and the flow's members see a private flow."
@@ -2864,9 +3127,6 @@ msgstr "Canceled"
 
 msgid "número"
 msgstr "number"
-
-msgid "título"
-msgstr "title"
 
 msgid "status"
 msgstr "status"
