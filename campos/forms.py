@@ -1,8 +1,7 @@
 from django import forms
-from django.utils import formats
 from django.utils.translation import gettext_lazy as _
 
-from trabalho.forms import CampoDeData, pessoas_da_organizacao
+from trabalho.forms import CampoDeData, CampoDeNumero, pessoas_da_organizacao
 
 from .models import Campo, Opcao
 
@@ -61,19 +60,6 @@ class OpcoesBaseFormSet(forms.BaseInlineFormSet):
 OpcoesFormSet = forms.inlineformset_factory(
     Campo, Opcao, fields=["nome"], formset=OpcoesBaseFormSet, extra=3, can_delete=True
 )
-
-
-class CampoDeNumero(forms.DecimalField):
-    """Takes numbers as people type them in their language, with or without thousand separators."""
-
-    def to_python(self, value):
-        if isinstance(value, str):
-            milhar, decimal = formats.get_format("THOUSAND_SEPARATOR"), formats.get_format("DECIMAL_SEPARATOR")
-            value = value.strip().replace(" ", "")
-            if milhar and milhar != decimal:
-                value = value.replace(milhar, "")
-            value = value.replace(decimal, ".")
-        return super().to_python(value)
 
 
 class SimOuNao(forms.NullBooleanSelect):

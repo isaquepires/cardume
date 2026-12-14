@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{{ formulario.nome }}{% endblock %}
+{% block classe_main %}pagina pagina-estreita formulario-publico{% endblock %}
+{% block conteudo %}
+<h1>{{ formulario.nome }}</h1>
+{% if enviado %}
+  <p class="aviso aviso-success">{{ formulario.agradecimento|default:_("Recebemos a sua resposta. Obrigado!") }}</p>
+{% elif fechado %}
+  <p class="vazio">{% translate "Este formulário não está recebendo respostas agora." %}</p>
+{% else %}
+  {% if formulario.descricao %}<div class="descricao">{{ formulario.descricao|linebreaks }}</div>{% endif %}
+  <form method="post" class="formulario" novalidate>
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {{ form.aberto_em.errors }}{{ form.aberto_em }}
+    <p class="oculto" aria-hidden="true"><label for="{{ form.site.id_for_label }}">{% translate "Não preencha este campo" %}</label>{{ form.site }}</p>
+    {% for campo in form %}
+      {% if campo.name != "site" and campo.name != "aberto_em" %}
+        <p>{{ campo.errors }}<label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <span class="suave">({% translate "obrigatória" %})</span>{% endif %}</label> {{ campo }}</p>
+      {% endif %}
+    {% endfor %}
+    <button type="submit">{% translate "Enviar" %}</button>
+  </form>
+{% endif %}
+{% endblock %}

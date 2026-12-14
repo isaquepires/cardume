@@ -1,0 +1,11 @@
+{% load i18n formularios %}{% if membro.permite.formularios.gerenciar %}{% formularios_do_fluxo fluxo as formularios %}
+<section class="secao espaco-acima" aria-labelledby="titulo-formularios">
+  <h2 id="titulo-formularios">{% translate "Formulários" %}</h2>
+  {% if formularios %}
+    <ul class="lista">{% for formulario in formularios %}<li><a href="{% url 'formularios:formulario' organizacao.slug formulario.pk %}">{{ formulario.nome }}</a> <span class="pequeno suave">→ {{ formulario.coluna.nome }}</span></li>{% endfor %}</ul>
+  {% else %}
+    <p class="suave">{% translate "Nenhum formulário cria cards neste fluxo." %}</p>
+  {% endif %}
+  <p><a class="botao botao-secundario" href="{% url 'formularios:novo' organizacao.slug %}">{% translate "Criar formulário" %}</a></p>
+</section>
+{% endif %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% if formulario %}{{ formulario.nome }}{% else %}{% translate "Novo formulário" %}{% endif %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'formularios:lista' organizacao.slug %}">{% translate "Formulários" %}</a></p>
+<h1>{% if formulario %}{{ formulario.nome }}{% else %}{% translate "Novo formulário" %}{% endif %}</h1>
+
+{% if formulario %}
+  <section class="aviso-modelos" aria-labelledby="titulo-link">
+    <p><strong id="titulo-link">{% translate "Link do formulário" %}</strong>{% if not formulario.ativo %} <span class="selo selo-neutro">{% translate "Fechado" context "formulário" %}</span>{% endif %}</p>
+    <p><input type="text" readonly value="{{ link }}" aria-labelledby="titulo-link" onclick="this.select()"></p>
+    <p class="pequeno">{% if formulario.publico %}{% translate "Qualquer pessoa com este link pode responder." %}{% else %}{% translate "Só quem é da organização pode responder, depois de entrar." %}{% endif %} <a href="{{ link }}" target="_blank" rel="noopener">{% translate "Abrir o formulário" %}</a></p>
+  </section>
+{% endif %}
+
+<form method="post" class="formulario">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for campo in form %}
+    {% if campo.field.widget.input_type == "checkbox" %}
+      <p class="campo-marcar">{{ campo }}{{ campo.label_tag }}</p>{% if campo.help_text %}<p class="ajuda">{{ campo.help_text }}</p>{% endif %}
+    {% else %}
+      <p>{{ campo.errors }}{{ campo.label_tag }} {{ campo }}{% if campo.help_text %}<span class="ajuda">{{ campo.help_text }}</span>{% endif %}</p>
+    {% endif %}
+  {% endfor %}
+
+  <fieldset class="etapa">
+    <legend>{% translate "Perguntas" %}</legend>
+    {{ perguntas.management_form }}
+    {{ perguntas.non_form_errors }}
+    {% for pergunta in perguntas %}
+      <div class="pergunta">
+        {{ pergunta.id }}
+        <div class="linha-form">
+          <div>{{ pergunta.rotulo.errors }}{{ pergunta.rotulo.label_tag }} {{ pergunta.rotulo }}</div>
+          <div>{{ pergunta.tipo.label_tag }} {{ pergunta.tipo }}</div>
+          <div class="ordem">{{ pergunta.ordem.label_tag }} {{ pergunta.ordem }}</div>
+        </div>
+        <p>{{ pergunta.opcoes.errors }}{{ pergunta.opcoes.label_tag }} {{ pergunta.opcoes }}<span class="ajuda">{{ pergunta.opcoes.help_text }}</span></p>
+        <div class="linha-form">
+          <div class="campo-marcar">{{ pergunta.obrigatoria }}{{ pergunta.obrigatoria.label_tag }}</div>
+          <div class="campo-marcar">{{ pergunta.titulo }}{{ pergunta.titulo.label_tag }}</div>
+          {% if pergunta.instance.pk %}<div class="campo-marcar">{{ pergunta.DELETE }}<label for="{{ pergunta.DELETE.id_for_label }}">{% translate "Apagar" %}</label></div>{% endif %}
+        </div>
+      </div>
+    {% endfor %}
+    <p class="ajuda">{% translate "Para mais perguntas, salve e volte: aparecem novas em branco." %}</p>
+  </fieldset>
+  <button type="submit">{% translate "Salvar formulário" %}</button>
+</form>
+
+{% if formulario %}
+  <section class="secao espaco-acima" aria-labelledby="titulo-respostas">
+    <h2 id="titulo-respostas">{% translate "Últimas respostas" %}</h2>
+    {% if respostas %}
+      <ul class="lista">
+        {% for resposta in respostas %}
+          <li>
+            <span class="pequeno suave">{{ resposta.recebida_em|date:"SHORT_DATETIME_FORMAT" }}</span>
+            {% if resposta.card %}<a href="{% url 'trabalho:card' organizacao.slug resposta.card.numero %}">#{{ resposta.card.numero }} {{ resposta.card.titulo }}</a>{% endif %}
+            <form method="post" action="{% url 'formularios:apagar_resposta' organizacao.slug resposta.pk %}" class="direita">
+              {% csrf_token %}<input type="hidden" name="formulario" value="{{ formulario.pk }}">
+              <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar a resposta" %}</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="vazio">{% translate "Nenhuma resposta ainda." %}</p>
+    {% endif %}
+  </section>
+  <section class="secao espaco-acima">
+    <h2>{% translate "Apagar o formulário" %}</h2>
+    <p class="suave">{% translate "As respostas guardadas saem junto; os cards que elas criaram continuam." %}</p>
+    <form method="post">{% csrf_token %}<input type="hidden" name="acao" value="apagar"><button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o formulário" %}</button></form>
+  </section>
+{% endif %}
+{% endblock %}

@@ -17,7 +17,7 @@ In Cardume, every project, client, ticket or request is a **card**, and the same
 
 The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
-> Status: **phase 3 (relationships) under way**, after phases 1 and 2: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Contacts are done; forms, files, a calendar, email notifications, a service inbox, reports and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
+> Status: **phase 3 (relationships) under way**, after phases 1 and 2: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Contacts and forms are done; files, a calendar, email notifications, a service inbox, reports and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
@@ -42,6 +42,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Flow templates:** start a flow from a ready-made one or from one of your own; a template keeps the columns, limits and expected times and also the flow's custom fields, automations and color signal limits.
 - **Only what you use:** each organization can turn off core features it does not need (the list view, one card in several flows, child cards, task groups, private tasks, secret cards), so its screens stay simple.
 - **Contacts:** clients, suppliers and partners, people and companies, in groups and linked to cards; each contact's page gathers all their cards, and its data can be downloaded or deleted when the person asks.
+- **Forms:** pages with questions, public or for your team, whose answers become cards in a flow, like a quote request; protected against robots without tracking anyone.
 - **Modules:** optional features plug into a small core; each organization turns them on or off, and the ones about flows (custom fields, automations, color signals) can also be turned off in a single flow. Automations, color signals, custom fields, recurring tasks, description versions and flow templates with use kits are the first ones.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
@@ -173,6 +174,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `sinalizacao/` | The color signals module: when cards turn yellow or red, and each flow's limits |
 | `campos/` | The custom fields module: each flow's fields, the cards' values and what the board shows |
 | `recorrencia/` | The recurring tasks module: repeat rules and the next occurrence on completion |
+| `formularios/` | The forms module: questions, the public page and the cards answers become |
 | `contatos/` | The contacts module: people and companies, their groups and their links to cards |
 | `versoes/` | The description versions module: each text of a card's description, the changes and going back |
 | `modelos/` | The flow templates module: the built-in templates, the organization's own and creating flows from them |

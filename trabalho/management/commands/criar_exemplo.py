@@ -52,6 +52,15 @@ EM_INGLES = {
     "Site": "Website",
     "Escrever os textos das páginas": "Write the pages' copy",
     "Cliente de exemplo. Site novo, com o cardápio e encomendas pela internet.": "Example client. New website, with the menu and online orders.",
+    "Pedido de orçamento": "Quote request",
+    "Conte o que você precisa e respondemos em até um dia útil.": "Tell us what you need and we will reply within one business day.",
+    "Seu nome": "Your name",
+    "Empresa": "Company",
+    "Email": "Email",
+    "Telefone": "Phone",
+    "O que você precisa?": "What do you need?",
+    "Site\nCampanha\nIdentidade visual\nRedes sociais": "Website\nCampaign\nBrand identity\nSocial media",
+    "Detalhes": "Details",
     "Clientes": "Clients",
     "Fornecedores": "Suppliers",
     "Padaria Pão Quente": "Warm Loaf Bakery",
@@ -125,6 +134,7 @@ class Command(BaseCommand):
         self._campos(criado[0], criado[1])
         self._nova_descricao(criado[0])
         self._contatos(criado[0], criado[1])
+        self._formulario(criado[0], criado[2])
         self._recorrencia(criado[0], criado[1])
         self.stdout.write(self.style.SUCCESS(f"Organização de exemplo criada. Entre com {EMAIL_DE_EXEMPLO}."))
         self.stdout.write("A senha de todas as contas de exemplo está em SENHA_DE_EXEMPLO, neste comando.")
@@ -363,3 +373,32 @@ class Command(BaseCommand):
             },
             [fornecedores],
         )
+
+    def _formulario(self, organizacao, colunas_comercial):
+        """A public quote request form that drops its answers as cards in the first column of the sales flow."""
+        if not apps.is_installed("formularios"):
+            return
+        from formularios.models import Formulario, Pergunta
+
+        t = self.t
+        Tipo = Pergunta.Tipo
+        formulario = Formulario.objects.create(
+            organizacao=organizacao,
+            nome=t("Pedido de orçamento"),
+            descricao=t("Conte o que você precisa e respondemos em até um dia útil."),
+            coluna=colunas_comercial[0],
+        )
+        for ordem, (rotulo, tipo, obrigatoria, opcoes, titulo) in enumerate(
+            (
+                ("Seu nome", Tipo.TEXTO, True, "", True),
+                ("Empresa", Tipo.TEXTO, False, "", False),
+                ("Email", Tipo.EMAIL, True, "", False),
+                ("Telefone", Tipo.TELEFONE, False, "", False),
+                ("O que você precisa?", Tipo.LISTA, True, "Site\nCampanha\nIdentidade visual\nRedes sociais", False),
+                ("Detalhes", Tipo.PARAGRAFO, False, "", False),
+            )
+        ):
+            Pergunta.objects.create(
+                formulario=formulario, rotulo=t(rotulo), tipo=tipo, obrigatoria=obrigatoria,
+                opcoes=t(opcoes) if opcoes else "", titulo=titulo, ordem=ordem,
+            )

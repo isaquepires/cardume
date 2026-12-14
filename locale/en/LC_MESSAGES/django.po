@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 09:43-0300\n"
+"POT-Creation-Date: 2026-12-14 10:01-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -972,6 +972,184 @@ msgstr "Write the contact's name and, if you have it, a valid email."
 #, python-format
 msgid "%(nome)s está ligado ao card."
 msgstr "%(nome)s is linked to the card."
+
+msgid "Formulários"
+msgstr "Forms"
+
+msgid "Páginas com perguntas, públicas ou só para a equipe, cujas respostas viram cards numa coluna de um fluxo: pedidos de orçamento, solicitações internas, inscrições."
+msgstr "Pages with questions, public or for the team only, whose answers become cards in a column of a flow: quote requests, internal requests, sign-ups."
+
+msgid "Criar e alterar formulários e ver as respostas"
+msgstr "Create and change forms and see their answers"
+
+msgid "Formulário criado"
+msgstr "Form created"
+
+#, python-format
+msgid "criou o formulário %(formulario)s em %(fluxo)s"
+msgstr "created the form %(formulario)s in %(fluxo)s"
+
+msgid "Formulário alterado"
+msgstr "Form changed"
+
+#, python-format
+msgid "alterou o formulário %(formulario)s em %(fluxo)s"
+msgstr "changed the form %(formulario)s in %(fluxo)s"
+
+msgid "Formulário apagado"
+msgstr "Form deleted"
+
+#, python-format
+msgid "apagou o formulário %(formulario)s"
+msgstr "deleted the form %(formulario)s"
+
+msgid "Escreva as opções da lista, uma por linha."
+msgstr "Write the list's choices, one per line."
+
+msgid "O formulário precisa de pelo menos uma pergunta."
+msgstr "The form needs at least one question."
+
+msgid "Só uma pergunta pode dar o título ao card."
+msgstr "Only one question can give the card its title."
+
+msgid "O formulário ficou aberto tempo demais. Recarregue a página e envie de novo."
+msgstr "The form stayed open too long. Reload the page and send it again."
+
+msgid "Envio rápido demais. Confira as respostas e envie de novo."
+msgstr "Sent too fast. Check the answers and send them again."
+
+msgid "texto de abertura"
+msgstr "opening text"
+
+msgid "Aparece no alto do formulário."
+msgstr "Shows at the top of the form."
+
+msgid "Cada resposta vira um card nesta coluna."
+msgstr "Each answer becomes a card in this column."
+
+msgid "público"
+msgstr "public"
+
+msgid "Qualquer pessoa com o link responde. Desmarcado, só quem é da organização."
+msgstr "Anyone with the link can answer. Unmarked, only people in the organization."
+
+msgid "recebendo respostas"
+msgstr "taking answers"
+
+msgid "mensagem depois de enviar"
+msgstr "message after sending"
+
+msgid "Vazio: “Recebemos a sua resposta. Obrigado!”"
+msgstr "Empty: “We got your answer. Thank you!”"
+
+msgid "formulário"
+msgstr "form"
+
+msgid "pergunta"
+msgstr "question"
+
+msgid "obrigatória"
+msgstr "required"
+
+msgid "opções"
+msgstr "choices"
+
+msgid "Para listas: uma opção por linha."
+msgstr "For lists: one choice per line."
+
+msgid "vira o título do card"
+msgstr "becomes the card's title"
+
+msgid "A resposta a esta pergunta dá nome ao card."
+msgstr "The answer to this question names the card."
+
+#, python-format
+msgid "Resposta ao formulário %(nome)s:"
+msgstr "Answer to the form %(nome)s:"
+
+msgid "Novo formulário"
+msgstr "New form"
+
+msgid "Link do formulário"
+msgstr "Form link"
+
+msgctxt "formulário"
+msgid "Fechado"
+msgstr "Closed"
+
+msgid "Qualquer pessoa com este link pode responder."
+msgstr "Anyone with this link can answer."
+
+msgid "Só quem é da organização pode responder, depois de entrar."
+msgstr "Only people in the organization can answer, after signing in."
+
+msgid "Abrir o formulário"
+msgstr "Open the form"
+
+msgid "Perguntas"
+msgstr "Questions"
+
+msgid "Para mais perguntas, salve e volte: aparecem novas em branco."
+msgstr "For more questions, save and come back: new blank ones show up."
+
+msgid "Salvar formulário"
+msgstr "Save form"
+
+msgid "Últimas respostas"
+msgstr "Latest answers"
+
+msgid "Apagar a resposta"
+msgstr "Delete the answer"
+
+msgid "Nenhuma resposta ainda."
+msgstr "No answers yet."
+
+msgid "Apagar o formulário"
+msgstr "Delete the form"
+
+msgid "As respostas guardadas saem junto; os cards que elas criaram continuam."
+msgstr "The stored answers go with it; the cards they created stay."
+
+msgid "Criar formulário"
+msgstr "Create form"
+
+msgid "Cada resposta a um formulário vira um card numa coluna de um fluxo, com as respostas na descrição. Um formulário público recebe respostas de qualquer pessoa com o link, como um pedido de orçamento; os outros, só de quem é da organização."
+msgstr "Each answer to a form becomes a card in a column of a flow, with the answers in its description. A public form takes answers from anyone with the link, like a quote request; the others, only from people in the organization."
+
+msgid "Público"
+msgstr "Public"
+
+msgid "Nenhum formulário ainda."
+msgstr "No forms yet."
+
+msgid "Nenhum formulário cria cards neste fluxo."
+msgstr "No form creates cards in this flow."
+
+msgid "Recebemos a sua resposta. Obrigado!"
+msgstr "We got your answer. Thank you!"
+
+msgid "Este formulário não está recebendo respostas agora."
+msgstr "This form is not taking answers now."
+
+msgid "Não preencha este campo"
+msgstr "Do not fill in this field"
+
+msgid "Enviar"
+msgstr "Send"
+
+#, python-format
+msgid "Formulário %(nome)s apagado. Os cards que ele criou continuam."
+msgstr "Form %(nome)s deleted. The cards it created stay."
+
+#, python-format
+msgid "Formulário %(nome)s salvo."
+msgstr "Form %(nome)s saved."
+
+msgid "Resposta apagada. O card dela continua."
+msgstr "Answer deleted. Its card stays."
+
+msgid "Muitas respostas agora. Tente de novo em um minuto."
+msgstr "Too many answers right now. Try again in a minute."
 
 msgid "Modelos e kits de uso"
 msgstr "Templates and use kits"

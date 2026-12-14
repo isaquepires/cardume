@@ -15,7 +15,7 @@ No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo c
 
 A interface está em português do Brasil e em inglês. Ela segue o idioma do navegador, e um botão na barra de cima troca.
 
-> Situação: **fase 3 (relacionamentos) em andamento**, depois das fases 1 e 2: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. Os contatos estão prontos; vêm a seguir formulários, arquivos, agenda, notificações por email, uma caixa de atendimento, relatórios e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
+> Situação: **fase 3 (relacionamentos) em andamento**, depois das fases 1 e 2: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. Os contatos e os formulários estão prontos; vêm a seguir arquivos, agenda, notificações por email, uma caixa de atendimento, relatórios e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
 
 ## Recursos
 
@@ -40,6 +40,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Modelos de fluxo:** comece um fluxo de um modelo pronto ou de um seu; o modelo guarda as colunas, os limites e os tempos previstos e também os campos personalizados, as automações e os limites dos sinais de cor do fluxo.
 - **Só o que você usa:** cada organização pode desligar recursos do núcleo de que não precisa (a visão em lista, um card em vários fluxos, cards filhos, grupos de tarefas, tarefas privadas, cards secretos), para as telas ficarem simples.
 - **Contatos:** clientes, fornecedores e parceiros, pessoas e empresas, em grupos e ligados aos cards; a página de cada contato junta todos os cards dele, e os dados podem ser baixados ou apagados quando a pessoa pedir.
+- **Formulários:** páginas com perguntas, públicas ou para a equipe, cujas respostas viram cards num fluxo, como um pedido de orçamento; protegidas contra robôs sem rastrear ninguém.
 - **Módulos:** recursos opcionais se encaixam num núcleo pequeno; cada organização liga ou desliga cada um, e os que dizem respeito aos fluxos (campos personalizados, automações, sinais de cor) também podem ser desligados num fluxo só. As automações, os sinais de cor, os campos personalizados, as tarefas recorrentes, as versões da descrição e os modelos de fluxo com os kits de uso são os primeiros.
 - **Seus dados, sua decisão (LGPD, GDPR):** qualquer pessoa baixa tudo o que o Cardume guarda sobre ela, ou apaga a própria conta, em Minha conta.
 
@@ -171,6 +172,7 @@ Os nomes no código são em português, como a interface; o [glossário](https:/
 | `sinalizacao/` | O módulo de sinais de cor: quando os cards ficam amarelos ou vermelhos, e os limites de cada fluxo |
 | `campos/` | O módulo de campos personalizados: os campos de cada fluxo, os valores dos cards e o que o quadro mostra |
 | `recorrencia/` | O módulo de tarefas recorrentes: as regras de repetição e a próxima tarefa a cada conclusão |
+| `formularios/` | O módulo de formulários: as perguntas, a página pública e os cards que as respostas viram |
 | `contatos/` | O módulo de contatos: pessoas e empresas, os grupos e as ligações com os cards |
 | `versoes/` | O módulo de versões da descrição: cada texto da descrição de um card, o que mudou e a volta a um texto anterior |
 | `modelos/` | O módulo de modelos de fluxo: os modelos que vêm com o Cardume, os da organização e a criação de fluxos a partir deles |

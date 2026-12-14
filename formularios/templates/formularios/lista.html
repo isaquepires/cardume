@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Formulários" %}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>{% translate "Formulários" %}</h1>
+  <div class="acoes"><a class="botao" href="{% url 'formularios:novo' organizacao.slug %}">{% translate "Criar formulário" %}</a></div>
+</div>
+<p class="suave">{% translate "Cada resposta a um formulário vira um card numa coluna de um fluxo, com as respostas na descrição. Um formulário público recebe respostas de qualquer pessoa com o link, como um pedido de orçamento; os outros, só de quem é da organização." %}</p>
+{% if formularios %}
+  <ul class="lista">
+    {% for formulario in formularios %}
+      <li>
+        <a href="{% url 'formularios:formulario' organizacao.slug formulario.pk %}">{{ formulario.nome }}</a>
+        <span class="pequeno suave">{{ formulario.coluna.fluxo.nome }} → {{ formulario.coluna.nome }}</span>
+        <span class="direita">
+          {% if formulario.publico %}<span class="selo selo-neutro">{% translate "Público" %}</span>{% endif %}
+          {% if not formulario.ativo %}<span class="selo selo-neutro">{% translate "Fechado" context "formulário" %}</span>{% endif %}
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="vazio">{% translate "Nenhum formulário ainda." %}</p>
+{% endif %}
+{% endblock %}

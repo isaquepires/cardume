@@ -146,7 +146,7 @@ a.avatar:hover { background: var(--agua); color: #fff; }
 
 label { font-weight: 600; font-size: var(--t-1); display: block; margin-bottom: 0.25rem; }
 input[type="text"], input[type="email"], input[type="password"], input[type="search"], input[type="date"],
-input[type="number"], input[type="url"], select, textarea {
+input[type="number"], input[type="url"], input[type="tel"], select, textarea {
   width: 100%; padding: 0.5rem 0.65rem;
   font: inherit; color: var(--tinta);
   background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio);
@@ -356,6 +356,12 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .dados-do-contato dt { color: var(--tinta-suave); font-size: var(--t-1); font-weight: 600; }
 .dados-do-contato dd { margin: 0; overflow-wrap: anywhere; }
 .evento-do-contato { list-style: none; margin: 1rem 0 -.25rem; }
+
+/* Forms */
+.pergunta { border: 1px solid var(--linha); border-radius: var(--raio); padding: .75rem; margin-bottom: .75rem; background: var(--papel); }
+.pergunta p { margin: .5rem 0; }
+.pergunta .ordem { flex: 0 0 6rem; }
+.formulario-publico h1 { margin-bottom: .75rem; }
 
 /* Recurring tasks */
 .repeticao { color: var(--agua); font-weight: 600; white-space: nowrap; }

@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.utils import formats
 from django.utils.translation import gettext_lazy as _
 
 from .models import Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa
@@ -15,6 +16,19 @@ class CampoDeData(forms.DateInput):
 
     def __init__(self, attrs=None):
         super().__init__(attrs, format="%Y-%m-%d")
+
+
+class CampoDeNumero(forms.DecimalField):
+    """Takes numbers as people type them in their language, with or without thousand separators."""
+
+    def to_python(self, value):
+        if isinstance(value, str):
+            milhar, decimal = formats.get_format("THOUSAND_SEPARATOR"), formats.get_format("DECIMAL_SEPARATOR")
+            value = value.strip().replace(" ", "")
+            if milhar and milhar != decimal:
+                value = value.replace(milhar, "")
+            value = value.replace(decimal, ".")
+        return super().to_python(value)
 
 
 class NovoFluxoForm(forms.Form):
