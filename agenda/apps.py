@@ -1,7 +1,8 @@
 from django.apps import AppConfig
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop
 
-from modulos import ItemDeMenu, Modulo, Permissao
+from modulos import Aviso, ItemDeMenu, Modulo, Permissao
 
 
 class AgendaConfig(AppConfig):
@@ -21,6 +22,14 @@ class AgendaConfig(AppConfig):
             Permissao("agenda.ver", _("Ver a agenda da organização")),
             Permissao("agenda.criar", _("Marcar compromissos e mudar os que marcou")),
             Permissao("agenda.gerenciar", _("Mudar e apagar compromissos marcados por outras pessoas"), membros=False),
+        ),
+        avisos=(
+            Aviso(
+                "agenda.participante",
+                _("Quando alguém me inclui num compromisso"),
+                gettext_noop("%(autor)s incluiu você no compromisso “%(titulo)s” (%(quando)s)."),
+                valores="agenda.servicos.valores_do_aviso",
+            ),
         ),
         dados_pessoais="agenda.servicos.dados_pessoais",
     )

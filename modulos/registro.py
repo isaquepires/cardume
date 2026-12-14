@@ -51,6 +51,20 @@ class SinalDeCor:
 
 
 @dataclass(frozen=True)
+class Aviso:
+    """Something a module tells people about by email, through the notifications module: `codigo` starts with the
+    module's code, `titulo` names it in the person's notification settings ("When I am added to an event") and
+    `frase` is the sentence of the email, untranslated (gettext_noop), naming %(autor)s and the values of the
+    signal's `dados`. `valores`, optional, is the dotted path of a function that receives those `dados` and returns
+    the sentence's values, called when the email is written, in the reader's language (for dates and the like)."""
+
+    codigo: str
+    titulo: str
+    frase: str
+    valores: str | None = None
+
+
+@dataclass(frozen=True)
 class Detalhe:
     """A line a module adds to a card's face on the board, under its tags: `rotulo` names it, `texto` is the value."""
 
@@ -64,7 +78,7 @@ class Modulo:
 
     - `codigo`: short and unique, also the start of its URLs (`/o/<slug>/<codigo>/`) and their namespace;
     - `paineis`: places in the core's pages (`card`, `quadro`, `configurar_fluxo`, `tarefa`, `novo_fluxo`, `painel`, `painel_colunas`,
-      `configuracoes`) and the template the module renders in each one;
+      `configuracoes`, `menu_da_conta`) and the template the module renders in each one;
     - `urls`: path of the module's URL module, if it has pages;
     - `permissoes`: what members may do in the module, checked with `membro.pode(codigo)`;
     - `ligado_por_padrao`: whether organizations that never chose start with it on;
@@ -86,6 +100,8 @@ class Modulo:
       other flows; flow templates and use kits keep it;
     - `importar_fluxo`: dotted path of a function that receives a new flow, what `exportar_fluxo` gave and who is
       doing it, and sets the flow up with it, leaving out what does not fit;
+    - `avisos`: what the module tells people about (`Aviso`); it sends the core's `aviso` signal, and the
+      notifications module, when on, emails the people who want it;
     - `dados_pessoais`: dotted path of a function that receives a person and the ids of the organizations they are
       in, and returns what the module keeps about that person, ready for JSON; it goes into the person's data export
       (LGPD, GDPR) whether the module is on or not, since the data stays when it is off.
@@ -106,6 +122,7 @@ class Modulo:
     preparar_tarefas: str | None = None
     exportar_fluxo: str | None = None
     importar_fluxo: str | None = None
+    avisos: tuple[Aviso, ...] = ()
     dados_pessoais: str | None = None
 
 

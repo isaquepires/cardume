@@ -65,6 +65,7 @@
             <a href="{{ url_membros }}" {% if request.path == url_membros %}aria-current="page"{% endif %}>{% translate "Pessoas" %}</a>
             {% if membro.e_admin %}<a href="{{ url_configuracoes }}" {% if request.path == url_configuracoes %}aria-current="page"{% endif %}>{% translate "Configurações" %}</a>{% endif %}
           {% endif %}
+          {% paineis "menu_da_conta" %}
           <a href="{% url 'contas:conta' %}">{% translate "Minha conta" %}</a>
           <form action="{% url 'account_logout' %}" method="post">
             {% csrf_token %}

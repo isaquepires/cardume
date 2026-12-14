@@ -34,6 +34,8 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     is_staff = models.BooleanField(_("acessa o admin"), default=False)
     is_active = models.BooleanField(_("ativo"), default=True)
     date_joined = models.DateTimeField(_("cadastrado em"), default=timezone.now)
+    # the language the person last used the site in, for what is sent to them later (emails from the worker)
+    idioma = models.CharField(_("idioma"), max_length=10, blank=True)
 
     objects = GerenteDeUsuarios()
 

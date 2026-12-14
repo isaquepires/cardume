@@ -1,0 +1,1 @@
+{% load i18n %}{% url 'notificacoes:preferencias' organizacao.slug as url_notificacoes %}<a href="{{ url_notificacoes }}" {% if request.path == url_notificacoes %}aria-current="page"{% endif %}>{% translate "Notificações" %}</a>

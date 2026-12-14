@@ -1,0 +1,196 @@
+"""Email notifications: what queues them, who gets them, the single email per person and what it leaves out."""
+
+from datetime import timedelta
+from unittest import mock
+
+from django.apps import apps
+from django.core import mail
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import timezone
+
+from notificacoes import servicos
+from notificacoes.models import Notificacao, Preferencia
+from organizacoes import servicos as organizacoes
+from organizacoes.models import Membro
+from trabalho import servicos as trabalho
+from trabalho.models import Card
+from trabalho.tests.fabrica import fluxo, membro, organizacao_com_admin
+
+
+def passar_a_janela():
+    Notificacao.objects.update(criada_em=timezone.now() - servicos.JANELA - timedelta(seconds=1))
+
+
+@override_settings(ENDERECO_DO_SITE="https://cardume.example")
+class NotificacoesTestes(TestCase):
+    def setUp(self):
+        self.organizacao, self.ana = organizacao_com_admin()
+        self.bia = membro(self.organizacao, "bia@example.com", nome="Bia")
+        self.caio = membro(self.organizacao, "caio@example.com", nome="Caio")
+        self.fluxo = fluxo(self.organizacao, self.ana)
+        self.colunas = list(self.fluxo.colunas.order_by("ordem"))
+        with self.captureOnCommitCallbacks(execute=True):
+            self.card = trabalho.criar_card(self.organizacao, "Site da padaria", self.ana, coluna=self.colunas[0])
+
+    def editar(self, autor=None, **valores):
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.editar_card(self.card, autor or self.ana, **valores)
+
+    def test_um_email_por_pessoa_com_tudo_junto(self):
+        self.editar(lider=self.bia, equipe=[self.caio])
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.criar_tarefa(self.organizacao, "Revisar o layout", self.ana, card=self.card, responsavel=self.bia)
+            trabalho.comentar(self.card, self.caio, "Mandei a <b>primeira</b> versão.")
+        self.assertEqual(Notificacao.objects.filter(destinatario=self.ana).count(), 1, "Ana created the card")
+        self.assertEqual(servicos.enviar_pendentes(), 0, "they wait for the window")
+        passar_a_janela()
+        call_command("trabalhador", "--uma-vez")
+        self.assertFalse(Notificacao.objects.exists())
+        por_pessoa = {email.to[0]: email for email in mail.outbox}
+        self.assertEqual(set(por_pessoa), {"bia@example.com", "caio@example.com", "ana@example.com"})
+
+        bia = por_pessoa["bia@example.com"]
+        self.assertEqual(bia.subject, "3 novidades em Agência Maré")
+        self.assertIn("Olá, Bia.", bia.body)
+        self.assertIn("Ana Souza fez de você líder do card #1 “Site da padaria”.", bia.body)
+        self.assertIn("Ana Souza deu a você a tarefa “Revisar o layout”.", bia.body)
+        self.assertIn("Caio comentou no card #1 “Site da padaria”:\n“Mandei a <b>primeira</b> versão.”", bia.body)
+        self.assertIn(f"https://cardume.example{reverse('trabalho:card', args=[self.organizacao.slug, 1])}", bia.body)
+        self.assertIn(reverse("notificacoes:preferencias", args=[self.organizacao.slug]), bia.body)
+
+        caio = por_pessoa["caio@example.com"]
+        self.assertEqual(caio.subject, "Ana Souza incluiu você na equipe do card #1 “Site da padaria”.")
+        self.assertNotIn("comentou", caio.body, "nobody hears of what they did themselves")
+
+    def test_movimentos_e_status_dos_cards_que_lidera(self):
+        self.editar(lider=self.bia)
+        Notificacao.objects.all().delete()
+        vinculo = self.card.vinculos.get()
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.mover_card(vinculo, self.colunas[1], self.ana)
+            trabalho.alterar_status(self.card, Card.Status.FINALIZADO, self.ana)
+        with self.captureOnCommitCallbacks(execute=True), trabalho.por_automacao("Fechou, finalizou"):
+            trabalho.alterar_status(self.card, Card.Status.ATIVO, None)
+        passar_a_janela()
+        servicos.enviar_pendentes()
+        corpo = mail.outbox[-1].body
+        self.assertIn("Ana Souza moveu o card #1 “Site da padaria” para Proposta.", corpo)
+        self.assertIn("Ana Souza mudou o status do card #1 “Site da padaria” para finalizado.", corpo)
+        self.assertIn("A automação “Fechou, finalizou” mudou o status do card #1", corpo)
+
+    def test_preferencias_e_menu(self):
+        self.client.force_login(self.bia)
+        url = reverse("notificacoes:preferencias", args=[self.organizacao.slug])
+        pagina = self.client.get(url)
+        self.assertContains(pagina, f'href="{url}" aria-current="page"')
+        self.assertContains(pagina, "Quando alguém me dá uma tarefa")
+        resposta = self.client.post(url, {"avisos": ["lider", "equipe", "comentario", "meus_cards"]}, follow=True)
+        self.assertContains(resposta, "Notificações salvas.")
+        desligados = Preferencia.objects.get().desligados
+        self.assertIn("tarefa", desligados)
+        self.assertNotIn("lider", desligados)
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.criar_tarefa(self.organizacao, "Revisar", self.ana, responsavel=self.bia)
+        self.assertFalse(Notificacao.objects.exists())
+
+        Notificacao.objects.create(organizacao=self.organizacao, destinatario=self.bia, tipo="comentario", card=self.card)
+        Preferencia.objects.update(desligados=["tarefa", "comentario"])
+        passar_a_janela()
+        self.assertEqual(servicos.enviar_pendentes(), 0, "turned off while it waited")
+        self.assertFalse(Notificacao.objects.exists())
+
+    def test_deixa_de_fora_o_que_nao_ve_mais(self):
+        secreto = Card.objects.filter(pk=self.card.pk)
+        self.editar(equipe=[self.caio])
+        secreto.update(secreto=True)
+        self.editar(equipe=[])
+        organizacoes.remover_membro(Membro.objects.get(usuario=self.caio), por=self.ana)
+        with self.captureOnCommitCallbacks(execute=True):
+            tarefa = trabalho.criar_tarefa(self.organizacao, "Ligar", self.ana, responsavel=self.bia, privada=True)
+            trabalho.criar_tarefa(self.organizacao, "Feita", self.ana, responsavel=self.bia)
+        trabalho.concluir_tarefa(self.bia_tarefa("Feita"), self.bia)
+        passar_a_janela()
+        servicos.enviar_pendentes()
+        self.assertEqual([email.to for email in mail.outbox], [["bia@example.com"]])
+        self.assertIn(f"“{tarefa.titulo}”", mail.outbox[0].body)
+        self.assertNotIn("Feita", mail.outbox[0].body)
+        self.assertIn(reverse("trabalho:tarefas", args=[self.organizacao.slug]), mail.outbox[0].body)
+
+    def bia_tarefa(self, titulo):
+        return self.organizacao.tarefas.get(titulo=titulo)
+
+    def test_modulo_desligado_e_falhas(self):
+        self.editar(lider=self.bia)
+        organizacoes.escolher_modulos(self.organizacao, [], por=self.ana)
+        passar_a_janela()
+        self.assertEqual(servicos.enviar_pendentes(), 0)
+        self.assertFalse(Notificacao.objects.exists())
+        self.editar(lider=self.caio)
+        self.assertFalse(Notificacao.objects.exists(), "nothing queues while the module is off")
+
+        organizacoes.escolher_modulos(self.organizacao, ["notificacoes"], por=self.ana)
+        self.editar(lider=self.bia)
+        passar_a_janela()
+        with mock.patch("notificacoes.servicos.send_mail", side_effect=OSError), self.assertLogs("cardume.notificacoes"):
+            for _vez in range(servicos.TENTATIVAS - 1):
+                servicos.enviar_pendentes()
+            self.assertEqual(Notificacao.objects.get().tentativas, servicos.TENTATIVAS - 1)
+            servicos.enviar_pendentes()
+        self.assertFalse(Notificacao.objects.exists())
+
+    @override_settings(DOMINIOS_PROPRIOS=True)
+    def test_idioma_vocabulario_e_dominio(self):
+        self.bia.idioma = "en"
+        self.bia.save()
+        self.organizacao.dominio = "trabalho.mare.example"
+        self.organizacao.vocabulario = {"en": {"card": "ticket", "cards": "tickets"}}
+        self.organizacao.save()
+        self.editar(lider=self.bia)
+        passar_a_janela()
+        servicos.enviar_pendentes()
+        email = mail.outbox[-1]
+        self.assertEqual(email.subject, "Ana Souza made you the lead of ticket #1 “Site da padaria”.")
+        self.assertIn("Hi, Bia.", email.body)
+        self.assertIn("https://trabalho.mare.example/o/", email.body)
+
+    def test_lembra_o_idioma_e_exporta(self):
+        self.client.force_login(self.bia)
+        self.client.get(reverse("trabalho:painel", args=[self.organizacao.slug]), headers={"accept-language": "en"})
+        self.bia.refresh_from_db()
+        self.assertEqual(self.bia.idioma, "en")
+        servicos.escolher(Membro.objects.get(usuario=self.bia), ["lider"])
+        self.editar(lider=self.bia)
+        dados = servicos.dados_pessoais(self.bia, [self.organizacao.pk])
+        self.assertEqual(dados["esperando_envio"], 1)
+        self.assertIn("tarefa", dados["desligados"][0]["avisos"])
+
+
+class AvisoDeModuloTestes(TestCase):
+    def test_participante_de_compromisso(self):
+        if not apps.is_installed("agenda"):
+            self.skipTest("needs the calendar module")
+        from agenda import servicos as agenda
+        from agenda.models import Compromisso
+
+        organizacao, ana = organizacao_com_admin()
+        bia = membro(organizacao, "bia@example.com", nome="Bia")
+        bia.idioma = "en"
+        bia.save()
+        inicio = timezone.make_aware(timezone.datetime(2027, 3, 10, 10, 0))
+        compromisso = Compromisso(organizacao=organizacao, titulo="Pauta", inicio=inicio, fim=inicio + timedelta(hours=1))
+        with self.captureOnCommitCallbacks(execute=True):
+            agenda.salvar(compromisso, [ana, bia], ana)
+        with self.captureOnCommitCallbacks(execute=True):
+            agenda.salvar(compromisso, [ana, bia], ana)
+        self.assertEqual(Notificacao.objects.get().destinatario, bia, "only once, and not to whoever did it")
+        passar_a_janela()
+        servicos.enviar_pendentes()
+        self.assertIn("Ana Souza added you to the event “Pauta” (Wednesday, 03/10/2027, from 10 a.m. to 11 a.m.).", mail.outbox[0].body)
+        self.assertIn(reverse("agenda:compromisso", args=[organizacao.slug, compromisso.pk]), mail.outbox[0].body)
+
+        organizacoes.escolher_modulos(organizacao, ["notificacoes"], por=ana)
+        Notificacao.objects.create(organizacao=organizacao, destinatario=bia, tipo="agenda.participante", dados={})
+        passar_a_janela()
+        self.assertEqual(servicos.enviar_pendentes(), 0, "the calendar is off, so its notice is dropped")

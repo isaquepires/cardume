@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Notificações" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<div class="cabecalho"><h1>{% translate "Notificações" %}</h1></div>
+<p>{% blocktranslate with email=user.email organizacao=organizacao.nome %}Os avisos de {{ organizacao }} chegam por e-mail para <strong>{{ email }}</strong>. O que acontece perto vem junto num e-mail só, poucos minutos depois, e você não recebe aviso do que você mesmo fez.{% endblocktranslate %}</p>
+<form method="post" class="formulario">
+  {% csrf_token %}
+  <h2>{% translate "Quero receber um e-mail" %}</h2>
+  <ul class="lista-de-modulos">
+    {% for aviso, ligado in avisos %}
+      <li><label><input type="checkbox" name="avisos" value="{{ aviso.codigo }}"{% if ligado %} checked{% endif %}> {{ aviso.titulo }}</label></li>
+    {% endfor %}
+  </ul>
+  <button type="submit">{% translate "Salvar" %}</button>
+</form>
+{% endblock %}

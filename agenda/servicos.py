@@ -1,10 +1,14 @@
 """Creating, changing and deleting events, and the member's secret calendar address."""
 
+from datetime import datetime
+
 from django.db import transaction
 from django.db.models import Q
+from django.urls import reverse
 from django.utils.translation import gettext_noop
 
 from trabalho import servicos as trabalho
+from trabalho import sinais
 
 from .models import Assinatura, Compromisso, nova_chave
 
@@ -23,16 +27,51 @@ def pode_editar(membro, compromisso):
 def salvar(compromisso, participantes, por):
     """Saves a new or changed event and its participants; the cards it left or joined say so on their timelines."""
     card_antes = None
+    ja_participavam = set()
     if compromisso.pk is not None:
         card_antes = Compromisso.objects.filter(pk=compromisso.pk).values_list("card_id", flat=True).first()
+        ja_participavam = set(compromisso.participantes.values_list("pk", flat=True))
     else:
         compromisso.criado_por = por
     compromisso.save()
     compromisso.participantes.set(participantes)
+    novos = [pessoa for pessoa in participantes if pessoa.pk not in ja_participavam]
+    if novos:
+        transaction.on_commit(lambda: _avisar(compromisso, novos, por))
     cards = {card_id for card_id in (card_antes, compromisso.card_id) if card_id is not None}
     for card in compromisso.organizacao.cards.filter(pk__in=cards):
         trabalho.registrar_edicao(card, por, [AGENDA])
     return compromisso
+
+
+def _avisar(compromisso, pessoas, por):
+    """Tells the people just added to the event, through the core's `aviso` signal (the notifications module)."""
+    sinais.aviso.send(
+        sender=Compromisso,
+        organizacao=compromisso.organizacao,
+        destinatarios=pessoas,
+        tipo="agenda.participante",
+        autor=por,
+        caminho=reverse("agenda:compromisso", args=[compromisso.organizacao.slug, compromisso.pk]),
+        dados={
+            "titulo": compromisso.titulo,
+            "inicio": compromisso.inicio.isoformat(),
+            "fim": compromisso.fim.isoformat(),
+            "dia_inteiro": compromisso.dia_inteiro,
+        },
+    )
+
+
+def valores_do_aviso(dados):
+    """The values of the participant notice's sentence, with the event's time in the reader's language."""
+    from .templatetags.agenda import quando
+
+    momento = Compromisso(
+        inicio=datetime.fromisoformat(dados["inicio"]),
+        fim=datetime.fromisoformat(dados["fim"]),
+        dia_inteiro=dados.get("dia_inteiro", False),
+    )
+    return {"titulo": dados["titulo"], "quando": quando(momento)}
 
 
 @transaction.atomic

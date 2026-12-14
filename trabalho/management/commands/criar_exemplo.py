@@ -146,6 +146,11 @@ class Command(BaseCommand):
         self._arquivos(criado[0], criado[1])
         self._agenda(criado[0], criado[1])
         self._recorrencia(criado[0], criado[1])
+        if apps.is_installed("notificacoes"):
+            from notificacoes.models import Notificacao
+
+            # building the demo is nobody's news: no emails about it
+            Notificacao.objects.filter(organizacao=criado[0]).delete()
         self.stdout.write(self.style.SUCCESS(f"Organização de exemplo criada. Entre com {EMAIL_DE_EXEMPLO}."))
         self.stdout.write("A senha de todas as contas de exemplo está em SENHA_DE_EXEMPLO, neste comando.")
 

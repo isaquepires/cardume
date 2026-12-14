@@ -67,6 +67,7 @@ def exportar_dados(usuario):
             "nome": usuario.nome,
             "cadastrado_em": _data(usuario.date_joined),
             "ultimo_acesso": _data(usuario.last_login),
+            "idioma": usuario.idioma,
             "emails": [
                 {"email": endereco.email, "verificado": endereco.verified, "principal": endereco.primary}
                 for endereco in EmailAddress.objects.filter(user=usuario).order_by("email")

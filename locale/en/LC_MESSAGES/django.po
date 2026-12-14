@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 10:42-0300\n"
+"POT-Creation-Date: 2026-12-14 11:03-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -29,6 +29,13 @@ msgstr "Schedule events and change the ones they scheduled"
 
 msgid "Mudar e apagar compromissos marcados por outras pessoas"
 msgstr "Change and delete events scheduled by other people"
+
+msgid "Quando alguém me inclui num compromisso"
+msgstr "When someone adds me to an event"
+
+#, python-format
+msgid "%(autor)s incluiu você no compromisso “%(titulo)s” (%(quando)s)."
+msgstr "%(autor)s added you to the event “%(titulo)s” (%(quando)s)."
 
 msgid "Título"
 msgstr "Title"
@@ -984,6 +991,9 @@ msgstr "active"
 
 msgid "cadastrado em"
 msgstr "signed up on"
+
+msgid "idioma"
+msgstr "language"
 
 msgid "usuário"
 msgstr "user"
@@ -2002,6 +2012,100 @@ msgstr "Kit %(kit)s applied. Flows created: %(fluxos)s."
 msgid "Alguns módulos do kit não estão no plano da organização e ficaram de fora: %(modulos)s."
 msgstr "Some of the kit's modules are not in the organization's plan and were left out: %(modulos)s."
 
+msgid "Notificações por e-mail"
+msgstr "Email notifications"
+
+msgid "Avisa por e-mail quando alguém dá uma tarefa para a pessoa, a inclui num card ou comenta nos cards de que ela participa. O que acontece perto vem junto num e-mail só, e cada pessoa escolhe o que recebe."
+msgstr "Tells people by email when someone gives them a task, adds them to a card or comments on the cards they take part in. What happens close together comes in a single email, and each person chooses what they get."
+
+msgid "notificação"
+msgstr "notification"
+
+msgid "notificações"
+msgstr "notifications"
+
+msgid "preferência de notificações"
+msgstr "notification preference"
+
+msgid "preferências de notificações"
+msgstr "notification preferences"
+
+msgid "Quando alguém me dá uma tarefa"
+msgstr "When someone gives me a task"
+
+#, python-format
+msgid "%(autor)s deu a você a tarefa “%(tarefa)s”."
+msgstr "%(autor)s gave you the task “%(tarefa)s”."
+
+msgid "Quando alguém me faz líder de um card"
+msgstr "When someone makes me the lead of a card"
+
+#, python-format
+msgid "%(autor)s fez de você líder do card #%(numero)s “%(card)s”."
+msgstr "%(autor)s made you the lead of card #%(numero)s “%(card)s”."
+
+msgid "Quando alguém me inclui na equipe de um card"
+msgstr "When someone adds me to a card's team"
+
+#, python-format
+msgid "%(autor)s incluiu você na equipe do card #%(numero)s “%(card)s”."
+msgstr "%(autor)s added you to the team of card #%(numero)s “%(card)s”."
+
+msgid "Comentários nos cards de que participo (como líder, na equipe ou porque criei)"
+msgstr "Comments on the cards I take part in (as lead, on the team or because I created them)"
+
+#, python-format
+msgid "%(autor)s comentou no card #%(numero)s “%(card)s”:"
+msgstr "%(autor)s commented on card #%(numero)s “%(card)s”:"
+
+msgid "Mudanças de coluna e de status nos cards que lidero"
+msgstr "Column and status changes on the cards I lead"
+
+#, python-format
+msgid "%(autor)s moveu o card #%(numero)s “%(card)s” para %(coluna)s."
+msgstr "%(autor)s moved card #%(numero)s “%(card)s” to %(coluna)s."
+
+#, python-format
+msgid "%(autor)s mudou o status do card #%(numero)s “%(card)s” para %(status)s."
+msgstr "%(autor)s changed the status of card #%(numero)s “%(card)s” to %(status)s."
+
+#, python-format
+msgid "A automação “%(nome)s”"
+msgstr "The automation “%(nome)s”"
+
+msgid "Alguém"
+msgstr "Someone"
+
+#, python-format
+msgid "%(total)s novidade em %(organizacao)s"
+msgid_plural "%(total)s novidades em %(organizacao)s"
+msgstr[0] "%(total)s update in %(organizacao)s"
+msgstr[1] "%(total)s updates in %(organizacao)s"
+
+#, python-format
+msgid "Olá, %(nome)s."
+msgstr "Hi, %(nome)s."
+
+#, python-format
+msgid "Para escolher os avisos que você recebe de %(organizacao)s:"
+msgstr "To choose the notifications you get from %(organizacao)s:"
+
+msgid "Notificações"
+msgstr "Notifications"
+
+#, python-format
+msgid "Os avisos de %(organizacao)s chegam por e-mail para <strong>%(email)s</strong>. O que acontece perto vem junto num e-mail só, poucos minutos depois, e você não recebe aviso do que você mesmo fez."
+msgstr "Notifications from %(organizacao)s come by email to <strong>%(email)s</strong>. What happens close together comes in a single email, a few minutes later, and you are never told about what you did yourself."
+
+msgid "Quero receber um e-mail"
+msgstr "Email me"
+
+msgid "Salvar"
+msgstr "Save"
+
+msgid "Notificações salvas."
+msgstr "Notifications saved."
+
 msgid "Organização não encontrada."
 msgstr "Organization not found."
 
@@ -2625,9 +2729,6 @@ msgstr "you"
 #, python-format
 msgid "Perfil de acesso de %(nome)s"
 msgstr "%(nome)s's access profile"
-
-msgid "Salvar"
-msgstr "Save"
 
 msgid "Tirar da organização"
 msgstr "Remove from organization"

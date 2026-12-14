@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with nome=usuario.nome_de_exibicao %}Olá, {{ nome }}.{% endblocktranslate %}
+
+{% for linha in linhas %}{{ linha.texto }}
+{% if linha.trecho %}“{{ linha.trecho }}”
+{% endif %}{{ linha.endereco }}
+
+{% endfor %}{% blocktranslate with organizacao=organizacao.nome %}Para escolher os avisos que você recebe de {{ organizacao }}:{% endblocktranslate %}
+{{ preferencias }}
+{% endautoescape %}

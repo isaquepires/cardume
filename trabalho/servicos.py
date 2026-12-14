@@ -42,6 +42,11 @@ def por_automacao(nome):
         _automacao.reset(token)
 
 
+def automacao_atual():
+    """The name of the automation doing the current change, or None when a person is doing it."""
+    return _automacao.get()
+
+
 def _avisar_depois_do_commit(sinal, **dados):
     # the receivers run in the context of the change (which automation made it, how deep a chain of automations
     # is), not in whatever context happens to be current when the transaction commits
@@ -167,6 +172,7 @@ def editar_card(card, autor, **valores):
         else:
             atuais = set(getattr(card, campo).values_list("pk", flat=True))
             if atuais != {objeto.pk for objeto in valor}:
+                antes[campo] = atuais
                 getattr(card, campo).set(valor)
                 alterados.append(campo)
     if alterados:
@@ -200,11 +206,14 @@ def alterar_status(card, status, autor):
     return True
 
 
+@transaction.atomic
 def comentar(card, autor, texto):
     texto = texto.strip()
     if not texto:
         raise ValidationError(_("O comentário está vazio."))
-    return _registrar(card, Evento.Tipo.COMENTARIO, autor, texto=texto)
+    comentario = _registrar(card, Evento.Tipo.COMENTARIO, autor, texto=texto)
+    _avisar_depois_do_commit(sinais.card_comentado, card=card, comentario=comentario, autor=autor)
+    return comentario
 
 
 # Flow links
@@ -321,6 +330,7 @@ def criar_tarefa(
     # a private task's title would show in the card's timeline, which everyone who sees the card reads
     if card is not None and not privada:
         _registrar(card, Evento.Tipo.TAREFA_CRIADA, autor, dados={"titulo": tarefa.titulo})
+    _avisar_depois_do_commit(sinais.tarefa_criada, tarefa=tarefa, autor=autor)
     return tarefa
 
 
