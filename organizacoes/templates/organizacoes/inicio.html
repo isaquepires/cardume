@@ -7,6 +7,18 @@
   <h1>{% translate "Suas organizações" %}</h1>
   <div class="acoes"><a class="botao botao-secundario" href="{% url 'nova_organizacao' %}">{% translate "Criar organização" %}</a></div>
 </div>
+{% if convites %}
+  <h2>{% translate "Convites para você" %}</h2>
+  <ul class="lista">
+    {% for convite in convites %}
+      <li>
+        <a href="{% url 'convite' convite.chave %}">{{ convite.organizacao.nome }}</a>
+        <span class="direita suave">{% blocktranslate with data=convite.expira_em|date:"SHORT_DATE_FORMAT" %}vale até {{ data }}{% endblocktranslate %}</span>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if participacoes %}<h2>{% translate "Organizações" %}</h2>{% endif %}
+{% endif %}
 <ul class="lista">
   {% for participacao in participacoes %}
     <li>

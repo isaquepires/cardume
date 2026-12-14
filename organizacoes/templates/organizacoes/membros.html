@@ -47,12 +47,32 @@
   <section class="secao">
     {% if membro.e_admin %}
       <h2>{% translate "Adicionar pessoa" %}</h2>
-      <p class="suave">{% blocktranslate with produto=marca.nome %}A pessoa precisa ter se cadastrado no {{ produto }} com este e-mail.{% endblocktranslate %}</p>
+      <p class="suave">{% blocktranslate %}Quem já tem conta entra na hora; quem não tem recebe um convite por e-mail, que vale por 14 dias.{% endblocktranslate %}</p>
       <form method="post" class="formulario">
         {% csrf_token %}
         {{ form.as_p }}
         <button type="submit">{% translate "Adicionar" %}</button>
       </form>
+      {% if convites %}
+        <h2 class="espaco-acima">{% translate "Convites pendentes" %}</h2>
+        <ul class="lista convites">
+          {% for convite, link in convites %}
+            <li>
+              <div>
+                <strong>{{ convite.email }}</strong> <span class="suave pequeno">{{ convite.acesso }}</span>
+                <div class="pequeno suave">{% blocktranslate with data=convite.expira_em|date:"SHORT_DATE_FORMAT" %}Vale até {{ data }}{% endblocktranslate %}</div>
+                <label class="oculto" for="link-convite-{{ convite.pk }}">{% blocktranslate with email=convite.email %}Link do convite de {{ email }}{% endblocktranslate %}</label>
+                <input id="link-convite-{{ convite.pk }}" type="text" readonly value="{{ link }}" onclick="this.select()">
+              </div>
+              <form method="post" action="{% url 'alterar_convite' organizacao.slug convite.pk %}" class="acoes-do-convite">
+                {% csrf_token %}
+                <button type="submit" name="acao" value="reenviar" class="botao-texto">{% translate "Reenviar" %}</button>
+                <button type="submit" name="acao" value="cancelar" class="botao-texto botao-perigo">{% translate "Cancelar" %}</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
     {% endif %}
     <h2>{% translate "Perfis de acesso" %}</h2>
     <dl>

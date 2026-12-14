@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Convite" %}{% endblock %}
+{% block classe_main %}pagina pagina-entrada{% endblock %}
+{% block conteudo %}
+{% if invalido %}
+  <h1>{% translate "Convite não encontrado" %}</h1>
+  <p>{% translate "Este link não vale mais: o convite venceu, foi cancelado ou já foi aceito. Peça um novo a quem convidou você." %}</p>
+{% else %}
+  <h1>{% blocktranslate with organizacao=convite.organizacao.nome %}Entrar em {{ organizacao }}{% endblocktranslate %}</h1>
+  <p>
+    {% if convite.convidado_por %}{% blocktranslate with quem=convite.convidado_por.nome_de_exibicao organizacao=convite.organizacao.nome perfil=convite.acesso %}{{ quem }} convidou você para {{ organizacao }}, com o perfil {{ perfil }}.{% endblocktranslate %}
+    {% else %}{% blocktranslate with organizacao=convite.organizacao.nome perfil=convite.acesso %}Você foi convidado para {{ organizacao }}, com o perfil {{ perfil }}.{% endblocktranslate %}{% endif %}
+  </p>
+  {% if not user.is_authenticated %}
+    <p>{% blocktranslate with email=convite.email %}O convite é para <strong>{{ email }}</strong>. Entre com esse e-mail, ou crie uma conta com ele, e volte a este link.{% endblocktranslate %}</p>
+    <p><a class="botao" href="{% url 'account_signup' %}?next={{ proximo|urlencode }}">{% translate "Criar conta" %}</a></p>
+    <p><a href="{% url 'account_login' %}?next={{ proximo|urlencode }}">{% translate "Já tenho conta: entrar" %}</a></p>
+  {% elif user.email|lower != convite.email %}
+    <p>{% blocktranslate with email=convite.email atual=user.email %}O convite é para <strong>{{ email }}</strong>, e você entrou como {{ atual }}. Saia e entre com o e-mail do convite.{% endblocktranslate %}</p>
+  {% else %}
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit">{% translate "Aceitar o convite" %}</button>
+    </form>
+  {% endif %}
+{% endif %}
+{% endblock %}

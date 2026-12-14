@@ -19,7 +19,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 
 ## Recursos
 
-- **Organizações** com **perfis de acesso**: administrador, membro e convidado já vêm prontos, e os administradores criam os seus marcando o que cada perfil pode fazer. Um **registro de auditoria** mostra aos administradores quem mudou pessoas, perfis, configurações e fluxos.
+- **Organizações** com **perfis de acesso**: administrador, membro e convidado já vêm prontos, e os administradores criam os seus marcando o que cada perfil pode fazer. Os administradores adicionam pessoas pelo e-mail: quem ainda não tem conta recebe um **convite** por e-mail, que vale por 14 dias. Um **registro de auditoria** mostra aos administradores quem mudou pessoas, perfis, configurações e fluxos.
 - **Fluxos** como quadros kanban, públicos ou privados, com colunas de entrada, andamento e finalizado, **limites de WIP** (a coluna enche como um nível de água e fica amarela quando passa do limite) e um **tempo previsto** por coluna (o card ganha um aviso quando fica tempo demais).
 - **Cards** com número sequencial, descrição, líder, equipe, tags, prazo, status (ativo, finalizado, cancelado), card pai e cards filhos, e a opção de deixar um card secreto.
 - **Um card em vários fluxos**, movido de forma independente em cada um.
@@ -135,7 +135,7 @@ O banco fica no volume `cardume_banco`, que sobrevive às atualizações e ao `d
 ### Em produção sem Docker
 
 - `DEBUG=False`, uma `SECRET_KEY` longa, `ALLOWED_HOSTS` com o seu domínio e `ACESSO_POR_HTTPS=True` (mais `PROXY_COM_HTTPS=True` e `CSRF_TRUSTED_ORIGINS` quando houver um proxy com TLS na frente).
-- E-mail por SMTP (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` e as variáveis `EMAIL_*`), para o cadastro e a troca de senha.
+- E-mail por SMTP (`EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend` e as variáveis `EMAIL_*`), para o cadastro, a troca de senha e os convites.
 - `python manage.py collectstatic` antes de iniciar, e o servidor com `gunicorn config.wsgi`.
 - O processo de fundo, `python manage.py trabalhador`, sempre rodando ao lado do servidor (systemd, supervisor...): é ele que faz as automações com espera.
 - Confira tudo com `python manage.py check --deploy --fail-level WARNING`.

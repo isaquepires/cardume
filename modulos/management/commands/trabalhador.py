@@ -1,5 +1,5 @@
-"""The platform's worker: runs the modules' periodic work (Modulo.periodicas), such as delayed automations, every
-round. Run one per installation, beside the web server; with Docker Compose it is the `trabalhador` service."""
+"""The platform's worker: runs the core's periodic work (clearing expired invitations) and the modules'
+(Modulo.periodicas), such as delayed automations, every round. Run one per installation, beside the web server; with Docker Compose it is the `trabalhador` service."""
 
 import logging
 import signal
@@ -14,8 +14,15 @@ from modulos.registro import instalados
 logger = logging.getLogger("cardume.trabalhador")
 
 
+# the core's own periodic work, run before the modules'
+DO_NUCLEO = ("organizacoes.servicos.limpar_convites_vencidos",)
+
+
 def periodicas():
-    return [(modulo.codigo, caminho, import_string(caminho)) for modulo in instalados() for caminho in modulo.periodicas]
+    nucleo = [("nucleo", caminho, import_string(caminho)) for caminho in DO_NUCLEO]
+    return nucleo + [
+        (modulo.codigo, caminho, import_string(caminho)) for modulo in instalados() for caminho in modulo.periodicas
+    ]
 
 
 def uma_rodada(tarefas):

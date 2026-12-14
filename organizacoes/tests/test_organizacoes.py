@@ -69,7 +69,7 @@ class TelasDeOrganizacaoTestes(TestCase):
         self.client.force_login(ana)
         url = reverse("membros", args=[organizacao.slug])
         self.assertRedirects(self.client.post(url, {"email": "bia@example.com", "papel": "membro"}), url)
-        self.assertContains(self.client.post(url, {"email": "ze@example.com", "papel": "membro"}), "Ninguém com esse e-mail")
+        self.assertContains(self.client.post(url, {"email": "ze@example.com", "papel": "membro"}, follow=True), "Convite enviado")
         alvo = Membro.objects.get(usuario=bia)
         self.client.post(reverse("alterar_membro", args=[organizacao.slug, alvo.pk]), {"papel": "convidado"})
         alvo.refresh_from_db()

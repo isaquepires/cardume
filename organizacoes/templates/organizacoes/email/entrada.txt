@@ -1,0 +1,6 @@
+{% load i18n %}{% autoescape off %}{% if quem %}{% blocktranslate with organizacao=membro.organizacao.nome %}{{ quem }} adicionou você a {{ organizacao }} no {{ produto }}.{% endblocktranslate %}{% else %}{% blocktranslate with organizacao=membro.organizacao.nome %}Você foi adicionado a {{ organizacao }} no {{ produto }}.{% endblocktranslate %}{% endif %}
+
+{% translate "Para começar, entre por aqui:" %}
+
+{{ endereco }}
+{% endautoescape %}

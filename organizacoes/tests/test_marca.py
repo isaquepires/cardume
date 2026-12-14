@@ -1,5 +1,6 @@
 """White-label: the installation's brand, each organization's name, color and logo, and the source code link."""
 
+from django.core import mail
 from django.core.checks import Error
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -161,7 +162,9 @@ class MarcaDaInstalacaoTestes(TestCase):
     def test_organizacao_sem_marca_herda_a_da_instalacao(self):
         organizacao, ana = organizacao_com_admin()
         self.client.force_login(ana)
-        resposta = self.client.post(reverse("membros", args=[organizacao.slug]), {"email": "ze@example.com", "papel": "membro"})
+        resposta = self.client.post(
+            reverse("membros", args=[organizacao.slug]), {"email": "ze@example.com", "papel": "membro"}, follow=True
+        )
         self.assertContains(resposta, "--agua: #5b21b6;")
-        self.assertContains(resposta, "conta no Fluxo Certo")
-        self.assertContains(resposta, "se cadastrado no Fluxo Certo")
+        self.assertEqual(mail.outbox[-1].subject, "Convite para Agência Maré no Fluxo Certo")
+        self.assertIn("em Agência Maré no Fluxo Certo", mail.outbox[-1].body)

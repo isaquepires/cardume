@@ -9,7 +9,7 @@ from django.utils.translation import gettext as _
 
 from modulos import registro as registro_de_modulos
 from organizacoes import auditoria
-from organizacoes.models import Membro, Organizacao, RegistroDeAuditoria
+from organizacoes.models import Convite, Membro, Organizacao, RegistroDeAuditoria
 from trabalho.models import Card, Evento, Tarefa
 
 
@@ -80,6 +80,11 @@ def exportar_dados(usuario):
                 "desde": _data(participacao.entrou_em),
             }
             for participacao in participacoes
+        ],
+        # invitations to the account's email still waiting to be accepted
+        "convites": [
+            {"organizacao": convite.organizacao.nome, "perfil": str(convite.acesso), "expira_em": _data(convite.expira_em)}
+            for convite in Convite.objects.filter(email=usuario.email.lower()).select_related("organizacao", "perfil")
         ],
         "cards": [
             {
@@ -184,4 +189,5 @@ def apagar_conta(usuario):
         organizacao.delete()
     for organizacao in _organizacoes_com_outras_pessoas(usuario):
         auditoria.registrar(organizacao, auditoria.Acao.CONTA_APAGADA, usuario)
+    Convite.objects.filter(email=usuario.email.lower()).delete()
     usuario.delete()

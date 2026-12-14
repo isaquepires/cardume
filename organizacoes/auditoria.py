@@ -26,6 +26,8 @@ FRASES = {
     Acao.FLUXO_CRIADO: gettext_lazy("criou o fluxo %(fluxo)s"),
     Acao.FLUXO_CONFIGURADO: gettext_lazy("configurou o fluxo %(fluxo)s"),
     Acao.TAG_APAGADA: gettext_lazy("apagou a tag %(tag)s"),
+    Acao.CONVITE_ENVIADO: gettext_lazy("convidou %(email)s com o perfil %(perfil)s"),
+    Acao.CONVITE_CANCELADO: gettext_lazy("cancelou o convite de %(email)s"),
     Acao.CONTA_APAGADA: gettext_lazy("apagou a própria conta e saiu da organização"),
 }
 

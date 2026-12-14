@@ -8,6 +8,7 @@ from django.core.validators import RegexValidator
 from django.db.models import Count
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.http import require_POST
@@ -17,7 +18,7 @@ from modulos.registro import disponiveis, instalados, ligado
 from . import auditoria, permissoes, servicos, vocabulario
 from .acesso import com_organizacao
 from .marca import validar_cor, validar_logo
-from .models import Logo, Membro, Perfil
+from .models import Convite, Logo, Membro, Perfil
 from .recursos import RECURSOS
 
 # the color of Cardume's own palette (--agua in cardume.css), suggested when nothing else is set
@@ -59,11 +60,12 @@ def inicio(request):
     participacoes = list(
         Membro.objects.filter(usuario=request.user).select_related("organizacao").order_by("organizacao__nome")
     )
-    if not participacoes:
+    convites = list(Convite.objects.pendentes().filter(email=request.user.email.lower()).select_related("organizacao"))
+    if not participacoes and not convites:
         return redirect("nova_organizacao")
-    if len(participacoes) == 1:
+    if len(participacoes) == 1 and not convites:
         return redirect("trabalho:painel", slug=participacoes[0].organizacao.slug)
-    return render(request, "organizacoes/inicio.html", {"participacoes": participacoes})
+    return render(request, "organizacoes/inicio.html", {"participacoes": participacoes, "convites": convites})
 
 
 @login_required
@@ -87,17 +89,69 @@ def membros(request, organizacao, membro):
         form = NovoMembroForm(request.POST, organizacao=organizacao)
         if form.is_valid():
             try:
-                novo = servicos.adicionar_membro(
-                    organizacao, form.cleaned_data["email"], form.cleaned_data["papel"], por=request.user
-                )
+                novo = servicos.convidar(organizacao, form.cleaned_data["email"], form.cleaned_data["papel"], por=request.user)
             except ValidationError as erro:
                 form.add_error("email", erro)
             else:
-                messages.success(request, _("%(pessoa)s entrou na organização.") % {"pessoa": novo.usuario})
+                if isinstance(novo, Convite):
+                    _mandar_convite(request, novo)
+                else:
+                    servicos.avisar_entrada(novo, request.build_absolute_uri(reverse("trabalho:painel", args=[organizacao.slug])), por=request.user)
+                    messages.success(request, _("%(pessoa)s entrou na organização.") % {"pessoa": novo.usuario})
                 return redirect("membros", slug=organizacao.slug)
     lista = organizacao.membros.select_related("usuario", "perfil").order_by("usuario__nome", "usuario__email")
-    contexto = {"membros": lista, "form": form, "papeis": servicos.opcoes_de_acesso(organizacao)}
+    convites = []
+    if membro.e_admin:
+        convites = [
+            (convite, request.build_absolute_uri(reverse("convite", args=[convite.chave])))
+            for convite in organizacao.convites.pendentes().select_related("perfil").order_by("email")
+        ]
+    contexto = {"membros": lista, "form": form, "papeis": servicos.opcoes_de_acesso(organizacao), "convites": convites}
     return render(request, "organizacoes/membros.html", contexto)
+
+
+def _mandar_convite(request, convite):
+    endereco = request.build_absolute_uri(reverse("convite", args=[convite.chave]))
+    if servicos.enviar_convite(convite, endereco):
+        messages.success(request, _("Convite enviado para %(email)s.") % {"email": convite.email})
+    else:
+        messages.warning(
+            request,
+            _("O convite para %(email)s está salvo, mas o e-mail não saiu. Copie o link abaixo e mande você mesmo.")
+            % {"email": convite.email},
+        )
+
+
+@require_POST
+@com_organizacao(admin=True)
+def alterar_convite(request, organizacao, membro, pk):
+    """Sends an invitation again, for another DIAS_DO_CONVITE days, or cancels it."""
+    convite = get_object_or_404(Convite, pk=pk, organizacao=organizacao)
+    if request.POST.get("acao") == "cancelar":
+        servicos.cancelar_convite(convite, por=request.user)
+        messages.success(request, _("Convite de %(email)s cancelado.") % {"email": convite.email})
+    else:
+        servicos.renovar_convite(convite, por=request.user)
+        _mandar_convite(request, convite)
+    return redirect("membros", slug=organizacao.slug)
+
+
+def convite(request, chave):
+    """An invitation's page: who invites, to what, and a button to accept for whoever signed in with its email."""
+    convite = Convite.objects.select_related("organizacao", "convidado_por", "perfil").filter(chave=chave).first()
+    do_dominio = request.organizacao_do_dominio
+    if convite is None or convite.vencido or (do_dominio is not None and do_dominio != convite.organizacao):
+        return render(request, "organizacoes/convite.html", {"invalido": True}, status=404)
+    contexto = {"convite": convite, "proximo": request.get_full_path()}
+    if request.user.is_authenticated and request.method == "POST":
+        try:
+            servicos.aceitar_convite(convite, request.user)
+        except ValidationError as erro:
+            messages.error(request, " ".join(erro.messages))
+        else:
+            messages.success(request, _("Você entrou em %(organizacao)s.") % {"organizacao": convite.organizacao.nome})
+            return redirect("trabalho:painel", slug=convite.organizacao.slug)
+    return render(request, "organizacoes/convite.html", contexto)
 
 
 @require_POST

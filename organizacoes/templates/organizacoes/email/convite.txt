@@ -1,0 +1,8 @@
+{% load i18n %}{% autoescape off %}{% if quem %}{% blocktranslate with organizacao=convite.organizacao.nome %}{{ quem }} convidou você para entrar em {{ organizacao }} no {{ produto }}.{% endblocktranslate %}{% else %}{% blocktranslate with organizacao=convite.organizacao.nome %}Você foi convidado para entrar em {{ organizacao }} no {{ produto }}.{% endblocktranslate %}{% endif %}
+
+{% translate "Para aceitar, abra o link abaixo. Se ainda não tem conta, crie uma com este e-mail; depois, volte ao link." %}
+
+{{ endereco }}
+
+{% blocktranslate %}O convite vale por {{ dias }} dias. Se você não esperava por ele, pode ignorar este e-mail.{% endblocktranslate %}
+{% endautoescape %}

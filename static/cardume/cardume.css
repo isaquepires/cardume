@@ -376,6 +376,12 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .pergunta .ordem { flex: 0 0 6rem; }
 .formulario-publico h1 { margin-bottom: .75rem; }
 
+/* Invitations */
+.convites li { align-items: flex-start; }
+.convites li > div { flex: 1; min-width: 0; }
+.convites input { margin-top: .35rem; font-size: var(--t-1); }
+.acoes-do-convite { display: flex; gap: .25rem; flex-wrap: wrap; }
+
 /* Calendar */
 .pagina-agenda { max-width: 96rem; }
 .navegacao-do-mes { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: 1rem; }

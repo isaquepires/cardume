@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 10:29-0300\n"
+"POT-Creation-Date: 2026-12-14 10:42-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -2080,6 +2080,14 @@ msgstr "configured the flow %(fluxo)s"
 msgid "apagou a tag %(tag)s"
 msgstr "deleted the tag %(tag)s"
 
+#, python-format
+msgid "convidou %(email)s com o perfil %(perfil)s"
+msgstr "invited %(email)s with the %(perfil)s profile"
+
+#, python-format
+msgid "cancelou o convite de %(email)s"
+msgstr "canceled the invitation for %(email)s"
+
 msgid "apagou a própria conta e saiu da organização"
 msgstr "deleted their account and left the organization"
 
@@ -2247,6 +2255,9 @@ msgstr "%(pessoa)s in %(organizacao)s (%(papel)s)"
 msgid "Esse perfil é de outra organização."
 msgstr "That profile belongs to another organization."
 
+msgid "convite"
+msgstr "invitation"
+
 msgid "Organização criada"
 msgstr "Organization created"
 
@@ -2288,6 +2299,12 @@ msgstr "Flow configured"
 
 msgid "Tag apagada"
 msgstr "Tag deleted"
+
+msgid "Convite enviado"
+msgstr "Invitation sent"
+
+msgid "Convite cancelado"
+msgstr "Invitation canceled"
 
 msgid "Conta apagada"
 msgstr "Account deleted"
@@ -2389,6 +2406,20 @@ msgstr "No one with this email has a %(produto)s account. Ask them to sign up fi
 #, python-format
 msgid "%(pessoa)s já faz parte da organização."
 msgstr "%(pessoa)s is already in the organization."
+
+msgid "Este convite venceu. Peça um novo a quem convidou você."
+msgstr "This invitation expired. Ask whoever invited you for a new one."
+
+msgid "Este convite é para outro e-mail."
+msgstr "This invitation is for another email."
+
+#, python-format
+msgid "Convite para %(organizacao)s no %(produto)s"
+msgstr "Invitation to %(organizacao)s on %(produto)s"
+
+#, python-format
+msgid "Você agora faz parte de %(organizacao)s"
+msgstr "You are now part of %(organizacao)s"
 
 msgid "A organização precisa de pelo menos um administrador."
 msgstr "The organization needs at least one admin."
@@ -2502,11 +2533,85 @@ msgstr "Save modules"
 msgid "Nenhum módulo instalado. Quem cuida da instalação adiciona módulos pela variável MODULOS."
 msgstr "No modules installed. Whoever runs the installation adds modules through the MODULOS variable."
 
+msgid "Convite"
+msgstr "Invitation"
+
+msgid "Convite não encontrado"
+msgstr "Invitation not found"
+
+msgid "Este link não vale mais: o convite venceu, foi cancelado ou já foi aceito. Peça um novo a quem convidou você."
+msgstr "This link no longer works: the invitation expired, was canceled or was already accepted. Ask whoever invited you for a new one."
+
+#, python-format
+msgid "Entrar em %(organizacao)s"
+msgstr "Join %(organizacao)s"
+
+#, python-format
+msgid "%(quem)s convidou você para %(organizacao)s, com o perfil %(perfil)s."
+msgstr "%(quem)s invited you to %(organizacao)s, with the %(perfil)s profile."
+
+#, python-format
+msgid "Você foi convidado para %(organizacao)s, com o perfil %(perfil)s."
+msgstr "You were invited to %(organizacao)s, with the %(perfil)s profile."
+
+#, python-format
+msgid "O convite é para <strong>%(email)s</strong>. Entre com esse e-mail, ou crie uma conta com ele, e volte a este link."
+msgstr "The invitation is for <strong>%(email)s</strong>. Sign in with that email, or create an account with it, and come back to this link."
+
+msgid "Criar conta"
+msgstr "Create an account"
+
+msgid "Já tenho conta: entrar"
+msgstr "I have an account: sign in"
+
+#, python-format
+msgid "O convite é para <strong>%(email)s</strong>, e você entrou como %(atual)s. Saia e entre com o e-mail do convite."
+msgstr "The invitation is for <strong>%(email)s</strong>, and you are signed in as %(atual)s. Sign out and sign in with the invitation's email."
+
+msgid "Aceitar o convite"
+msgstr "Accept the invitation"
+
+#, python-format
+msgid "%(quem)s convidou você para entrar em %(organizacao)s no %(produto)s."
+msgstr "%(quem)s invited you to join %(organizacao)s on %(produto)s."
+
+#, python-format
+msgid "Você foi convidado para entrar em %(organizacao)s no %(produto)s."
+msgstr "You were invited to join %(organizacao)s on %(produto)s."
+
+msgid "Para aceitar, abra o link abaixo. Se ainda não tem conta, crie uma com este e-mail; depois, volte ao link."
+msgstr "To accept, open the link below. If you do not have an account yet, create one with this email; then come back to the link."
+
+#, python-format
+msgid "O convite vale por %(dias)s dias. Se você não esperava por ele, pode ignorar este e-mail."
+msgstr "The invitation is valid for %(dias)s days. If you were not expecting it, you can ignore this email."
+
+#, python-format
+msgid "%(quem)s adicionou você a %(organizacao)s no %(produto)s."
+msgstr "%(quem)s added you to %(organizacao)s on %(produto)s."
+
+#, python-format
+msgid "Você foi adicionado a %(organizacao)s no %(produto)s."
+msgstr "You were added to %(organizacao)s on %(produto)s."
+
+msgid "Para começar, entre por aqui:"
+msgstr "To get started, sign in here:"
+
 msgid "Suas organizações"
 msgstr "Your organizations"
 
 msgid "Criar organização"
 msgstr "Create organization"
+
+msgid "Convites para você"
+msgstr "Invitations for you"
+
+#, python-format
+msgid "vale até %(data)s"
+msgstr "valid until %(data)s"
+
+msgid "Organizações"
+msgstr "Organizations"
 
 msgid "Perfil de acesso"
 msgstr "Access profile"
@@ -2530,12 +2635,28 @@ msgstr "Remove from organization"
 msgid "Adicionar pessoa"
 msgstr "Add a person"
 
-#, python-format
-msgid "A pessoa precisa ter se cadastrado no %(produto)s com este e-mail."
-msgstr "They need to have signed up to %(produto)s with this email."
+msgid "Quem já tem conta entra na hora; quem não tem recebe um convite por e-mail, que vale por 14 dias."
+msgstr "Whoever has an account joins right away; anyone else gets an invitation by email, valid for 14 days."
 
 msgid "Adicionar"
 msgstr "Add"
+
+msgid "Convites pendentes"
+msgstr "Pending invitations"
+
+#, python-format
+msgid "Vale até %(data)s"
+msgstr "Valid until %(data)s"
+
+#, python-format
+msgid "Link do convite de %(email)s"
+msgstr "Invitation link for %(email)s"
+
+msgid "Reenviar"
+msgstr "Send again"
+
+msgid "Cancelar"
+msgstr "Cancel"
 
 msgid "Perfis de acesso"
 msgstr "Access profiles"
@@ -2627,6 +2748,22 @@ msgstr "Only admins manage members."
 #, python-format
 msgid "%(pessoa)s entrou na organização."
 msgstr "%(pessoa)s joined the organization."
+
+#, python-format
+msgid "Convite enviado para %(email)s."
+msgstr "Invitation sent to %(email)s."
+
+#, python-format
+msgid "O convite para %(email)s está salvo, mas o e-mail não saiu. Copie o link abaixo e mande você mesmo."
+msgstr "The invitation for %(email)s is saved, but the email did not go out. Copy the link below and send it yourself."
+
+#, python-format
+msgid "Convite de %(email)s cancelado."
+msgstr "Invitation for %(email)s canceled."
+
+#, python-format
+msgid "Você entrou em %(organizacao)s."
+msgstr "You joined %(organizacao)s."
 
 #, python-format
 msgid "%(pessoa)s saiu da organização."

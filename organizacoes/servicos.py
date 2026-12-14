@@ -1,9 +1,14 @@
+import logging
 import time
+from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.mail import send_mail
 from django.db import transaction
+from django.template.loader import render_to_string
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
@@ -12,7 +17,10 @@ from modulos.registro import disponiveis, instalados, ligados
 from . import permissoes
 from .auditoria import Acao, registrar
 from .marca import validar_cor, validar_logo
-from .models import Logo, Membro, Organizacao, Perfil, Plano
+from .models import Convite, Logo, Membro, Organizacao, Perfil, Plano
+
+logger = logging.getLogger("cardume.convites")
+DIAS_DO_CONVITE = 14
 
 PAPEIS_PRONTOS = (Membro.Papel.ADMIN, Membro.Papel.MEMBRO, Membro.Papel.CONVIDADO)
 
@@ -50,7 +58,7 @@ def _ler_acesso(organizacao, valor):
 
 
 def adicionar_membro(organizacao, email, acesso=Membro.Papel.MEMBRO, *, por=None):
-    """Adds a person who already has a Cardume account to the organization (email invitations come in phase 3)."""
+    """Adds a person who already has a Cardume account to the organization; `convidar` also invites anyone else."""
     usuario = get_user_model().objects.filter(email__iexact=email.strip()).first()
     if usuario is None:
         raise ValidationError(
@@ -66,6 +74,102 @@ def adicionar_membro(organizacao, email, acesso=Membro.Papel.MEMBRO, *, por=None
     registrar(organizacao, Acao.MEMBRO_ADICIONADO, por, pessoa=usuario, perfil=str(membro.acesso))
     return membro
 
+
+
+@transaction.atomic
+def convidar(organizacao, email, acesso=Membro.Papel.MEMBRO, *, por=None):
+    """Adds the person right away when they have an account; otherwise makes an invitation, or renews the one there
+    is, valid for DIAS_DO_CONVITE days. Returns the new member or the invitation; sending its email is up to the
+    caller (`enviar_convite`), which knows the site's address."""
+    email = email.strip().lower()
+    if get_user_model().objects.filter(email__iexact=email).exists():
+        return adicionar_membro(organizacao, email, acesso, por=por)
+    papel, perfil = _ler_acesso(organizacao, acesso)
+    convite, _criado = Convite.objects.update_or_create(
+        organizacao=organizacao,
+        email=email,
+        defaults={
+            "papel": papel,
+            "perfil": perfil,
+            "convidado_por": por if por is not None and por.is_authenticated else None,
+            "expira_em": timezone.now() + timedelta(days=DIAS_DO_CONVITE),
+        },
+    )
+    registrar(organizacao, Acao.CONVITE_ENVIADO, por, email=email, perfil=str(convite.acesso))
+    return convite
+
+
+def limpar_convites_vencidos():
+    """Expired invitations go away, and with them the email of someone who never joined (the worker calls this)."""
+    Convite.objects.filter(expira_em__lte=timezone.now()).delete()
+
+
+def renovar_convite(convite, *, por=None):
+    """Another DIAS_DO_CONVITE days, with the same link."""
+    convite.expira_em = timezone.now() + timedelta(days=DIAS_DO_CONVITE)
+    convite.save(update_fields=["expira_em"])
+    registrar(convite.organizacao, Acao.CONVITE_ENVIADO, por, email=convite.email, perfil=str(convite.acesso))
+
+
+def cancelar_convite(convite, *, por=None):
+    convite.delete()
+    registrar(convite.organizacao, Acao.CONVITE_CANCELADO, por, email=convite.email)
+
+
+@transaction.atomic
+def aceitar_convite(convite, usuario):
+    """Makes the person a member with the invitation's profile and drops the invitation. Only for the invited email."""
+    if convite.vencido:
+        raise ValidationError(_("Este convite venceu. Peça um novo a quem convidou você."))
+    if usuario.email.lower() != convite.email:
+        raise ValidationError(_("Este convite é para outro e-mail."))
+    papel, perfil = convite.papel, convite.perfil
+    if papel == Membro.Papel.PERSONALIZADO and perfil is None:
+        papel = Membro.Papel.MEMBRO
+    membro, criado = Membro.objects.get_or_create(
+        organizacao=convite.organizacao, usuario=usuario, defaults={"papel": papel, "perfil": perfil}
+    )
+    convite.delete()
+    if criado:
+        registrar(convite.organizacao, Acao.MEMBRO_ADICIONADO, convite.convidado_por, pessoa=usuario, perfil=str(membro.acesso))
+    return membro
+
+
+def _enviar(assunto, modelo, contexto, para):
+    """Sends an email now. A failure (the mail server down, a bad address) is logged and reported as False, so the
+    action that asked for it still happens."""
+    try:
+        corpo = render_to_string(modelo, contexto)
+        send_mail(assunto, corpo, None, [para])
+    except Exception:
+        logger.exception("[ERROR] could not send %s to %s", modelo, para)
+        return False
+    return True
+
+
+def enviar_convite(convite, endereco):
+    """The invitation's email, with its link (`endereco`, absolute)."""
+    contexto = {
+        "convite": convite,
+        "endereco": endereco,
+        "quem": convite.convidado_por.nome_de_exibicao if convite.convidado_por else None,
+        "produto": settings.MARCA_NOME,
+        "dias": DIAS_DO_CONVITE,
+    }
+    assunto = _("Convite para %(organizacao)s no %(produto)s") % {"organizacao": convite.organizacao.nome, "produto": settings.MARCA_NOME}
+    return _enviar(assunto, "organizacoes/email/convite.txt", contexto, convite.email)
+
+
+def avisar_entrada(membro, endereco, *, por=None):
+    """Tells someone who already has an account that they joined the organization, with its address."""
+    contexto = {
+        "membro": membro,
+        "endereco": endereco,
+        "quem": por.nome_de_exibicao if por is not None and por.is_authenticated else None,
+        "produto": settings.MARCA_NOME,
+    }
+    assunto = _("Você agora faz parte de %(organizacao)s") % {"organizacao": membro.organizacao.nome}
+    return _enviar(assunto, "organizacoes/email/entrada.txt", contexto, membro.usuario.email)
 
 def _sobra_um_admin(membro, novo_papel=None):
     if not membro.e_admin or novo_papel == Membro.Papel.ADMIN:
