@@ -82,11 +82,11 @@ EM_INGLES = {
     "Sócia": "Partner",
     "Sócio": "Partner",
     "Fornecedor dos encartes e folhetos.": "Supplier of the flyers and leaflets.",
-    "Oi, Marta!\n\nSegue o link da primeira versão do layout. Podemos conversar amanhã?": (
-        "Hi, Marta!\n\nHere is the link to the first version of the layout. Can we talk tomorrow?"
+    "Oi, Marta!\n\nSegue o link da primeira versão do layout. Podemos conversar esta semana?": (
+        "Hi, Marta!\n\nHere is the link to the first version of the layout. Can we talk this week?"
     ),
-    "Oi, Ana!\n\nAdorei as cores. Só queria a foto dos pães maior na página inicial. Amanhã às 10h está ótimo.": (
-        "Hi, Ana!\n\nI love the colors. I'd just like the bread photo bigger on the home page. Tomorrow at 10 works."
+    "Oi, Ana!\n\nAdorei as cores. Só queria a foto dos pães maior na página inicial. Podemos fazer o briefing aqui na padaria?": (
+        "Hi, Ana!\n\nI love the colors. I'd just like the bread photo bigger on the home page. Can we do the briefing here at the bakery?"
     ),
     "Proposta (R$)": "Proposal (US$)",
     "Origem": "Source",
@@ -395,13 +395,15 @@ class Command(BaseCommand):
             card=card,
             direcao=Mensagem.Direcao.ENVIADA,
             assunto=card.titulo,
-            corpo=t("Oi, Marta!\n\nSegue o link da primeira versão do layout. Podemos conversar amanhã?"),
+            corpo=t("Oi, Marta!\n\nSegue o link da primeira versão do layout. Podemos conversar esta semana?"),
             enviada_por=ana,
             message_id=make_msgid(domain="cardume.example"),
         )
         enviada.contatos.set([marta])
-        Mensagem.objects.filter(pk=enviada.pk).update(enviada_em=timezone.now() - timedelta(days=2, hours=3))
-        servicos.registrar_no_card(card, ana, contatos.ENVIOU, assunto=card.titulo)
+        quando = timezone.now() - timedelta(days=2, hours=3)
+        Mensagem.objects.filter(pk=enviada.pk).update(enviada_em=quando)
+        linha = servicos.registrar_no_card(card, ana, contatos.ENVIOU, assunto=card.titulo)
+        type(linha).objects.filter(pk=linha.pk).update(quando=quando)
         contatos.criar_contato(
             organizacao,
             {
@@ -464,13 +466,15 @@ class Command(BaseCommand):
             direcao=Mensagem.Direcao.RECEBIDA,
             assunto=assunto,
             corpo=self.t(
-                "Oi, Ana!\n\nAdorei as cores. Só queria a foto dos pães maior na página inicial. Amanhã às 10h está ótimo."
+                "Oi, Ana!\n\nAdorei as cores. Só queria a foto dos pães maior na página inicial. Podemos fazer o briefing aqui na padaria?"
             ),
             message_id="<resposta-1@paoquente.example>",
         )
         recebida.contatos.set(Contato.objects.filter(organizacao=organizacao, email="marta@paoquente.example"))
-        Mensagem.objects.filter(pk=recebida.pk).update(enviada_em=timezone.now() - timedelta(days=1, hours=5))
-        servicos.registrar_no_card(card, None, atendimento.RECEBEU, assunto=assunto)
+        quando = timezone.now() - timedelta(days=1, hours=5)
+        Mensagem.objects.filter(pk=recebida.pk).update(enviada_em=quando)
+        linha = servicos.registrar_no_card(card, None, atendimento.RECEBEU, assunto=assunto)
+        type(linha).objects.filter(pk=linha.pk).update(quando=quando)
 
     def _arquivos(self, organizacao, ana):
         """A briefing on card #1 and a brand guide of the agency, as small text files."""

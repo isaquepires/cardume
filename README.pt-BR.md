@@ -60,17 +60,25 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ![O fluxo Comercial em lista: uma tabela de cards com coluna, status, líder, prazo, tarefas, tags, valor da proposta e sinais, abaixo de uma barra de ações em lote](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/list.png)
 
-**A página do card.** Tarefas em grupos e uma linha do tempo com comentários e cada mudança registrada, com o status, as pessoas, os fluxos, os cards filhos, os campos personalizados de cada fluxo e os sinais de cor do card ao lado.
+**A página do card.** Tarefas em grupos e uma linha do tempo com comentários e cada mudança registrada, inclusive os e-mails com o cliente. Ao lado, o status, as pessoas, os fluxos, os cards filhos, os compromissos e arquivos do card, os campos personalizados de cada fluxo, os contatos e os sinais de cor.
 
-![A página do card #1, com tarefas em dois grupos, linha do tempo, os dois fluxos em que ele está, os campos personalizados de cada um e o sinal dele: vence em 2 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
+![A página do card #1, com tarefas em dois grupos, a linha do tempo, os dois fluxos em que ele está, o briefing na agenda, um arquivo, os campos personalizados de cada fluxo, os contatos com o link para os 2 e-mails e o sinal dele: vence em 2 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
 
-**Um contato.** A página da padaria: a pessoa dela, os cards sobre ela com os fluxos, as últimas linhas das linhas do tempo desses cards e a opção de baixar ou apagar os dados do contato quando a pessoa pedir.
+**Um contato.** A página da padaria: a pessoa dela, os cards sobre ela com os fluxos, os e-mails com ela, as últimas linhas das linhas do tempo desses cards e a opção de baixar ou apagar os dados do contato quando a pessoa pedir.
 
-![A página do contato Padaria Pão Quente: a pessoa dela, o card, o histórico desse card e o painel de dados pessoais](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/contact.png)
+![A página do contato Padaria Pão Quente: a pessoa dela, o card, os dois e-mails, o histórico desse card e o painel de dados pessoais](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/contact.png)
+
+**E-mails com os contatos.** A conversa do card #1 com a padaria: o e-mail da agência, escrito no card, e a resposta da Marta, que a caixa de atendimento trouxe de volta para o mesmo card.
+
+![Os e-mails do card #1: o e-mail da agência para Marta Lopes e a resposta dela, marcada como recebida](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/emails.png)
 
 **O painel.** As tarefas abertas da pessoa (a renovação do domínio se repete todo ano), os cards em que ela está e os fluxos da organização.
 
 ![Painel com as tarefas abertas, os cards da pessoa e os fluxos](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/dashboard.png)
+
+**A agenda.** Os compromissos do mês, de cards ou da equipe (o dentista é um compromisso privado), com os prazos dos cards e das tarefas. Cada pessoa acompanha os seus no Google Agenda, no Outlook ou no celular.
+
+![A agenda de dezembro: compromissos como a reunião de equipe e o briefing com a padaria, os prazos de cards e tarefas e o dia de hoje marcado](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/calendar.png)
 
 **Automações.** As regras de cada coluna, em palavras, e o que elas fizeram. Aqui a regra da coluna Fechado colocou dois cards no fluxo Produção e deu uma tarefa aos líderes deles.
 

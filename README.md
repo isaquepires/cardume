@@ -62,17 +62,25 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
 ![The Sales flow as a list: a table of cards with column, status, lead, due date, tasks, tags, proposal value and signals, under a bar of bulk actions](docs/images/list.png)
 
-**The card page.** Tasks in groups and a timeline with comments and every recorded change, with the status, people, flows, child cards, the custom fields of each flow and the card's color signals alongside.
+**The card page.** Tasks in groups and a timeline with comments and every recorded change, including the emails with the client. Alongside, the status, people, flows, child cards, the card's events and files, the custom fields of each flow, its contacts and its color signals.
 
-![The page of card #1, with tasks in two groups, timeline, the two flows it belongs to, the custom fields of each one and its signal: due in 2 days](docs/images/card.png)
+![The page of card #1, with tasks in two groups, the timeline, the two flows it belongs to, the briefing on the calendar, a file, the custom fields of each flow, its contacts with a link to their 2 emails, and its signal: due in 2 days](docs/images/card.png)
 
-**A contact.** The bakery's page: its person, the cards about it with their flows, the latest lines of their timelines, and downloading or deleting the contact's data when the person asks.
+**A contact.** The bakery's page: its person, the cards about it with their flows, the emails with it, the latest lines of their timelines, and downloading or deleting the contact's data when the person asks.
 
-![The page of the contact Warm Loaf Bakery: its person, its card, the history of that card and the personal data panel](docs/images/contact.png)
+![The page of the contact Warm Loaf Bakery: its person, its card, its two emails, the history of that card and the personal data panel](docs/images/contact.png)
+
+**Emails with the contacts.** Card #1's conversation with the bakery: the agency's email, written on the card, and Marta's reply, which the service inbox brought back to the same card.
+
+![The emails of card #1: the agency's email to Marta Lopes and her reply, marked as received](docs/images/emails.png)
 
 **The dashboard.** The person's open tasks (the domain renewal repeats every year), the cards they are on and the organization's flows.
 
 ![Dashboard with open tasks, the person's cards and the flows](docs/images/dashboard.png)
+
+**The calendar.** The month's events, of cards or of the team (the dentist is a private one), with the due dates of cards and tasks. Anyone follows theirs in Google Calendar, Outlook or on their phone.
+
+![The December calendar: events such as the team meeting and the briefing with the bakery, the due dates of cards and tasks, and today marked](docs/images/calendar.png)
 
 **Automations.** Each column's rules, in plain words, and what they did. Here the rule on the Won column put two cards in the Production flow and gave their leads a task.
 
