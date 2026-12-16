@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from organizacoes.models import Membro, Organizacao
 from trabalho import servicos
-from trabalho.models import Card, Tag, Tarefa
+from trabalho.models import Card, Evento, Tag, Tarefa
 
 SENHA_DE_EXEMPLO = "cardume-exemplo-2026"
 EMAIL_DE_EXEMPLO = "ana@exemplo.cardume.test"
@@ -43,6 +43,34 @@ CARDS = [
     ("Café Grão: relatório mensal", 3, 3, "Caio Prado", ["Recorrente"], None),
     ("Mercado Bom Preço: encarte", 3, 0, "Ana Souza", ["Urgente"], 6),
 ]
+
+# finished work of the last three months, for the reports: title, whether it went through Comercial first, lead, tags
+HISTORICO = [
+    ("Café Grão: cardápio novo", True, "Bia Lima", []),
+    ("Ótica Visão: posts de setembro", False, "Caio Prado", ["Recorrente"]),
+    ("Livraria Página: marcadores de livro", True, "Ana Souza", []),
+    ("Mercado Bom Preço: encarte de aniversário", True, "Ana Souza", ["Urgente"]),
+    ("Floricultura Ipê: catálogo de buquês", True, "Bia Lima", []),
+    ("Academia Ritmo: cartazes da recepção", True, "Bia Lima", []),
+    ("Café Grão: relatório de setembro", False, "Caio Prado", ["Recorrente"]),
+    ("Pet Shop Patas: posts de banho e tosa", True, "Caio Prado", []),
+    ("Escola Saber: site das férias", True, "Bia Lima", ["Site"]),
+    ("Ótica Visão: posts de outubro", False, "Caio Prado", ["Recorrente"]),
+    ("Café Grão: relatório de outubro", False, "Caio Prado", ["Recorrente"]),
+    ("Floricultura Ipê: vitrine de primavera", True, "Bia Lima", []),
+    ("Mercado Bom Preço: placas das gôndolas", True, "Ana Souza", []),
+    ("Ótica Visão: posts de novembro", False, "Caio Prado", ["Recorrente"]),
+    ("Café Grão: relatório de novembro", False, "Caio Prado", ["Recorrente"]),
+    ("Livraria Página: vitrine de Natal", True, "Ana Souza", ["Urgente"]),
+]
+# for each one: how many days ago it was delivered, and the days it spent in Briefing, Criação and Revisão do cliente
+ENTREGAS = [
+    (86, 2, 5, 1.5), (80, 1, 3, 1), (75, 2, 6, 3), (69, 1, 4, 2), (64, 2, 7, 1), (58, 3, 5, 4), (54, 1, 2, 1),
+    (49, 2, 4, 2.5), (43, 3, 9, 3), (38, 1, 3, 1), (33, 1, 2, 0.8), (28, 2, 5, 1.5), (22, 2, 6, 2), (17, 1, 3, 1),
+    (12, 1, 2, 1), (6, 2, 5, 3.5),
+]
+# for the ones that went through Comercial, in order: the days in Contatos, Reunião marcada and Proposta enviada
+NO_COMERCIAL = [(3, 4, 6), (4, 2, 3), (2, 3, 12), (5, 4, 4), (2, 2, 4), (2, 5, 9), (4, 3, 14), (3, 2, 5), (2, 4, 6), (6, 3, 2)]
 
 # --idioma en: the same agency, for an interface in English (the README's screenshots use it)
 EM_INGLES = {
@@ -127,6 +155,22 @@ EM_INGLES = {
     "Renovar o domínio da agência": "Renew the agency's domain",
     "Fechou: vai para a produção": "Won: on to production",
     "Agendar o briefing": "Schedule the briefing",
+    "Café Grão: cardápio novo": "Bean Café: new menu",
+    "Ótica Visão: posts de setembro": "Clear View Optics: September posts",
+    "Livraria Página: marcadores de livro": "Page Bookshop: bookmarks",
+    "Mercado Bom Preço: encarte de aniversário": "Fair Price Market: anniversary flyer",
+    "Floricultura Ipê: catálogo de buquês": "Bloom Florist: bouquet catalog",
+    "Academia Ritmo: cartazes da recepção": "Rhythm Gym: front desk posters",
+    "Café Grão: relatório de setembro": "Bean Café: September report",
+    "Pet Shop Patas: posts de banho e tosa": "Paws Pet Shop: grooming posts",
+    "Escola Saber: site das férias": "Bright School: holiday camp website",
+    "Ótica Visão: posts de outubro": "Clear View Optics: October posts",
+    "Café Grão: relatório de outubro": "Bean Café: October report",
+    "Floricultura Ipê: vitrine de primavera": "Bloom Florist: spring window",
+    "Mercado Bom Preço: placas das gôndolas": "Fair Price Market: shelf signs",
+    "Ótica Visão: posts de novembro": "Clear View Optics: November posts",
+    "Café Grão: relatório de novembro": "Bean Café: November report",
+    "Livraria Página: vitrine de Natal": "Page Bookshop: Christmas window",
     "Cobrar o retorno do cliente": "Chase the client's feedback",
 }
 
@@ -195,6 +239,9 @@ class Command(BaseCommand):
         proposta = colunas_comercial[2]
         proposta.limite_wip = 3
         proposta.save()
+        reuniao = colunas_comercial[1]
+        reuniao.tempo_estimado_horas = 120
+        reuniao.save()
         revisao = colunas_producao[2]
         revisao.tempo_estimado_horas = 48
         revisao.save()
@@ -251,6 +298,9 @@ class Command(BaseCommand):
         revisao_vinculo = cards["Ótica Visão: redes sociais"].vinculos.get(fluxo=producao)
         revisao_vinculo.entrou_na_coluna_em = timezone.now() - timedelta(days=5)
         revisao_vinculo.save(update_fields=["entrou_na_coluna_em"])
+        revisao_vinculo.card.eventos.filter(fluxo=producao, tipo=Evento.Tipo.MOVIDO).update(
+            quando=revisao_vinculo.entrou_na_coluna_em
+        )
         # cards nobody has touched for days, for the color signals
         for titulo, dias in (("Academia Ritmo: identidade visual", 4), ("Escola Saber: folheto de matrículas", 8)):
             antes = timezone.now() - timedelta(days=dias)
@@ -258,8 +308,75 @@ class Command(BaseCommand):
             card.eventos.update(quando=antes)
             card.vinculos.update(entrou_no_fluxo_em=antes, entrou_na_coluna_em=antes)
             Card.objects.filter(pk=card.pk).update(criado_em=antes)
+        self._historico(organizacao, pessoas, tags, colunas_comercial, colunas_producao, cards)
 
         return organizacao, ana, colunas_comercial, revisao, colunas_producao
+
+    def _historico(self, organizacao, pessoas, tags, colunas_comercial, colunas_producao, cards):
+        """Three months of finished work for the reports. Each card goes through the columns with its moves dated in
+        the past, is finished a couple of hours after delivery and leaves the flows, so the boards show only today's
+        work. The cards above also get the day they entered each flow moved back, so they did not all start today."""
+        agora = timezone.now()
+
+        def datar(card, momento):
+            # the lines the last step wrote are the only ones dated after `agora`
+            card.eventos.filter(quando__gte=agora).update(quando=momento)
+
+        comerciais = iter(NO_COMERCIAL)
+        for indice, ((titulo, pelo_comercial, lider, nomes_de_tags), (dias, briefing, criacao, revisao)) in enumerate(
+            zip(HISTORICO, ENTREGAS, strict=True)
+        ):
+            entregue = agora - timedelta(days=dias, hours=indice * 5 % 9)
+            na_producao = [
+                entregue - timedelta(days=briefing + criacao + revisao),
+                entregue - timedelta(days=criacao + revisao),
+                entregue - timedelta(days=revisao),
+                entregue,
+            ]
+            no_comercial = []
+            if pelo_comercial:
+                contato, reuniao, proposta = next(comerciais)
+                fechado = na_producao[0]
+                no_comercial = [
+                    fechado - timedelta(days=contato + reuniao + proposta),
+                    fechado - timedelta(days=reuniao + proposta),
+                    fechado - timedelta(days=proposta),
+                    fechado,
+                ]
+            pessoa = pessoas[lider]
+            colunas = colunas_comercial if pelo_comercial else colunas_producao
+            momentos = no_comercial or na_producao
+            card = servicos.criar_card(organizacao, self.t(titulo), pessoa, coluna=colunas[0])
+            servicos.editar_card(card, pessoa, lider=pessoa, equipe=[pessoa], tags=[tags[nome] for nome in nomes_de_tags])
+            datar(card, momentos[0])
+            if pelo_comercial:
+                vinculo = card.vinculos.get()
+                for coluna, momento in zip(colunas_comercial[1:], no_comercial[1:], strict=True):
+                    servicos.mover_card(vinculo, coluna, pessoa)
+                    datar(card, momento)
+                servicos.vincular_card(card, colunas_producao[0], pessoa)
+                datar(card, na_producao[0])
+            vinculo = card.vinculos.get(fluxo=colunas_producao[0].fluxo)
+            for coluna, momento in zip(colunas_producao[1:], na_producao[1:], strict=True):
+                servicos.mover_card(vinculo, coluna, pessoa)
+                datar(card, momento)
+            fim = entregue + timedelta(hours=2)
+            servicos.alterar_status(card, Card.Status.FINALIZADO, pessoa)
+            for vinculo in card.vinculos.all():
+                servicos.desvincular_card(vinculo, pessoa)
+            datar(card, fim)
+            Card.objects.filter(pk=card.pk).update(criado_em=momentos[0], finalizado_em=fim)
+
+        for indice, card in enumerate(cards.values()):
+            antes = agora - timedelta(days=3 + indice * 2, hours=indice * 3 % 7)
+            for vinculo in card.vinculos.all():
+                if vinculo.entrou_no_fluxo_em < antes:
+                    continue  # never move a date forward
+                card.eventos.filter(fluxo=vinculo.fluxo, tipo=Evento.Tipo.VINCULADO).update(quando=antes)
+                vinculo.entrou_no_fluxo_em = antes
+                vinculo.save(update_fields=["entrou_no_fluxo_em"])
+            card.eventos.filter(tipo=Evento.Tipo.CRIADO, quando__gte=antes).update(quando=antes)
+            Card.objects.filter(pk=card.pk, criado_em__gt=antes).update(criado_em=antes)
 
     def _automacoes(self, organizacao, ana, colunas_comercial, revisao, colunas_producao):
         """After the commit, so the signals of the cards created above do not reach them."""

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 11:31-0300\n"
+"POT-Creation-Date: 2026-12-16 09:22-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -3240,6 +3240,196 @@ msgstr "The task %(titulo)s no longer repeats."
 msgid "A tarefa %(titulo)s se repete %(quando)s."
 msgstr "The task %(titulo)s repeats %(quando)s."
 
+msgid "Relatórios"
+msgstr "Reports"
+
+msgid "O relatório de cada fluxo: quantos cards terminam por semana, quanto tempo levam do começo ao fim, quanto tempo ficam em cada coluna, o trabalho em andamento contra os limites e a comparação por líder, pessoa e tag, com exportação em CSV."
+msgstr "Each flow's report: how many cards finish each week, how long they take from start to finish, how long they stay in each column, the work in progress against the limits and the comparison by lead, person and tag, with a CSV export."
+
+msgid "Ver os relatórios dos fluxos"
+msgstr "See the flows' reports"
+
+#, python-format
+msgid "Relatório de %(nome)s"
+msgstr "%(nome)s report"
+
+msgid "Relatório"
+msgstr "Report"
+
+msgid "Baixar os cards em CSV"
+msgstr "Download the cards as CSV"
+
+msgid "Período"
+msgstr "Period"
+
+#, python-format
+msgid "Últimos %(n)s dias"
+msgstr "Last %(n)s days"
+
+msgid "De"
+msgstr "From"
+
+msgid "até"
+msgstr "to"
+
+msgid "Ver"
+msgstr "Show"
+
+msgid "Cards terminados"
+msgstr "Cards finished"
+
+msgid "Lead time mediano"
+msgstr "Median lead time"
+
+#, python-format
+msgid "85%% terminam em até"
+msgstr "85%% finish within"
+
+msgid "Em aberto agora"
+msgstr "Open now"
+
+#, python-format
+msgid "De %(de)s a %(ate)s, contando só os cards que você pode ver. O lead time vai do card entrar no fluxo até chegar a uma coluna do tipo finalizado."
+msgstr "From %(de)s to %(ate)s, counting only the cards you can see. The lead time runs from the card entering the flow until it reaches a column of the done type."
+
+msgid "Cards terminados por semana"
+msgstr "Cards finished per week"
+
+msgid "Cards terminados por mês"
+msgstr "Cards finished per month"
+
+msgid "Ver como tabela"
+msgstr "Show as a table"
+
+msgid "Semana"
+msgstr "Week"
+
+msgid "Mês"
+msgstr "Month"
+
+msgid "Tempo em cada coluna"
+msgstr "Time in each column"
+
+msgid "A mediana do tempo que os cards passaram em cada coluna, entre os que saíram dela no período. A linha tracejada marca o tempo previsto da coluna."
+msgstr "The median time cards spent in each column, among those that left it in the period. The dashed line marks the column's expected time."
+
+#, python-format
+msgid "previsto: %(previsto)s"
+msgstr "expected: %(previsto)s"
+
+msgid "acima do previsto"
+msgstr "over the expected time"
+
+msgid "Cards em cada coluna agora"
+msgstr "Cards in each column now"
+
+msgid "Os cards que estão em cada coluna neste momento. A linha tracejada marca o limite de WIP da coluna."
+msgstr "The cards in each column right now. The dashed line marks the column's WIP limit."
+
+#, python-format
+msgid "limite: %(limite)s"
+msgstr "limit: %(limite)s"
+
+msgid "acima do limite"
+msgstr "over the limit"
+
+msgid "Por líder, pessoa e tag"
+msgstr "By lead, person and tag"
+
+msgid "Os cards terminados no período, com a mediana do lead time, e os que estão em aberto agora. Vale o líder, a equipe e as tags que cada card tem hoje."
+msgstr "The cards finished in the period, with their median lead time, and the ones open now. Each card counts with the lead, team and tags it has today."
+
+msgid "Terminados"
+msgstr "Finished"
+
+msgid "Lead time"
+msgstr "Lead time"
+
+msgid "Em aberto"
+msgstr "Open"
+
+#, python-format
+msgid "E mais %(n)s."
+msgid_plural "E mais %(n)s."
+msgstr[0] "And %(n)s more."
+msgstr[1] "And %(n)s more."
+
+msgid "Nenhum card neste período."
+msgstr "No cards in this period."
+
+#, python-format
+msgid "%(n)s minuto"
+msgid_plural "%(n)s minutos"
+msgstr[0] "%(n)s minute"
+msgstr[1] "%(n)s minutes"
+
+#, python-format
+msgid "%(n)s hora"
+msgid_plural "%(n)s horas"
+msgstr[0] "%(n)s hour"
+msgstr[1] "%(n)s hours"
+
+#, python-format
+msgid "%(n)s dia"
+msgid_plural "%(n)s dias"
+msgstr[0] "%(n)s day"
+msgstr[1] "%(n)s days"
+
+#, python-format
+msgid "Semana de %(dia)s: %(total)s card terminado"
+msgid_plural "Semana de %(dia)s: %(total)s cards terminados"
+msgstr[0] "Week of %(dia)s: %(total)s card finished"
+msgstr[1] "Week of %(dia)s: %(total)s cards finished"
+
+#, python-format
+msgid "%(mes)s: %(total)s card terminado"
+msgid_plural "%(mes)s: %(total)s cards terminados"
+msgstr[0] "%(mes)s: %(total)s card finished"
+msgstr[1] "%(mes)s: %(total)s cards finished"
+
+msgid "Sem líder"
+msgstr "No lead"
+
+msgid "Por líder"
+msgstr "By lead"
+
+msgid "Por pessoa da equipe"
+msgstr "By team member"
+
+msgid "Por tag"
+msgstr "By tag"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Coluna atual"
+msgstr "Current column"
+
+msgid "Líder"
+msgstr "Lead"
+
+msgid "Equipe"
+msgstr "Team"
+
+msgid "Prazo"
+msgstr "Due date"
+
+msgid "Entrou no fluxo"
+msgstr "Entered the flow"
+
+msgid "Terminou"
+msgstr "Finished"
+
+msgid "Saiu do fluxo"
+msgstr "Left the flow"
+
+msgid "Lead time (dias)"
+msgstr "Lead time (days)"
+
+#, python-format
+msgid "Dias em %(coluna)s"
+msgstr "Days in %(coluna)s"
+
 msgid "Sinais de cor"
 msgstr "Color signals"
 
@@ -3383,9 +3573,6 @@ msgstr "This module's color signals are turned off in this flow: the limits are 
 msgid "No quadro, o card fica amarelo quando pede atenção e vermelho quando pede ação, com o motivo escrito nele. Atrasado é sempre vermelho, e passar das horas previstas da coluna é sempre amarelo. Deixe um campo vazio para desligar aquele aviso."
 msgstr "On the board, a card turns yellow when it needs attention and red when it needs action, with the reason written on it. Overdue is always red, and going over the column's expected hours is always yellow. Leave a field empty to turn that warning off."
 
-msgid "Prazo"
-msgstr "Due date"
-
 msgid "Card parado"
 msgstr "Idle card"
 
@@ -3472,15 +3659,6 @@ msgstr "The column %(nome)s has cards. Move them before deleting it."
 
 msgid "O fluxo precisa de pelo menos uma coluna."
 msgstr "The flow needs at least one column."
-
-msgid "Líder"
-msgstr "Lead"
-
-msgid "Sem líder"
-msgstr "No lead"
-
-msgid "Equipe"
-msgstr "Team"
 
 msgid "Secreto"
 msgstr "Secret"
@@ -3884,9 +4062,6 @@ msgstr "Comment"
 
 msgid "Detalhes do card"
 msgstr "Card details"
-
-msgid "Status"
-msgstr "Status"
 
 msgid "Mudar"
 msgstr "Change"

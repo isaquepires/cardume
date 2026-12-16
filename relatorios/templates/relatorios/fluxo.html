@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load i18n l10n relatorios %}
+{% block titulo %}{% blocktranslate with nome=fluxo.nome %}Relatório de {{ nome }}{% endblocktranslate %}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}">{{ fluxo.nome }}</a></p>
+<div class="cabecalho">
+  <h1>{% translate "Relatório" %}</h1>
+  <div class="acoes"><a class="botao botao-secundario" href="{% url 'relatorios:planilha' organizacao.slug fluxo.pk %}{% if consulta %}?{{ consulta }}{% endif %}" download>{% translate "Baixar os cards em CSV" %}</a></div>
+</div>
+
+<form class="periodo-do-relatorio" method="get">
+  <nav class="visoes" aria-label="{% translate 'Período' %}">
+    {% for opcao in periodos %}<a href="?dias={{ opcao }}" {% if dias == opcao %}aria-current="page"{% endif %}>{% blocktranslate with n=opcao %}Últimos {{ n }} dias{% endblocktranslate %}</a>{% endfor %}
+  </nav>
+  <label>{% translate "De" %} <input type="date" name="de" value="{{ de|date:'Y-m-d' }}" required></label>
+  <label>{% translate "até" %} <input type="date" name="ate" value="{{ ate|date:'Y-m-d' }}" max="{% now 'Y-m-d' %}" required></label>
+  <button class="botao botao-secundario">{% translate "Ver" %}</button>
+</form>
+
+<dl class="numeros-do-relatorio">
+  <div><dt>{% translate "Cards terminados" %}</dt><dd>{{ relatorio.terminadas|length }}</dd></div>
+  <div><dt>{% translate "Lead time mediano" %}</dt><dd>{{ relatorio.lead_time_mediano|duracao }}</dd></div>
+  <div><dt>{% translate "85% terminam em até" %}</dt><dd>{{ relatorio.lead_time_85|duracao }}</dd></div>
+  <div><dt>{% translate "Em aberto agora" %}</dt><dd>{{ relatorio.em_andamento }}</dd></div>
+</dl>
+<p class="suave pequeno">{% blocktranslate with de=de|date:"SHORT_DATE_FORMAT" ate=ate|date:"SHORT_DATE_FORMAT" %}De {{ de }} a {{ ate }}, contando só os cards que você pode ver. O lead time vai do card entrar no fluxo até chegar a uma coluna do tipo finalizado.{% endblocktranslate %}</p>
+
+<section class="secao" aria-labelledby="vazao">
+  <h2 id="vazao">{% if vazao.semanal %}{% translate "Cards terminados por semana" %}{% else %}{% translate "Cards terminados por mês" %}{% endif %}</h2>
+  <figure class="grafico-de-colunas">
+    <div class="escala" aria-hidden="true"><span class="maximo">{{ vazao.topo }}</span><span class="meio">{{ vazao.meio }}</span><span class="zero">0</span></div>
+    <ol class="colunas-do-grafico">
+      {% for item in vazao.colunas %}
+        <li tabindex="0" data-dica="{{ item.dica }}" aria-label="{{ item.dica }}" style="--altura: {{ item.altura|unlocalize }}%">
+          <span class="area"><span class="barra">{% if item.com_valor %}<span class="valor">{{ item.total }}</span>{% endif %}</span></span>
+          <span class="rotulo" aria-hidden="true">{% if item.com_rotulo %}{{ item.rotulo }}{% endif %}</span>
+        </li>
+      {% endfor %}
+    </ol>
+  </figure>
+  <details class="como-tabela">
+    <summary>{% translate "Ver como tabela" %}</summary>
+    <table>
+      <thead><tr><th scope="col">{% if vazao.semanal %}{% translate "Semana" %}{% else %}{% translate "Mês" %}{% endif %}</th><th scope="col">{% translate "Cards terminados" %}</th></tr></thead>
+      <tbody>
+        {% for item in vazao.colunas %}
+          <tr><td>{% if item.semanal %}{{ item.de|date:"SHORT_DATE_FORMAT" }} – {{ item.ate|date:"SHORT_DATE_FORMAT" }}{% else %}{{ item.de|date:"YEAR_MONTH_FORMAT" }}{% endif %}</td><td>{{ item.total }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </details>
+</section>
+
+<div class="colunas-do-painel">
+  <section class="secao" aria-labelledby="tempo-por-coluna">
+    <h2 id="tempo-por-coluna">{% translate "Tempo em cada coluna" %}</h2>
+    <p class="suave pequeno">{% translate "A mediana do tempo que os cards passaram em cada coluna, entre os que saíram dela no período. A linha tracejada marca o tempo previsto da coluna." %}</p>
+    <ul class="medidores">
+      {% for item in por_coluna %}
+        <li>
+          <span class="nome">{{ item.coluna.nome }}</span>
+          <span class="trilho" style="--largura: {{ item.largura|unlocalize }}%{% if item.referencia is not None %}; --referencia: {{ item.referencia|unlocalize }}%{% endif %}">
+            <span class="barra{% if item.acima %} barra-acima{% endif %}"></span>
+            {% if item.referencia is not None %}<span class="referencia"></span>{% endif %}
+          </span>
+          <span class="numero">
+            {{ item.mediana|duracao }}
+            {% if item.previsto %}<span class="suave">{% blocktranslate with previsto=item.previsto|duracao %}previsto: {{ previsto }}{% endblocktranslate %}</span>{% endif %}
+            {% if item.acima %}<span class="selo selo-acima"><span aria-hidden="true">▲</span> {% translate "acima do previsto" %}</span>{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="secao" aria-labelledby="em-aberto">
+    <h2 id="em-aberto">{% translate "Cards em cada coluna agora" %}</h2>
+    <p class="suave pequeno">{% translate "Os cards que estão em cada coluna neste momento. A linha tracejada marca o limite de WIP da coluna." %}</p>
+    <ul class="medidores">
+      {% for item in wip %}
+        <li>
+          <span class="nome">{{ item.coluna.nome }}</span>
+          <span class="trilho" style="--largura: {{ item.largura|unlocalize }}%{% if item.referencia is not None %}; --referencia: {{ item.referencia|unlocalize }}%{% endif %}">
+            <span class="barra{% if item.acima %} barra-acima{% endif %}"></span>
+            {% if item.referencia is not None %}<span class="referencia"></span>{% endif %}
+          </span>
+          <span class="numero">
+            {{ item.total }}
+            {% if item.limite %}<span class="suave">{% blocktranslate with limite=item.limite %}limite: {{ limite }}{% endblocktranslate %}</span>{% endif %}
+            {% if item.acima %}<span class="selo selo-acima"><span aria-hidden="true">▲</span> {% translate "acima do limite" %}</span>{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="secao" aria-labelledby="comparacoes">
+  <h2 id="comparacoes">{% translate "Por líder, pessoa e tag" %}</h2>
+  <p class="suave pequeno">{% translate "Os cards terminados no período, com a mediana do lead time, e os que estão em aberto agora. Vale o líder, a equipe e as tags que cada card tem hoje." %}</p>
+  <div class="colunas-do-painel">
+    {% for comparacao in comparacoes %}
+      <div>
+        <h3>{{ comparacao.titulo }}</h3>
+        {% if comparacao.itens %}
+          <div class="tabela-rolavel">
+            <table class="tabela-de-numeros">
+              <thead><tr><th scope="col"></th><th scope="col">{% translate "Terminados" %}</th><th scope="col">{% translate "Lead time" %}</th><th scope="col">{% translate "Em aberto" %}</th></tr></thead>
+              <tbody>
+                {% for item in comparacao.itens %}
+                  <tr><th scope="row">{{ item.nome }}</th><td>{{ item.terminados }}</td><td>{{ item.mediana|duracao }}</td><td>{{ item.abertos }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if comparacao.mais %}<p class="suave pequeno">{% blocktranslate count n=comparacao.mais %}E mais {{ n }}.{% plural %}E mais {{ n }}.{% endblocktranslate %}</p>{% endif %}
+        {% else %}
+          <p class="vazio">{% translate "Nenhum card neste período." %}</p>
+        {% endif %}
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

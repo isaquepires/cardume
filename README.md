@@ -17,7 +17,7 @@ In Cardume, every project, client, ticket or request is a **card**, and the same
 
 The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
-> Status: **phases 1 to 3 done**: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Phase 3 added contacts, forms, files, the calendar, email invitations, email notifications, emails to a card's contacts and a service inbox; reports and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
+> Status: **phases 1 to 3 done**: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Phase 3 added contacts, forms, files, the calendar, email invitations, email notifications, emails to a card's contacts and a service inbox. Phase 4 began with a report for each flow; time tracking, dashboards and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
@@ -47,7 +47,8 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Calendar:** events of a card or of the team, private if need be, on a month calendar with the due dates of cards and tasks; anyone follows theirs in Google Calendar, Outlook or on their phone through a private link.
 - **Service inbox:** an email address for the organization; each new conversation becomes a card in the column you choose, with the sender as a contact, and the replies, both ways, stay on the card.
 - **Email notifications:** people hear by email when someone gives them a task, makes them a card's lead or adds them to its team, comments on the cards they take part in, moves the cards they lead or adds them to an event. What happens close together comes in a single email, in each person's language, and each person chooses what they get.
-- **Modules:** optional features plug into a small core; each organization turns them on or off, and the ones about flows (custom fields, automations, color signals) can also be turned off in a single flow. Automations, color signals, custom fields, recurring tasks, description versions and flow templates with use kits are the first ones.
+- **Reports:** each flow's report shows how many cards finish per week or month, the lead time (median and the time 85% of cards finish within), the time cards spend in each column against its expected time, the cards in each column against its WIP limit, and the same numbers by lead, team member and tag, for the last 30, 90 or 365 days or the dates you choose. The cards behind it download as CSV, ready for a spreadsheet.
+- **Modules:** optional features plug into a small core; each organization turns them on or off, and the ones about flows (custom fields, automations, color signals, reports) can also be turned off in a single flow. Automations, color signals, custom fields, recurring tasks, description versions, flow templates with use kits and reports are the first ones.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
 ## Screenshots
@@ -85,6 +86,10 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 **Automations.** Each column's rules, in plain words, and what they did. Here the rule on the Won column put two cards in the Production flow and gave their leads a task.
 
 ![The Sales flow's automations: one rule on the Won column and the two runs it made](docs/images/automations.png)
+
+**Reports.** The Sales flow over the last 90 days: 13 cards won, a median lead time of 12 days, and how many were won each week. Below, the time cards spend in each column against its expected time, and the cards in each column now: Proposal sent is over its limit of 3. Further down, the same numbers by lead, team member and tag, and the cards download as CSV.
+
+![The Sales flow report: cards finished per week over 90 days, the median lead time of 12 days, the time in each column with the expected time of Meeting booked, and Proposal sent over its WIP limit](docs/images/report.png)
 
 **Use kits.** One choice sets the organization up for a kind of work: it turns on the modules that work needs and creates its flows, ready with columns, custom fields, automations and color signals. Applying one is an admin's choice and leaves the existing flows alone.
 
@@ -161,7 +166,7 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `MARCA_NOME`, `MARCA_COR` and `MARCA_LOGO` give the installation your product's name, main color and icon. Each organization's admins can set their own name, color and logo in **Settings**.
 - `CODIGO_FONTE` is the address of the source code, linked in the footer of every page. If you change the code, point it to your repository: the AGPL requires offering the source to everyone who uses your version over the network.
 - `DOMINIOS_PROPRIOS=True` lets an organization answer at its own address, with its brand from the sign-in page on. Point the domain's DNS at the server, set it on the organization in the admin (`/admin/`) and, with Caddy (`--profile https`), its HTTPS certificate comes on the first visit. Keep your own hosts in `ALLOWED_HOSTS`: the others are only accepted if an organization owns them.
-- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, the calendar, files, the service inbox, automations, color signals, contacts, custom fields, forms, email notifications, recurring tasks, description versions and flow templates), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
+- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, the calendar, files, the service inbox, automations, color signals, contacts, custom fields, forms, email notifications, recurring tasks, reports, description versions and flow templates), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
 - **Plans:** to offer different packages, create plans in the admin, each with the modules it includes, and put organizations on them. An organization without a plan can use every installed module; the default plan, if you mark one, goes to new organizations.
 - `ARQUIVOS_COTA_MB` (1024 by default) is how much each organization may store in files, and `ARQUIVOS_TAMANHO_MAXIMO_MB` (20) the largest file. A plan can give its organizations another quota. Files live in the database, so they go into its backup.
 
@@ -178,7 +183,7 @@ The tests create and drop their own database, so the database user needs permiss
 
 ## Architecture
 
-A modular Django monolith with PostgreSQL, server-rendered pages with HTMX and a small hand-written JavaScript file for the board. Every state change goes through the services (`trabalho/servicos.py`), which write the timeline and fire domain signals; the automations listen to those signals, and so will the webhooks and reports of the next phases.
+A modular Django monolith with PostgreSQL, server-rendered pages with HTMX and a small hand-written JavaScript file for the board. Every state change goes through the services (`trabalho/servicos.py`), which write the timeline and fire domain signals; the automations listen to those signals, and so will the webhooks of the next phase; the reports are rebuilt from the timeline.
 
 Names in the code are in Portuguese, like the interface; the [glossary](docs/ARCHITECTURE.md#glossary) translates them. Comments and documentation are in English.
 
@@ -196,6 +201,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `formularios/` | The forms module: questions, the public page and the cards answers become |
 | `atendimento/` | The service inbox module: reading the mailbox, new conversations as cards and replies on theirs |
 | `contatos/` | The contacts module: people and companies, their groups, their links to cards and the cards' emails to them |
+| `relatorios/` | The reports module: the metrics rebuilt from the timeline (`metricas.py`), each flow's report page and its CSV |
 | `versoes/` | The description versions module: each text of a card's description, the changes and going back |
 | `modelos/` | The flow templates module: the built-in templates, the organization's own and creating flows from them |
 | `organizacoes/` | Organizations, members, access profiles (`permissoes.py`), access control (`acesso.py`), the audit log (`auditoria.py`) and the brand (`marca.py`) |

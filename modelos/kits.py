@@ -37,7 +37,10 @@ KITS = [
             "aprovação do cliente, os clientes nos contatos, pedidos de orçamento por formulário, a agenda, os "
             "arquivos de cada trabalho e tarefas que se repetem."
         ),
-        ("agenda", "arquivos", "automacoes", "campos", "contatos", "formularios", "notificacoes", "recorrencia", "sinalizacao", "versoes"),
+        (
+            "agenda", "arquivos", "automacoes", "campos", "contatos", "formularios", "notificacoes", "recorrencia",
+            "relatorios", "sinalizacao", "versoes",
+        ),
         (("vendas", _("Comercial")), ("projetos", _("Produção"))),
         ((_("Cliente novo"), Cor.VERDE), (_("Urgente"), Cor.VERMELHO), (_("Recorrente"), Cor.AZUL)),
     ),
@@ -49,7 +52,10 @@ KITS = [
             "chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário e a caixa de "
             "atendimento abrem chamados."
         ),
-        ("arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "notificacoes", "sinalizacao", "versoes"),
+        (
+            "arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "notificacoes", "relatorios",
+            "sinalizacao", "versoes",
+        ),
         (("atendimento", _("Atendimento")),),
         ((_("Urgente"), Cor.VERMELHO), (_("Reclamação"), Cor.LARANJA)),
         vocabulario={"pt-br": {"card": "chamado", "cards": "chamados"}, "en": {"card": "ticket", "cards": "tickets"}},
@@ -61,7 +67,10 @@ KITS = [
             "Um funil de vendas com valor e origem, a cobrança das propostas sem retorno, alertas de negócios parados, "
             "os clientes nos contatos, um formulário de pedido de orçamento e a agenda das reuniões."
         ),
-        ("agenda", "automacoes", "campos", "contatos", "formularios", "notificacoes", "recorrencia", "sinalizacao"),
+        (
+            "agenda", "automacoes", "campos", "contatos", "formularios", "notificacoes", "recorrencia", "relatorios",
+            "sinalizacao",
+        ),
         (("vendas", _("Vendas")),),
         ((_("Cliente novo"), Cor.VERDE), (_("Quente"), Cor.VERMELHO)),
         vocabulario={
@@ -76,7 +85,7 @@ KITS = [
             "Pauta e produção de conteúdo, com canais, data de publicação, tarefas que se repetem toda semana, a agenda "
             "das gravações e os arquivos de cada peça."
         ),
-        ("agenda", "arquivos", "automacoes", "campos", "notificacoes", "recorrencia", "sinalizacao", "versoes"),
+        ("agenda", "arquivos", "automacoes", "campos", "notificacoes", "recorrencia", "relatorios", "sinalizacao", "versoes"),
         (("conteudo", _("Conteúdo")),),
         vocabulario={"pt-br": {"card": "conteúdo", "cards": "conteúdos"}, "en": {"card": "post", "cards": "posts"}},
     ),
@@ -87,7 +96,7 @@ KITS = [
             "Candidatos com vaga, currículo, pretensão e entrevistador, alertas de candidatos esquecidos, um formulário "
             "de inscrição, a agenda das entrevistas e os currículos em arquivo."
         ),
-        ("agenda", "arquivos", "campos", "formularios", "notificacoes", "sinalizacao", "versoes"),
+        ("agenda", "arquivos", "campos", "formularios", "notificacoes", "relatorios", "sinalizacao", "versoes"),
         (("recrutamento", _("Recrutamento")),),
         vocabulario={"pt-br": {"card": "candidato", "cards": "candidatos"}, "en": {"card": "candidate", "cards": "candidates"}},
     ),

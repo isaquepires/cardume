@@ -1,0 +1,1 @@
+{% load i18n %}{% if membro.permite.relatorios.ver %}<a class="botao-texto" href="{% url 'relatorios:fluxo' organizacao.slug fluxo.pk %}">{% translate "Relatório" %}</a>{% endif %}

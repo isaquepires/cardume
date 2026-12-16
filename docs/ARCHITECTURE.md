@@ -61,6 +61,8 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `modelos`, `Modelo`, `embutidos`, `usar` | flow templates, a template, built-in (the ones that come with Cardume), use | `modelos/` |
 | `kits`, `Kit`, `aplicar`, `desligar_outros` | use kits, a kit, apply, turn off the others | `modelos/kits.py` |
 | `exportar_fluxo`, `importar_fluxo` | export, import a flow's setup | `modulos/registro.py` |
+| `relatorios`, `metricas`, `Passagem`, `Estadia`, `vazao` | reports, metrics, stay (a card's time in a flow), stay in a column, throughput | `relatorios/` |
+| `terminou`, `em aberto`, `previsto`, `planilha` | finished, open (not finished yet), expected (time), spreadsheet (the CSV) | `relatorios/` |
 | `recursos`, `recursos_desligados` | (core) features, the ones turned off | `organizacoes/recursos.py` |
 | `vocabulario`, `trocas` | vocabulary (the organization's words for card and flow), swaps | `organizacoes/vocabulario.py` |
 | `versoes`, `Versao`, `historico`, `restaurar` | description versions, a saved text, history, bring back | `versoes/` |
@@ -344,15 +346,21 @@ Cardume follows the LGPD and the GDPR for the people who use it. Each organizati
 | Files | In PostgreSQL, a table of their own (`Conteudo`) apart from their descriptions, with a size limit per file and a storage quota per organization (its plan's, or the installation's) | A copy of the database stays a copy of Cardume, with no disk or bucket to back up apart and nothing more to run. It suits files of a team's daily work, up to tens of megabytes each; object storage (S3 or compatible, through `django-storages`) can come later, behind the same services, for installations that need much more. |
 | API *(phase 5)* | REST with per-organization tokens and signed (HMAC) outgoing webhooks | For the mobile app, integrations and BI tools. |
 
-## Reports (phase 4)
+## Reports
 
-The reports come from the move `Eventos` (link, move, unlink), which store the flow, the source column, the target column and the moment:
+The `relatorios` module rebuilds a flow's numbers from the move `Eventos` (link, move, unlink), which store the flow, the source column, the target column and the moment. Nothing is stored for the reports: they are computed when someone opens them, over the cards that person may see, so a secret card never shows up in someone else's numbers.
 
-- **Lead time:** from entering the flow until reaching a column of the done type.
-- **Cycle time per column:** the time between entering and leaving each column, compared to the column's expected time.
-- **Throughput:** cards finished per period.
-- **WIP:** cards in each column, compared to the limit.
-- **Rankings:** by lead, member and tag.
+`relatorios/metricas.py` reads the timeline as **stays**: a card's time in the flow, from being linked to being unlinked, split into its time in each column. A card unlinked and linked again has two stays. On top of them:
+
+- **Lead time:** from entering the flow until the first time the card reaches a column of the done type. The report shows the median and the 85th percentile (85% of the cards finished within it). A card that entered straight into a done column (recorded already finished) counts as finished, without a lead time.
+- **Time in each column:** the median time of the stays in each column that ended in the period, next to the column's expected time; done columns are left out.
+- **Throughput:** cards that reached a done column in the period, per week up to about three months and per month beyond.
+- **WIP:** the cards in each column now, next to its limit.
+- **Comparisons:** the cards finished (with their median lead time) and the ones still open, by lead, team member and tag. They use the lead, team and tags each card has today: the timeline does not keep who led a card at each moment.
+
+The period is the last 30, 90 or 365 days or two dates of up to three years. The CSV export has one line per stay in the period, with the card's dates, its lead time and its days in each column; it uses a semicolon and a decimal comma in Portuguese, and starts with a byte order mark, so spreadsheets open it as UTF-8 with the columns in place.
+
+The reports module can be turned off in a single flow. Still to come in phase 4: custom dashboards, Excel export, a Gantt view and time tracking.
 
 ## Roadmap
 
@@ -363,7 +371,7 @@ From phase 2 on, each item is a [module](#modules), unless it changes the core. 
    - **Access and audit (done, before phase 2):** access profiles with fine-grained permissions, which modules also declare; private tasks; the organization's audit log; data subject requests (LGPD, GDPR: exporting, correcting and erasing a person's data); a security policy (`SECURITY.md`) and a backup guide (`docs/BACKUP.md`) checked by the CI. They come before the automations because every automation and module will check permissions and must leave a trail.
 2. **Automations (done):** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card) and the platform's worker are done, in the `automacoes` module, and so are the color signals (due date, time in the column, time without activity), in `sinalizacao`, the custom fields, in `campos`, and the recurring tasks, in `recorrencia`. Task groups are in the core, description versions in `versoes`, the list view with bulk actions in the core, and the flow templates in `modelos`.
 3. **Relationships (done):** contacts and contact groups are done, in the `contatos` module, forms that create cards, in `formularios`, organization and card files with a storage quota, in `arquivos`, and the calendar with events that can be private, in `agenda`. Email invitations to organizations are done too, in the core, and email notifications, in `notificacoes`. Emails to a card's contacts are done too, in `contatos`, and the service inbox by email, in `atendimento`. Phase 3 is done; other channels (WhatsApp, chat) may come to the inbox later.
-4. **Reports and time:** the metrics above, flow report, custom dashboards, CSV and Excel export, Gantt view; time tracking on cards and timesheets.
+4. **Reports and time** (started): the flow report with the metrics above and its CSV export are done; custom dashboards, Excel export, the Gantt view, time tracking on cards and timesheets come next.
 5. **Integrations:** REST API, tokens, webhooks; social and enterprise sign-in (Microsoft Entra ID, Google, OIDC, SAML) and provisioning people from the company's directory (SCIM); data import; WhatsApp through an official provider, in the contact's timeline and as a channel of the service inbox.
 6. **Portal and mobile:** client portal with a feed and the organization's brand; installable app (PWA) and, later, native apps; real-time updates.
 
