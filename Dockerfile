@@ -1,5 +1,5 @@
 # Cardume's production image: gunicorn serves Django and whitenoise serves the static files.
-FROM python:3.14-slim
+FROM python:3.15-slim
 
 # WEB_CONCURRENCY is the number of gunicorn workers; adjust it in .env to the server's cores
 ENV PYTHONDONTWRITEBYTECODE=1 \
