@@ -30,28 +30,7 @@
 
 <section class="secao" aria-labelledby="vazao">
   <h2 id="vazao">{% if vazao.semanal %}{% translate "Cards terminados por semana" %}{% else %}{% translate "Cards terminados por mês" %}{% endif %}</h2>
-  <figure class="grafico-de-colunas">
-    <div class="escala" aria-hidden="true"><span class="maximo">{{ vazao.topo }}</span><span class="meio">{{ vazao.meio }}</span><span class="zero">0</span></div>
-    <ol class="colunas-do-grafico">
-      {% for item in vazao.colunas %}
-        <li tabindex="0" data-dica="{{ item.dica }}" aria-label="{{ item.dica }}" style="--altura: {{ item.altura|unlocalize }}%">
-          <span class="area"><span class="barra">{% if item.com_valor %}<span class="valor">{{ item.total }}</span>{% endif %}</span></span>
-          <span class="rotulo" aria-hidden="true">{% if item.com_rotulo %}{{ item.rotulo }}{% endif %}</span>
-        </li>
-      {% endfor %}
-    </ol>
-  </figure>
-  <details class="como-tabela">
-    <summary>{% translate "Ver como tabela" %}</summary>
-    <table>
-      <thead><tr><th scope="col">{% if vazao.semanal %}{% translate "Semana" %}{% else %}{% translate "Mês" %}{% endif %}</th><th scope="col">{% translate "Cards terminados" %}</th></tr></thead>
-      <tbody>
-        {% for item in vazao.colunas %}
-          <tr><td>{% if item.semanal %}{{ item.de|date:"SHORT_DATE_FORMAT" }} – {{ item.ate|date:"SHORT_DATE_FORMAT" }}{% else %}{{ item.de|date:"YEAR_MONTH_FORMAT" }}{% endif %}</td><td>{{ item.total }}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </details>
+  {% include "relatorios/_vazao.html" %}
 </section>
 
 <div class="colunas-do-painel">

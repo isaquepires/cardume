@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from organizacoes.models import Membro, Organizacao
 from trabalho import servicos
-from trabalho.models import Card, Evento, Tag, Tarefa
+from trabalho.models import Card, Evento, Fluxo, Tag, Tarefa
 
 SENHA_DE_EXEMPLO = "cardume-exemplo-2026"
 EMAIL_DE_EXEMPLO = "ana@exemplo.cardume.test"
@@ -185,6 +185,16 @@ EM_INGLES = {
     "Revisão com o cliente": "Review with the client",
     "Proposta da campanha": "Campaign proposal",
     "Revisar o layout com a Bia": "Review the layout with Bia",
+    "Visão da agência": "Agency overview",
+    "Cards atrasados": "Late cards",
+    "Propostas em aberto": "Open proposals",
+    "Tempo de produção": "Production time",
+    "Projetos entregues por semana": "Projects delivered per week",
+    "Produção por coluna": "Production by column",
+    "Cards por líder": "Cards by lead",
+    "Vencem nos próximos 7 dias": "Due in the next 7 days",
+    "Meus cards": "My cards",
+    "Meus cards em aberto": "My open cards",
 }
 
 
@@ -213,6 +223,7 @@ class Command(BaseCommand):
         self._recorrencia(criado[0], criado[1])
         self._horas(criado[0], criado[1])
         self._cronograma(criado[0])
+        self._indicadores(criado[0], criado[1])
         if apps.is_installed("notificacoes"):
             from notificacoes.models import Notificacao
 
@@ -500,6 +511,37 @@ class Command(BaseCommand):
             card = Card.objects.get(organizacao=organizacao, numero=numero)
             if card.prazo and hoje + timedelta(days=dias) <= card.prazo:
                 Inicio.objects.create(card=card, data=hoje + timedelta(days=dias))
+
+    def _indicadores(self, organizacao, ana):
+        """A dashboard shared with the agency, with one indicator of each type, and one only Ana sees."""
+        if not apps.is_installed("indicadores"):
+            return
+        from indicadores import servicos as indicadores
+        from indicadores.models import Indicador
+
+        t = self.t
+        comercial = Fluxo.objects.get(organizacao=organizacao, nome=t("Comercial"))
+        producao = Fluxo.objects.get(organizacao=organizacao, nome=t("Produção"))
+        tipo, agrupar, metade = Indicador.Tipo, Indicador.Agrupar, Indicador.Largura.METADE
+        painel = indicadores.criar_painel(organizacao, t("Visão da agência"), ana, compartilhado=True)
+        for campos in (
+            {"tipo": tipo.NUMERO, "titulo": t("Cards atrasados"), "prazo": Indicador.Prazo.ATRASADOS},
+            {"tipo": tipo.NUMERO, "titulo": t("Propostas em aberto"), "fluxo": comercial},
+            {"tipo": tipo.LEAD_TIME, "titulo": t("Tempo de produção"), "fluxo": producao, "status": ""},
+            {"tipo": tipo.VAZAO, "titulo": t("Projetos entregues por semana"), "fluxo": producao, "status": "", "largura": metade},
+            {"tipo": tipo.AGRUPADO, "titulo": t("Produção por coluna"), "fluxo": producao, "agrupar_por": agrupar.COLUNA, "largura": metade},
+            {"tipo": tipo.AGRUPADO, "titulo": t("Cards por líder"), "agrupar_por": agrupar.LIDER, "largura": metade},
+            {"tipo": tipo.LISTA, "titulo": t("Vencem nos próximos 7 dias"), "prazo": Indicador.Prazo.SEMANA, "largura": metade},
+        ):
+            indicadores.salvar_indicador(Indicador(painel=painel, **campos), ana)
+        meu = indicadores.criar_painel(organizacao, t("Meus cards"), ana, compartilhado=False)
+        indicadores.salvar_indicador(
+            Indicador(
+                painel=meu, tipo=tipo.LISTA, titulo=t("Meus cards em aberto"), lider=Indicador.Lider.EU,
+                largura=Indicador.Largura.INTEIRA,
+            ),
+            ana,
+        )
 
     def _horas(self, organizacao, ana):
         """Three weeks of hours on the production and sales cards, one of them corrected by Ana, the hours planned

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with nome=painel.nome %}Editar {{ nome }}{% endblocktranslate %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'indicadores:painel' organizacao.slug painel.pk %}">{% blocktranslate with nome=painel.nome %}Voltar para {{ nome }}{% endblocktranslate %}</a></p>
+<h1>{% blocktranslate with nome=painel.nome %}Editar {{ nome }}{% endblocktranslate %}</h1>
+
+<section class="secao" aria-labelledby="titulo-indicadores">
+  <h2 id="titulo-indicadores">{% translate "Indicadores" %}</h2>
+  {% if indicadores %}
+    <ol class="lista indicadores-do-painel">
+      {% for indicador in indicadores %}
+        <li>
+          <a href="{% url 'indicadores:indicador' organizacao.slug indicador.pk %}">{{ indicador.titulo }}</a>
+          <span class="suave pequeno">{{ indicador.get_tipo_display }}{% if indicador.fluxo %}, {{ indicador.fluxo.nome }}{% endif %}, {{ indicador.get_largura_display|lower }}</span>
+          <span class="direita botoes">
+            <form method="post" action="{% url 'indicadores:mover_indicador' organizacao.slug indicador.pk %}">{% csrf_token %}<input type="hidden" name="para" value="cima"><button class="botao-texto" {% if forloop.first %}disabled{% endif %} aria-label="{% blocktranslate with titulo=indicador.titulo %}Subir {{ titulo }}{% endblocktranslate %}">↑</button></form>
+            <form method="post" action="{% url 'indicadores:mover_indicador' organizacao.slug indicador.pk %}">{% csrf_token %}<input type="hidden" name="para" value="baixo"><button class="botao-texto" {% if forloop.last %}disabled{% endif %} aria-label="{% blocktranslate with titulo=indicador.titulo %}Descer {{ titulo }}{% endblocktranslate %}">↓</button></form>
+            <form method="post" action="{% url 'indicadores:apagar_indicador' organizacao.slug indicador.pk %}">{% csrf_token %}<button class="botao-texto botao-perigo">{% translate "Apagar" %}</button></form>
+          </span>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="vazio">{% translate "Nenhum indicador ainda." %}</p>
+  {% endif %}
+</section>
+
+<section class="secao" aria-labelledby="titulo-novo-indicador">
+  <h2 id="titulo-novo-indicador">{% translate "Adicionar um indicador" %}</h2>
+  {% if cheio %}
+    <p class="vazio">{% translate "Este painel chegou ao limite de indicadores. Apague um para adicionar outro." %}</p>
+  {% else %}
+    <form method="post" action="{% url 'indicadores:novo_indicador' organizacao.slug painel.pk %}" class="formulario form-indicador">
+      {% csrf_token %}
+      {% include "indicadores/_form_indicador.html" with form=novo_indicador %}
+      <button type="submit">{% translate "Adicionar indicador" %}</button>
+    </form>
+  {% endif %}
+</section>
+
+<section class="secao" aria-labelledby="titulo-do-painel">
+  <h2 id="titulo-do-painel">{% translate "Nome e quem vê" %}</h2>
+  <form method="post" action="{% url 'indicadores:editar' organizacao.slug painel.pk %}" class="formulario">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <p>{{ form.nome.errors }}{{ form.nome.label_tag }} {{ form.nome }}</p>
+    {% if form.compartilhado %}<p class="campo-marcar">{{ form.compartilhado }}{{ form.compartilhado.label_tag }}</p><p class="ajuda">{{ form.compartilhado.help_text }}</p>{% endif %}
+    <button type="submit">{% translate "Salvar painel" %}</button>
+  </form>
+</section>
+
+<section class="secao espaco-acima">
+  <h2>{% translate "Apagar o painel" %}</h2>
+  <p class="suave">{% if painel.compartilhado %}{% translate "O painel some para toda a organização, com os indicadores dele. Os cards não mudam." %}{% else %}{% translate "O painel e os indicadores dele são apagados. Os cards não mudam." %}{% endif %}</p>
+  <form method="post" action="{% url 'indicadores:apagar' organizacao.slug painel.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o painel" %}</button>
+  </form>
+</section>
+{% endblock %}

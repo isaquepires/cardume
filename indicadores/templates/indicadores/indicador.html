@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{{ indicador.titulo }}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'indicadores:editar' organizacao.slug painel.pk %}">{% blocktranslate with nome=painel.nome %}Editar {{ nome }}{% endblocktranslate %}</a></p>
+<h1>{{ indicador.titulo }}</h1>
+<form method="post" class="formulario form-indicador">
+  {% csrf_token %}
+  {% include "indicadores/_form_indicador.html" %}
+  <button type="submit">{% translate "Salvar indicador" %}</button>
+</form>
+{% endblock %}

@@ -1,21 +1,19 @@
-import math
 from datetime import timedelta
 from decimal import Decimal
 
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
-from django.utils import formats, timezone
+from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.utils.text import slugify
 from django.utils.translation import gettext as _
-from django.utils.translation import ngettext
 
 from modulos.registro import ligado_no_fluxo
 from organizacoes.acesso import com_organizacao
 from trabalho import planilhas
 from trabalho.models import Fluxo
 
-from . import metricas
+from . import graficos, metricas
 
 PERMISSAO = "relatorios.ver"
 PERIODOS = (30, 90, 365)
@@ -46,51 +44,6 @@ def _periodo(request):
             return de, ate, None
     dias = int(request.GET["dias"]) if request.GET.get("dias") in {str(dias) for dias in PERIODOS} else PADRAO
     return hoje - timedelta(days=dias - 1), hoje, dias
-
-
-def _dia_e_mes():
-    """The short date without the year, in the order of the current language ("14/12" or "12/14")."""
-    formato = formats.get_format("SHORT_DATE_FORMAT")
-    return formato.replace("/Y", "").replace("Y/", "").replace(".Y", "").replace("-Y", "").replace("Y-", "")
-
-
-def _vazao(relatorio):
-    """The throughput chart: a column per week or month, on a scale whose top is an even whole number."""
-    itens = relatorio.vazao
-    maior = max((item["total"] for item in itens), default=0)
-    topo = max(2, maior + maior % 2)
-    curta = _dia_e_mes()
-    # with many columns, only every few gets its label under it, so the labels never touch
-    passo = max(1, math.ceil(len(itens) / 14))
-    primeira_maior = next((indice for indice, item in enumerate(itens) if item["total"] == maior), None)
-    colunas = []
-    for indice, item in enumerate(itens):
-        if item["semanal"]:
-            rotulo = formats.date_format(item["de"], curta)
-            dica = ngettext(
-                "Semana de %(dia)s: %(total)s card terminado", "Semana de %(dia)s: %(total)s cards terminados",
-                item["total"],
-            ) % {"dia": formats.date_format(item["de"], "SHORT_DATE_FORMAT"), "total": item["total"]}
-        else:
-            rotulo = formats.date_format(item["de"], "M")
-            if indice == 0 or item["de"].month == 1:
-                rotulo = formats.date_format(item["de"], "M Y")
-            dica = ngettext(
-                "%(mes)s: %(total)s card terminado", "%(mes)s: %(total)s cards terminados", item["total"]
-            ) % {"mes": formats.date_format(item["de"], "YEAR_MONTH_FORMAT"), "total": item["total"]}
-        altura = 100 * item["total"] / topo
-        colunas.append(
-            {
-                **item,
-                "rotulo": rotulo,
-                "dica": dica,
-                "altura": altura,
-                # the value is written only on the first of the tallest columns and on the last one
-                "com_valor": item["total"] > 0 and (indice == primeira_maior or indice == len(itens) - 1),
-                "com_rotulo": indice % passo == 0,
-            }
-        )
-    return {"colunas": colunas, "topo": topo, "meio": topo // 2, "semanal": bool(itens) and itens[0]["semanal"]}
 
 
 def _horas(delta):
@@ -142,7 +95,7 @@ def fluxo(request, organizacao, membro, fluxo):
         "ate": ate,
         "dias": dias,
         "periodos": PERIODOS,
-        "vazao": _vazao(relatorio),
+        "vazao": graficos.vazao(relatorio.vazao),
         "por_coluna": _por_coluna(relatorio),
         "wip": _wip(relatorio),
         "comparacoes": [

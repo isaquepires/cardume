@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Novo painel de indicadores" %}{% endblock %}
+{% block conteudo %}
+{% include "indicadores/_paineis.html" %}
+<div class="pagina-estreita">
+  {% if vazio %}
+    <h1>{% translate "Indicadores" %}</h1>
+    <p>{% translate "Um painel junta os números que a equipe acompanha: quantos cards estão atrasados, quantos terminam por semana, quanto tempo levam, como se dividem por coluna ou por líder. Monte o primeiro, do zero ou a partir das sugestões para um fluxo." %}</p>
+  {% else %}
+    <h1>{% translate "Novo painel de indicadores" %}</h1>
+  {% endif %}
+  <form method="post" action="{% url 'indicadores:novo' organizacao.slug %}" class="formulario">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <p>{{ form.nome.errors }}{{ form.nome.label_tag }} {{ form.nome }}</p>
+    {% if form.compartilhado %}<p class="campo-marcar">{{ form.compartilhado }}{{ form.compartilhado.label_tag }}</p><p class="ajuda">{{ form.compartilhado.help_text }}</p>{% endif %}
+    <p>{{ form.sugerido.errors }}{{ form.sugerido.label_tag }} {{ form.sugerido }}</p>
+    <p class="ajuda">{{ form.sugerido.help_text }}</p>
+    <button type="submit">{% translate "Criar painel" %}</button>
+  </form>
+</div>
+{% endblock %}

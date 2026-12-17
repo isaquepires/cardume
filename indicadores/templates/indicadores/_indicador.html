@@ -1,0 +1,59 @@
+{% load i18n l10n relatorios %}{% with indicador=resultado.indicador %}
+<section class="indicador indicador-{{ indicador.largura }} indicador-{{ indicador.tipo }}" aria-labelledby="indicador-{{ indicador.pk }}">
+  <h2 id="indicador-{{ indicador.pk }}">{{ indicador.titulo }}</h2>
+  <p class="filtros-do-indicador">{{ resultado.descricao }}</p>
+  {% if resultado.aviso %}
+    <p class="aviso aviso-warning">{{ resultado.aviso }}</p>
+  {% elif indicador.tipo == "numero" %}
+    <p class="numero-do-indicador">{{ resultado.total }} <span>{% blocktranslate count n=resultado.total %}card{% plural %}cards{% endblocktranslate %}</span></p>
+  {% elif indicador.tipo == "agrupado" %}
+    {% if resultado.total %}
+      <ul class="medidores medidores-compactos">
+        {% for barra in resultado.barras %}
+          <li>
+            <span class="nome">{{ barra.nome }}</span>
+            <span class="trilho" style="--largura: {{ barra.largura|unlocalize }}%{% if barra.referencia is not None %}; --referencia: {{ barra.referencia|unlocalize }}%{% endif %}">
+              <span class="barra{% if barra.acima %} barra-acima{% endif %}"></span>
+              {% if barra.referencia is not None %}<span class="referencia"></span>{% endif %}
+            </span>
+            <span class="numero">
+              {{ barra.total }}
+              {% if barra.limite %}<span class="suave">{% blocktranslate with limite=barra.limite %}limite: {{ limite }}{% endblocktranslate %}</span>{% endif %}
+              {% if barra.acima %}<span class="selo selo-acima"><span aria-hidden="true">▲</span> {% translate "acima do limite" %}</span>{% endif %}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="vazio">{% translate "Nenhum card com esses filtros." %}</p>
+    {% endif %}
+  {% elif indicador.tipo == "vazao" %}
+    <p class="numero-curto">{% blocktranslate count n=resultado.terminados %}{{ n }} card terminado no período{% plural %}{{ n }} cards terminados no período{% endblocktranslate %}</p>
+    {% include "relatorios/_vazao.html" with vazao=resultado.vazao %}
+  {% elif indicador.tipo == "lead_time" %}
+    {% if resultado.terminados %}
+      <dl class="numeros-curtos">
+        <div><dt>{% translate "Mediana" %}</dt><dd>{{ resultado.lead_time|duracao }}</dd></div>
+        <div><dt>{% translate "85% terminam em até" %}</dt><dd>{{ resultado.lead_time_85|duracao }}</dd></div>
+      </dl>
+      <p class="numero-curto">{% blocktranslate count n=resultado.terminados %}{{ n }} card terminado no período{% plural %}{{ n }} cards terminados no período{% endblocktranslate %}</p>
+    {% else %}
+      <p class="vazio">{% translate "Nenhum card terminou nessas semanas." %}</p>
+    {% endif %}
+  {% else %}
+    {% if resultado.cards %}
+      <ul class="lista-do-indicador">
+        {% for card in resultado.cards %}
+          <li>
+            <a href="{% url 'trabalho:card' organizacao.slug card.numero %}">#{{ card.numero }} {{ card.titulo }}</a>
+            <span class="suave pequeno">{% if card.prazo %}<span{% if card.prazo < hoje and card.status == "ativo" %} class="atrasado"{% endif %}>{{ card.prazo|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}{% if card.lider %} {{ card.lider.nome_de_exibicao }}{% endif %}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if resultado.resto %}<p class="suave pequeno">{% blocktranslate count n=resultado.resto %}E mais {{ n }} card.{% plural %}E mais {{ n }} cards.{% endblocktranslate %}</p>{% endif %}
+    {% else %}
+      <p class="vazio">{% translate "Nenhum card com esses filtros." %}</p>
+    {% endif %}
+  {% endif %}
+</section>
+{% endwith %}

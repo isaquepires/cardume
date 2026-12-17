@@ -39,7 +39,7 @@ KITS = [
         ),
         (
             "agenda", "arquivos", "automacoes", "campos", "contatos", "cronograma", "formularios", "horas",
-            "notificacoes", "recorrencia", "relatorios", "sinalizacao", "versoes",
+            "notificacoes", "recorrencia", "indicadores", "relatorios", "sinalizacao", "versoes",
         ),
         (("vendas", _("Comercial")), ("projetos", _("Produção"))),
         ((_("Cliente novo"), Cor.VERDE), (_("Urgente"), Cor.VERMELHO), (_("Recorrente"), Cor.AZUL)),
@@ -53,7 +53,7 @@ KITS = [
             "atendimento abrem chamados. O tempo gasto em cada chamado fica registrado."
         ),
         (
-            "arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "horas", "notificacoes",
+            "arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "horas", "indicadores", "notificacoes",
             "relatorios", "sinalizacao", "versoes",
         ),
         (("atendimento", _("Atendimento")),),
@@ -68,7 +68,7 @@ KITS = [
             "os clientes nos contatos, um formulário de pedido de orçamento e a agenda das reuniões."
         ),
         (
-            "agenda", "automacoes", "campos", "contatos", "formularios", "notificacoes", "recorrencia", "relatorios",
+            "agenda", "automacoes", "campos", "contatos", "formularios", "notificacoes", "recorrencia", "indicadores", "relatorios",
             "sinalizacao",
         ),
         (("vendas", _("Vendas")),),
@@ -86,7 +86,7 @@ KITS = [
             "das gravações, os arquivos de cada peça e o cronograma das publicações."
         ),
         (
-            "agenda", "arquivos", "automacoes", "campos", "cronograma", "notificacoes", "recorrencia", "relatorios",
+            "agenda", "arquivos", "automacoes", "campos", "cronograma", "notificacoes", "recorrencia", "indicadores", "relatorios",
             "sinalizacao", "versoes",
         ),
         (("conteudo", _("Conteúdo")),),
@@ -99,7 +99,7 @@ KITS = [
             "Candidatos com vaga, currículo, pretensão e entrevistador, alertas de candidatos esquecidos, um formulário "
             "de inscrição, a agenda das entrevistas e os currículos em arquivo."
         ),
-        ("agenda", "arquivos", "campos", "formularios", "notificacoes", "relatorios", "sinalizacao", "versoes"),
+        ("agenda", "arquivos", "campos", "formularios", "notificacoes", "indicadores", "relatorios", "sinalizacao", "versoes"),
         (("recrutamento", _("Recrutamento")),),
         vocabulario={"pt-br": {"card": "candidato", "cards": "candidatos"}, "en": {"card": "candidate", "cards": "candidates"}},
     ),

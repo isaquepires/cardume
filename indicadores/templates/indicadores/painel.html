@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{{ painel.nome }}{% endblock %}
+{% block conteudo %}
+{% include "indicadores/_paineis.html" %}
+<div class="cabecalho cabecalho-de-indicadores">
+  <h1>{{ painel.nome }}</h1>
+  {% if not painel.compartilhado %}<span class="selo selo-neutro">{% translate "Só seu" %}</span>{% endif %}
+  {% if pode_editar %}<div class="acoes"><a class="botao botao-secundario" href="{% url 'indicadores:editar' organizacao.slug painel.pk %}">{% translate "Editar painel" %}</a></div>{% endif %}
+</div>
+<p class="suave pequeno">{% translate "Cada número conta só os cards que você pode ver." %}</p>
+{% if resultados %}
+  <div class="indicadores">
+    {% for resultado in resultados %}{% include "indicadores/_indicador.html" %}{% endfor %}
+  </div>
+{% else %}
+  <p class="vazio">{% translate "Este painel ainda não tem indicadores." %}{% if pode_editar %} <a href="{% url 'indicadores:editar' organizacao.slug painel.pk %}">{% translate "Adicionar indicadores" %}</a>{% endif %}</p>
+{% endif %}
+{% endblock %}

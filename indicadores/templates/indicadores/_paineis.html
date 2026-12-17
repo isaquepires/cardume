@@ -1,0 +1,6 @@
+{% load i18n %}{% if paineis %}
+<nav class="visoes paineis-de-indicadores" aria-label="{% translate 'Painéis de indicadores' %}">
+  {% for opcao in paineis %}<a href="{% url 'indicadores:painel' organizacao.slug opcao.pk %}"{% if opcao.pk == painel.pk %} aria-current="page"{% endif %}>{{ opcao.nome }}</a>{% endfor %}
+  <a href="{% url 'indicadores:novo' organizacao.slug %}"{% if not painel %} aria-current="page"{% endif %}>{% translate "+ Novo painel" %}</a>
+</nav>
+{% endif %}

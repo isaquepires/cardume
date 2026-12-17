@@ -61,12 +61,13 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `modelos`, `Modelo`, `embutidos`, `usar` | flow templates, a template, built-in (the ones that come with Cardume), use | `modelos/` |
 | `kits`, `Kit`, `aplicar`, `desligar_outros` | use kits, a kit, apply, turn off the others | `modelos/kits.py` |
 | `exportar_fluxo`, `importar_fluxo` | export, import a flow's setup | `modulos/registro.py` |
-| `relatorios`, `metricas`, `Passagem`, `Estadia`, `vazao` | reports, metrics, stay (a card's time in a flow), stay in a column, throughput | `relatorios/` |
+| `relatorios`, `metricas`, `graficos`, `Passagem`, `Estadia`, `vazao` | reports, metrics, charts, stay (a card's time in a flow), stay in a column, throughput | `relatorios/` |
 | `terminou`, `em aberto`, `previsto` | finished, open (not finished yet), expected (time) | `relatorios/` |
 | `planilhas`, `Planilha`, `planilha` | spreadsheets (the downloads, as CSV or Excel), a spreadsheet, a download view | `trabalho/planilhas.py` |
 | `recursos`, `recursos_desligados` | (core) features, the ones turned off | `organizacoes/recursos.py` |
 | `vocabulario`, `trocas` | vocabulary (the organization's words for card and flow), swaps | `organizacoes/vocabulario.py` |
 | `versoes`, `Versao`, `historico`, `restaurar` | description versions, a saved text, history, bring back | `versoes/` |
+| `indicadores`, `Painel`, `Indicador`, `calculo`, `dono`, `agrupar_por`, `vazao` | metrics dashboards, a dashboard, a metric, computing it, a personal dashboard's owner, group by, throughput | `indicadores/` |
 | `cronograma`, `Inicio`, `grafico`, `escala`, `sem_prazo` | Gantt view (a schedule), a card's planned start, the chart, the window's length, without a due date | `cronograma/` |
 | `consultas`, `vinculos_do_quadro`, `filtrar` | queries: the board's links and its filters, shared by the flow's views | `trabalho/consultas.py` |
 | `horas`, `Registro`, `Cronometro`, `Previsao`, `folha` | time tracking, a time entry, timer, a card's expected hours, timesheet | `horas/` |
@@ -366,7 +367,7 @@ The `relatorios` module rebuilds a flow's numbers from the move `Eventos` (link,
 
 The period is the last 30, 90 or 365 days or two dates of up to three years. The download has one line per stay in the period, with the card's dates, its lead time and its days in each column, as an Excel workbook or as CSV (see [Spreadsheets](#spreadsheets)).
 
-The reports module can be turned off in a single flow. Still to come in phase 4: custom dashboards.
+The reports module can be turned off in a single flow. Custom dashboards build on the same metrics (see [Metrics dashboards](#metrics-dashboards)).
 
 ## Gantt view
 
@@ -377,6 +378,18 @@ The `cronograma` module shows a flow as a Gantt chart, a tab beside Board and Li
 - **The window** is whole weeks from a Monday: 5 weeks with a mark per day, 3 months (the default, from the week before this one) or 6 months with a mark per week, with arrows to move it. Bars that go past it are cut flat at the edge; cards wholly outside it say when they ended or start.
 - **Changing dates:** whoever may edit cards (`cards.editar`) sets a card's start and due date in the chart. The due date goes through the core's `editar_card`, the start writes "changed planned start" in the card's timeline (`registrar_edicao`), and a start after the due date is refused.
 - The module can be turned off in a single flow; the agency and content kits list it.
+
+## Metrics dashboards
+
+The `indicadores` module lets a team build its own dashboards (`Painel`), each a set of metrics (`Indicador`) side by side on a six-column grid, a third, half or the whole row each. It builds on the reports (`requer`): turning it on turns them on.
+
+- **Types:** a number of cards; cards grouped by column (with the WIP limit), lead, tag, status or flow, as bars, the rest joining in "Others" past eight; cards finished per week, the reports' column chart; the lead time (median and 85th percentile); and a list of cards by due date, eight at most.
+- **Filters:** a flow or every flow, the status, a tag, the lead (any, none, or "led by whoever is looking", so one shared dashboard shows each person their own cards) and the due date (late, due in the next 7 days, without one). Throughput and lead time count what finished in the last weeks (2 to 26) of one flow, from its timeline (`relatorios.metricas.passagens`), so cards that have since left it still count, and the status and due date filters do not apply to them. The form shows only the fields of the chosen type (CSS `:has`), and its validation empties the others.
+- **Computed when opened:** nothing is stored but the settings (`calculo.py`). Each person sees the numbers of the cards they may see, as in the reports, and a metric about a flow they do not see says so instead.
+- **Shared or personal:** a dashboard is either shown to the organization (`dono` empty) or kept to whoever built it (`dono`, gone with their account). Members see the shared ones and build their own; changing or deleting shared ones, and sharing, takes `indicadores.gerenciar`, and goes to the audit log; personal ones stay out of it.
+- **A quick start:** a new dashboard can start from the metrics most teams follow in a flow (open and late cards, lead time, cards by column and by lead, finished per week, due in the next 7 days), all of which can be changed.
+- **What goes away:** a deleted tag or flow leaves its name in the metric (`tag_nome`, `fluxo_nome`), which then asks for another one instead of silently counting everything.
+- Every kit with reports lists it, and the demo has a shared dashboard with one metric of each type and a personal one.
 
 ## Spreadsheets
 
@@ -408,7 +421,7 @@ From phase 2 on, each item is a [module](#modules), unless it changes the core. 
    - **Access and audit (done, before phase 2):** access profiles with fine-grained permissions, which modules also declare; private tasks; the organization's audit log; data subject requests (LGPD, GDPR: exporting, correcting and erasing a person's data); a security policy (`SECURITY.md`) and a backup guide (`docs/BACKUP.md`) checked by the CI. They come before the automations because every automation and module will check permissions and must leave a trail.
 2. **Automations (done):** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card) and the platform's worker are done, in the `automacoes` module, and so are the color signals (due date, time in the column, time without activity), in `sinalizacao`, the custom fields, in `campos`, and the recurring tasks, in `recorrencia`. Task groups are in the core, description versions in `versoes`, the list view with bulk actions in the core, and the flow templates in `modelos`.
 3. **Relationships (done):** contacts and contact groups are done, in the `contatos` module, forms that create cards, in `formularios`, organization and card files with a storage quota, in `arquivos`, and the calendar with events that can be private, in `agenda`. Email invitations to organizations are done too, in the core, and email notifications, in `notificacoes`. Emails to a card's contacts are done too, in `contatos`, and the service inbox by email, in `atendimento`. Phase 3 is done; other channels (WhatsApp, chat) may come to the inbox later.
-4. **Reports and time** (started): the flow report with the metrics above is done, in `relatorios`, and so is time tracking on cards, with a timer, timesheets and the team's hours, in `horas`; the list, the reports and the hours download as Excel or CSV, and the Gantt view is in `cronograma`. Custom dashboards come next.
+4. **Reports and time** (done): the flow report with the metrics above is done, in `relatorios`, and so is time tracking on cards, with a timer, timesheets and the team's hours, in `horas`; the list, the reports and the hours download as Excel or CSV, the Gantt view is in `cronograma` and custom dashboards are in `indicadores`.
 5. **Integrations:** REST API, tokens, webhooks; social and enterprise sign-in (Microsoft Entra ID, Google, OIDC, SAML) and provisioning people from the company's directory (SCIM); data import; WhatsApp through an official provider, in the contact's timeline and as a channel of the service inbox.
 6. **Portal and mobile:** client portal with a feed and the organization's brand; installable app (PWA) and, later, native apps; real-time updates.
 

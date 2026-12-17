@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:28-0300\n"
+"POT-Creation-Date: 2026-12-17 09:51-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -110,7 +110,9 @@ msgid "o dia todo"
 msgstr "all day"
 
 msgid "card"
-msgstr "card"
+msgid_plural "cards"
+msgstr[0] "card"
+msgstr[1] "cards"
 
 msgid "participantes"
 msgstr "participants"
@@ -2107,6 +2109,351 @@ msgstr "Entry deleted."
 msgid "Registro salvo."
 msgstr "Entry saved."
 
+msgid "Indicadores"
+msgstr "Metrics"
+
+msgid "Painéis com os números que importam para a equipe: quantos cards há com certos filtros, os cards por coluna, líder, tag, status ou fluxo, os terminados por semana, o lead time e listas de cards. Cada pessoa vê os números dos cards que pode ver."
+msgstr "Dashboards with the numbers that matter to the team: how many cards match some filters, the cards by column, lead, tag, status or flow, the ones finished each week, the lead time and lists of cards. Each person sees the numbers of the cards they may see."
+
+msgid "Ver os painéis de indicadores da organização e montar painéis só seus"
+msgstr "See the organization's metrics dashboards and build dashboards of their own"
+
+msgid "Criar, alterar e apagar os painéis de indicadores da organização"
+msgstr "Create, change and delete the organization's metrics dashboards"
+
+msgid "Painel de indicadores criado"
+msgstr "Metrics dashboard created"
+
+#, python-format
+msgid "criou o painel de indicadores %(painel)s"
+msgstr "created the metrics dashboard %(painel)s"
+
+msgid "Painel de indicadores alterado"
+msgstr "Metrics dashboard changed"
+
+#, python-format
+msgid "alterou o painel de indicadores %(painel)s"
+msgstr "changed the metrics dashboard %(painel)s"
+
+msgid "Painel de indicadores apagado"
+msgstr "Metrics dashboard deleted"
+
+#, python-format
+msgid "apagou o painel de indicadores %(painel)s"
+msgstr "deleted the metrics dashboard %(painel)s"
+
+msgid "ativos"
+msgstr "active"
+
+msgid "finalizados"
+msgstr "finished"
+
+msgid "cancelados"
+msgstr "canceled"
+
+msgid "atrasados"
+msgstr "late"
+
+msgid "que vencem nos próximos 7 dias"
+msgstr "due in the next 7 days"
+
+msgid "sem prazo"
+msgstr "without a due date"
+
+#, python-format
+msgid "em %(fluxo)s"
+msgstr "in %(fluxo)s"
+
+msgid "em todos os fluxos"
+msgstr "in every flow"
+
+#, python-format
+msgid "terminados na última %(n)s semana"
+msgid_plural "terminados nas últimas %(n)s semanas"
+msgstr[0] "finished in the last %(n)s week"
+msgstr[1] "finished in the last %(n)s weeks"
+
+#, python-format
+msgid "com a tag %(tag)s"
+msgstr "with the tag %(tag)s"
+
+msgid "liderados por você"
+msgstr "led by you"
+
+msgid "sem líder"
+msgstr "without a lead"
+
+#, python-format
+msgid "O fluxo %(nome)s foi apagado. Escolha outro fluxo para este indicador."
+msgstr "The flow %(nome)s was deleted. Choose another flow for this metric."
+
+#, python-format
+msgid "A tag %(nome)s foi apagada. Escolha outra tag ou tire o filtro."
+msgstr "The tag %(nome)s was deleted. Choose another tag or remove the filter."
+
+msgid "Escolha um fluxo para este indicador."
+msgstr "Choose a flow for this metric."
+
+msgid "Este indicador é de um fluxo que você não vê."
+msgstr "This metric is about a flow you do not see."
+
+msgid "Sem líder"
+msgstr "No lead"
+
+msgid "Sem tag"
+msgstr "No tag"
+
+msgid "Outros"
+msgstr "Others"
+
+msgid "Mostrar para a organização"
+msgstr "Show to the organization"
+
+msgid "Sem marcar, o painel fica só para você."
+msgstr "Unchecked, the dashboard is yours alone."
+
+msgid "Começar com os indicadores sugeridos para o fluxo"
+msgstr "Start with the suggested metrics for the flow"
+
+msgid "Nenhum: montar do zero"
+msgstr "None: start from scratch"
+
+msgid "Cards em aberto e atrasados, lead time, cards por coluna e por líder, terminados por semana e os que vencem nos próximos 7 dias. Tudo pode ser mudado depois."
+msgstr "Open and late cards, lead time, cards by column and by lead, finished per week and due in the next 7 days. All of it can be changed afterwards."
+
+msgid "Agrupando por fluxo, o indicador conta todos os fluxos que a pessoa vê."
+msgstr "Grouped by flow, the metric counts every flow the person sees."
+
+msgid "Conta os cards que chegaram a uma coluna do tipo finalizado nessas semanas, contando a atual."
+msgstr "Counts the cards that reached a done column in these weeks, this one included."
+
+msgid "“Liderados por quem está vendo” mostra a cada pessoa os próprios cards."
+msgstr "“Led by whoever is looking” shows each person their own cards."
+
+msgid "Todos os fluxos"
+msgstr "All flows"
+
+msgid "Qualquer tag"
+msgstr "Any tag"
+
+msgid "Escolha o fluxo deste indicador."
+msgstr "Choose this metric's flow."
+
+msgid "painel de indicadores"
+msgstr "metrics dashboard"
+
+msgid "Número de cards"
+msgstr "Number of cards"
+
+msgid "Cards agrupados"
+msgstr "Grouped cards"
+
+msgid "Cards terminados por semana"
+msgstr "Cards finished per week"
+
+msgid "Lead time"
+msgstr "Lead time"
+
+msgid "Lista de cards"
+msgstr "List of cards"
+
+msgid "Líder"
+msgstr "Lead"
+
+msgid "Tag"
+msgstr "Tag"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Qualquer líder"
+msgstr "Any lead"
+
+msgid "Liderados por quem está vendo"
+msgstr "Led by whoever is looking"
+
+msgid "Qualquer prazo"
+msgstr "Any due date"
+
+msgid "Atrasados"
+msgstr "Late"
+
+msgid "Vencem nos próximos 7 dias"
+msgstr "Due in the next 7 days"
+
+msgid "Um terço da linha"
+msgstr "A third of the row"
+
+msgid "Metade da linha"
+msgstr "Half the row"
+
+msgid "A linha inteira"
+msgstr "The whole row"
+
+msgid "status"
+msgstr "status"
+
+msgid "prazo"
+msgstr "due date"
+
+msgid "agrupar por"
+msgstr "group by"
+
+msgid "semanas"
+msgstr "weeks"
+
+msgid "largura"
+msgstr "width"
+
+msgid "indicador"
+msgstr "metric"
+
+msgid "Cards em aberto"
+msgstr "Open cards"
+
+msgid "Cards atrasados"
+msgstr "Late cards"
+
+msgid "Cards em cada coluna"
+msgstr "Cards in each column"
+
+msgid "Cards por líder"
+msgstr "Cards by lead"
+
+#, python-format
+msgid "limite: %(limite)s"
+msgstr "limit: %(limite)s"
+
+msgid "acima do limite"
+msgstr "over the limit"
+
+#, python-format
+msgid "%(n)s card terminado no período"
+msgid_plural "%(n)s cards terminados no período"
+msgstr[0] "%(n)s card finished in the period"
+msgstr[1] "%(n)s cards finished in the period"
+
+msgid "Mediana"
+msgstr "Median"
+
+#, python-format
+msgid "85%% terminam em até"
+msgstr "85%% finish within"
+
+msgid "Nenhum card terminou nessas semanas."
+msgstr "No card finished in these weeks."
+
+#, python-format
+msgid "E mais %(n)s card."
+msgid_plural "E mais %(n)s cards."
+msgstr[0] "And %(n)s more card."
+msgstr[1] "And %(n)s more cards."
+
+msgid "Painéis de indicadores"
+msgstr "Metrics dashboards"
+
+msgid "+ Novo painel"
+msgstr "+ New dashboard"
+
+#, python-format
+msgid "Editar %(nome)s"
+msgstr "Edit %(nome)s"
+
+#, python-format
+msgid "Voltar para %(nome)s"
+msgstr "Back to %(nome)s"
+
+#, python-format
+msgid "Subir %(titulo)s"
+msgstr "Move %(titulo)s up"
+
+#, python-format
+msgid "Descer %(titulo)s"
+msgstr "Move %(titulo)s down"
+
+msgid "Nenhum indicador ainda."
+msgstr "No metrics yet."
+
+msgid "Adicionar um indicador"
+msgstr "Add a metric"
+
+msgid "Este painel chegou ao limite de indicadores. Apague um para adicionar outro."
+msgstr "This dashboard has reached its limit of metrics. Delete one to add another."
+
+msgid "Adicionar indicador"
+msgstr "Add metric"
+
+msgid "Nome e quem vê"
+msgstr "Name and who sees it"
+
+msgid "Salvar painel"
+msgstr "Save dashboard"
+
+msgid "Apagar o painel"
+msgstr "Delete the dashboard"
+
+msgid "O painel some para toda a organização, com os indicadores dele. Os cards não mudam."
+msgstr "The dashboard goes away for the whole organization, with its metrics. The cards do not change."
+
+msgid "O painel e os indicadores dele são apagados. Os cards não mudam."
+msgstr "The dashboard and its metrics are deleted. The cards do not change."
+
+msgid "Salvar indicador"
+msgstr "Save metric"
+
+msgid "Novo painel de indicadores"
+msgstr "New metrics dashboard"
+
+msgid "Um painel junta os números que a equipe acompanha: quantos cards estão atrasados, quantos terminam por semana, quanto tempo levam, como se dividem por coluna ou por líder. Monte o primeiro, do zero ou a partir das sugestões para um fluxo."
+msgstr "A dashboard gathers the numbers the team follows: how many cards are late, how many finish each week, how long they take, how they split by column or by lead. Build the first one, from scratch or from the suggestions for a flow."
+
+msgid "Criar painel"
+msgstr "Create dashboard"
+
+msgid "Só seu"
+msgstr "Yours only"
+
+msgid "Editar painel"
+msgstr "Edit dashboard"
+
+msgid "Cada número conta só os cards que você pode ver."
+msgstr "Each number counts only the cards you may see."
+
+msgid "Este painel ainda não tem indicadores."
+msgstr "This dashboard has no metrics yet."
+
+msgid "Adicionar indicadores"
+msgstr "Add metrics"
+
+msgid "Painel criado com os indicadores sugeridos."
+msgstr "Dashboard created with the suggested metrics."
+
+msgid "Painel criado. Agora adicione os indicadores."
+msgstr "Dashboard created. Now add the metrics."
+
+msgid "Painel salvo."
+msgstr "Dashboard saved."
+
+#, python-format
+msgid "Painel %(nome)s apagado."
+msgstr "Dashboard %(nome)s deleted."
+
+#, python-format
+msgid "Um painel tem no máximo %(n)s indicadores."
+msgstr "A dashboard holds at most %(n)s metrics."
+
+#, python-format
+msgid "Indicador %(titulo)s adicionado."
+msgstr "Metric %(titulo)s added."
+
+#, python-format
+msgid "Indicador %(titulo)s salvo."
+msgstr "Metric %(titulo)s saved."
+
+#, python-format
+msgid "Indicador %(titulo)s apagado."
+msgstr "Metric %(titulo)s deleted."
+
 msgid "Modelos e kits de uso"
 msgstr "Templates and use kits"
 
@@ -3669,6 +4016,30 @@ msgid "Ver os relatórios dos fluxos"
 msgstr "See the flows' reports"
 
 #, python-format
+msgid "Semana de %(dia)s: %(total)s card terminado"
+msgid_plural "Semana de %(dia)s: %(total)s cards terminados"
+msgstr[0] "Week of %(dia)s: %(total)s card finished"
+msgstr[1] "Week of %(dia)s: %(total)s cards finished"
+
+#, python-format
+msgid "%(mes)s: %(total)s card terminado"
+msgid_plural "%(mes)s: %(total)s cards terminados"
+msgstr[0] "%(mes)s: %(total)s card finished"
+msgstr[1] "%(mes)s: %(total)s cards finished"
+
+msgid "Ver como tabela"
+msgstr "Show as a table"
+
+msgid "Semana"
+msgstr "Week"
+
+msgid "Mês"
+msgstr "Month"
+
+msgid "Cards terminados"
+msgstr "Cards finished"
+
+#, python-format
 msgid "Relatório de %(nome)s"
 msgstr "%(nome)s report"
 
@@ -3682,15 +4053,8 @@ msgstr "Download the cards as Excel"
 msgid "Últimos %(n)s dias"
 msgstr "Last %(n)s days"
 
-msgid "Cards terminados"
-msgstr "Cards finished"
-
 msgid "Lead time mediano"
 msgstr "Median lead time"
-
-#, python-format
-msgid "85%% terminam em até"
-msgstr "85%% finish within"
 
 msgid "Em aberto agora"
 msgstr "Open now"
@@ -3699,20 +4063,8 @@ msgstr "Open now"
 msgid "De %(de)s a %(ate)s, contando só os cards que você pode ver. O lead time vai do card entrar no fluxo até chegar a uma coluna do tipo finalizado."
 msgstr "From %(de)s to %(ate)s, counting only the cards you can see. The lead time runs from the card entering the flow until it reaches a column of the done type."
 
-msgid "Cards terminados por semana"
-msgstr "Cards finished per week"
-
 msgid "Cards terminados por mês"
 msgstr "Cards finished per month"
-
-msgid "Ver como tabela"
-msgstr "Show as a table"
-
-msgid "Semana"
-msgstr "Week"
-
-msgid "Mês"
-msgstr "Month"
 
 msgid "Tempo em cada coluna"
 msgstr "Time in each column"
@@ -3730,13 +4082,6 @@ msgstr "Cards in each column now"
 msgid "Os cards que estão em cada coluna neste momento. A linha tracejada marca o limite de WIP da coluna."
 msgstr "The cards in each column right now. The dashed line marks the column's WIP limit."
 
-#, python-format
-msgid "limite: %(limite)s"
-msgstr "limit: %(limite)s"
-
-msgid "acima do limite"
-msgstr "over the limit"
-
 msgid "Por líder, pessoa e tag"
 msgstr "By lead, person and tag"
 
@@ -3745,9 +4090,6 @@ msgstr "The cards finished in the period, with their median lead time, and the o
 
 msgid "Terminados"
 msgstr "Finished"
-
-msgid "Lead time"
-msgstr "Lead time"
 
 msgid "Em aberto"
 msgstr "Open"
@@ -3779,21 +4121,6 @@ msgid_plural "%(n)s dias"
 msgstr[0] "%(n)s day"
 msgstr[1] "%(n)s days"
 
-#, python-format
-msgid "Semana de %(dia)s: %(total)s card terminado"
-msgid_plural "Semana de %(dia)s: %(total)s cards terminados"
-msgstr[0] "Week of %(dia)s: %(total)s card finished"
-msgstr[1] "Week of %(dia)s: %(total)s cards finished"
-
-#, python-format
-msgid "%(mes)s: %(total)s card terminado"
-msgid_plural "%(mes)s: %(total)s cards terminados"
-msgstr[0] "%(mes)s: %(total)s card finished"
-msgstr[1] "%(mes)s: %(total)s cards finished"
-
-msgid "Sem líder"
-msgstr "No lead"
-
 msgid "Por líder"
 msgstr "By lead"
 
@@ -3803,14 +4130,8 @@ msgstr "By team member"
 msgid "Por tag"
 msgstr "By tag"
 
-msgid "Status"
-msgstr "Status"
-
 msgid "Coluna atual"
 msgstr "Current column"
-
-msgid "Líder"
-msgstr "Lead"
 
 msgid "Equipe"
 msgstr "Team"
@@ -4133,9 +4454,6 @@ msgstr "Canceled"
 msgid "número"
 msgstr "number"
 
-msgid "status"
-msgstr "status"
-
 msgid "secreto"
 msgstr "secret"
 
@@ -4147,9 +4465,6 @@ msgstr "team"
 
 msgid "tags"
 msgstr "tags"
-
-msgid "prazo"
-msgstr "due date"
 
 msgid "card pai"
 msgstr "parent card"
@@ -4282,9 +4597,6 @@ msgstr "Search the flow"
 
 msgid "Buscar neste fluxo"
 msgstr "Search this flow"
-
-msgid "Tag"
-msgstr "Tag"
 
 msgid "Todas as tags"
 msgstr "All tags"
