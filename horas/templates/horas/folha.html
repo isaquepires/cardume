@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n horas %}
+{% block titulo %}{% translate "Folha de horas" %}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>{% translate "Folha de horas" %}{% if not e_minha %}: {{ pessoa.nome_de_exibicao }}{% endif %}</h1>
+  {% if gerencia %}<div class="acoes"><a class="botao botao-secundario" href="{% url 'horas:equipe' organizacao.slug %}">{% translate "Horas da equipe" %}</a></div>{% endif %}
+</div>
+
+<div class="semana-da-folha">
+  <a class="botao botao-secundario" href="?semana={{ anterior }}{% if not e_minha %}&amp;pessoa={{ pessoa.pk }}{% endif %}" aria-label="{% translate 'Semana anterior' %}">‹</a>
+  <h2>{% blocktranslate with de=segunda|date:"SHORT_DATE_FORMAT" ate=domingo|date:"SHORT_DATE_FORMAT" %}Semana de {{ de }} a {{ ate }}{% endblocktranslate %}</h2>
+  {% if seguinte %}<a class="botao botao-secundario" href="?semana={{ seguinte }}{% if not e_minha %}&amp;pessoa={{ pessoa.pk }}{% endif %}" aria-label="{% translate 'Semana seguinte' %}">›</a>{% endif %}
+  {% if not e_esta_semana %}<a class="botao-texto" href="?{% if not e_minha %}pessoa={{ pessoa.pk }}{% endif %}">{% translate "Voltar para esta semana" %}</a>{% endif %}
+  {% if pessoas %}
+    <form method="get" class="escolher-pessoa">
+      <input type="hidden" name="semana" value="{{ segunda|date:'Y-m-d' }}">
+      <label for="pessoa">{% translate "Pessoa" %}</label>
+      <select id="pessoa" name="pessoa">
+        {% for outra in pessoas %}<option value="{{ outra.pk }}"{% if outra.pk == pessoa.pk %} selected{% endif %}>{{ outra.nome_de_exibicao }}</option>{% endfor %}
+      </select>
+      <button class="botao botao-secundario">{% translate "Ver" %}</button>
+    </form>
+  {% endif %}
+</div>
+
+{% if semana.linhas %}
+  <div class="rolagem">
+    <table class="folha-de-horas">
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Card" %}</th>
+          {% for dia in semana.dias %}<th scope="col" class="{% if dia == hoje %}hoje{% endif %}{% if dia.weekday > 4 %} fim-de-semana{% endif %}"><abbr title="{{ dia|date:'l' }}">{{ dia|date:"D" }}</abbr> {{ dia|date:"j" }}</th>{% endfor %}
+          <th scope="col">{% translate "Total" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for linha in semana.linhas %}
+          <tr>
+            <th scope="row">{% if linha.card %}<a href="{% url 'trabalho:card' organizacao.slug linha.card.numero %}">#{{ linha.card.numero }} {{ linha.card.titulo }}</a>{% else %}<span class="suave">{% translate "Cards que você não vê" %}</span>{% endif %}</th>
+            {% for dia, minutos in linha.celulas %}<td class="{% if dia == hoje %}hoje{% endif %}{% if dia.weekday > 4 %} fim-de-semana{% endif %}">{{ minutos|relogio }}</td>{% endfor %}
+            <td class="total">{{ linha.total|relogio }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">{% translate "Total" %}</th>
+          {% for dia, minutos in semana.totais %}<td class="{% if dia == hoje %}hoje{% endif %}{% if dia.weekday > 4 %} fim-de-semana{% endif %}">{% if dia <= hoje %}{{ minutos|relogio|default:"0:00" }}{% endif %}</td>{% endfor %}
+          <td class="total">{{ semana.total|relogio }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <p class="pequeno suave">{% blocktranslate with total=semana.total|horas %}{{ total }} na semana. As horas aparecem em horas e minutos: 1:30 é uma hora e meia.{% endblocktranslate %}</p>
+
+  <section class="secao" aria-labelledby="registros-da-semana">
+    <h2 id="registros-da-semana">{% translate "Registros da semana" %}</h2>
+    {% include "horas/_registros.html" with registros=semana.registros mostrar_card=True %}
+  </section>
+{% else %}
+  <p class="vazio">{% if e_minha %}{% translate "Nenhuma hora registrada nesta semana. Registre o seu tempo na página de cada card, digitando ou com o cronômetro." %}{% else %}{% translate "Nenhuma hora registrada nesta semana." %}{% endif %}</p>
+{% endif %}
+{% endblock %}

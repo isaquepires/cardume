@@ -669,3 +669,43 @@ tr:last-child td { border-bottom: 0; }
 .tabela-de-numeros td { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tabela-de-numeros th { white-space: nowrap; }
 .tabela-de-numeros tbody th { color: var(--tinta); font-size: var(--t0); font-weight: 400; }
+
+/* Hours (the horas module) */
+.botoes { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: 0; }
+.horas-do-card .total-de-horas { margin: 0 0 .4rem; color: var(--tinta-suave); }
+.horas-do-card .total-de-horas strong { font-size: var(--t2); color: var(--tinta); margin-right: .15rem; }
+.medidor-de-horas { height: 8px; background: var(--raia); border-radius: 4px; overflow: hidden; margin-bottom: .5rem; }
+.medidor-de-horas .barra { display: block; width: var(--largura); height: 100%; background: var(--agua); border-radius: 0 4px 4px 0; }
+.medidor-de-horas .barra-acima { background: var(--boia); }
+.horas-por-pessoa { list-style: none; margin: .25rem 0 .75rem; padding: 0; font-size: var(--t-1); }
+.horas-por-pessoa li { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; border-bottom: 1px solid var(--raia); }
+.horas-por-pessoa li:last-child { border-bottom: 0; }
+.horas-por-pessoa li span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cronometro-ligado { background: var(--agua-bebe); border: 1px solid var(--agua-clara); border-left: 3px solid var(--agua); border-radius: var(--raio); padding: .6rem .75rem; margin: .75rem 0; }
+.cronometro-ligado p { margin: 0 0 .5rem; }
+.ligar-cronometro { margin-top: .75rem; }
+.subtitulo-de-horas { font-size: var(--t-1); color: var(--tinta-suave); margin: 1rem 0 .25rem; }
+.registros-de-horas .tempo { flex: 0 0 4.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.registros-de-horas > li > div { min-width: 0; overflow-wrap: anywhere; }
+.numeros-curtos { display: flex; gap: 2rem; margin: 0 0 .75rem; }
+.numeros-curtos dt { font-size: var(--t-1); color: var(--tinta-suave); }
+.numeros-curtos dd { margin: .1rem 0 0; font-size: var(--t2); font-weight: 600; }
+.semana-da-folha { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin-bottom: 1.25rem; }
+.semana-da-folha h2 { font-size: var(--t1); margin: 0; }
+.escolher-pessoa { display: flex; gap: .5rem; align-items: center; margin-left: auto; }
+.escolher-pessoa label { margin: 0; }
+.escolher-pessoa select { width: auto; }
+.rolagem { overflow-x: auto; margin-bottom: .5rem; }
+.folha-de-horas { width: 100%; border-collapse: collapse; background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); }
+.folha-de-horas th, .folha-de-horas td { padding: .55rem .7rem; border-bottom: 1px solid var(--raia); text-align: right; white-space: nowrap; }
+.folha-de-horas td { font-variant-numeric: tabular-nums; min-width: 3.5rem; }
+.folha-de-horas thead th { font-size: var(--t-1); color: var(--tinta-suave); font-weight: 600; }
+.folha-de-horas thead th abbr { text-decoration: none; }
+.folha-de-horas th:first-child { text-align: left; white-space: normal; min-width: 14rem; font-weight: 400; }
+.folha-de-horas thead th:first-child { font-weight: 600; }
+.folha-de-horas .fim-de-semana { background: var(--fundo); }
+.folha-de-horas .hoje { background: var(--agua-bebe); }
+.folha-de-horas thead .hoje { color: var(--agua-funda); }
+.folha-de-horas .total { font-weight: 600; }
+.folha-de-horas tfoot th, .folha-de-horas tfoot td { border-bottom: 0; border-top: 1.5px solid var(--linha); font-weight: 600; }
+.filtros-de-horas select { width: auto; }

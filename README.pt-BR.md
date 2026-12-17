@@ -15,7 +15,7 @@ No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo c
 
 A interface está em português do Brasil e em inglês. Ela segue o idioma do navegador, e um botão na barra de cima troca.
 
-> Situação: **fases 1 a 3 prontas**: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. A fase 3 trouxe os contatos, os formulários, os arquivos, a agenda, os convites, as notificações por e-mail, os e-mails para os contatos de um card e a caixa de atendimento. A fase 4 começou com um relatório para cada fluxo; vêm a seguir o registro de horas, os painéis e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
+> Situação: **fases 1 a 3 prontas**: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. A fase 3 trouxe os contatos, os formulários, os arquivos, a agenda, os convites, as notificações por e-mail, os e-mails para os contatos de um card e a caixa de atendimento. A fase 4 trouxe um relatório para cada fluxo e o registro de horas nos cards; vêm a seguir os painéis, a exportação em Excel, a visão Gantt e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
 
 ## Recursos
 
@@ -46,7 +46,8 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Caixa de atendimento:** um endereço de e-mail da organização; cada conversa nova vira um card na coluna que você escolher, com o remetente como contato, e as respostas, de um lado e do outro, ficam no card.
 - **Notificações por e-mail:** a pessoa fica sabendo por e-mail quando alguém dá uma tarefa para ela, a faz líder de um card ou a inclui na equipe dele, comenta nos cards de que ela participa, move os cards que ela lidera ou a inclui num compromisso. O que acontece perto vem junto num e-mail só, no idioma de cada pessoa, e cada uma escolhe o que recebe.
 - **Relatórios:** o relatório de cada fluxo mostra quantos cards terminam por semana ou por mês, o lead time (a mediana e o tempo em que 85% dos cards terminam), o tempo que os cards passam em cada coluna contra o previsto, os cards em cada coluna contra o limite de WIP e os mesmos números por líder, pessoa da equipe e tag, nos últimos 30, 90 ou 365 dias ou nas datas que você escolher. Os cards por trás dele saem em CSV, prontos para uma planilha.
-- **Módulos:** recursos opcionais se encaixam num núcleo pequeno; cada organização liga ou desliga cada um, e os que dizem respeito aos fluxos (campos personalizados, automações, sinais de cor, relatórios) também podem ser desligados num fluxo só. As automações, os sinais de cor, os campos personalizados, as tarefas recorrentes, as versões da descrição, os modelos de fluxo com os kits de uso e os relatórios são os primeiros.
+- **Registro de horas:** cada pessoa registra o tempo que trabalhou num card, digitando `1h30` ou `45min` ou com um cronômetro que corre enquanto ela trabalha, e um card pode ter horas previstas. Cada pessoa tem a sua folha de horas da semana, e os administradores veem as horas da equipe por card e por pessoa e as baixam em CSV. Começa desligado; os kits de agência e de atendimento o ligam.
+- **Módulos:** recursos opcionais se encaixam num núcleo pequeno; cada organização liga ou desliga cada um, e os que dizem respeito aos fluxos (campos personalizados, automações, sinais de cor, relatórios, registro de horas) também podem ser desligados num fluxo só. As automações, os sinais de cor, os campos personalizados, as tarefas recorrentes, as versões da descrição, os modelos de fluxo com os kits de uso, os relatórios e o registro de horas são os primeiros.
 - **Seus dados, sua decisão (LGPD, GDPR):** qualquer pessoa baixa tudo o que o Cardume guarda sobre ela, ou apaga a própria conta, em Minha conta.
 
 ## Telas
@@ -61,9 +62,9 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ![O fluxo Comercial em lista: uma tabela de cards com coluna, status, líder, prazo, tarefas, tags, valor da proposta e sinais, abaixo de uma barra de ações em lote](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/list.png)
 
-**A página do card.** Tarefas em grupos e uma linha do tempo com comentários e cada mudança registrada, inclusive os e-mails com o cliente. Ao lado, o status, as pessoas, os fluxos, os cards filhos, os compromissos e arquivos do card, os campos personalizados de cada fluxo, os contatos e os sinais de cor.
+**A página do card.** Tarefas em grupos e uma linha do tempo com comentários e cada mudança registrada, inclusive os e-mails com o cliente. Ao lado, o status, as pessoas, os fluxos, os cards filhos, os compromissos e arquivos do card, os campos personalizados de cada fluxo, os contatos, as horas e os sinais de cor.
 
-![A página do card #1, com tarefas em dois grupos, a linha do tempo, os dois fluxos em que ele está, o briefing na agenda, um arquivo, os campos personalizados de cada fluxo, os contatos com o link para os 2 e-mails e o sinal dele: vence em 2 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
+![A página do card #1, com tarefas em dois grupos, a linha do tempo, os dois fluxos em que ele está, o briefing na agenda, um arquivo, os campos personalizados de cada fluxo, os contatos com o link para os 2 e-mails, 54 das 60 horas previstas com um cronômetro ligado e o sinal dele: vence em 2 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
 
 **Um contato.** A página da padaria: a pessoa dela, os cards sobre ela com os fluxos, os e-mails com ela, as últimas linhas das linhas do tempo desses cards e a opção de baixar ou apagar os dados do contato quando a pessoa pedir.
 
@@ -73,9 +74,9 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ![Os e-mails do card #1: o e-mail da agência para Marta Lopes e a resposta dela, marcada como recebida](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/emails.png)
 
-**O painel.** As tarefas abertas da pessoa (a renovação do domínio se repete todo ano), os cards em que ela está e os fluxos da organização.
+**O painel.** As tarefas abertas da pessoa (a renovação do domínio se repete todo ano), os cards em que ela está, a agenda dela, as horas dela com o cronômetro ligado no card #1 e os fluxos da organização.
 
-![Painel com as tarefas abertas, os cards da pessoa e os fluxos](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/dashboard.png)
+![Painel com as tarefas abertas, os cards da pessoa, a agenda dela, as horas com um cronômetro ligado e os fluxos](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/dashboard.png)
 
 **A agenda.** Os compromissos do mês, de cards ou da equipe (o dentista é um compromisso privado), com os prazos dos cards e das tarefas. Cada pessoa acompanha os seus no Google Agenda, no Outlook ou no celular.
 
@@ -88,6 +89,10 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 **Relatórios.** O fluxo Comercial nos últimos 90 dias: 13 cards fechados, um lead time mediano de 12 dias e quantos fecharam em cada semana. Abaixo, o tempo que os cards passam em cada coluna contra o previsto e os cards em cada coluna agora: Proposta enviada passou do limite de 3. Mais abaixo, os mesmos números por líder, pessoa da equipe e tag, e os cards saem em CSV.
 
 ![O relatório do fluxo Comercial: cards terminados por semana em 90 dias, o lead time mediano de 12 dias, o tempo em cada coluna com o previsto de Reunião marcada e Proposta enviada acima do limite de WIP](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/report.png)
+
+**Folha de horas.** A semana da Bia: as horas em cada card, dia a dia, com o dia de hoje marcado. Cada pessoa vê a sua; os administradores escolhem a de qualquer pessoa, e as horas da equipe somam tudo por card e por pessoa num período.
+
+![A folha de horas de Bia Lima na semana: 14 horas no card #1 em quatro dias e 1 hora no card #9, 15 horas ao todo](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/timesheet.png)
 
 **Kits de uso.** Uma escolha prepara a organização para um tipo de trabalho: liga os módulos que ele usa e cria os fluxos, prontos com colunas, campos personalizados, automações e sinais de cor. Aplicar um kit é escolha de administrador e não mexe nos fluxos que já existem.
 
@@ -164,7 +169,7 @@ O banco fica no volume `cardume_banco`, que sobrevive às atualizações e ao `d
 - `MARCA_NOME`, `MARCA_COR` e `MARCA_LOGO` dão à instalação o nome, a cor principal e o ícone do seu produto. Os administradores de cada organização podem definir o nome, a cor e o logo dela em **Configurações**.
 - `CODIGO_FONTE` é o endereço do código-fonte, com link no rodapé de todas as páginas. Se você mudar o código, aponte para o seu repositório: a AGPL exige oferecer o código a todos que usam a sua versão pela rede.
 - `DOMINIOS_PROPRIOS=True` deixa uma organização atender no próprio endereço, com a marca dela desde a página de entrada. Aponte o DNS do domínio para o servidor, cadastre o domínio na organização pelo admin (`/admin/`) e, com o Caddy (`--profile https`), o certificado HTTPS sai na primeira visita. Mantenha os seus próprios hosts em `ALLOWED_HOSTS`: os outros só são aceitos se uma organização for dona deles.
-- `MODULOS` lista os módulos da instalação; vazio, vale os que vêm com o Cardume (hoje, a agenda, os arquivos, a caixa de atendimento, as automações, os sinais de cor, os contatos, os campos personalizados, os formulários, as notificações por e-mail, as tarefas recorrentes, os relatórios, as versões da descrição e os modelos de fluxo), e `nenhum` deixa só o núcleo. Os administradores de cada organização ligam ou desligam cada módulo em **Configurações**. Veja [Modules](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#modules) (em inglês) para escrever o seu.
+- `MODULOS` lista os módulos da instalação; vazio, vale os que vêm com o Cardume (hoje, a agenda, os arquivos, a caixa de atendimento, as automações, os sinais de cor, os contatos, os campos personalizados, os formulários, as notificações por e-mail, as tarefas recorrentes, os relatórios, o registro de horas, as versões da descrição e os modelos de fluxo), e `nenhum` deixa só o núcleo. Os administradores de cada organização ligam ou desligam cada módulo em **Configurações**. Veja [Modules](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#modules) (em inglês) para escrever o seu.
 - **Planos:** para oferecer pacotes diferentes, crie planos no admin, cada um com os módulos que inclui, e coloque as organizações neles. Uma organização sem plano usa todos os módulos instalados; o plano padrão, se você marcar um, vai para as organizações novas.
 - `ARQUIVOS_COTA_MB` (1024 por padrão) é quanto cada organização pode guardar em arquivos, e `ARQUIVOS_TAMANHO_MAXIMO_MB` (20), o maior arquivo. Um plano pode dar outra cota às suas organizações. Os arquivos ficam no banco, então entram no backup dele.
 
@@ -200,6 +205,7 @@ Os nomes no código são em português, como a interface; o [glossário](https:/
 | `atendimento/` | O módulo da caixa de atendimento: a leitura da caixa, as conversas novas como cards e as respostas nos seus |
 | `contatos/` | O módulo de contatos: pessoas e empresas, os grupos, as ligações com os cards e os e-mails dos cards para eles |
 | `relatorios/` | O módulo de relatórios: as métricas refeitas a partir da linha do tempo (`metricas.py`), a página do relatório de cada fluxo e o CSV dela |
+| `horas/` | O módulo de registro de horas: os registros, o cronômetro, as horas previstas, a folha de horas (`folha.py`), as horas da equipe e o CSV delas |
 | `versoes/` | O módulo de versões da descrição: cada texto da descrição de um card, o que mudou e a volta a um texto anterior |
 | `modelos/` | O módulo de modelos de fluxo: os modelos que vêm com o Cardume, os da organização e a criação de fluxos a partir deles |
 | `organizacoes/` | Organizações, membros, perfis de acesso (`permissoes.py`), controle de acesso (`acesso.py`), o registro de auditoria (`auditoria.py`) e a marca (`marca.py`) |

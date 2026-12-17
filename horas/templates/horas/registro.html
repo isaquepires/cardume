@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load i18n horas %}
+{% block titulo %}{% translate "Corrigir o registro" %}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:card' organizacao.slug registro.card.numero %}">#{{ registro.card.numero }} {{ registro.card.titulo }}</a></p>
+<div class="cabecalho"><h1>{% translate "Corrigir o registro" %}</h1></div>
+<p class="suave">{% if registro.pessoa %}{% blocktranslate with nome=registro.pessoa.nome_de_exibicao %}Tempo de {{ nome }}.{% endblocktranslate %}{% else %}{% translate "Tempo de alguém que saiu." %}{% endif %}
+{% if registro.corrigido_por %}{% blocktranslate with nome=registro.corrigido_por.nome_de_exibicao quando=registro.corrigido_em|date:"SHORT_DATETIME_FORMAT" %}Corrigido por {{ nome }} em {{ quando }}.{% endblocktranslate %}{% endif %}</p>
+<form method="post" class="formulario">
+  {% csrf_token %}<input type="hidden" name="voltar" value="{{ request.GET.voltar|default:semana }}">
+  {% include "horas/_campos.html" %}
+  <div class="botoes">
+    <button type="submit" class="botao">{% translate "Salvar" %}</button>
+    <a class="botao-texto" href="{{ request.GET.voltar|default:semana }}">{% translate "Cancelar" %}</a>
+  </div>
+</form>
+<form method="post" class="espaco-acima">
+  {% csrf_token %}<input type="hidden" name="voltar" value="{{ request.GET.voltar|default:semana }}">
+  <button type="submit" name="acao" value="apagar" class="botao-texto botao-perigo">{% translate "Apagar o registro" %}</button>
+</form>
+{% endblock %}

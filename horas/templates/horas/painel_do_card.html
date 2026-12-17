@@ -1,0 +1,65 @@
+{% load i18n horas %}{% horas_do_card membro card vinculos as horas %}{% if horas %}{% with dados=horas.dados cronometro=horas.cronometro %}
+<section class="bloco horas-do-card" aria-labelledby="titulo-horas-do-card">
+  <h2 id="titulo-horas-do-card">{% translate "Horas" %}</h2>
+  {% if dados.total or dados.previstas %}
+    <p class="total-de-horas">{% if dados.previstas %}{% blocktranslate with total=dados.total|horas previstas=dados.previstas|horas %}<strong>{{ total }}</strong> de {{ previstas }} previstas{% endblocktranslate %}{% else %}<strong>{{ dados.total|horas }}</strong>{% endif %}</p>
+    {% if dados.previstas %}
+      <div class="medidor-de-horas" aria-hidden="true"><span class="barra{% if dados.acima_do_previsto %} barra-acima{% endif %}" style="--largura: {{ dados.percentual }}%"></span></div>
+      {% if dados.acima_do_previsto %}<p><span class="selo selo-acima">▲ {% translate "acima do previsto" %}</span></p>{% endif %}
+    {% endif %}
+    {% if dados.por_pessoa|length > 1 %}
+      <ul class="horas-por-pessoa">
+        {% for pessoa, minutos in dados.por_pessoa %}<li><span>{% if pessoa %}{{ pessoa.nome_de_exibicao }}{% else %}{% translate "Alguém que saiu" %}{% endif %}</span><span>{{ minutos|horas }}</span></li>{% endfor %}
+      </ul>
+    {% endif %}
+  {% else %}
+    <p class="vazio pequeno">{% translate "Nenhuma hora registrada neste card." %}</p>
+  {% endif %}
+
+  {% if horas.pode_registrar %}
+    {% if cronometro and cronometro.card_id == card.pk %}
+      <div class="cronometro-ligado" role="status">
+        <p><strong>{% translate "Cronômetro ligado" %}</strong><br>
+        <span class="pequeno">{% blocktranslate with hora=cronometro.inicio|time:"TIME_FORMAT" tempo=cronometro|ligado_ha|horas %}Desde {{ hora }}, há {{ tempo }}{% endblocktranslate %}{% if cronometro.descricao %}: {{ cronometro.descricao }}{% endif %}</span></p>
+        <form method="post" action="{% url 'horas:cronometro' organizacao.slug %}" class="botoes">
+          {% csrf_token %}<input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+          <button type="submit" name="acao" value="parar" class="botao">{% translate "Parar e registrar" %}</button>
+          <button type="submit" name="acao" value="descartar" class="botao-texto">{% translate "Descartar" %}</button>
+        </form>
+      </div>
+    {% else %}
+      <form method="post" action="{% url 'horas:iniciar' organizacao.slug card.numero %}" class="linha-form ligar-cronometro">
+        {% csrf_token %}<input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+        <div>{{ horas.form_do_cronometro.descricao.label_tag }} {{ horas.form_do_cronometro.descricao }}</div>
+        <button type="submit" class="botao-secundario">{% translate "Ligar o cronômetro" %}</button>
+      </form>
+      {% if cronometro %}<p class="pequeno suave">{% blocktranslate with numero=cronometro.card.numero %}Seu cronômetro está ligado no card #{{ numero }}. Se você o ligar aqui, o tempo de lá fica registrado.{% endblocktranslate %}</p>{% endif %}
+    {% endif %}
+    <details class="editar-campos">
+      <summary>{% translate "Registrar horas" %}</summary>
+      <form method="post" action="{% url 'horas:card' organizacao.slug card.numero %}" class="formulario">
+        {% csrf_token %}<input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+        {% include "horas/_campos.html" with form=horas.form %}
+        <button type="submit" class="botao-secundario">{% translate "Registrar" %}</button>
+      </form>
+    </details>
+  {% endif %}
+
+  {% if dados.registros %}
+    <h3 class="subtitulo-de-horas">{% translate "Últimos registros" %}</h3>
+    {% include "horas/_registros.html" with registros=dados.registros mostrar_pessoa=True %}
+    {% if dados.quantidade > dados.registros|length %}<p class="pequeno"><a href="{% url 'horas:card' organizacao.slug card.numero %}">{% blocktranslate with n=dados.quantidade %}Ver os {{ n }} registros{% endblocktranslate %}</a></p>{% endif %}
+  {% endif %}
+
+  {% if horas.pode_prever %}
+    <details class="editar-campos">
+      <summary>{% if dados.previstas %}{% translate "Mudar as horas previstas" %}{% else %}{% translate "Prever as horas" %}{% endif %}</summary>
+      <form method="post" action="{% url 'horas:previstas' organizacao.slug card.numero %}" class="linha-form">
+        {% csrf_token %}<input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+        <div>{{ horas.form_de_previstas.previstas.label_tag }} {{ horas.form_de_previstas.previstas }}<span class="ajuda">{{ horas.form_de_previstas.previstas.help_text }}</span></div>
+        <button type="submit" class="botao-secundario">{% translate "Salvar" %}</button>
+      </form>
+    </details>
+  {% endif %}
+</section>
+{% endwith %}{% endif %}

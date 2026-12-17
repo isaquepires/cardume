@@ -1,0 +1,11 @@
+{% load i18n horas %}{% horas_do_painel membro as horas %}{% if horas %}
+<section class="secao">
+  <h2>{% translate "Suas horas" %}</h2>
+  {% if horas.cronometro %}{% url 'trabalho:card' organizacao.slug horas.cronometro.card.numero as url_do_card %}{% include "horas/_cronometro_ligado.html" with cronometro=horas.cronometro %}{% endif %}
+  <dl class="numeros-curtos">
+    <div><dt>{% translate "Hoje" %}</dt><dd>{{ horas.hoje|horas }}</dd></div>
+    <div><dt>{% translate "Nesta semana" %}</dt><dd>{{ horas.semana|horas }}</dd></div>
+  </dl>
+  <p><a href="{% url 'horas:folha' organizacao.slug %}">{% translate "Abrir a folha de horas" %}</a></p>
+</section>
+{% endif %}

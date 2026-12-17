@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-16 09:22-0300\n"
+"POT-Creation-Date: 2026-12-17 08:39-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1682,6 +1682,347 @@ msgstr "Answer deleted. Its card stays."
 msgid "Muitas respostas agora. Tente de novo em um minuto."
 msgstr "Too many answers right now. Try again in a minute."
 
+msgid "Registro de horas"
+msgstr "Time tracking"
+
+msgid "O tempo que cada pessoa trabalhou em cada card, digitado ou com um cronômetro; as horas previstas do card; a folha de horas da semana de cada pessoa e as horas da equipe por card e por pessoa, em CSV."
+msgstr "The time each person worked on each card, typed in or with a timer; the hours expected for the card; each person's weekly timesheet and the team's hours by card and by person, as CSV."
+
+msgid "Ver as horas registradas nos cards"
+msgstr "See the hours recorded on cards"
+
+msgid "Registrar as próprias horas"
+msgstr "Record one's own hours"
+
+msgid "Ver as horas de cada pessoa e corrigir as horas de outras pessoas"
+msgstr "See each person's hours and correct other people's hours"
+
+msgid "Tempo"
+msgstr "Time"
+
+msgid "Como 1h30, 45min ou 1,5."
+msgstr "Like 1h30, 45m or 1.5."
+
+msgid "O que foi feito"
+msgstr "What was done"
+
+msgid "O dia não pode estar no futuro."
+msgstr "The day can't be in the future."
+
+msgid "Horas previstas"
+msgstr "Expected hours"
+
+msgid "Como 40h ou 12,5. Deixe vazio para tirar."
+msgstr "Like 40h or 12.5. Leave it empty to take them away."
+
+msgid "O que vai fazer"
+msgstr "What you'll do"
+
+msgid "dia"
+msgstr "day"
+
+msgid "o que foi feito"
+msgstr "what was done"
+
+msgid "registro de horas"
+msgstr "time entry"
+
+msgid "horas previstas"
+msgstr "expected hours"
+
+msgid "o que está fazendo"
+msgstr "what they're doing"
+
+msgid "cronômetro"
+msgstr "timer"
+
+msgid "Escreva o tempo como 1h30, 45min ou 1,5."
+msgstr "Write the time like 1h30, 45m or 1.5."
+
+msgid "O tempo precisa ser de pelo menos 1 minuto."
+msgstr "The time must be at least 1 minute."
+
+msgid "Um registro vai até 24 horas. Para mais, registre cada dia."
+msgstr "An entry holds up to 24 hours. For more, record each day."
+
+#, python-format
+msgid "Escreva até %(horas)s horas."
+msgstr "Write up to %(horas)s hours."
+
+msgid "Um registro vai de 1 minuto a 24 horas."
+msgstr "An entry holds from 1 minute to 24 hours."
+
+msgid "Cronômetro ligado"
+msgstr "Timer running"
+
+#, python-format
+msgid "no card <a href=\"%(url)s\">#%(numero)s %(titulo)s</a>, há %(tempo)s"
+msgstr "on card <a href=\"%(url)s\">#%(numero)s %(titulo)s</a>, %(tempo)s ago"
+
+msgid "Parar e registrar"
+msgstr "Stop and record"
+
+msgid "Descartar"
+msgstr "Discard"
+
+msgid "Um card que você não vê"
+msgstr "A card you don't see"
+
+msgid "Alguém que saiu"
+msgstr "Someone who left"
+
+#, python-format
+msgid "Corrigido por %(nome)s"
+msgstr "Corrected by %(nome)s"
+
+msgid "Corrigir"
+msgstr "Correct"
+
+#, python-format
+msgid "Horas do card #%(numero)s"
+msgstr "Hours of card #%(numero)s"
+
+msgid "Horas"
+msgstr "Hours"
+
+#, python-format
+msgid "%(total)s de %(previstas)s previstas"
+msgstr "%(total)s of %(previstas)s expected"
+
+#, python-format
+msgid "%(total)s registradas"
+msgstr "%(total)s recorded"
+
+msgid "Nenhuma hora registrada neste card."
+msgstr "No hours recorded on this card."
+
+msgid "Por pessoa"
+msgstr "By person"
+
+msgid "Registrar horas"
+msgstr "Record hours"
+
+msgid "Registrar"
+msgstr "Record"
+
+msgid "Horas da equipe"
+msgstr "Team hours"
+
+msgid "Folha de horas"
+msgstr "Timesheet"
+
+msgid "Baixar os registros em CSV"
+msgstr "Download the entries as CSV"
+
+msgid "Período"
+msgstr "Period"
+
+msgid "De"
+msgstr "From"
+
+msgid "até"
+msgstr "to"
+
+msgid "Fluxo"
+msgstr "Flow"
+
+msgid "Todos"
+msgstr "All"
+
+msgid "Todas"
+msgstr "All"
+
+msgid "Ver"
+msgstr "Show"
+
+msgid "Horas registradas"
+msgstr "Hours recorded"
+
+#, python-format
+msgid "De %(de)s a %(ate)s. Com um fluxo escolhido, contam os cards que já passaram por ele, mesmo os que saíram depois."
+msgstr "From %(de)s to %(ate)s. With a flow chosen, the cards that were ever in it count, even those that left it later."
+
+msgid "Por card"
+msgstr "By card"
+
+msgid "No período"
+msgstr "In the period"
+
+msgid "No total"
+msgstr "Overall"
+
+msgid "Previstas"
+msgstr "Expected"
+
+msgid "Cards que você não vê"
+msgstr "Cards you don't see"
+
+msgid "acima"
+msgstr "over"
+
+msgid "Nenhuma hora registrada neste período."
+msgstr "No hours recorded in this period."
+
+msgid "Semana anterior"
+msgstr "Previous week"
+
+#, python-format
+msgid "Semana de %(de)s a %(ate)s"
+msgstr "Week of %(de)s to %(ate)s"
+
+msgid "Semana seguinte"
+msgstr "Next week"
+
+msgid "Voltar para esta semana"
+msgstr "Back to this week"
+
+msgid "Total"
+msgstr "Total"
+
+#, python-format
+msgid "%(total)s na semana. As horas aparecem em horas e minutos: 1:30 é uma hora e meia."
+msgstr "%(total)s this week. Times show hours and minutes: 1:30 is an hour and a half."
+
+msgid "Registros da semana"
+msgstr "This week's entries"
+
+msgid "Nenhuma hora registrada nesta semana. Registre o seu tempo na página de cada card, digitando ou com o cronômetro."
+msgstr "No hours recorded this week. Record your time on each card's page, typed in or with the timer."
+
+msgid "Nenhuma hora registrada nesta semana."
+msgstr "No hours recorded this week."
+
+#, python-format
+msgid "<strong>%(total)s</strong> de %(previstas)s previstas"
+msgstr "<strong>%(total)s</strong> of %(previstas)s expected"
+
+msgid "acima do previsto"
+msgstr "over the expected time"
+
+#, python-format
+msgid "Desde %(hora)s, há %(tempo)s"
+msgstr "Since %(hora)s, %(tempo)s ago"
+
+msgid "Ligar o cronômetro"
+msgstr "Start the timer"
+
+#, python-format
+msgid "Seu cronômetro está ligado no card #%(numero)s. Se você o ligar aqui, o tempo de lá fica registrado."
+msgstr "Your timer is running on card #%(numero)s. If you start it here, the time there is recorded."
+
+msgid "Últimos registros"
+msgstr "Latest entries"
+
+#, python-format
+msgid "Ver os %(n)s registros"
+msgstr "See the %(n)s entries"
+
+msgid "Mudar as horas previstas"
+msgstr "Change the expected hours"
+
+msgid "Prever as horas"
+msgstr "Set the expected hours"
+
+msgid "Suas horas"
+msgstr "Your hours"
+
+msgid "Hoje"
+msgstr "Today"
+
+msgid "Nesta semana"
+msgstr "This week"
+
+msgid "Abrir a folha de horas"
+msgstr "Open the timesheet"
+
+msgid "Corrigir o registro"
+msgstr "Correct the entry"
+
+#, python-format
+msgid "Tempo de %(nome)s."
+msgstr "%(nome)s's time."
+
+msgid "Tempo de alguém que saiu."
+msgstr "Time of someone who left."
+
+#, python-format
+msgid "Corrigido por %(nome)s em %(quando)s."
+msgstr "Corrected by %(nome)s on %(quando)s."
+
+msgid "Cancelar"
+msgstr "Cancel"
+
+msgid "Apagar o registro"
+msgstr "Delete the entry"
+
+#, python-format
+msgid "%(m)smin"
+msgstr "%(m)sm"
+
+#, python-format
+msgid "%(h)sh"
+msgstr "%(h)sh"
+
+#, python-format
+msgid "%(h)sh %(m)smin"
+msgstr "%(h)sh %(m)sm"
+
+msgid "O registro de horas está desligado nos fluxos deste card."
+msgstr "Time tracking is off in this card's flows."
+
+msgid "Esta semana"
+msgstr "This week"
+
+msgid "Este mês"
+msgstr "This month"
+
+msgid "Mês passado"
+msgstr "Last month"
+
+msgid "Minutos"
+msgstr "Minutes"
+
+msgid "Corrigido por"
+msgstr "Corrected by"
+
+#, python-format
+msgid "Tempo registrado no card #%(numero)s: %(tempo)s."
+msgstr "Time recorded on card #%(numero)s: %(tempo)s."
+
+#, python-format
+msgid "Horas previstas: %(tempo)s."
+msgstr "Expected hours: %(tempo)s."
+
+msgid "O card ficou sem horas previstas."
+msgstr "The card no longer has expected hours."
+
+#, python-format
+msgid "Tempo registrado no card #%(anterior)s: %(tempo)s. O cronômetro agora conta no card #%(numero)s."
+msgstr "Time recorded on card #%(anterior)s: %(tempo)s. The timer now runs on card #%(numero)s."
+
+#, python-format
+msgid "Cronômetro ligado no card #%(numero)s."
+msgstr "Timer started on card #%(numero)s."
+
+msgid "Seu cronômetro não estava ligado."
+msgstr "Your timer wasn't running."
+
+msgid "Cronômetro descartado, sem registrar o tempo."
+msgstr "Timer discarded, without recording the time."
+
+msgid "O cronômetro contou menos de um minuto: nada foi registrado."
+msgstr "The timer ran for less than a minute: nothing was recorded."
+
+#, python-format
+msgid "O cronômetro passou de 24 horas, e o card #%(numero)s ficou com 24 horas, o máximo de um registro. Corrija o registro se ele ficou ligado sem querer."
+msgstr "The timer ran past 24 hours, and card #%(numero)s got 24 hours, the most an entry holds. Correct the entry if it was left running by mistake."
+
+msgid "Registro apagado."
+msgstr "Entry deleted."
+
+msgid "Registro salvo."
+msgstr "Entry saved."
+
 msgid "Modelos e kits de uso"
 msgstr "Templates and use kits"
 
@@ -2008,8 +2349,8 @@ msgstr "Done"
 msgid "Agência de comunicação"
 msgstr "Communication agency"
 
-msgid "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e aprovação do cliente, os clientes nos contatos, pedidos de orçamento por formulário, a agenda, os arquivos de cada trabalho e tarefas que se repetem."
-msgstr "An agency's sales and production: proposals with value and source, projects with an agreed delivery and the client's approval, clients in contacts, quote requests through a form, the calendar, each job's files and tasks that repeat."
+msgid "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e aprovação do cliente, os clientes nos contatos, pedidos de orçamento por formulário, a agenda, os arquivos de cada trabalho, as horas de cada pessoa e tarefas que se repetem."
+msgstr "An agency's sales and production: proposals with value and source, projects with an agreed delivery and the client's approval, clients in contacts, quote requests through a form, the calendar, each job's files, each person's hours and tasks that repeat."
 
 msgid "Comercial"
 msgstr "Sales"
@@ -2029,8 +2370,8 @@ msgstr "Recurring"
 msgid "Atendimento ao cliente"
 msgstr "Customer support"
 
-msgid "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário e a caixa de atendimento abrem chamados."
-msgstr "Requests and tickets with client, channel and urgency, short times and alerts for whoever is waiting; a solved ticket marks itself done. Clients live in contacts, and a form and the service inbox open tickets."
+msgid "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário e a caixa de atendimento abrem chamados. O tempo gasto em cada chamado fica registrado."
+msgstr "Requests and tickets with client, channel and urgency, short times and alerts for whoever is waiting; a solved ticket marks itself done. Clients live in contacts, and a form and the service inbox open tickets. The time spent on each ticket is recorded."
 
 msgid "Reclamação"
 msgstr "Complaint"
@@ -2947,9 +3288,6 @@ msgstr "Invitation link for %(email)s"
 msgid "Reenviar"
 msgstr "Send again"
 
-msgid "Cancelar"
-msgstr "Cancel"
-
 msgid "Perfis de acesso"
 msgstr "Access profiles"
 
@@ -3127,9 +3465,6 @@ msgstr "Leave it empty to repeat with no end date."
 msgid "Escolha uma data depois do prazo desta tarefa."
 msgstr "Choose a date after this task's due date."
 
-msgid "dia"
-msgstr "day"
-
 msgid "semana"
 msgstr "week"
 
@@ -3259,21 +3594,9 @@ msgstr "Report"
 msgid "Baixar os cards em CSV"
 msgstr "Download the cards as CSV"
 
-msgid "Período"
-msgstr "Period"
-
 #, python-format
 msgid "Últimos %(n)s dias"
 msgstr "Last %(n)s days"
-
-msgid "De"
-msgstr "From"
-
-msgid "até"
-msgstr "to"
-
-msgid "Ver"
-msgstr "Show"
 
 msgid "Cards terminados"
 msgstr "Cards finished"
@@ -3316,9 +3639,6 @@ msgstr "The median time cards spent in each column, among those that left it in 
 #, python-format
 msgid "previsto: %(previsto)s"
 msgstr "expected: %(previsto)s"
-
-msgid "acima do previsto"
-msgstr "over the expected time"
 
 msgid "Cards em cada coluna agora"
 msgstr "Cards in each column now"
@@ -3649,9 +3969,6 @@ msgstr "An archived flow leaves the list, but its cards stay in it."
 
 msgid "Limite"
 msgstr "Limit"
-
-msgid "Horas previstas"
-msgstr "Expected hours"
 
 #, python-format
 msgid "A coluna %(nome)s tem cards. Mova os cards antes de apagá-la."
@@ -4115,9 +4432,6 @@ msgstr "Created on %(data)s."
 msgid "Título, descrição ou #número"
 msgstr "Title, description or #number"
 
-msgid "Todos"
-msgstr "All"
-
 msgid "Onde está"
 msgstr "Where it is"
 
@@ -4304,9 +4618,6 @@ msgstr "Task created."
 
 msgid "Atrasadas"
 msgstr "Overdue"
-
-msgid "Hoje"
-msgstr "Today"
 
 msgid "Próximos dias"
 msgstr "Coming up"

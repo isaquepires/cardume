@@ -35,11 +35,11 @@ KITS = [
         _(
             "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e "
             "aprovação do cliente, os clientes nos contatos, pedidos de orçamento por formulário, a agenda, os "
-            "arquivos de cada trabalho e tarefas que se repetem."
+            "arquivos de cada trabalho, as horas de cada pessoa e tarefas que se repetem."
         ),
         (
-            "agenda", "arquivos", "automacoes", "campos", "contatos", "formularios", "notificacoes", "recorrencia",
-            "relatorios", "sinalizacao", "versoes",
+            "agenda", "arquivos", "automacoes", "campos", "contatos", "formularios", "horas", "notificacoes",
+            "recorrencia", "relatorios", "sinalizacao", "versoes",
         ),
         (("vendas", _("Comercial")), ("projetos", _("Produção"))),
         ((_("Cliente novo"), Cor.VERDE), (_("Urgente"), Cor.VERMELHO), (_("Recorrente"), Cor.AZUL)),
@@ -50,11 +50,11 @@ KITS = [
         _(
             "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um "
             "chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário e a caixa de "
-            "atendimento abrem chamados."
+            "atendimento abrem chamados. O tempo gasto em cada chamado fica registrado."
         ),
         (
-            "arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "notificacoes", "relatorios",
-            "sinalizacao", "versoes",
+            "arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "horas", "notificacoes",
+            "relatorios", "sinalizacao", "versoes",
         ),
         (("atendimento", _("Atendimento")),),
         ((_("Urgente"), Cor.VERMELHO), (_("Reclamação"), Cor.LARANJA)),

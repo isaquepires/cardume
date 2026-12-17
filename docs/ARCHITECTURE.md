@@ -66,6 +66,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `recursos`, `recursos_desligados` | (core) features, the ones turned off | `organizacoes/recursos.py` |
 | `vocabulario`, `trocas` | vocabulary (the organization's words for card and flow), swaps | `organizacoes/vocabulario.py` |
 | `versoes`, `Versao`, `historico`, `restaurar` | description versions, a saved text, history, bring back | `versoes/` |
+| `horas`, `Registro`, `Cronometro`, `Previsao`, `folha` | time tracking, a time entry, timer, a card's expected hours, timesheet | `horas/` |
 | `recorrencia`, `Recorrencia`, `repetir`, `anterior` | recurring tasks, a task's repeat rule, repeat, previous occurrence | `recorrencia/` |
 
 ## Concepts
@@ -360,7 +361,19 @@ The `relatorios` module rebuilds a flow's numbers from the move `Eventos` (link,
 
 The period is the last 30, 90 or 365 days or two dates of up to three years. The CSV export has one line per stay in the period, with the card's dates, its lead time and its days in each column; it uses a semicolon and a decimal comma in Portuguese, and starts with a byte order mark, so spreadsheets open it as UTF-8 with the columns in place.
 
-The reports module can be turned off in a single flow. Still to come in phase 4: custom dashboards, Excel export, a Gantt view and time tracking.
+The reports module can be turned off in a single flow. Still to come in phase 4: custom dashboards, Excel export and a Gantt view.
+
+## Time tracking
+
+The `horas` module records the time each person worked on each card. It comes with Cardume but starts turned off in each organization, because not every team counts hours and it adds a panel to every card; the agency and customer support kits turn it on. It can be turned off in a single flow: a card then takes no hours while none of its flows has the module on.
+
+- **An entry** (`Registro`) is a card, a person, a day and a number of minutes, with an optional line on what was done. One entry goes up to 24 hours; longer work is one entry per day. Times are typed as people say them: `1h30`, `1:30`, `45min`, `1,5` or `1.5`.
+- **The timer** (`Cronometro`) is one per member. Starting it on another card stops the one running and records its time first. Stopping it records an entry on the day it started, capped at 24 hours; under a minute records nothing. It can also be discarded.
+- **Expected hours** (`Previsao`) are a card's estimate, set by whoever may edit the card. The card panel shows the hours so far against them and says when they went over.
+- **Who does what:** members see the hours on the cards (`horas.ver`) and record and correct their own (`horas.registrar`); admins, or a profile with `horas.gerenciar`, see each person's timesheet and the team's hours and correct anyone's entries, which then show who corrected them. Guests get none of these unless a profile gives them.
+- **The timesheet** is a person's week: one line per card, one column per day, and the totals. **The team's hours** cover a period (this week, this month, last month or two dates up to about three years), by card, with each card's total against its expected hours, and by person, and download as CSV. The flow filter takes the cards that were ever in the flow, from the timeline's link events, so the hours of a card that left it still count.
+- **Cards the viewer does not see** still count in the totals, so they match whoever looks, but come together in one line with no title.
+- An entry keeps its person with `SET_NULL`: when an account goes, its hours stay with the organization without a name. The entries and the timer show up in the person's data export.
 
 ## Roadmap
 
@@ -371,7 +384,7 @@ From phase 2 on, each item is a [module](#modules), unless it changes the core. 
    - **Access and audit (done, before phase 2):** access profiles with fine-grained permissions, which modules also declare; private tasks; the organization's audit log; data subject requests (LGPD, GDPR: exporting, correcting and erasing a person's data); a security policy (`SECURITY.md`) and a backup guide (`docs/BACKUP.md`) checked by the CI. They come before the automations because every automation and module will check permissions and must leave a trail.
 2. **Automations (done):** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card) and the platform's worker are done, in the `automacoes` module, and so are the color signals (due date, time in the column, time without activity), in `sinalizacao`, the custom fields, in `campos`, and the recurring tasks, in `recorrencia`. Task groups are in the core, description versions in `versoes`, the list view with bulk actions in the core, and the flow templates in `modelos`.
 3. **Relationships (done):** contacts and contact groups are done, in the `contatos` module, forms that create cards, in `formularios`, organization and card files with a storage quota, in `arquivos`, and the calendar with events that can be private, in `agenda`. Email invitations to organizations are done too, in the core, and email notifications, in `notificacoes`. Emails to a card's contacts are done too, in `contatos`, and the service inbox by email, in `atendimento`. Phase 3 is done; other channels (WhatsApp, chat) may come to the inbox later.
-4. **Reports and time** (started): the flow report with the metrics above and its CSV export are done; custom dashboards, Excel export, the Gantt view, time tracking on cards and timesheets come next.
+4. **Reports and time** (started): the flow report with the metrics above and its CSV export are done, in `relatorios`, and so is time tracking on cards, with a timer, timesheets and the team's hours, in `horas`; custom dashboards, Excel export and the Gantt view come next.
 5. **Integrations:** REST API, tokens, webhooks; social and enterprise sign-in (Microsoft Entra ID, Google, OIDC, SAML) and provisioning people from the company's directory (SCIM); data import; WhatsApp through an official provider, in the contact's timeline and as a channel of the service inbox.
 6. **Portal and mobile:** client portal with a feed and the organization's brand; installable app (PWA) and, later, native apps; real-time updates.
 

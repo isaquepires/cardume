@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load i18n horas %}
+{% block titulo %}{% translate "Horas da equipe" %}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'horas:folha' organizacao.slug %}">{% translate "Folha de horas" %}</a></p>
+<div class="cabecalho">
+  <h1>{% translate "Horas da equipe" %}{% if fluxo %}: {{ fluxo.nome }}{% endif %}</h1>
+  <div class="acoes"><a class="botao botao-secundario" href="{% url 'horas:planilha' organizacao.slug %}{% if parametros %}?{{ parametros }}{% endif %}" download>{% translate "Baixar os registros em CSV" %}</a></div>
+</div>
+
+<form class="periodo-do-relatorio filtros-de-horas" method="get">
+  <nav class="visoes" aria-label="{% translate 'Período' %}">
+    {% for chave, nome in atalhos %}<a href="?periodo={{ chave }}{% if fluxo %}&amp;fluxo={{ fluxo.pk }}{% endif %}{% if pessoa_id %}&amp;pessoa={{ pessoa_id }}{% endif %}" {% if atalho == chave %}aria-current="page"{% endif %}>{{ nome }}</a>{% endfor %}
+  </nav>
+  <label>{% translate "De" %} <input type="date" name="de" value="{{ de|date:'Y-m-d' }}" required></label>
+  <label>{% translate "até" %} <input type="date" name="ate" value="{{ ate|date:'Y-m-d' }}" required></label>
+  <label>{% translate "Fluxo" %}
+    <select name="fluxo">
+      <option value="">{% translate "Todos" %}</option>
+      {% for opcao in fluxos %}<option value="{{ opcao.pk }}"{% if fluxo.pk == opcao.pk %} selected{% endif %}>{{ opcao.nome }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>{% translate "Pessoa" %}
+    <select name="pessoa">
+      <option value="">{% translate "Todas" %}</option>
+      {% for outra in pessoas %}<option value="{{ outra.pk }}"{% if pessoa_id == outra.pk %} selected{% endif %}>{{ outra.nome_de_exibicao }}</option>{% endfor %}
+    </select>
+  </label>
+  <button class="botao botao-secundario">{% translate "Ver" %}</button>
+</form>
+
+<dl class="numeros-do-relatorio">
+  <div><dt>{% translate "Horas registradas" %}</dt><dd>{{ equipe.total|horas }}</dd></div>
+  <div><dt>{% translate "Cards" %}</dt><dd>{{ equipe.por_card|length }}</dd></div>
+  <div><dt>{% translate "Pessoas" %}</dt><dd>{{ equipe.por_pessoa|length }}</dd></div>
+</dl>
+<p class="suave pequeno">{% blocktranslate with de=de|date:"SHORT_DATE_FORMAT" ate=ate|date:"SHORT_DATE_FORMAT" %}De {{ de }} a {{ ate }}. Com um fluxo escolhido, contam os cards que já passaram por ele, mesmo os que saíram depois.{% endblocktranslate %}</p>
+
+{% if equipe.total %}
+  <section class="secao" aria-labelledby="por-card">
+    <h2 id="por-card">{% translate "Por card" %}</h2>
+    <table class="tabela-de-numeros">
+      <thead><tr><th scope="col">{% translate "Card" %}</th><th scope="col">{% translate "No período" %}</th><th scope="col">{% translate "No total" %}</th><th scope="col">{% translate "Previstas" %}</th></tr></thead>
+      <tbody>
+        {% for linha in equipe.por_card %}
+          <tr>
+            <th scope="row">{% if linha.card %}<a href="{% url 'horas:card' organizacao.slug linha.card.numero %}">#{{ linha.card.numero }} {{ linha.card.titulo }}</a>{% else %}<span class="suave">{% translate "Cards que você não vê" %}</span>{% endif %}</th>
+            <td>{{ linha.minutos|horas }}</td>
+            <td>{% if linha.card %}{{ linha.total|horas }}{% else %}—{% endif %}</td>
+            <td>{% if linha.previstas %}{{ linha.previstas|horas }}{% if linha.acima_do_previsto %} <span class="selo selo-acima">▲ {% translate "acima" %}</span>{% endif %}{% else %}—{% endif %}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="secao" aria-labelledby="por-pessoa">
+    <h2 id="por-pessoa">{% translate "Por pessoa" %}</h2>
+    <table class="tabela-de-numeros">
+      <thead><tr><th scope="col">{% translate "Pessoa" %}</th><th scope="col">{% translate "Horas" %}</th><th scope="col">{% translate "Cards" %}</th></tr></thead>
+      <tbody>
+        {% for pessoa, minutos, cards in equipe.por_pessoa %}
+          <tr>
+            <th scope="row">{% if pessoa %}<a href="{% url 'horas:folha' organizacao.slug %}?pessoa={{ pessoa.pk }}&amp;semana={{ ate|date:'Y-m-d' }}">{{ pessoa.nome_de_exibicao }}</a>{% else %}<span class="suave">{% translate "Alguém que saiu" %}</span>{% endif %}</th>
+            <td>{{ minutos|horas }}</td>
+            <td>{{ cards }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% else %}
+  <p class="vazio">{% translate "Nenhuma hora registrada neste período." %}</p>
+{% endif %}
+{% endblock %}

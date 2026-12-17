@@ -1,0 +1,1 @@
+{% load i18n %}{% if membro.permite.horas.gerenciar %}<a class="botao-texto" href="{% url 'horas:equipe' organizacao.slug %}?fluxo={{ fluxo.pk }}">{% translate "Horas" %}</a>{% endif %}

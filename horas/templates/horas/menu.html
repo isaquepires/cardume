@@ -1,0 +1,1 @@
+{% load i18n %}{% if membro.permite.horas.registrar or membro.permite.horas.gerenciar %}{% url 'horas:folha' organizacao.slug as url_folha %}<a href="{{ url_folha }}" {% if request.path == url_folha %}aria-current="page"{% endif %}>{% translate "Folha de horas" %}</a>{% endif %}

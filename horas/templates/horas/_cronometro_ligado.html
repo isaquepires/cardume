@@ -1,0 +1,9 @@
+{% load i18n horas %}<div class="cronometro-ligado" role="status">
+  <p><strong>{% translate "Cronômetro ligado" %}</strong>
+  {% blocktranslate with numero=cronometro.card.numero titulo=cronometro.card.titulo url=url_do_card tempo=cronometro|ligado_ha|horas %}no card <a href="{{ url }}">#{{ numero }} {{ titulo }}</a>, há {{ tempo }}{% endblocktranslate %}</p>
+  <form method="post" action="{% url 'horas:cronometro' organizacao.slug %}" class="botoes">
+    {% csrf_token %}<input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+    <button type="submit" name="acao" value="parar" class="botao">{% translate "Parar e registrar" %}</button>
+    <button type="submit" name="acao" value="descartar" class="botao-texto">{% translate "Descartar" %}</button>
+  </form>
+</div>

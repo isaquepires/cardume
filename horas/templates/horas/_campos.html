@@ -1,0 +1,1 @@
+{% for campo in form %}<div>{{ campo.errors }}{{ campo.label_tag }} {{ campo }}{% if campo.help_text %}<span class="ajuda">{{ campo.help_text }}</span>{% endif %}</div>{% endfor %}

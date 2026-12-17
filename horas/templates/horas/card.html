@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load i18n horas %}
+{% block titulo %}{% blocktranslate with numero=card.numero %}Horas do card #{{ numero }}{% endblocktranslate %}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:card' organizacao.slug card.numero %}">#{{ card.numero }} {{ card.titulo }}</a></p>
+<div class="cabecalho"><h1>{% translate "Horas" %}</h1></div>
+<div class="card-pagina">
+  <section class="secao" aria-labelledby="registros-do-card">
+    <h2 id="registros-do-card">{% if horas.previstas %}{% blocktranslate with total=horas.total|horas previstas=horas.previstas|horas %}{{ total }} de {{ previstas }} previstas{% endblocktranslate %}{% else %}{% blocktranslate with total=horas.total|horas %}{{ total }} registradas{% endblocktranslate %}{% endif %}</h2>
+    {% if horas.registros %}
+      {% include "horas/_registros.html" with registros=horas.registros mostrar_pessoa=True %}
+    {% else %}
+      <p class="vazio">{% translate "Nenhuma hora registrada neste card." %}</p>
+    {% endif %}
+  </section>
+  <div class="lateral">
+    {% if horas.por_pessoa %}
+      <section class="bloco">
+        <h2>{% translate "Por pessoa" %}</h2>
+        <ul class="horas-por-pessoa">
+          {% for pessoa, minutos in horas.por_pessoa %}<li><span>{% if pessoa %}{{ pessoa.nome_de_exibicao }}{% else %}{% translate "Alguém que saiu" %}{% endif %}</span><span>{{ minutos|horas }}</span></li>{% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+    {% if membro.permite.horas.registrar %}
+      <section class="bloco">
+        <h2>{% translate "Registrar horas" %}</h2>
+        <form method="post" class="formulario">
+          {% csrf_token %}
+          {% include "horas/_campos.html" %}
+          <button type="submit" class="botao">{% translate "Registrar" %}</button>
+        </form>
+      </section>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

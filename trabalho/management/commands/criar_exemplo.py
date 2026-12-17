@@ -172,6 +172,19 @@ EM_INGLES = {
     "Café Grão: relatório de novembro": "Bean Café: November report",
     "Livraria Página: vitrine de Natal": "Page Bookshop: Christmas window",
     "Cobrar o retorno do cliente": "Chase the client's feedback",
+    "Mapa do site e textos": "Site map and copy",
+    "Layout da página inicial": "Home page layout",
+    "Ajustes no layout": "Layout tweaks",
+    "Página do cardápio": "Menu page",
+    "Fotos dos arranjos": "Photos of the arrangements",
+    "Posts da semana": "The week's posts",
+    "Respostas aos comentários": "Replies to comments",
+    "Relatório do mês": "Monthly report",
+    "Proposta da loja virtual": "Online store proposal",
+    "Textos do encarte": "Flyer copy",
+    "Revisão com o cliente": "Review with the client",
+    "Proposta da campanha": "Campaign proposal",
+    "Revisar o layout com a Bia": "Review the layout with Bia",
 }
 
 
@@ -198,6 +211,7 @@ class Command(BaseCommand):
         self._arquivos(criado[0], criado[1])
         self._agenda(criado[0], criado[1])
         self._recorrencia(criado[0], criado[1])
+        self._horas(criado[0], criado[1])
         if apps.is_installed("notificacoes"):
             from notificacoes.models import Notificacao
 
@@ -472,6 +486,55 @@ class Command(BaseCommand):
                 organizacao, t(titulo), ana, card=cards[numero], responsavel=caio, prazo=hoje + timedelta(days=dias)
             )
             recorrencia.repetir(tarefa, unidade, 1)
+
+    def _horas(self, organizacao, ana):
+        """Three weeks of hours on the production and sales cards, one of them corrected by Ana, the hours planned
+        for three cards and Ana's timer running on card #1. The module is off by default, so the demo turns it on."""
+        if not apps.is_installed("horas"):
+            return
+        from horas import servicos as horas
+
+        organizacao.estado_dos_modulos["horas"] = True
+        organizacao.save(update_fields=["estado_dos_modulos"])
+        t = self.t
+        modelo = get_user_model()
+        bia = modelo.objects.get(email="bia@exemplo.cardume.test")
+        caio = modelo.objects.get(email="caio@exemplo.cardume.test")
+        cards = {card.numero: card for card in organizacao.cards.filter(numero__in=[1, 2, 3, 5, 9, 10, 11])}
+        hoje = timezone.localdate()
+        dias, dia = [], hoje
+        while len(dias) < 15:
+            if dia.weekday() < 5:
+                dias.append(dia)
+            dia -= timedelta(days=1)
+        dias.reverse()
+        site = ("Mapa do site e textos", "Layout da página inicial", "Ajustes no layout", "Página do cardápio")
+        posts = ("Posts da semana", "Respostas aos comentários")
+        encarte = ("Textos do encarte", "Revisão com o cliente")
+        corrigir = None
+        for indice, dia in enumerate(dias):
+            # (person, card, minutes, what they did); zero minutes: nothing that day
+            do_dia = [
+                (bia, 1, (240, 180, 300, 150, 210)[indice % 5], site[indice % 4]),
+                (bia, 9, 60 if indice % 3 == 0 else 0, "Fotos dos arranjos"),
+                (caio, 3, (120, 90, 150, 120, 60)[indice % 5], posts[indice % 2]),
+                (caio, 10, 120 if indice % 5 == 4 else 0, "Relatório do mês"),
+                (caio, 5, 90 if indice % 4 == 1 else 0, "Proposta da loja virtual"),
+                (ana, 11, (90, 60, 120, 0, 60)[indice % 5], encarte[indice % 2]),
+                (ana, 2, 60 if indice % 5 == 3 else 0, "Proposta da campanha"),
+            ]
+            for pessoa, numero, minutos, descricao in do_dia:
+                if minutos:
+                    registro = horas.registrar(cards[numero], pessoa, dia, minutos, t(descricao))
+                    corrigir = corrigir or (registro if pessoa == caio else None)
+        # Caio wrote down 2h for his first day of posts; Ana knows it was 1h30
+        horas.corrigir(corrigir, ana, corrigir.dia, 90, corrigir.descricao)
+        for numero, previstas in ((1, 60), (3, 24), (11, 20)):
+            horas.prever(cards[numero], previstas * 60, ana)
+        membro = organizacao.membros.get(usuario=ana)
+        horas.iniciar(membro, cards[1], t("Revisar o layout com a Bia"))
+        membro.cronometro.inicio = timezone.now() - timedelta(minutes=25)
+        membro.cronometro.save(update_fields=["inicio"])
 
     def _nova_descricao(self, organizacao):
         """After the commit, so the first description is already saved: Bia rewrites card #1's description, which

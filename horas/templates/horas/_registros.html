@@ -1,0 +1,14 @@
+{% load i18n horas %}<ul class="lista registros-de-horas">
+  {% for registro in registros %}
+    <li>
+      <span class="tempo">{{ registro.minutos|horas }}</span>
+      <div>
+        {% if mostrar_card %}{% if registro.card_visivel %}<a href="{% url 'trabalho:card' organizacao.slug registro.card.numero %}">#{{ registro.card.numero }} {{ registro.card.titulo }}</a>{% else %}<span class="suave">{% translate "Um card que você não vê" %}</span>{% endif %}<br>{% endif %}
+        <span class="pequeno suave">{% if mostrar_pessoa %}{% if registro.pessoa %}{{ registro.pessoa.nome_de_exibicao }}{% else %}{% translate "Alguém que saiu" %}{% endif %}, {% endif %}{{ registro.dia|date:"SHORT_DATE_FORMAT" }}</span>
+        {% if registro.descricao %}<div class="pequeno">{{ registro.descricao }}</div>{% endif %}
+        {% if registro.corrigido_por %}<div class="pequeno suave">{% blocktranslate with nome=registro.corrigido_por.nome_de_exibicao %}Corrigido por {{ nome }}{% endblocktranslate %}</div>{% endif %}
+      </div>
+      {% if registro.pode_corrigir %}<a class="direita pequeno" href="{% url 'horas:registro' organizacao.slug registro.pk %}?voltar={{ request.get_full_path|urlencode }}">{% translate "Corrigir" %}</a>{% endif %}
+    </li>
+  {% endfor %}
+</ul>
