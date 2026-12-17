@@ -62,9 +62,9 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
 ![The Production flow board with four columns, from Briefing to Delivered: one card due in 2 days and one far over its expected time](docs/images/production.png)
 
-**The list view.** The same Sales flow as a table that sorts by any column, with the color signals and the proposal value. Marked cards can be moved, tagged, given a lead or a status at once.
+**The list view.** The same Sales flow as a table that sorts by any column, with the color signals and the proposal value. Marked cards can be moved, tagged, given a lead or a status at once, and the list downloads as Excel or CSV.
 
-![The Sales flow as a list: a table of cards with column, status, lead, due date, tasks, tags, proposal value and signals, under a bar of bulk actions](docs/images/list.png)
+![The Sales flow as a list: a table of cards with column, status, lead, due date, tasks, tags, proposal value and signals, under a bar of bulk actions and the download links](docs/images/list.png)
 
 **The card page.** Tasks in groups and a timeline with comments and every recorded change, including the emails with the client. Alongside, the status, people, flows, child cards, the card's events and files, the custom fields of each flow, its contacts, its hours and its color signals.
 
@@ -97,6 +97,14 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 **Timesheet.** Bia's week: the hours on each card, day by day, with today marked. Each person sees their own; admins pick anyone's, and the team's hours sum them up by card and by person for a period.
 
 ![Bia Lima's timesheet for the week: 14 hours on card #1 over four days and 1 hour on card #9, 15 hours in all](docs/images/timesheet.png)
+
+**The Gantt view.** Production over five weeks: each card is a bar from its start to its due date, under the column it is in, with today marked. #1 is yellow, due in 2 days; #3 is red, far over the time expected in Client review; #10, without a due date, waits below. A card's dates change right there, under "Dates".
+
+![The Production flow as a Gantt chart over five weeks, from December 7 to January 10: the bars of cards #11, #1 and #3 grouped by column, a line on today, and card #10 listed without a due date](docs/images/gantt.png)
+
+**Metrics dashboards.** The agency's shared dashboard: late cards, open proposals, the production lead time, projects delivered per week, production by column, cards by lead and what is due in the next 7 days. Anyone can build their own, and a new dashboard can start from the metrics suggested for a flow.
+
+![The Agency overview dashboard: numbers of late cards and open proposals, the production lead time of 8.5 days, a chart of projects delivered per week, bars of cards by column and by lead, and a list of cards due in the next 7 days](docs/images/metrics.png)
 
 **Use kits.** One choice sets the organization up for a kind of work: it turns on the modules that work needs and creates its flows, ready with columns, custom fields, automations and color signals. Applying one is an admin's choice and leaves the existing flows alone.
 

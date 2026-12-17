@@ -60,9 +60,9 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ![O quadro do fluxo Produção com quatro colunas, de Briefing a Entregue: um card que vence em 2 dias e outro muito acima do tempo previsto](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/production.png)
 
-**A visão em lista.** O mesmo fluxo Comercial como uma tabela que se ordena por qualquer coluna, com os sinais de cor e o valor da proposta. Os cards marcados podem ser movidos, receber tags, um líder ou um status de uma vez.
+**A visão em lista.** O mesmo fluxo Comercial como uma tabela que se ordena por qualquer coluna, com os sinais de cor e o valor da proposta. Os cards marcados podem ser movidos, receber tags, um líder ou um status de uma vez, e a lista sai em Excel ou CSV.
 
-![O fluxo Comercial em lista: uma tabela de cards com coluna, status, líder, prazo, tarefas, tags, valor da proposta e sinais, abaixo de uma barra de ações em lote](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/list.png)
+![O fluxo Comercial em lista: uma tabela de cards com coluna, status, líder, prazo, tarefas, tags, valor da proposta e sinais, abaixo de uma barra de ações em lote e dos links para baixar](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/list.png)
 
 **A página do card.** Tarefas em grupos e uma linha do tempo com comentários e cada mudança registrada, inclusive os e-mails com o cliente. Ao lado, o status, as pessoas, os fluxos, os cards filhos, os compromissos e arquivos do card, os campos personalizados de cada fluxo, os contatos, as horas e os sinais de cor.
 
@@ -95,6 +95,14 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 **Folha de horas.** A semana da Bia: as horas em cada card, dia a dia, com o dia de hoje marcado. Cada pessoa vê a sua; os administradores escolhem a de qualquer pessoa, e as horas da equipe somam tudo por card e por pessoa num período.
 
 ![A folha de horas de Bia Lima na semana: 14 horas no card #1 em quatro dias e 1 hora no card #9, 15 horas ao todo](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/timesheet.png)
+
+**Cronograma.** A Produção em cinco semanas: cada card é uma barra do início ao prazo, abaixo da coluna em que está, com o dia de hoje marcado. O #1 está amarelo, vence em 2 dias; o #3 está vermelho, muito acima do tempo previsto na revisão do cliente; o #10, sem prazo, espera embaixo. As datas de um card mudam ali mesmo, em "Datas".
+
+![O fluxo Produção em gráfico de Gantt de cinco semanas, de 7 de dezembro a 10 de janeiro: as barras dos cards #11, #1 e #3 agrupadas por coluna, uma linha no dia de hoje e o card #10 listado sem prazo](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/gantt.png)
+
+**Painéis de indicadores.** O painel da agência, mostrado para todos: cards atrasados, propostas em aberto, o lead time da produção, projetos entregues por semana, a produção por coluna, os cards por líder e o que vence nos próximos 7 dias. Qualquer pessoa pode montar o seu, e um painel novo pode começar pelos indicadores sugeridos para um fluxo.
+
+![O painel Visão da agência: os números de cards atrasados e de propostas em aberto, o lead time da produção de 8,5 dias, um gráfico de projetos entregues por semana, barras de cards por coluna e por líder e uma lista dos cards que vencem nos próximos 7 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/metrics.png)
 
 **Kits de uso.** Uma escolha prepara a organização para um tipo de trabalho: liga os módulos que ele usa e cria os fluxos, prontos com colunas, campos personalizados, automações e sinais de cor. Aplicar um kit é escolha de administrador e não mexe nos fluxos que já existem.
 
