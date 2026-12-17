@@ -1,20 +1,20 @@
-import csv
 from datetime import timedelta
+from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
-from django.utils import formats, timezone
+from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from organizacoes.acesso import com_organizacao
+from trabalho import planilhas
 from trabalho.models import Card, Fluxo
 
 from . import folha as contas
@@ -148,8 +148,8 @@ def equipe(request, organizacao, membro):
 
 
 @com_organizacao(modulo="horas", permissao="horas.gerenciar")
-def planilha(request, organizacao, membro):
-    """The entries of the team page, one per line, as CSV for a spreadsheet in the person's language."""
+def planilha(request, organizacao, membro, formato="csv"):
+    """The entries of the team page, one per line, for a spreadsheet: CSV or Excel."""
     de, ate, _atalho, _fluxos, fluxo, pessoa_id = _filtros(request, organizacao, membro)
     registros = (
         contas.registros_da_equipe(membro, de, ate, fluxo, pessoa_id)
@@ -157,31 +157,29 @@ def planilha(request, organizacao, membro):
         .order_by("dia", "pessoa__nome", "card__numero", "pk")
     )
     visiveis = set(Card.objects.visiveis_para(membro).filter(pk__in=registros.values("card_id")).values_list("pk", flat=True))
-    decimal = formats.get_format("DECIMAL_SEPARATOR")
-
-    resposta = HttpResponse(content_type="text/csv; charset=utf-8")
-    nome = f"{slugify(_('horas'))}-{slugify(fluxo.nome) + '-' if fluxo else ''}{de.isoformat()}-{ate.isoformat()}.csv"
-    resposta["Content-Disposition"] = f'attachment; filename="{nome}"'
-    resposta.write("﻿")  # so spreadsheets open it as UTF-8
-    escritor = csv.writer(resposta, delimiter=";" if decimal == "," else ",")
-    escritor.writerow(
-        [_("Dia"), _("Pessoa"), _("Número"), _("Card"), _("Horas"), _("Minutos"), _("O que foi feito"), _("Corrigido por")]
+    tabela = planilhas.Planilha(
+        nome=f"{_('horas')}-{fluxo.nome + '-' if fluxo else ''}{de.isoformat()}-{ate.isoformat()}",
+        titulo=_("Horas"),
+        cabecalho=[
+            _("Dia"), _("Pessoa"), _("Número"), _("Card"), _("Horas"), _("Minutos"), _("O que foi feito"),
+            _("Corrigido por"),
+        ],
     )
     for registro in registros:
         visivel = registro.card_id in visiveis
-        escritor.writerow(
+        tabela.adicionar(
             [
-                formats.date_format(registro.dia, "SHORT_DATE_FORMAT"),
+                registro.dia,
                 registro.pessoa.nome_de_exibicao if registro.pessoa else _("Alguém que saiu"),
                 registro.card.numero if visivel else "",
                 registro.card.titulo if visivel else _("Um card que você não vê"),
-                formats.number_format(round(registro.minutos / 60, 2), 2),
+                round(Decimal(registro.minutos) / 60, 2),
                 registro.minutos,
                 registro.descricao,
                 registro.corrigido_por.nome_de_exibicao if registro.corrigido_por else "",
             ]
         )
-    return resposta
+    return planilhas.resposta(tabela, formato)
 
 
 @com_organizacao(modulo="horas")

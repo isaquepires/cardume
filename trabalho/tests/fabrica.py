@@ -29,3 +29,27 @@ def membro_de(organizacao, usuario):
 
 def fluxo(organizacao, autor, nome="Comercial", colunas=("Entrada", "Proposta", "Fechado"), privado=False):
     return servicos.criar_fluxo(organizacao, nome, autor, colunas=list(colunas), privado=privado)
+
+
+def ler_xlsx(conteudo):
+    """A workbook's single sheet as rows of values: text as written, numbers as text (as the XML keeps them), dates
+    as their day numbers. Each row is padded with "" up to its last cell."""
+    import io
+    import zipfile
+    from xml.etree import ElementTree
+
+    tipo = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+    with zipfile.ZipFile(io.BytesIO(conteudo)) as arquivo:
+        folha = ElementTree.fromstring(arquivo.read("xl/worksheets/sheet1.xml"))
+    linhas = []
+    for linha in folha.iter(f"{tipo}row"):
+        valores = {}
+        for celula in linha:
+            coluna = "".join(letra for letra in celula.get("r") if letra.isalpha())
+            indice = 0
+            for letra in coluna:
+                indice = indice * 26 + ord(letra) - 64
+            texto = celula.find(f"{tipo}is/{tipo}t")
+            valores[indice - 1] = texto.text if texto is not None else celula.find(f"{tipo}v").text
+        linhas.append([valores.get(indice, "") for indice in range(max(valores, default=-1) + 1)])
+    return linhas

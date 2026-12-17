@@ -3,7 +3,7 @@ timesheet, the team page with its CSV, and who may do what."""
 
 import csv
 import io
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.core.exceptions import ValidationError
 from django.test import TestCase
@@ -16,7 +16,7 @@ from horas.templatetags.horas import horas, relogio
 from organizacoes import servicos as organizacoes
 from organizacoes.models import Membro
 from trabalho import servicos as trabalho
-from trabalho.tests.fabrica import fluxo, membro, membro_de, organizacao_com_admin
+from trabalho.tests.fabrica import fluxo, ler_xlsx, membro, membro_de, organizacao_com_admin
 
 DIA = timedelta(days=1)
 
@@ -423,6 +423,12 @@ class HorasTestes(TestCase):
         self.assertEqual(linhas[0][4], "Hours")
         self.assertEqual(linhas[1][4], "1.50")
         self.assertEqual(len(linhas), 2)
+
+        resposta = self.client.get(reverse("horas:planilha_excel", args=[self.slug]), {"periodo": "semana"})
+        self.assertTrue(resposta["Content-Disposition"].endswith('.xlsx"'))
+        cabecalho, *corpo = ler_xlsx(resposta.content)
+        self.assertEqual(cabecalho[:2], ["Day", "Person"])
+        self.assertIn(["%d" % (self.hoje - date(1899, 12, 30)).days, "Bia Lima", "1", "Site da padaria", "1.50", "90", "Layout"], corpo)
 
         self.client.force_login(self.bia)
         self.assertEqual(self.client.get(planilha).status_code, 403)

@@ -5,7 +5,10 @@
 <p><a href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}">{{ fluxo.nome }}</a></p>
 <div class="cabecalho">
   <h1>{% translate "Relatório" %}</h1>
-  <div class="acoes"><a class="botao botao-secundario" href="{% url 'relatorios:planilha' organizacao.slug fluxo.pk %}{% if consulta %}?{{ consulta }}{% endif %}" download>{% translate "Baixar os cards em CSV" %}</a></div>
+  <div class="acoes">
+    <a class="botao botao-secundario" href="{% url 'relatorios:planilha_excel' organizacao.slug fluxo.pk %}{% if consulta %}?{{ consulta }}{% endif %}" download>{% translate "Baixar os cards em Excel" %}</a>
+    <a class="botao botao-texto" href="{% url 'relatorios:planilha' organizacao.slug fluxo.pk %}{% if consulta %}?{{ consulta }}{% endif %}" download>{% translate "Baixar em CSV" %}</a>
+  </div>
 </div>
 
 <form class="periodo-do-relatorio" method="get">

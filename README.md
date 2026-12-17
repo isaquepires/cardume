@@ -17,7 +17,7 @@ In Cardume, every project, client, ticket or request is a **card**, and the same
 
 The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
-> Status: **phases 1 to 3 done**: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Phase 3 added contacts, forms, files, the calendar, email invitations, email notifications, emails to a card's contacts and a service inbox. Phase 4 brought a report for each flow and time tracking on cards; dashboards, Excel export, a Gantt view and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
+> Status: **phases 1 to 3 done**: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Phase 3 added contacts, forms, files, the calendar, email invitations, email notifications, emails to a card's contacts and a service inbox. Phase 4 brought a report for each flow, time tracking on cards and Excel downloads; dashboards, a Gantt view and an API come next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
@@ -25,7 +25,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Flows** as kanban boards, public or private, with intake, in-progress and done columns, **WIP limits** (the column fills up like a water level and turns yellow once it goes over the limit) and an **expected time** per column (a card gets a warning when it stays too long).
 - **Cards** with a sequential number, description, lead, team, tags, due date, status (active, done, canceled), parent and child cards, and an option to make a card secret.
 - **One card in several flows**, moved independently in each one.
-- **A list view** of each flow: a sortable table with the board's filters, the color signals and the custom fields shown on the board as columns, where you mark cards to move them, add or remove a tag, set the lead or change the status all at once.
+- **A list view** of each flow: a sortable table with the board's filters, the color signals and the custom fields shown on the board as columns, where you mark cards to move them, add or remove a tag, set the lead or change the status all at once. The cards download as an Excel workbook or as CSV.
 - **Drag and drop** on the board, and from the keyboard too (Alt + arrow keys), with filters by text, tag and lead.
 - **Tasks** with an assignee, due date and priority, inside a card (in named groups, each with its progress) or on their own and private if you want, plus a "My tasks" page (overdue, today, upcoming).
 - A **timeline** on every card, with comments and an automatic record of each change: creation, moves, flow links, status, edits and tasks.
@@ -47,8 +47,8 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Calendar:** events of a card or of the team, private if need be, on a month calendar with the due dates of cards and tasks; anyone follows theirs in Google Calendar, Outlook or on their phone through a private link.
 - **Service inbox:** an email address for the organization; each new conversation becomes a card in the column you choose, with the sender as a contact, and the replies, both ways, stay on the card.
 - **Email notifications:** people hear by email when someone gives them a task, makes them a card's lead or adds them to its team, comments on the cards they take part in, moves the cards they lead or adds them to an event. What happens close together comes in a single email, in each person's language, and each person chooses what they get.
-- **Reports:** each flow's report shows how many cards finish per week or month, the lead time (median and the time 85% of cards finish within), the time cards spend in each column against its expected time, the cards in each column against its WIP limit, and the same numbers by lead, team member and tag, for the last 30, 90 or 365 days or the dates you choose. The cards behind it download as CSV, ready for a spreadsheet.
-- **Time tracking:** each person records the time they worked on a card, typed as `1h30` or `45min` or with a timer that runs while they work, and a card can have expected hours. Each person has a weekly timesheet, and admins see the team's hours by card and by person and download them as CSV. It starts turned off; the agency and customer support kits turn it on.
+- **Reports:** each flow's report shows how many cards finish per week or month, the lead time (median and the time 85% of cards finish within), the time cards spend in each column against its expected time, the cards in each column against its WIP limit, and the same numbers by lead, team member and tag, for the last 30, 90 or 365 days or the dates you choose. The cards behind it download as an Excel workbook or as CSV.
+- **Time tracking:** each person records the time they worked on a card, typed as `1h30` or `45min` or with a timer that runs while they work, and a card can have expected hours. Each person has a weekly timesheet, and admins see the team's hours by card and by person and download them as Excel or CSV. It starts turned off; the agency and customer support kits turn it on.
 - **Modules:** optional features plug into a small core; each organization turns them on or off, and the ones about flows (custom fields, automations, color signals, reports, time tracking) can also be turned off in a single flow. Automations, color signals, custom fields, recurring tasks, description versions, flow templates with use kits, reports and time tracking are the first ones.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
@@ -88,7 +88,7 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
 ![The Sales flow's automations: one rule on the Won column and the two runs it made](docs/images/automations.png)
 
-**Reports.** The Sales flow over the last 90 days: 13 cards won, a median lead time of 12 days, and how many were won each week. Below, the time cards spend in each column against its expected time, and the cards in each column now: Proposal sent is over its limit of 3. Further down, the same numbers by lead, team member and tag, and the cards download as CSV.
+**Reports.** The Sales flow over the last 90 days: 13 cards won, a median lead time of 12 days, and how many were won each week. Below, the time cards spend in each column against its expected time, and the cards in each column now: Proposal sent is over its limit of 3. Further down, the same numbers by lead, team member and tag, and the cards download as Excel or CSV.
 
 ![The Sales flow report: cards finished per week over 90 days, the median lead time of 12 days, the time in each column with the expected time of Meeting booked, and Proposal sent over its WIP limit](docs/images/report.png)
 
@@ -206,8 +206,8 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `formularios/` | The forms module: questions, the public page and the cards answers become |
 | `atendimento/` | The service inbox module: reading the mailbox, new conversations as cards and replies on theirs |
 | `contatos/` | The contacts module: people and companies, their groups, their links to cards and the cards' emails to them |
-| `relatorios/` | The reports module: the metrics rebuilt from the timeline (`metricas.py`), each flow's report page and its CSV |
-| `horas/` | The time tracking module: entries, the timer, expected hours, the timesheet (`folha.py`), the team's hours and their CSV |
+| `relatorios/` | The reports module: the metrics rebuilt from the timeline (`metricas.py`), each flow's report page and its download |
+| `horas/` | The time tracking module: entries, the timer, expected hours, the timesheet (`folha.py`), the team's hours and their download |
 | `versoes/` | The description versions module: each text of a card's description, the changes and going back |
 | `modelos/` | The flow templates module: the built-in templates, the organization's own and creating flows from them |
 | `organizacoes/` | Organizations, members, access profiles (`permissoes.py`), access control (`acesso.py`), the audit log (`auditoria.py`) and the brand (`marca.py`) |

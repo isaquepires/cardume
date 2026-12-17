@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 08:39-0300\n"
+"POT-Creation-Date: 2026-12-17 09:11-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1811,8 +1811,11 @@ msgstr "Team hours"
 msgid "Folha de horas"
 msgstr "Timesheet"
 
-msgid "Baixar os registros em CSV"
-msgstr "Download the entries as CSV"
+msgid "Baixar os registros em Excel"
+msgstr "Download the entries as Excel"
+
+msgid "Baixar em CSV"
+msgstr "Download as CSV"
 
 msgid "Período"
 msgstr "Period"
@@ -3591,8 +3594,8 @@ msgstr "%(nome)s report"
 msgid "Relatório"
 msgstr "Report"
 
-msgid "Baixar os cards em CSV"
-msgstr "Download the cards as CSV"
+msgid "Baixar os cards em Excel"
+msgstr "Download the cards as Excel"
 
 #, python-format
 msgid "Últimos %(n)s dias"
@@ -4503,6 +4506,9 @@ msgstr "Set lead"
 msgid "Mudar status"
 msgstr "Change status"
 
+msgid "Baixar em Excel"
+msgstr "Download as Excel"
+
 #, python-format
 msgid "Cards de %(nome)s"
 msgstr "Cards of %(nome)s"
@@ -4631,6 +4637,9 @@ msgstr "Tag created."
 #, python-format
 msgid "Tag %(nome)s apagada."
 msgstr "Tag %(nome)s deleted."
+
+msgid "Criado em"
+msgstr "Created on"
 
 msgid "Marque pelo menos um card."
 msgstr "Mark at least one card."

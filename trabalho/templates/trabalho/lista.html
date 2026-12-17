@@ -38,6 +38,10 @@
     </form>
   {% endif %}
   {% if vinculos %}
+    <p class="baixar-lista pequeno">
+      <a href="{% url 'trabalho:planilha_da_lista_excel' organizacao.slug fluxo.pk %}{% if consulta %}?{{ consulta }}{% endif %}" download>{% translate "Baixar em Excel" %}</a>
+      <a href="{% url 'trabalho:planilha_da_lista' organizacao.slug fluxo.pk %}{% if consulta %}?{{ consulta }}{% endif %}" download>{% translate "Baixar em CSV" %}</a>
+    </p>
     <div class="tabela-rolavel">
       <table class="tabela-de-cards">
         <caption class="oculto">{% blocktranslate with nome=fluxo.nome %}Cards de {{ nome }}{% endblocktranslate %}</caption>

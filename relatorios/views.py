@@ -1,8 +1,8 @@
-import csv
 import math
 from datetime import timedelta
+from decimal import Decimal
 
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 from django.utils import formats, timezone
 from django.utils.dateparse import parse_date
@@ -12,6 +12,7 @@ from django.utils.translation import ngettext
 
 from modulos.registro import ligado_no_fluxo
 from organizacoes.acesso import com_organizacao
+from trabalho import planilhas
 from trabalho.models import Fluxo
 
 from . import metricas
@@ -157,40 +158,31 @@ def fluxo(request, organizacao, membro, fluxo):
     return render(request, "relatorios/fluxo.html", contexto)
 
 
-def _dias(delta, separador):
+def _dias(delta):
     if delta is None:
-        return ""
-    return f"{delta.total_seconds() / 86400:.1f}".replace(".", separador)
+        return None
+    return round(Decimal(delta.total_seconds()) / 86400, 1)
 
 
 @com_organizacao(modulo="relatorios", permissao=PERMISSAO)
-def planilha(request, organizacao, membro, fluxo):
+def planilha(request, organizacao, membro, fluxo, formato="csv"):
     """The cards that were in the flow during the period, one line per stay, with their dates, their lead time and
-    the days they spent in each column, as CSV for a spreadsheet in the person's language."""
+    the days they spent in each column, for a spreadsheet: CSV or Excel."""
     fluxo = _fluxo(membro, fluxo)
     de, ate, _dias_do_periodo = _periodo(request)
     relatorio = metricas.calcular(fluxo, membro, de, ate)
     inicio = metricas.inicio_do_dia(de)
-    separador = formats.get_format("DECIMAL_SEPARATOR")
-    delimitador = ";" if separador == "," else ","
     atuais = dict(fluxo.vinculos.values_list("card_id", "coluna__nome"))
 
-    resposta = HttpResponse(content_type="text/csv; charset=utf-8")
-    nome = f"{slugify(fluxo.nome) or 'fluxo'}-{de.isoformat()}-{ate.isoformat()}.csv"
-    resposta["Content-Disposition"] = f'attachment; filename="{nome}"'
-    resposta.write("﻿")  # so spreadsheets open it as UTF-8
-    escritor = csv.writer(resposta, delimiter=delimitador)
-    escritor.writerow(
-        [
+    tabela = planilhas.Planilha(
+        nome=f"{slugify(fluxo.nome) or 'fluxo'}-{de.isoformat()}-{ate.isoformat()}",
+        titulo=fluxo.nome,
+        cabecalho=[
             _("Número"), _("Título"), _("Status"), _("Coluna atual"), _("Líder"), _("Equipe"), _("Tags"), _("Prazo"),
             _("Entrou no fluxo"), _("Terminou"), _("Saiu do fluxo"), _("Lead time (dias)"),
         ]
-        + [_("Dias em %(coluna)s") % {"coluna": coluna.nome} for coluna in relatorio.colunas]
+        + [_("Dias em %(coluna)s") % {"coluna": coluna.nome} for coluna in relatorio.colunas],
     )
-
-    def momento(valor):
-        return formats.date_format(timezone.localtime(valor), "SHORT_DATETIME_FORMAT") if valor else ""
-
     for passagem in relatorio.passagens:
         comeco = passagem.entrou or (passagem.estadias[0].inicio if passagem.estadias else None)
         if comeco is None or (passagem.saiu is not None and passagem.saiu < inicio):
@@ -201,7 +193,7 @@ def planilha(request, organizacao, membro, fluxo):
             por_coluna[estadia.coluna_id] = por_coluna.get(estadia.coluna_id, timedelta()) + estadia.duracao(
                 relatorio.agora
             )
-        escritor.writerow(
+        tabela.adicionar(
             [
                 card.numero,
                 card.titulo,
@@ -210,12 +202,12 @@ def planilha(request, organizacao, membro, fluxo):
                 card.lider.nome_de_exibicao if card.lider else "",
                 ", ".join(pessoa.nome_de_exibicao for pessoa in card.equipe.all()),
                 ", ".join(tag.nome for tag in card.tags.all()),
-                formats.date_format(card.prazo, "SHORT_DATE_FORMAT") if card.prazo else "",
-                momento(passagem.entrou),
-                momento(passagem.terminou),
-                momento(passagem.saiu),
-                _dias(passagem.lead_time, separador),
+                card.prazo,
+                passagem.entrou,
+                passagem.terminou,
+                passagem.saiu,
+                _dias(passagem.lead_time),
             ]
-            + [_dias(por_coluna.get(coluna.pk), separador) for coluna in relatorio.colunas]
+            + [_dias(por_coluna.get(coluna.pk)) for coluna in relatorio.colunas]
         )
-    return resposta
+    return planilhas.resposta(tabela, formato)

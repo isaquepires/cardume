@@ -13,7 +13,7 @@ from contas import servicos as contas
 from organizacoes import servicos as organizacoes
 from trabalho import servicos as trabalho
 from trabalho.models import Evento
-from trabalho.tests.fabrica import fluxo, membro, membro_de, organizacao_com_admin
+from trabalho.tests.fabrica import fluxo, ler_xlsx, membro, membro_de, organizacao_com_admin
 
 Tipo = Campo.Tipo
 
@@ -125,6 +125,22 @@ class ValoresTestes(Base):
                 (producao.pk, "Arquivos", "arquivos.example.com"),
             ],
         )
+        # in a downloaded spreadsheet a number stays a number, and a link goes in whole
+        planilha = [detalhe.planilha for _vinculo, detalhe in regras.detalhes_da_capa(vinculos)]
+        self.assertEqual(planilha, [Decimal(3), "Site", "https://arquivos.example.com/x"])
+        self.assertEqual(str(planilha[0]), "3")
+        prazo = self.campo("Entrega", Tipo.DATA, no_quadro=True, ordem=3)
+        servicos.salvar_valores(self.card, {valor: Decimal("4800.5"), prazo: date(2026, 12, 20)}, self.ana)
+        self.assertEqual(
+            [detalhe.planilha for vinculo, detalhe in regras.detalhes_da_capa(vinculos) if vinculo.fluxo_id == self.comercial.pk],
+            [Decimal("4800.50"), "Site", date(2026, 12, 20)],
+        )
+        lista = reverse("trabalho:planilha_da_lista_excel", args=[self.organizacao.slug, self.comercial.pk])
+        self.client.force_login(self.ana)
+        cabecalho, linha = ler_xlsx(self.client.get(lista).content)
+        self.assertEqual(cabecalho[11:14], ["Proposta", "Origem", "Entrega"])
+        self.assertEqual(linha[11:14], ["4800.50", "Site", str((date(2026, 12, 20) - date(1899, 12, 30)).days)])
+
         Campo.objects.update(no_quadro=False)
         self.assertEqual(list(regras.detalhes_da_capa(vinculos)), [])
 

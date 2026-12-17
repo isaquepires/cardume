@@ -1,5 +1,7 @@
 """What the custom fields add to the core: lines on the card faces of the board and a part of a person's data export."""
 
+from decimal import Decimal
+
 from modulos import Detalhe
 
 from .models import Campo, Valor
@@ -21,7 +23,16 @@ def detalhes_da_capa(vinculos):
             valor = valores.get((vinculo.card_id, campo.pk))
             texto = valor.mostrar(curto=True) if valor and campo.fluxo_id == vinculo.fluxo_id else ""
             if texto:
-                yield vinculo, Detalhe(campo.nome, texto)
+                yield vinculo, Detalhe(campo.nome, texto, _na_planilha(valor))
+
+
+def _na_planilha(valor):
+    """A number stays a number, with no cents when it has none, and a date a date; the rest goes in whole."""
+    if valor.campo.tipo == Campo.Tipo.NUMERO:
+        return valor.numero.quantize(Decimal(1)) if valor.numero == valor.numero.to_integral_value() else valor.numero
+    if valor.campo.tipo == Campo.Tipo.DATA:
+        return valor.data
+    return valor.mostrar()
 
 
 def dados_pessoais(usuario, organizacoes):

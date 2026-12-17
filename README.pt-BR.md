@@ -15,7 +15,7 @@ No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo c
 
 A interface está em português do Brasil e em inglês. Ela segue o idioma do navegador, e um botão na barra de cima troca.
 
-> Situação: **fases 1 a 3 prontas**: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. A fase 3 trouxe os contatos, os formulários, os arquivos, a agenda, os convites, as notificações por e-mail, os e-mails para os contatos de um card e a caixa de atendimento. A fase 4 trouxe um relatório para cada fluxo e o registro de horas nos cards; vêm a seguir os painéis, a exportação em Excel, a visão Gantt e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
+> Situação: **fases 1 a 3 prontas**: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. A fase 3 trouxe os contatos, os formulários, os arquivos, a agenda, os convites, as notificações por e-mail, os e-mails para os contatos de um card e a caixa de atendimento. A fase 4 trouxe um relatório para cada fluxo, o registro de horas nos cards e os downloads em Excel; vêm a seguir os painéis, a visão Gantt e uma API. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
 
 ## Recursos
 
@@ -23,7 +23,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Fluxos** como quadros kanban, públicos ou privados, com colunas de entrada, andamento e finalizado, **limites de WIP** (a coluna enche como um nível de água e fica amarela quando passa do limite) e um **tempo previsto** por coluna (o card ganha um aviso quando fica tempo demais).
 - **Cards** com número sequencial, descrição, líder, equipe, tags, prazo, status (ativo, finalizado, cancelado), card pai e cards filhos, e a opção de deixar um card secreto.
 - **Um card em vários fluxos**, movido de forma independente em cada um.
-- **Visão em lista** de cada fluxo: uma tabela que se ordena pelas colunas, com os filtros do quadro, os sinais de cor e os campos personalizados do quadro como colunas, onde você marca cards para mover, pôr ou tirar uma tag, definir o líder ou mudar o status de uma vez.
+- **Visão em lista** de cada fluxo: uma tabela que se ordena pelas colunas, com os filtros do quadro, os sinais de cor e os campos personalizados do quadro como colunas, onde você marca cards para mover, pôr ou tirar uma tag, definir o líder ou mudar o status de uma vez. Os cards saem numa planilha do Excel ou em CSV.
 - **Arrastar e soltar** no quadro, também pelo teclado (Alt + setas), com filtros por texto, tag e líder.
 - **Tarefas** com responsável, prazo e prioridade, dentro de um card (em grupos com nome, cada um com o seu progresso) ou avulsas, e privadas se você quiser, mais a página "Minhas tarefas" (atrasadas, hoje, próximas).
 - Uma **linha do tempo** em cada card, com comentários e o registro automático de cada mudança: criação, movimentações, vínculos com fluxos, status, edições e tarefas.
@@ -45,8 +45,8 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Agenda:** compromissos de um card ou da equipe, privados se for preciso, num calendário do mês com os prazos de cards e tarefas; cada pessoa acompanha a sua no Google Agenda, no Outlook ou no celular por um link só dela.
 - **Caixa de atendimento:** um endereço de e-mail da organização; cada conversa nova vira um card na coluna que você escolher, com o remetente como contato, e as respostas, de um lado e do outro, ficam no card.
 - **Notificações por e-mail:** a pessoa fica sabendo por e-mail quando alguém dá uma tarefa para ela, a faz líder de um card ou a inclui na equipe dele, comenta nos cards de que ela participa, move os cards que ela lidera ou a inclui num compromisso. O que acontece perto vem junto num e-mail só, no idioma de cada pessoa, e cada uma escolhe o que recebe.
-- **Relatórios:** o relatório de cada fluxo mostra quantos cards terminam por semana ou por mês, o lead time (a mediana e o tempo em que 85% dos cards terminam), o tempo que os cards passam em cada coluna contra o previsto, os cards em cada coluna contra o limite de WIP e os mesmos números por líder, pessoa da equipe e tag, nos últimos 30, 90 ou 365 dias ou nas datas que você escolher. Os cards por trás dele saem em CSV, prontos para uma planilha.
-- **Registro de horas:** cada pessoa registra o tempo que trabalhou num card, digitando `1h30` ou `45min` ou com um cronômetro que corre enquanto ela trabalha, e um card pode ter horas previstas. Cada pessoa tem a sua folha de horas da semana, e os administradores veem as horas da equipe por card e por pessoa e as baixam em CSV. Começa desligado; os kits de agência e de atendimento o ligam.
+- **Relatórios:** o relatório de cada fluxo mostra quantos cards terminam por semana ou por mês, o lead time (a mediana e o tempo em que 85% dos cards terminam), o tempo que os cards passam em cada coluna contra o previsto, os cards em cada coluna contra o limite de WIP e os mesmos números por líder, pessoa da equipe e tag, nos últimos 30, 90 ou 365 dias ou nas datas que você escolher. Os cards por trás dele saem numa planilha do Excel ou em CSV.
+- **Registro de horas:** cada pessoa registra o tempo que trabalhou num card, digitando `1h30` ou `45min` ou com um cronômetro que corre enquanto ela trabalha, e um card pode ter horas previstas. Cada pessoa tem a sua folha de horas da semana, e os administradores veem as horas da equipe por card e por pessoa e as baixam em Excel ou CSV. Começa desligado; os kits de agência e de atendimento o ligam.
 - **Módulos:** recursos opcionais se encaixam num núcleo pequeno; cada organização liga ou desliga cada um, e os que dizem respeito aos fluxos (campos personalizados, automações, sinais de cor, relatórios, registro de horas) também podem ser desligados num fluxo só. As automações, os sinais de cor, os campos personalizados, as tarefas recorrentes, as versões da descrição, os modelos de fluxo com os kits de uso, os relatórios e o registro de horas são os primeiros.
 - **Seus dados, sua decisão (LGPD, GDPR):** qualquer pessoa baixa tudo o que o Cardume guarda sobre ela, ou apaga a própria conta, em Minha conta.
 
@@ -86,7 +86,7 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ![As automações do fluxo Comercial: uma regra na coluna Fechado e as duas execuções que ela fez](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/automations.png)
 
-**Relatórios.** O fluxo Comercial nos últimos 90 dias: 13 cards fechados, um lead time mediano de 12 dias e quantos fecharam em cada semana. Abaixo, o tempo que os cards passam em cada coluna contra o previsto e os cards em cada coluna agora: Proposta enviada passou do limite de 3. Mais abaixo, os mesmos números por líder, pessoa da equipe e tag, e os cards saem em CSV.
+**Relatórios.** O fluxo Comercial nos últimos 90 dias: 13 cards fechados, um lead time mediano de 12 dias e quantos fecharam em cada semana. Abaixo, o tempo que os cards passam em cada coluna contra o previsto e os cards em cada coluna agora: Proposta enviada passou do limite de 3. Mais abaixo, os mesmos números por líder, pessoa da equipe e tag, e os cards saem em Excel ou CSV.
 
 ![O relatório do fluxo Comercial: cards terminados por semana em 90 dias, o lead time mediano de 12 dias, o tempo em cada coluna com o previsto de Reunião marcada e Proposta enviada acima do limite de WIP](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/report.png)
 
@@ -204,8 +204,8 @@ Os nomes no código são em português, como a interface; o [glossário](https:/
 | `formularios/` | O módulo de formulários: as perguntas, a página pública e os cards que as respostas viram |
 | `atendimento/` | O módulo da caixa de atendimento: a leitura da caixa, as conversas novas como cards e as respostas nos seus |
 | `contatos/` | O módulo de contatos: pessoas e empresas, os grupos, as ligações com os cards e os e-mails dos cards para eles |
-| `relatorios/` | O módulo de relatórios: as métricas refeitas a partir da linha do tempo (`metricas.py`), a página do relatório de cada fluxo e o CSV dela |
-| `horas/` | O módulo de registro de horas: os registros, o cronômetro, as horas previstas, a folha de horas (`folha.py`), as horas da equipe e o CSV delas |
+| `relatorios/` | O módulo de relatórios: as métricas refeitas a partir da linha do tempo (`metricas.py`), a página do relatório de cada fluxo e o download dela |
+| `horas/` | O módulo de registro de horas: os registros, o cronômetro, as horas previstas, a folha de horas (`folha.py`), as horas da equipe e o download delas |
 | `versoes/` | O módulo de versões da descrição: cada texto da descrição de um card, o que mudou e a volta a um texto anterior |
 | `modelos/` | O módulo de modelos de fluxo: os modelos que vêm com o Cardume, os da organização e a criação de fluxos a partir deles |
 | `organizacoes/` | Organizações, membros, perfis de acesso (`permissoes.py`), controle de acesso (`acesso.py`), o registro de auditoria (`auditoria.py`) e a marca (`marca.py`) |

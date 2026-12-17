@@ -238,6 +238,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .acoes-em-lote { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: .6rem .75rem; background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); }
 .acoes-em-lote .acao { display: flex; gap: .35rem; align-items: center; }
 .acoes-em-lote select { width: auto; max-width: 12rem; padding: .35rem .5rem; }
+.baixar-lista { display: flex; justify-content: flex-end; gap: 1rem; margin: .75rem 0 .35rem; }
 .marcar-card { width: 2rem; }
 .marcar-card input { width: 1rem; height: 1rem; min-width: 0; accent-color: var(--agua); }
 .tabela-de-cards th, .tabela-de-cards td { vertical-align: top; white-space: nowrap; }

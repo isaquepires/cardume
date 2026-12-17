@@ -66,10 +66,13 @@ class Aviso:
 
 @dataclass(frozen=True)
 class Detalhe:
-    """A line a module adds to a card's face on the board, under its tags: `rotulo` names it, `texto` is the value."""
+    """A line a module adds to a card's face on the board, under its tags: `rotulo` names it, `texto` is the value.
+    `planilha`, when given, is the value in a downloaded spreadsheet instead of the text: a number or a date, or
+    the whole text of a value the face shortens."""
 
     rotulo: str
     texto: str
+    planilha: object = None
 
 
 @dataclass(frozen=True)

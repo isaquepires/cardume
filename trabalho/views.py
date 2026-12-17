@@ -19,7 +19,7 @@ from django.views.decorators.http import require_POST
 from modulos.registro import ligados, preparar_tarefas
 from organizacoes.acesso import com_organizacao
 
-from . import capas, servicos
+from . import capas, planilhas, servicos
 from .forms import (
     CardForm,
     ColunasFormSet,
@@ -323,22 +323,36 @@ def _ordenar(campos, decrescente):
     return ordem
 
 
-@com_organizacao(recurso="lista")
-def lista(request, organizacao, membro, pk):
-    """The flow's cards as a table, with the board's filters, sortable by column. The modules' card face lines
-    (custom fields shown on the board...) become columns of their own."""
-    fluxo = _fluxo_visivel(membro, pk)
+def _na_planilha(detalhe):
+    return detalhe.texto if detalhe.planilha is None else detalhe.planilha
+
+
+def _cards_da_lista(request, organizacao, membro, fluxo):
+    """The flow's links with the board's filters, in the list's order, painted, each with `extras`: the text of the
+    modules' card face lines, one per label in `rotulos`, and `extras_na_planilha`: their values for a spreadsheet."""
     vinculos, filtros, filtrando = _filtrar(request, _vinculos_do_quadro(fluxo, membro))
     ordem = request.GET.get("ordem", "coluna")
     chave = ordem.removeprefix("-") if ordem.removeprefix("-") in ORDENS_DA_LISTA else "coluna"
     decrescente = ordem.startswith("-") and chave == ordem[1:]
     vinculos = capas.preparar(organizacao, vinculos.order_by(*_ordenar(ORDENS_DA_LISTA[chave][1], decrescente)))
-
     rotulos = list(dict.fromkeys(detalhe.rotulo for vinculo in vinculos for detalhe in vinculo.detalhes))
     for vinculo in vinculos:
-        por_rotulo = {detalhe.rotulo: detalhe.texto for detalhe in vinculo.detalhes}
-        vinculo.extras = [por_rotulo.get(rotulo, "") for rotulo in rotulos]
+        por_rotulo = {detalhe.rotulo: detalhe for detalhe in vinculo.detalhes}
+        vinculo.extras = [por_rotulo[rotulo].texto if rotulo in por_rotulo else "" for rotulo in rotulos]
+        vinculo.extras_na_planilha = [
+            _na_planilha(por_rotulo[rotulo]) if rotulo in por_rotulo else "" for rotulo in rotulos
+        ]
+    return vinculos, rotulos, filtros, filtrando, ordem, chave, decrescente
 
+
+@com_organizacao(recurso="lista")
+def lista(request, organizacao, membro, pk):
+    """The flow's cards as a table, with the board's filters, sortable by column. The modules' card face lines
+    (custom fields shown on the board...) become columns of their own."""
+    fluxo = _fluxo_visivel(membro, pk)
+    vinculos, rotulos, filtros, filtrando, ordem, chave, decrescente = _cards_da_lista(
+        request, organizacao, membro, fluxo
+    )
     consulta = request.GET.copy()
     cabecalhos = []
     for nome, (rotulo, _campos) in ORDENS_DA_LISTA.items():
@@ -354,6 +368,7 @@ def lista(request, organizacao, membro, pk):
             "filtros": filtros,
             "filtrando": filtrando,
             "ordem": ordem if ordem != "coluna" else "",
+            "consulta": request.GET.urlencode(),
             "cabecalhos": {cabecalho["chave"]: cabecalho for cabecalho in cabecalhos},
             "rotulos": rotulos,
             "tags": Tag.objects.filter(organizacao=organizacao),
@@ -362,6 +377,46 @@ def lista(request, organizacao, membro, pk):
             "status_opcoes": Card.Status.choices,
         },
     )
+
+
+@com_organizacao(recurso="lista")
+def planilha_da_lista(request, organizacao, membro, pk, formato="csv"):
+    """The cards of the flow's list, with its filters and order, for a spreadsheet: CSV or Excel."""
+    fluxo = _fluxo_visivel(membro, pk)
+    vinculos, rotulos, *_resto = _cards_da_lista(request, organizacao, membro, fluxo)
+    equipes = {}
+    for card in Card.objects.filter(pk__in=[vinculo.card_id for vinculo in vinculos]).prefetch_related("equipe"):
+        equipes[card.pk] = ", ".join(pessoa.nome_de_exibicao for pessoa in card.equipe.all())
+    tabela = planilhas.Planilha(
+        nome=f"{fluxo.nome}-{timezone.localdate().isoformat()}",
+        titulo=fluxo.nome,
+        cabecalho=[
+            _("Número"), _("Título"), _("Coluna"), _("Status"), _("Líder"), _("Equipe"), _("Tags"), _("Prazo"),
+            _("Tarefas concluídas"), _("Tarefas"), _("Criado em"),
+        ]
+        + rotulos
+        + [_("Sinais")],
+    )
+    for vinculo in vinculos:
+        card = vinculo.card
+        tabela.adicionar(
+            [
+                card.numero,
+                card.titulo,
+                vinculo.coluna.nome,
+                card.get_status_display(),
+                card.lider.nome_de_exibicao if card.lider else "",
+                equipes.get(card.pk, ""),
+                ", ".join(tag.nome for tag in card.tags.all()),
+                card.prazo,
+                vinculo.tarefas_feitas,
+                vinculo.total_de_tarefas,
+                card.criado_em,
+            ]
+            + vinculo.extras_na_planilha
+            + ["; ".join(sinal.texto for sinal in vinculo.sinais_de_cor)]
+        )
+    return planilhas.resposta(tabela, formato)
 
 
 @require_POST

@@ -14,7 +14,7 @@ from relatorios import metricas
 from relatorios.templatetags.relatorios import duracao
 from trabalho import servicos as trabalho
 from trabalho.models import Card
-from trabalho.tests.fabrica import fluxo, membro, organizacao_com_admin
+from trabalho.tests.fabrica import fluxo, ler_xlsx, membro, organizacao_com_admin
 
 DIA = timedelta(days=1)
 
@@ -237,3 +237,14 @@ class RelatoriosTestes(TestCase):
         self.assertEqual(separador, ",")
         site = next(linha for linha in linhas if linha[1] == "Site da padaria")
         self.assertEqual(site[11], "8.0")
+
+        # the same lines as an Excel workbook, with numbers and dates as such
+        self.assertContains(self.client.get(self.pagina), "Download the cards as Excel")
+        resposta = self.client.get(reverse("relatorios:planilha_excel", args=[self.slug, self.quadro.pk]))
+        self.assertIn(f"{self.hoje:%Y-%m-%d}.xlsx", resposta["Content-Disposition"])
+        cabecalho, *corpo = ler_xlsx(resposta.content)
+        self.assertEqual(cabecalho[11], "Lead time (days)")
+        self.assertEqual(len(corpo), 5)
+        site = next(linha for linha in corpo if linha[1] == "Site da padaria")
+        self.assertEqual(site[11:], ["8.0", "2.0", "3.0", "3.0", "2.0"])
+        self.assertTrue(float(site[8]) > 40000, "the day it entered the flow is a date")

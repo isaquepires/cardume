@@ -5,7 +5,10 @@
 <p><a href="{% url 'horas:folha' organizacao.slug %}">{% translate "Folha de horas" %}</a></p>
 <div class="cabecalho">
   <h1>{% translate "Horas da equipe" %}{% if fluxo %}: {{ fluxo.nome }}{% endif %}</h1>
-  <div class="acoes"><a class="botao botao-secundario" href="{% url 'horas:planilha' organizacao.slug %}{% if parametros %}?{{ parametros }}{% endif %}" download>{% translate "Baixar os registros em CSV" %}</a></div>
+  <div class="acoes">
+    <a class="botao botao-secundario" href="{% url 'horas:planilha_excel' organizacao.slug %}{% if parametros %}?{{ parametros }}{% endif %}" download>{% translate "Baixar os registros em Excel" %}</a>
+    <a class="botao botao-texto" href="{% url 'horas:planilha' organizacao.slug %}{% if parametros %}?{{ parametros }}{% endif %}" download>{% translate "Baixar em CSV" %}</a>
+  </div>
 </div>
 
 <form class="periodo-do-relatorio filtros-de-horas" method="get">
