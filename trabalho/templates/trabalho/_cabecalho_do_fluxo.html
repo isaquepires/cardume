@@ -6,9 +6,11 @@
     <a class="botao-texto" href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% translate "Configurar fluxo" %}</a>
   {% endif %}
   {% paineis "quadro" fluxo %}
-  {% if organizacao.recursos.lista %}<nav class="visoes" aria-label="{% translate 'Como ver o fluxo' %}">
+  {% paineis "visoes" fluxo as outras_visoes %}
+  {% if organizacao.recursos.lista or outras_visoes %}<nav class="visoes" aria-label="{% translate 'Como ver o fluxo' %}">
     <a href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" {% if visao == "quadro" %}aria-current="page"{% endif %}>{% translate "Quadro" %}</a>
-    <a href="{% url 'trabalho:lista' organizacao.slug fluxo.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" {% if visao == "lista" %}aria-current="page"{% endif %}>{% translate "Lista" %}</a>
+    {% if organizacao.recursos.lista %}<a href="{% url 'trabalho:lista' organizacao.slug fluxo.pk %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" {% if visao == "lista" %}aria-current="page"{% endif %}>{% translate "Lista" %}</a>{% endif %}
+    {{ outras_visoes }}
   </nav>{% endif %}
 
   <form class="filtros" method="get" role="search" aria-label="{% translate 'Filtrar cards do fluxo' %}">
@@ -25,6 +27,7 @@
     <label><input type="checkbox" name="cancelados" value="1" {% if filtros.cancelados %}checked{% endif %}> {% translate "Mostrar cancelados" %}</label>
     <button type="submit" class="botao-secundario">{% translate "Filtrar" %}</button>
     {% if ordem %}<input type="hidden" name="ordem" value="{{ ordem }}">{% endif %}
+    {% for nome, valor in manter %}<input type="hidden" name="{{ nome }}" value="{{ valor }}">{% endfor %}
     {% if filtrando or filtros.cancelados %}<a class="botao-texto" href="{{ request.path }}">{% translate "Limpar" %}</a>{% endif %}
   </form>
 </div>

@@ -1,0 +1,7 @@
+{% load i18n %}<form method="post" action="{% url 'cronograma:datas' organizacao.slug card.numero %}" class="form-datas">
+  {% csrf_token %}
+  <input type="hidden" name="voltar" value="{{ voltar }}">
+  <label>{% translate "Início" %} <input type="date" name="inicio" value="{{ inicio|date:'Y-m-d' }}"></label>
+  <label>{% translate "Prazo" %} <input type="date" name="prazo" value="{{ prazo|date:'Y-m-d' }}"></label>
+  <button type="submit" class="botao-secundario">{% translate "Salvar" %}</button>
+</form>

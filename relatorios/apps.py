@@ -13,7 +13,7 @@ class RelatoriosConfig(AppConfig):
         descricao=_(
             "O relatório de cada fluxo: quantos cards terminam por semana, quanto tempo levam do começo ao fim, quanto "
             "tempo ficam em cada coluna, o trabalho em andamento contra os limites e a comparação por líder, pessoa e "
-            "tag, com exportação em CSV."
+            "tag, com download em Excel ou CSV."
         ),
         urls="relatorios.urls",
         paineis={"quadro": "relatorios/link_do_quadro.html"},

@@ -212,6 +212,7 @@ class Command(BaseCommand):
         self._agenda(criado[0], criado[1])
         self._recorrencia(criado[0], criado[1])
         self._horas(criado[0], criado[1])
+        self._cronograma(criado[0])
         if apps.is_installed("notificacoes"):
             from notificacoes.models import Notificacao
 
@@ -486,6 +487,19 @@ class Command(BaseCommand):
                 organizacao, t(titulo), ana, card=cards[numero], responsavel=caio, prazo=hoje + timedelta(days=dias)
             )
             recorrencia.repetir(tarefa, unidade, 1)
+
+    def _cronograma(self, organizacao):
+        """The planned start of three production cards, so their bars in the Gantt view start where the work does;
+        card #10, without a due date, stays out of the chart."""
+        if not apps.is_installed("cronograma"):
+            return
+        from cronograma.models import Inicio
+
+        hoje = timezone.localdate()
+        for numero, dias in ((1, -10), (3, -14), (11, 1)):
+            card = Card.objects.get(organizacao=organizacao, numero=numero)
+            if card.prazo and hoje + timedelta(days=dias) <= card.prazo:
+                Inicio.objects.create(card=card, data=hoje + timedelta(days=dias))
 
     def _horas(self, organizacao, ana):
         """Three weeks of hours on the production and sales cards, one of them corrected by Ana, the hours planned

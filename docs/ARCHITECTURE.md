@@ -67,6 +67,8 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `recursos`, `recursos_desligados` | (core) features, the ones turned off | `organizacoes/recursos.py` |
 | `vocabulario`, `trocas` | vocabulary (the organization's words for card and flow), swaps | `organizacoes/vocabulario.py` |
 | `versoes`, `Versao`, `historico`, `restaurar` | description versions, a saved text, history, bring back | `versoes/` |
+| `cronograma`, `Inicio`, `grafico`, `escala`, `sem_prazo` | Gantt view (a schedule), a card's planned start, the chart, the window's length, without a due date | `cronograma/` |
+| `consultas`, `vinculos_do_quadro`, `filtrar` | queries: the board's links and its filters, shared by the flow's views | `trabalho/consultas.py` |
 | `horas`, `Registro`, `Cronometro`, `Previsao`, `folha` | time tracking, a time entry, timer, a card's expected hours, timesheet | `horas/` |
 | `recorrencia`, `Recorrencia`, `repetir`, `anterior` | recurring tasks, a task's repeat rule, repeat, previous occurrence | `recorrencia/` |
 
@@ -134,11 +136,12 @@ The **core** is what every installation has: organizations and people, flows, ca
 - **Plugging in:**
   - *routes:* the module's URLs are mounted under `/o/<slug>/<code>/`, and its views use `@com_organizacao(modulo="<code>")`, which answers 404 unless the module is in the plan and on;
   - *menu:* each menu item appears in the top bar for the organizations that have the module on, after the core's own (dashboard, flows, cards, my tasks); the organization's people and settings, the account and signing out sit in the menu under the person's initials, so the top bar stays on one line as modules come;
-  - *panels:* templates the module renders in known places of the core's pages, through `{% paineis "<place>" %}`: `card` (the side column of the card page), `quadro` (the board's header), `configurar_fluxo` (under the flow settings form), `novo_fluxo` (above the new flow form), `painel` (the dashboard's flows section), `painel_colunas` (a section of its own beside the dashboard's tasks and cards), `configuracoes` (the settings' modules section), `menu_da_conta` (links in the avatar menu) and `tarefa` (each task in a list, on the card page, the dashboard and My tasks);
+  - *panels:* templates the module renders in known places of the core's pages, through `{% paineis "<place>" %}`: `card` (the side column of the card page), `quadro` (the board's header), `visoes` (a way to see the flow, a tab beside Board and List: the Gantt view is one), `configurar_fluxo` (under the flow settings form), `novo_fluxo` (above the new flow form), `painel` (the dashboard's flows section), `painel_colunas` (a section of its own beside the dashboard's tasks and cards), `configuracoes` (the settings' modules section), `menu_da_conta` (links in the avatar menu) and `tarefa` (each task in a list, on the card page, the dashboard and My tasks);
   - *signals:* the module listens to the domain signals (`trabalho/sinais.py`) and checks `modulos.ligado(organizacao, "<code>")` before acting. Receivers run in the context of the change that fired the signal, so `servicos.por_automacao` and similar context reach them;
   - *notices:* a module that has something to tell people (a calendar event they were added to) declares it in `Modulo.avisos` (`Aviso`: a code, a title for the person's settings and the email's sentence, untranslated) and sends the core's `aviso` signal; the notifications module, when on, emails whoever wants it. Neither module knows the other;
   - *color signals:* `Modulo.sinais_de_cor` is the path of a function that receives flow links and yields `(link, SinalDeCor)` pairs; the core asks it for the board and the card page (see [Color signals](#color-signals));
   - *card faces:* `Modulo.detalhes_da_capa`, like `sinais_de_cor`, yields `(link, Detalhe)` pairs: short lines ("Source: Referral") the card faces on the board show under their tags;
+  - *the board's query:* a module's own view of a flow starts from the board's links and filters (`trabalho/consultas.py`: `vinculos_do_quadro` and `filtrar`) and paints them with `capas.preparar`, so it shows the same cards with the same signals;
   - *tasks:* `Modulo.preparar_tarefas` loads in one go, for a list of tasks, what the module's `tarefa` panel shows; the views that list tasks call it through `modulos.registro.preparar_tarefas`;
   - *a flow's setup:* `Modulo.exportar_fluxo` gives the module's setup of a flow (custom fields, rules, limits) as JSON, with columns by position, tags by name and nothing that points to people or other flows (custom fields, automations, color signals and forms do it, a form getting a new address in the new flow); `Modulo.importar_fluxo` sets a new flow up with it, leaving out what does not fit. Flow templates and use kits go through `modulos.registro.exportar_fluxo` and `importar_fluxo`, so a module that is off, or not installed, simply has its part left out;
   - *personal data:* `Modulo.dados_pessoais` returns what the module keeps about a person, which goes into their data export under the module's code (see [Personal data](#personal-data));
@@ -363,7 +366,17 @@ The `relatorios` module rebuilds a flow's numbers from the move `Eventos` (link,
 
 The period is the last 30, 90 or 365 days or two dates of up to three years. The download has one line per stay in the period, with the card's dates, its lead time and its days in each column, as an Excel workbook or as CSV (see [Spreadsheets](#spreadsheets)).
 
-The reports module can be turned off in a single flow. Still to come in phase 4: custom dashboards and a Gantt view.
+The reports module can be turned off in a single flow. Still to come in phase 4: custom dashboards.
+
+## Gantt view
+
+The `cronograma` module shows a flow as a Gantt chart, a tab beside Board and List (the `visoes` panel). Each card the person sees, with the board's filters, is a bar from its start to its due date, grouped by the column it is in, with today marked; the bar takes the card's color signal, and a finished card's is grey.
+
+- **The due date** is the core's (`Card.prazo`). A card without one is listed under the chart until it gets one.
+- **The start** is the module's (`Inicio`, one per card). Without one, the bar starts on the day the card entered the flow (`Vinculo.entrou_no_fluxo_em`) and has a faded end, so a planned start and a guessed one look different. A start after the due date shows the due date alone.
+- **The window** is whole weeks from a Monday: 5 weeks with a mark per day, 3 months (the default, from the week before this one) or 6 months with a mark per week, with arrows to move it. Bars that go past it are cut flat at the edge; cards wholly outside it say when they ended or start.
+- **Changing dates:** whoever may edit cards (`cards.editar`) sets a card's start and due date in the chart. The due date goes through the core's `editar_card`, the start writes "changed planned start" in the card's timeline (`registrar_edicao`), and a start after the due date is refused.
+- The module can be turned off in a single flow; the agency and content kits list it.
 
 ## Spreadsheets
 
@@ -395,7 +408,7 @@ From phase 2 on, each item is a [module](#modules), unless it changes the core. 
    - **Access and audit (done, before phase 2):** access profiles with fine-grained permissions, which modules also declare; private tasks; the organization's audit log; data subject requests (LGPD, GDPR: exporting, correcting and erasing a person's data); a security policy (`SECURITY.md`) and a backup guide (`docs/BACKUP.md`) checked by the CI. They come before the automations because every automation and module will check permissions and must leave a trail.
 2. **Automations (done):** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card) and the platform's worker are done, in the `automacoes` module, and so are the color signals (due date, time in the column, time without activity), in `sinalizacao`, the custom fields, in `campos`, and the recurring tasks, in `recorrencia`. Task groups are in the core, description versions in `versoes`, the list view with bulk actions in the core, and the flow templates in `modelos`.
 3. **Relationships (done):** contacts and contact groups are done, in the `contatos` module, forms that create cards, in `formularios`, organization and card files with a storage quota, in `arquivos`, and the calendar with events that can be private, in `agenda`. Email invitations to organizations are done too, in the core, and email notifications, in `notificacoes`. Emails to a card's contacts are done too, in `contatos`, and the service inbox by email, in `atendimento`. Phase 3 is done; other channels (WhatsApp, chat) may come to the inbox later.
-4. **Reports and time** (started): the flow report with the metrics above is done, in `relatorios`, and so is time tracking on cards, with a timer, timesheets and the team's hours, in `horas`; the list, the reports and the hours download as Excel or CSV. Custom dashboards and the Gantt view come next.
+4. **Reports and time** (started): the flow report with the metrics above is done, in `relatorios`, and so is time tracking on cards, with a timer, timesheets and the team's hours, in `horas`; the list, the reports and the hours download as Excel or CSV, and the Gantt view is in `cronograma`. Custom dashboards come next.
 5. **Integrations:** REST API, tokens, webhooks; social and enterprise sign-in (Microsoft Entra ID, Google, OIDC, SAML) and provisioning people from the company's directory (SCIM); data import; WhatsApp through an official provider, in the contact's timeline and as a channel of the service inbox.
 6. **Portal and mobile:** client portal with a feed and the organization's brand; installable app (PWA) and, later, native apps; real-time updates.
 

@@ -19,7 +19,7 @@ from django.views.decorators.http import require_POST
 from modulos.registro import ligados, preparar_tarefas
 from organizacoes.acesso import com_organizacao
 
-from . import capas, planilhas, servicos
+from . import capas, consultas, planilhas, servicos
 from .forms import (
     CardForm,
     ColunasFormSet,
@@ -30,7 +30,7 @@ from .forms import (
     TarefaForm,
     pessoas_da_organizacao,
 )
-from .models import Card, Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo, privacidade_das_tarefas
+from .models import Card, Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
 
 
 def _mensagem(erro):
@@ -70,24 +70,6 @@ def _vinculo_visivel(membro, pk):
 
 def _tarefa_visivel(membro, pk):
     return get_object_or_404(Tarefa.objects.visiveis_para(membro).select_related("card", "responsavel"), pk=pk)
-
-
-def _vinculos_do_quadro(fluxo, membro):
-    """The flow links the member can see, with what the card face on the board shows."""
-    privacidade = privacidade_das_tarefas(membro, "card__tarefas__") or Q()
-    return (
-        Vinculo.objects.filter(fluxo=fluxo, card__in=Card.objects.visiveis_para(membro))
-        .select_related("card", "card__lider", "coluna")
-        .prefetch_related("card__tags")
-        .annotate(
-            total_de_tarefas=Count("card__tarefas", filter=privacidade, distinct=True),
-            tarefas_feitas=Count(
-                "card__tarefas", filter=privacidade & Q(card__tarefas__concluida_em__isnull=False), distinct=True
-            ),
-            total_de_fluxos=Count("card__vinculos", distinct=True),
-        )
-        .order_by("posicao", "id")
-    )
 
 
 # Dashboard and lists
@@ -255,33 +237,10 @@ def novo_fluxo(request, organizacao, membro):
     return render(request, "trabalho/novo_fluxo.html", {"form": form})
 
 
-def _filtrar(request, vinculos):
-    """The board's and the list's filters, from the query string: the filtered links, the filters and whether any
-    of them narrows the cards."""
-    filtros = {
-        "q": request.GET.get("q", "").strip(),
-        "tag": request.GET.get("tag", ""),
-        "lider": request.GET.get("lider", ""),
-        "cancelados": request.GET.get("cancelados") == "1",
-    }
-    if filtros["q"]:
-        busca = Q(card__titulo__icontains=filtros["q"])
-        if filtros["q"].lstrip("#").isdigit():
-            busca |= Q(card__numero=int(filtros["q"].lstrip("#")))
-        vinculos = vinculos.filter(busca)
-    if filtros["tag"].isdigit():
-        vinculos = vinculos.filter(card__tags=int(filtros["tag"]))
-    if filtros["lider"] == "eu":
-        vinculos = vinculos.filter(card__lider=request.user)
-    if not filtros["cancelados"]:
-        vinculos = vinculos.exclude(card__status=Card.Status.CANCELADO)
-    return vinculos, filtros, bool(filtros["q"] or filtros["tag"] or filtros["lider"])
-
-
 @com_organizacao()
 def quadro(request, organizacao, membro, pk):
     fluxo = _fluxo_visivel(membro, pk)
-    vinculos, filtros, filtrando = _filtrar(request, _vinculos_do_quadro(fluxo, membro))
+    vinculos, filtros, filtrando = consultas.filtrar(request, consultas.vinculos_do_quadro(fluxo, membro))
 
     por_coluna = {}
     for vinculo in capas.preparar(organizacao, vinculos):
@@ -330,7 +289,7 @@ def _na_planilha(detalhe):
 def _cards_da_lista(request, organizacao, membro, fluxo):
     """The flow's links with the board's filters, in the list's order, painted, each with `extras`: the text of the
     modules' card face lines, one per label in `rotulos`, and `extras_na_planilha`: their values for a spreadsheet."""
-    vinculos, filtros, filtrando = _filtrar(request, _vinculos_do_quadro(fluxo, membro))
+    vinculos, filtros, filtrando = consultas.filtrar(request, consultas.vinculos_do_quadro(fluxo, membro))
     ordem = request.GET.get("ordem", "coluna")
     chave = ordem.removeprefix("-") if ordem.removeprefix("-") in ORDENS_DA_LISTA else "coluna"
     decrescente = ordem.startswith("-") and chave == ordem[1:]
@@ -508,7 +467,7 @@ def novo_card(request, organizacao, membro, pk, coluna_pk):
         messages.error(request, _mensagem(erro))
         return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
     if request.htmx:
-        [vinculo] = capas.preparar(organizacao, [_vinculos_do_quadro(fluxo, membro).get(card=card)])
+        [vinculo] = capas.preparar(organizacao, [consultas.vinculos_do_quadro(fluxo, membro).get(card=card)])
         return render(request, "trabalho/_capa.html", {"vinculo": vinculo, "pode_arrastar": True})
     return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
 

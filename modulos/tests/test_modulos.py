@@ -120,6 +120,7 @@ class ModuloNaOrganizacaoTestes(TestCase):
         self.assertContains(painel, f'<a href="{url}" >Exemplo</a>', html=False)
         card = self.client.get(reverse("trabalho:card", args=[self.slug, self.card.numero]))
         self.assertContains(card, f"Painel do card #{self.card.numero}")
+        self.assertContains(card, '<section class="bloco" id="painel-de-exemplo">', html=False)
 
     def test_desligar_de_novo(self):
         self.ligar("exemplo")

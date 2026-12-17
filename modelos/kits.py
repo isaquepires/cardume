@@ -35,11 +35,11 @@ KITS = [
         _(
             "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e "
             "aprovação do cliente, os clientes nos contatos, pedidos de orçamento por formulário, a agenda, os "
-            "arquivos de cada trabalho, as horas de cada pessoa e tarefas que se repetem."
+            "arquivos de cada trabalho, as horas de cada pessoa, o cronograma dos projetos e tarefas que se repetem."
         ),
         (
-            "agenda", "arquivos", "automacoes", "campos", "contatos", "formularios", "horas", "notificacoes",
-            "recorrencia", "relatorios", "sinalizacao", "versoes",
+            "agenda", "arquivos", "automacoes", "campos", "contatos", "cronograma", "formularios", "horas",
+            "notificacoes", "recorrencia", "relatorios", "sinalizacao", "versoes",
         ),
         (("vendas", _("Comercial")), ("projetos", _("Produção"))),
         ((_("Cliente novo"), Cor.VERDE), (_("Urgente"), Cor.VERMELHO), (_("Recorrente"), Cor.AZUL)),
@@ -83,9 +83,12 @@ KITS = [
         _("Equipe de conteúdo"),
         _(
             "Pauta e produção de conteúdo, com canais, data de publicação, tarefas que se repetem toda semana, a agenda "
-            "das gravações e os arquivos de cada peça."
+            "das gravações, os arquivos de cada peça e o cronograma das publicações."
         ),
-        ("agenda", "arquivos", "automacoes", "campos", "notificacoes", "recorrencia", "relatorios", "sinalizacao", "versoes"),
+        (
+            "agenda", "arquivos", "automacoes", "campos", "cronograma", "notificacoes", "recorrencia", "relatorios",
+            "sinalizacao", "versoes",
+        ),
         (("conteudo", _("Conteúdo")),),
         vocabulario={"pt-br": {"card": "conteúdo", "cards": "conteúdos"}, "en": {"card": "post", "cards": "posts"}},
     ),

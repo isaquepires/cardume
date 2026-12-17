@@ -12,7 +12,7 @@ class HorasConfig(AppConfig):
         titulo=_("Registro de horas"),
         descricao=_(
             "O tempo que cada pessoa trabalhou em cada card, digitado ou com um cronômetro; as horas previstas do "
-            "card; a folha de horas da semana de cada pessoa e as horas da equipe por card e por pessoa, em CSV."
+            "card; a folha de horas da semana de cada pessoa e as horas da equipe por card e por pessoa, em Excel ou CSV."
         ),
         paineis={
             "card": "horas/painel_do_card.html",

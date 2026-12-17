@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:11-0300\n"
+"POT-Creation-Date: 2026-12-17 09:28-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1504,6 +1504,90 @@ msgstr "%(nome)s is linked to the card."
 msgid "E-mail enviado."
 msgstr "Email sent."
 
+msgid "Cronograma"
+msgstr "Schedule"
+
+msgid "Cada fluxo visto como um gráfico de Gantt: cada card é uma barra do início ao prazo, agrupada pela coluna em que está, com o dia de hoje marcado. O início e o prazo mudam ali mesmo."
+msgstr "Each flow as a Gantt chart: each card is a bar from its start to its due date, grouped by the column it is in, with today marked. The start and the due date change right there."
+
+msgid "Início"
+msgstr "Start"
+
+msgid "Prazo"
+msgstr "Due date"
+
+msgid "O início precisa ser antes do prazo ou no mesmo dia."
+msgstr "The start must be on or before the due date."
+
+msgid "início previsto"
+msgstr "planned start"
+
+#, python-format
+msgid "Cronograma de %(nome)s"
+msgstr "Schedule of %(nome)s"
+
+msgid "Período do cronograma"
+msgstr "Schedule period"
+
+msgid "Semanas anteriores"
+msgstr "Earlier weeks"
+
+msgid "Hoje"
+msgstr "Today"
+
+msgid "Semanas seguintes"
+msgstr "Later weeks"
+
+#, python-format
+msgid "%(de)s a %(ate)s"
+msgstr "%(de)s to %(ate)s"
+
+msgid "Escala do cronograma"
+msgstr "Schedule scale"
+
+#, python-format
+msgid "%(inicio)s a %(fim)s"
+msgstr "%(inicio)s to %(fim)s"
+
+msgid "a partir do dia em que entrou no fluxo"
+msgstr "from the day it entered the flow"
+
+#, python-format
+msgid "terminou em %(fim)s"
+msgstr "ended on %(fim)s"
+
+#, python-format
+msgid "começa em %(inicio)s"
+msgstr "starts on %(inicio)s"
+
+msgid "Cada barra vai do início do card até o prazo dele. Sem um início marcado, a barra começa no dia em que o card entrou no fluxo e tem a ponta clara."
+msgstr "Each bar runs from the card's start to its due date. Without a set start, the bar begins on the day the card entered the flow and has a faded end."
+
+msgid "Sem prazo"
+msgstr "No due date"
+
+msgid "Estes cards só entram no cronograma quando tiverem um prazo."
+msgstr "These cards join the schedule once they have a due date."
+
+msgid "Nenhum card com esses filtros."
+msgstr "No cards match these filters."
+
+msgid "Nenhum card neste fluxo ainda. Crie o primeiro pelo quadro."
+msgstr "No cards in this flow yet. Create the first one on the board."
+
+msgid "5 semanas"
+msgstr "5 weeks"
+
+msgid "3 meses"
+msgstr "3 months"
+
+msgid "6 meses"
+msgstr "6 months"
+
+#, python-format
+msgid "Datas do card #%(numero)s salvas."
+msgstr "Dates of card #%(numero)s saved."
+
 msgid "Formulários"
 msgstr "Forms"
 
@@ -1685,8 +1769,8 @@ msgstr "Too many answers right now. Try again in a minute."
 msgid "Registro de horas"
 msgstr "Time tracking"
 
-msgid "O tempo que cada pessoa trabalhou em cada card, digitado ou com um cronômetro; as horas previstas do card; a folha de horas da semana de cada pessoa e as horas da equipe por card e por pessoa, em CSV."
-msgstr "The time each person worked on each card, typed in or with a timer; the hours expected for the card; each person's weekly timesheet and the team's hours by card and by person, as CSV."
+msgid "O tempo que cada pessoa trabalhou em cada card, digitado ou com um cronômetro; as horas previstas do card; a folha de horas da semana de cada pessoa e as horas da equipe por card e por pessoa, em Excel ou CSV."
+msgstr "The time each person worked on each card, typed in or with a timer; the hours expected for the card; each person's weekly timesheet and the team's hours by card and by person, as Excel or CSV."
 
 msgid "Ver as horas registradas nos cards"
 msgstr "See the hours recorded on cards"
@@ -1928,9 +2012,6 @@ msgstr "Set the expected hours"
 
 msgid "Suas horas"
 msgstr "Your hours"
-
-msgid "Hoje"
-msgstr "Today"
 
 msgid "Nesta semana"
 msgstr "This week"
@@ -2352,8 +2433,8 @@ msgstr "Done"
 msgid "Agência de comunicação"
 msgstr "Communication agency"
 
-msgid "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e aprovação do cliente, os clientes nos contatos, pedidos de orçamento por formulário, a agenda, os arquivos de cada trabalho, as horas de cada pessoa e tarefas que se repetem."
-msgstr "An agency's sales and production: proposals with value and source, projects with an agreed delivery and the client's approval, clients in contacts, quote requests through a form, the calendar, each job's files, each person's hours and tasks that repeat."
+msgid "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e aprovação do cliente, os clientes nos contatos, pedidos de orçamento por formulário, a agenda, os arquivos de cada trabalho, as horas de cada pessoa, o cronograma dos projetos e tarefas que se repetem."
+msgstr "An agency's sales and production: proposals with value and source, projects with an agreed delivery and the client's approval, clients in contacts, quote requests through a form, the calendar, each job's files, each person's hours, the projects' schedule and tasks that repeat."
 
 msgid "Comercial"
 msgstr "Sales"
@@ -2388,8 +2469,8 @@ msgstr "Hot"
 msgid "Equipe de conteúdo"
 msgstr "Content team"
 
-msgid "Pauta e produção de conteúdo, com canais, data de publicação, tarefas que se repetem toda semana, a agenda das gravações e os arquivos de cada peça."
-msgstr "A content calendar and production, with channels, publication date, tasks that repeat every week, the shoots' calendar and each piece's files."
+msgid "Pauta e produção de conteúdo, com canais, data de publicação, tarefas que se repetem toda semana, a agenda das gravações, os arquivos de cada peça e o cronograma das publicações."
+msgstr "A content calendar and production, with channels, publication date, tasks that repeat every week, the shoots' calendar, each piece's files and the publications' schedule."
 
 msgid "Candidatos com vaga, currículo, pretensão e entrevistador, alertas de candidatos esquecidos, um formulário de inscrição, a agenda das entrevistas e os currículos em arquivo."
 msgstr "Candidates with position, résumé, expected salary and interviewer, alerts for forgotten candidates, an application form, the interviews' calendar and résumés as files."
@@ -3581,8 +3662,8 @@ msgstr "The task %(titulo)s repeats %(quando)s."
 msgid "Relatórios"
 msgstr "Reports"
 
-msgid "O relatório de cada fluxo: quantos cards terminam por semana, quanto tempo levam do começo ao fim, quanto tempo ficam em cada coluna, o trabalho em andamento contra os limites e a comparação por líder, pessoa e tag, com exportação em CSV."
-msgstr "Each flow's report: how many cards finish each week, how long they take from start to finish, how long they stay in each column, the work in progress against the limits and the comparison by lead, person and tag, with a CSV export."
+msgid "O relatório de cada fluxo: quantos cards terminam por semana, quanto tempo levam do começo ao fim, quanto tempo ficam em cada coluna, o trabalho em andamento contra os limites e a comparação por líder, pessoa e tag, com download em Excel ou CSV."
+msgstr "Each flow's report: how many cards finish each week, how long they take from start to finish, how long they stay in each column, the work in progress against the limits and the comparison by lead, person and tag, with a download as Excel or CSV."
 
 msgid "Ver os relatórios dos fluxos"
 msgstr "See the flows' reports"
@@ -3733,9 +3814,6 @@ msgstr "Lead"
 
 msgid "Equipe"
 msgstr "Team"
-
-msgid "Prazo"
-msgstr "Due date"
 
 msgid "Entrou no fluxo"
 msgstr "Entered the flow"
@@ -4526,12 +4604,6 @@ msgid_plural "%(total)s cards."
 msgstr[0] "%(total)s card."
 msgstr[1] "%(total)s cards."
 
-msgid "Nenhum card com esses filtros."
-msgstr "No cards match these filters."
-
-msgid "Nenhum card neste fluxo ainda. Crie o primeiro pelo quadro."
-msgstr "No cards in this flow yet. Create the first one on the board."
-
 msgid "Novo fluxo"
 msgstr "New flow"
 
@@ -4627,9 +4699,6 @@ msgstr "Overdue"
 
 msgid "Próximos dias"
 msgstr "Coming up"
-
-msgid "Sem prazo"
-msgstr "No due date"
 
 msgid "Tag criada."
 msgstr "Tag created."

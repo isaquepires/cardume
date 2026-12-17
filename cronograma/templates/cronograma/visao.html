@@ -1,0 +1,1 @@
+{% load i18n %}<a href="{% url 'cronograma:fluxo' organizacao.slug fluxo.pk %}{% if request.GET and visao != "cronograma" %}?{{ request.GET.urlencode }}{% endif %}" {% if visao == "cronograma" %}aria-current="page"{% endif %}>{% translate "Cronograma" %}</a>

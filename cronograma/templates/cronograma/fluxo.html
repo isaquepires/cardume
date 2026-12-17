@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with nome=fluxo.nome %}Cronograma de {{ nome }}{% endblocktranslate %}{% endblock %}
+{% block classe_main %}pagina-quadro{% endblock %}
+
+{% block conteudo %}
+{% include "trabalho/_cabecalho_do_fluxo.html" with visao="cronograma" %}
+
+<div class="cronograma">
+  <div class="cronograma-controles">
+    <nav class="cronograma-periodo" aria-label="{% translate 'Período do cronograma' %}">
+      <a class="botao botao-secundario" href="{{ anterior }}" aria-label="{% translate 'Semanas anteriores' %}">‹</a>
+      <a class="botao botao-secundario" href="{{ hoje }}">{% translate "Hoje" %}</a>
+      <a class="botao botao-secundario" href="{{ seguinte }}" aria-label="{% translate 'Semanas seguintes' %}">›</a>
+      <strong>{% blocktranslate with de=grafico.de|date:"SHORT_DATE_FORMAT" ate=grafico.ate|date:"SHORT_DATE_FORMAT" %}{{ de }} a {{ ate }}{% endblocktranslate %}</strong>
+    </nav>
+    <nav class="visoes" aria-label="{% translate 'Escala do cronograma' %}">
+      {% for codigo, rotulo, url, atual in escalas %}<a href="{{ url }}" {% if atual %}aria-current="page"{% endif %}>{{ rotulo }}</a>{% endfor %}
+    </nav>
+  </div>
+
+  {% if grafico.grupos %}
+    <div class="rolagem">
+      <div class="gantt gantt-{{ grafico.escala }}" style="--dias: {{ grafico.dias }}">
+        <div class="gantt-linha gantt-meses" aria-hidden="true">
+          <span class="gantt-rotulo"></span>
+          {% for nome, coluna, dias in grafico.meses %}<span style="grid-column: {{ coluna|add:1 }} / span {{ dias }}">{{ nome }}</span>{% endfor %}
+        </div>
+        <div class="gantt-linha gantt-marcas" aria-hidden="true">
+          <span class="gantt-rotulo"></span>
+          {% for rotulo, coluna, fim_de_semana in grafico.marcas %}<span class="{% if fim_de_semana %}fim-de-semana{% endif %}{% if coluna == grafico.coluna_de_hoje %} hoje{% endif %}" style="grid-column: {{ coluna|add:1 }}{% if grafico.escala != 'mes' %} / span 7{% endif %}">{{ rotulo }}</span>{% endfor %}
+        </div>
+        {% for grupo in grafico.grupos %}
+          <h2 class="gantt-grupo"><span>{{ grupo.coluna.nome }} <span class="suave">{{ grupo.linhas|length }}</span></span></h2>
+          <ul class="gantt-cards">
+            {% for linha in grupo.linhas %}{% with card=linha.card %}
+              <li class="gantt-linha {{ card.status }}">
+                <div class="gantt-rotulo">
+                  <a href="{% url 'trabalho:card' organizacao.slug card.numero %}"><span class="numero">#{{ card.numero }}</span> {{ card.titulo }}</a>
+                  <span class="pequeno suave">
+                    {% blocktranslate with inicio=linha.inicio|date:"MONTH_DAY_FORMAT" fim=linha.fim|date:"MONTH_DAY_FORMAT" %}{{ inicio }} a {{ fim }}{% endblocktranslate %}{% if not linha.inicio_previsto %}<span class="oculto">, {% translate "a partir do dia em que entrou no fluxo" %}</span>{% endif %}{% for sinal in linha.vinculo.sinais_de_cor %}<br><span class="sinal-texto-{{ sinal.cor }}">{{ sinal.texto }}</span>{% endfor %}
+                  </span>
+                  {% if pode_editar %}
+                    <details class="gantt-datas">
+                      <summary>{% translate "Datas" %}</summary>
+                      {% include "cronograma/_datas.html" with inicio=linha.inicio_previsto prazo=linha.fim %}
+                    </details>
+                  {% endif %}
+                </div>
+                {% if grafico.coluna_de_hoje %}<span class="gantt-hoje" style="grid-column: {{ grafico.coluna_de_hoje|add:1 }}" aria-hidden="true"></span>{% endif %}
+                {% if linha.visivel %}
+                  <span class="gantt-barra{% if linha.vinculo.cor %} sinal-{{ linha.vinculo.cor }}{% endif %}{% if linha.vinculo.coluna.tipo == 'finalizado' or card.status != 'ativo' %} gantt-feito{% endif %}{% if not linha.inicio_previsto %} gantt-sem-inicio{% endif %}{% if linha.antes %} gantt-antes{% endif %}{% if linha.depois %} gantt-depois{% endif %}" style="grid-column: {{ linha.coluna_inicial|add:1 }} / {{ linha.coluna_final|add:1 }}" aria-hidden="true"></span>
+                {% elif linha.fim < grafico.de %}
+                  <span class="gantt-fora" aria-hidden="true">‹ {% blocktranslate with fim=linha.fim|date:"SHORT_DATE_FORMAT" %}terminou em {{ fim }}{% endblocktranslate %}</span>
+                {% else %}
+                  <span class="gantt-fora gantt-fora-depois" aria-hidden="true">{% blocktranslate with inicio=linha.inicio|date:"SHORT_DATE_FORMAT" %}começa em {{ inicio }}{% endblocktranslate %} ›</span>
+                {% endif %}
+              </li>
+            {% endwith %}{% endfor %}
+          </ul>
+        {% endfor %}
+      </div>
+    </div>
+    <p class="pequeno suave">{% translate "Cada barra vai do início do card até o prazo dele. Sem um início marcado, a barra começa no dia em que o card entrou no fluxo e tem a ponta clara." %}</p>
+  {% endif %}
+
+  {% if grafico.sem_prazo %}
+    <section class="gantt-sem-prazo">
+      <h2>{% translate "Sem prazo" %} <span class="suave">{{ grafico.sem_prazo|length }}</span></h2>
+      <p class="pequeno suave">{% translate "Estes cards só entram no cronograma quando tiverem um prazo." %}</p>
+      <ul>
+        {% for vinculo in grafico.sem_prazo %}
+          <li>
+            <a href="{% url 'trabalho:card' organizacao.slug vinculo.card.numero %}"><span class="numero">#{{ vinculo.card.numero }}</span> {{ vinculo.card.titulo }}</a>
+            <span class="pequeno suave">{{ vinculo.coluna.nome }}</span>
+            {% if pode_editar %}
+              <details class="gantt-datas">
+                <summary>{% translate "Datas" %}</summary>
+                {% include "cronograma/_datas.html" with card=vinculo.card inicio=vinculo.inicio_previsto prazo=None %}
+              </details>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if not grafico.grupos and not grafico.sem_prazo %}
+    {% if filtrando %}<p class="vazio">{% translate "Nenhum card com esses filtros." %}</p>
+    {% else %}<p class="vazio">{% translate "Nenhum card neste fluxo ainda. Crie o primeiro pelo quadro." %}</p>{% endif %}
+  {% endif %}
+</div>
+{% endblock %}
