@@ -1,6 +1,20 @@
-"""What the API answers for each kind of thing. Field names follow the models, so they read the same as the code."""
+"""What the API answers for each kind of thing, and what the webhooks send. Field names follow the models, so they
+read the same as the code. `absoluto` turns a path into a full address: `request.build_absolute_uri` in a view, the
+organization's address (organizacoes.dominios.endereco) in the worker."""
 
+from django.db.models import Prefetch
 from django.urls import reverse
+
+from trabalho.models import Vinculo
+
+
+def com_relacoes(consulta):
+    """A card query with what `card` reads, fetched up front."""
+    return consulta.select_related("organizacao", "lider", "card_pai", "criado_por").prefetch_related(
+        "equipe",
+        "tags",
+        Prefetch("vinculos", queryset=Vinculo.objects.select_related("fluxo", "coluna").order_by("fluxo__nome", "pk")),
+    )
 
 
 def pessoa(usuario):
@@ -24,7 +38,7 @@ def coluna(objeto):
     }
 
 
-def fluxo(objeto, request):
+def fluxo(objeto, absoluto):
     return {
         "id": objeto.pk,
         "nome": objeto.nome,
@@ -33,11 +47,11 @@ def fluxo(objeto, request):
         "arquivado": objeto.arquivado,
         "colunas": [coluna(item) for item in objeto.colunas.all()],
         "criado_em": objeto.criado_em,
-        "url": request.build_absolute_uri(reverse("trabalho:quadro", args=[objeto.organizacao.slug, objeto.pk])),
+        "url": absoluto(reverse("trabalho:quadro", args=[objeto.organizacao.slug, objeto.pk])),
     }
 
 
-def card(objeto, request, fluxos_visiveis):
+def card(objeto, absoluto, fluxos_visiveis):
     """The card. `fluxos_visiveis` are the ids of the flows the person sees: a card may also be in a private flow
     they do not, and that one stays out."""
     return {
@@ -67,7 +81,7 @@ def card(objeto, request, fluxos_visiveis):
         "criado_em": objeto.criado_em,
         "atualizado_em": objeto.atualizado_em,
         "finalizado_em": objeto.finalizado_em,
-        "url": request.build_absolute_uri(reverse("trabalho:card", args=[objeto.organizacao.slug, objeto.numero])),
+        "url": absoluto(reverse("trabalho:card", args=[objeto.organizacao.slug, objeto.numero])),
     }
 
 

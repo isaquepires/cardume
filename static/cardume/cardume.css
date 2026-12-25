@@ -816,3 +816,15 @@ tr:last-child td { border-bottom: 0; }
 .lista-de-chaves code { color: var(--tinta-suave); }
 .chave-de-api { width: 100%; font-size: var(--t-1); }
 pre.codigo { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.75rem 1rem; font-size: var(--t-1); overflow-x: auto; white-space: pre; }
+
+/* Webhooks */
+.endereco-do-webhook { overflow-wrap: anywhere; }
+.lista-de-webhooks > li, .lista-de-entregas > li { align-items: flex-start; }
+.lista-de-entregas code { color: var(--tinta-suave); font-family: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+.lista-de-entregas > li > div { min-width: 0; }
+.erro-da-entrega { color: var(--alerta); overflow-wrap: anywhere; }
+.corpo-da-entrega summary { cursor: pointer; color: var(--agua); }
+.corpo-da-entrega pre { max-height: 20rem; overflow: auto; margin: 0.5rem 0 0; }
+.lista-de-eventos { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0 1rem; }
+.lista-de-eventos .campo-marcar { margin: 0.25rem 0; }
+.acoes-do-webhook { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }

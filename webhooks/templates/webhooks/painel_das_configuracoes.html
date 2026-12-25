@@ -1,0 +1,4 @@
+{% load i18n %}{% if membro.permite.webhooks.gerenciar %}<div class="aviso-modelos">
+  <p><strong>{% translate "Webhooks" %}</strong>: {% translate "avise outros sistemas quando um card é criado, editado, movido ou comentado, muda de status ou ganha ou conclui uma tarefa." %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'webhooks:lista' organizacao.slug %}">{% translate "Ver os webhooks" %}</a></p>
+</div>{% endif %}

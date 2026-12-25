@@ -2,6 +2,8 @@
 
 Cardume has a REST API so other systems (a spreadsheet, an ERP, a script, a BI tool) can read and change the work of an organization: its flows, cards, comments and tasks. It speaks JSON, and its changes go through the same services as the pages, so they write the same lines in the card's timeline, notify the same people and set off the same automations.
 
+To be told when something changes instead of asking, use [webhooks](#webhooks).
+
 Field names and parameters are in Portuguese, the same as in the code; the [glossary](ARCHITECTURE.md#glossary) translates them.
 
 ## Getting started
@@ -145,3 +147,109 @@ A task has `id`, `titulo`, `descricao`, `card` (its number, or `null`), `grupo` 
 ### People
 
 Each person has `id`, `nome` and `papel` (`admin`, `membro`, `convidado` or `perfil`, a custom profile); admins also get `email`.
+
+## Webhooks
+
+A webhook tells another system when something changes in Cardume, so it does not have to ask the API over and over. Cardume sends a `POST` with a JSON body, signed with a secret, to the address you give.
+
+### Setting one up
+
+1. An admin turns on the **Webhooks** module in **Settings → Modules**. It starts turned off, and turning it on turns on the API module too, which it builds on.
+2. In **Settings**, **See the webhooks** → **Create webhook**: a name, the address (`https://` only), the events and, if you want, a flow, so only the events of that flow's cards are sent.
+3. Copy the secret shown on the webhook's page to the other system, and use **Send a test** to see a delivery arrive.
+
+Admins manage the webhooks, and so does a custom profile with the "Create, change and delete the organization's webhooks" permission. Creating, changing and deleting a webhook and making a new secret go to the audit log. An organization can have up to 20 webhooks.
+
+### Events
+
+| Event | When | `dados` |
+|---|---|---|
+| `card.criado` | A card was created | `card` |
+| `card.editado` | A card's fields changed | `card`, `campos` (the names of the fields that changed) |
+| `card.movido` | A card entered a flow or changed columns | `card`, `fluxo`, `de_coluna` (`null` when it entered the flow), `para_coluna` |
+| `card.saiu_do_fluxo` | A card left a flow | `card`, `fluxo`, `de_coluna` |
+| `card.status` | A card's status changed | `card`, `de`, `para` (`ativo`, `finalizado` or `cancelado`) |
+| `card.comentado` | Someone commented on a card | `card`, `comentario` |
+| `tarefa.criada` | A task was created | `tarefa`, `card` (or `null`) |
+| `tarefa.concluida` | A task was completed | `tarefa`, `card` (or `null`) |
+
+`card`, `tarefa` and `comentario` have the same fields as in the API's answers, and `fluxo` and the columns are `{"id", "nome"}`. A card created in a column sends `card.criado` and `card.movido`. Secret cards, private tasks and the tasks of secret cards are never sent. With a flow chosen, a task is sent only when its card is in that flow.
+
+### The request
+
+```json
+{
+  "id": "6f1d2c8e-3b0a-4f5e-9c47-2a8d1e0b7c35",
+  "evento": "card.movido",
+  "quando": "2026-12-25T20:04:11.512Z",
+  "organizacao": {"slug": "exemplo", "nome": "Agência Maré"},
+  "autor": {"id": 3, "nome": "Ana Souza"},
+  "automacao": null,
+  "dados": {
+    "card": {"numero": 30, "titulo": "Proposta para a padaria", "status": "ativo", "...": "..."},
+    "fluxo": {"id": 2, "nome": "Comercial"},
+    "de_coluna": {"id": 5, "nome": "Novo contato"},
+    "para_coluna": {"id": 6, "nome": "Reunião marcada"}
+  }
+}
+```
+
+`id` identifies the event, the same for every webhook that gets it. `autor` is `null` when no person made the change (a public form, the service inbox, an automation), and `automacao` holds the rule's name when an automation made it. A test delivery has `evento` `teste` and `dados` `{"webhook": "<its name>"}`.
+
+| Header | Value |
+|---|---|
+| `Content-Type` | `application/json; charset=utf-8` |
+| `User-Agent` | `Cardume-Webhooks/1` |
+| `X-Cardume-Evento` | The event, as in the body |
+| `X-Cardume-Entrega` | The delivery's id, the same in every attempt: use it to ignore a delivery that arrives twice |
+| `X-Cardume-Assinatura` | `t=<Unix time>,v1=<signature>` |
+
+Answer with any `2xx` status within 10 seconds, and do the slow work afterwards. Redirects are not followed: they count as failures.
+
+### Checking the signature
+
+`v1` is the HMAC-SHA256, in hexadecimal, of `t`, a dot and the body, with the webhook's secret as the key. Check it against the body exactly as it arrived, before parsing the JSON; compare in constant time; and refuse a `t` more than five minutes from your clock, so a delivery someone caught cannot be sent again later.
+
+Python:
+
+```python
+import hashlib
+import hmac
+import time
+
+
+def valid_signature(secret: str, header: str, body: bytes, tolerance: int = 300) -> bool:
+    parts = dict(part.split("=", 1) for part in header.split(",") if "=" in part)
+    moment, received = parts.get("t", ""), parts.get("v1", "")
+    if not moment.isdigit() or abs(time.time() - int(moment)) > tolerance:
+        return False
+    expected = hmac.new(secret.encode(), f"{moment}.".encode() + body, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, received)
+```
+
+Node.js, with `body` as the raw bytes (for example, from `express.raw()`):
+
+```js
+const crypto = require("node:crypto");
+
+function validSignature(secret, header, body, tolerance = 300) {
+  const parts = Object.fromEntries(header.split(",").map((part) => part.split("=")));
+  const moment = Number(parts.t);
+  if (!Number.isInteger(moment) || Math.abs(Date.now() / 1000 - moment) > tolerance) return false;
+  const expected = crypto.createHmac("sha256", secret).update(`${parts.t}.`).update(body).digest("hex");
+  const received = String(parts.v1 ?? "");
+  return received.length === expected.length && crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected));
+}
+```
+
+On the webhook's page, **Make a new secret** replaces it at once: the other system refuses the deliveries until it gets the new one.
+
+### Attempts and failures
+
+The worker (`manage.py trabalhador`) sends each delivery within about half a minute. One that fails (no answer within 10 seconds, a status other than `2xx`, an address that cannot be reached) is tried again after 1 minute, 5 minutes, 30 minutes, 2 hours, 6 hours, 12 hours and 24 hours: 8 attempts in about two days. A delivery that is tried again arrives after later ones, so order them by `quando`.
+
+After 5 deliveries in a row fail every attempt, the webhook turns itself off, with a notice on its page and a line in the audit log; turning it back on starts the count over. The webhook's page lists its last 30 deliveries with their status, the answer and the body, and a failed one can be sent again. Deliveries are kept for 30 days.
+
+### Addresses Cardume refuses
+
+Webhooks call only public addresses, over HTTPS. A name that resolves to a private, local or reserved address (`10.0.0.5`, `127.0.0.1`, `169.254.169.254`, `fd00::1`...) is refused when the webhook is saved and again when each delivery connects, and the delivery connects to the address that was checked, so a webhook cannot reach the server's own network. An installation that integrates with systems on its internal network can set `WEBHOOKS_REDE_INTERNA=True`, which allows those addresses, over HTTP too.

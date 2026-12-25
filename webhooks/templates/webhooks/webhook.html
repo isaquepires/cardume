@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% if webhook %}{{ webhook.nome }}{% else %}{% translate "Novo webhook" %}{% endif %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'webhooks:lista' organizacao.slug %}">{% translate "Webhooks" %}</a></p>
+<h1>{% if webhook %}{{ webhook.nome }}{% else %}{% translate "Novo webhook" %}{% endif %}</h1>
+
+{% if webhook and not webhook.ativo %}
+  <p class="aviso aviso-warning">{% if webhook.motivo == "falhas" %}{% blocktranslate trimmed with n=falhas_para_desligar %}Desligado sozinho depois de {{ n }} entregas que falharam até o fim. Confira o endereço, envie um teste e ligue de novo.{% endblocktranslate %}{% else %}{% translate "Desligado: nada é enviado até ele ser ligado de novo." %}{% endif %}</p>
+{% endif %}
+{% if webhook.fluxo_apagado %}
+  <p class="aviso aviso-warning">{% blocktranslate trimmed with nome=webhook.fluxo_nome %}O fluxo “{{ nome }}” foi apagado, e o webhook não envia nada até você escolher outro fluxo, ou todos.{% endblocktranslate %}</p>
+{% endif %}
+
+<form method="post" class="formulario">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for campo in form %}
+    {% if campo.name == "eventos" %}
+      <fieldset class="etapa">
+        <legend>{{ campo.label }}</legend>
+        {{ campo.errors }}
+        <div class="lista-de-eventos">{% for opcao in campo %}<p class="campo-marcar">{{ opcao.tag }}<label for="{{ opcao.id_for_label }}">{{ opcao.choice_label }}</label></p>{% endfor %}</div>
+      </fieldset>
+    {% elif campo.field.widget.input_type == "checkbox" %}
+      <p class="campo-marcar">{{ campo }}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label></p>
+    {% else %}
+      <p>{{ campo.errors }}{{ campo.label_tag }} {{ campo }}{% if campo.help_text %}<span class="ajuda">{{ campo.help_text }}</span>{% endif %}</p>
+    {% endif %}
+  {% endfor %}
+  <p><button type="submit" class="botao">{% if webhook %}{% translate "Salvar" %}{% else %}{% translate "Criar webhook" %}{% endif %}</button></p>
+</form>
+
+{% if webhook %}
+  <section class="secao" aria-labelledby="titulo-segredo">
+    <h2 id="titulo-segredo">{% translate "Segredo" %}</h2>
+    <p class="suave">{% blocktranslate trimmed %}Cada entrega leva o cabeçalho X-Cardume-Assinatura, um HMAC-SHA256 do corpo feito com este segredo. Guarde-o no outro sistema para ele conferir que o aviso veio daqui.{% endblocktranslate %} <a href="{{ documentacao }}" target="_blank" rel="noopener">{% translate "Como conferir" %}</a></p>
+    <p><input type="text" readonly value="{{ webhook.segredo }}" aria-labelledby="titulo-segredo" onclick="this.select()" class="chave-de-api" autocomplete="off" spellcheck="false"></p>
+    <div class="acoes-do-webhook">
+      <form method="post" action="{% url 'webhooks:acao' organizacao.slug webhook.pk %}" class="em-linha">{% csrf_token %}<input type="hidden" name="acao" value="testar"><button type="submit" class="botao botao-secundario" {% if not webhook.ativo %}disabled{% endif %}>{% translate "Enviar um teste" %}</button></form>
+      <form method="post" action="{% url 'webhooks:acao' organizacao.slug webhook.pk %}" class="em-linha" onsubmit="return confirm('{% translate "Gerar outro segredo? O outro sistema vai recusar as entregas até receber o novo." %}')">{% csrf_token %}<input type="hidden" name="acao" value="segredo"><button type="submit" class="botao-texto">{% translate "Gerar outro segredo" %}</button></form>
+    </div>
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-entregas">
+    <h2 id="titulo-entregas">{% translate "Entregas" %}</h2>
+    <p class="suave">{% blocktranslate trimmed count n=tentativas %}Saem em até meio minuto. Uma entrega que falha é tentada de novo, até {{ n }} vez no total, por cerca de dois dias.{% plural %}Saem em até meio minuto. Uma entrega que falha é tentada de novo, até {{ n }} vezes no total, por cerca de dois dias.{% endblocktranslate %}</p>
+    {% if entregas %}
+      <ul class="lista lista-de-entregas">
+        {% for entrega in entregas %}
+          <li>
+            <div>
+              <strong>{{ entrega.nome_do_evento }}</strong>
+              <code class="pequeno">{{ entrega.evento }}</code>
+              <div class="pequeno suave">
+                {{ entrega.criada_em|date:"SHORT_DATETIME_FORMAT" }}
+                {% if entrega.tentativas %} · {% blocktranslate count n=entrega.tentativas %}{{ n }} tentativa{% plural %}{{ n }} tentativas{% endblocktranslate %}{% endif %}
+                {% if entrega.ultimo_status %} · HTTP {{ entrega.ultimo_status }}{% endif %}
+                {% if entrega.situacao == "pendente" and entrega.proxima_tentativa_em %} · {% blocktranslate with quando=entrega.proxima_tentativa_em|date:"SHORT_DATETIME_FORMAT" %}próxima em {{ quando }}{% endblocktranslate %}{% endif %}
+              </div>
+              {% if entrega.ultimo_erro and entrega.situacao != "entregue" %}<div class="pequeno erro-da-entrega">{{ entrega.ultimo_erro }}</div>{% endif %}
+              <details class="corpo-da-entrega"><summary class="pequeno">{% translate "Ver o corpo" %}</summary><pre class="codigo">{{ entrega.corpo_formatado }}</pre></details>
+            </div>
+            <span class="direita">
+              {% if entrega.situacao == "entregue" %}<span class="selo selo-execucao-feita">{% translate "Entregue" %}</span>
+              {% elif entrega.situacao == "pendente" %}<span class="selo selo-execucao-agendada">{% translate "Pendente" %}</span>
+              {% else %}<span class="selo selo-execucao-erro">{% translate "Falhou" %}</span>
+                {% if webhook.ativo and entrega.evento != "teste" %}<form method="post" action="{% url 'webhooks:reenviar' organizacao.slug entrega.pk %}" class="em-linha">{% csrf_token %}<button type="submit" class="botao-texto">{% translate "Reenviar" %}</button></form>{% endif %}
+              {% endif %}
+            </span>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="vazio">{% translate "Nenhuma entrega ainda. Envie um teste para ver como chega." %}</p>
+    {% endif %}
+  </section>
+
+  <form method="post" action="{% url 'webhooks:acao' organizacao.slug webhook.pk %}" onsubmit="return confirm('{% translate "Apagar este webhook e as entregas dele?" %}')">{% csrf_token %}<input type="hidden" name="acao" value="apagar"><button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o webhook" %}</button></form>
+{% endif %}
+{% endblock %}

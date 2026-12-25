@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Webhooks" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>{% translate "Webhooks" %}</h1>
+  <div class="acoes"><a class="botao" href="{% url 'webhooks:novo' organizacao.slug %}">{% translate "Criar webhook" %}</a></div>
+</div>
+<p class="suave">{% blocktranslate trimmed %}Um webhook avisa outro sistema quando algo muda aqui: o Cardume manda um POST com o que aconteceu, em JSON, assinado com um segredo, para o endereço que você der. Cards secretos e tarefas privadas ficam de fora.{% endblocktranslate %} <a href="{{ documentacao }}" target="_blank" rel="noopener">{% translate "Como receber os webhooks" %}</a></p>
+{% if webhooks %}
+  <ul class="lista lista-de-webhooks">
+    {% for webhook in webhooks %}
+      <li>
+        <div>
+          <a href="{% url 'webhooks:webhook' organizacao.slug webhook.pk %}"><strong>{{ webhook.nome }}</strong></a>
+          <div class="pequeno suave endereco-do-webhook">{{ webhook.url }}</div>
+        </div>
+        <span class="direita">
+          {% if not webhook.ativo %}<span class="selo selo-neutro">{% translate "Desligado" %}</span>
+          {% elif webhook.ultima_situacao == "falhou" %}<span class="selo selo-execucao-erro">{% translate "Última entrega falhou" %}</span>
+          {% elif webhook.ultima_situacao == "pendente" %}<span class="selo selo-execucao-agendada">{% translate "Tentando de novo" %}</span>
+          {% elif webhook.ultima_situacao == "entregue" %}<span class="selo selo-execucao-feita">{% translate "Funcionando" %}</span>
+          {% endif %}
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="vazio">{% translate "Nenhum webhook ainda." %}</p>
+{% endif %}
+{% endblock %}

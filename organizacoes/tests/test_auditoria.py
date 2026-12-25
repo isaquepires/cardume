@@ -117,6 +117,6 @@ class AuditoriaTestes(TestCase):
 
     def test_outra_organizacao_nao_aparece(self):
         outra, beto = organizacao_com_admin("Outra", "beto@example.com")
-        servicos.criar_perfil(outra, "Segredo", [], por=beto)
+        servicos.criar_perfil(outra, "Perfil da Outra", [], por=beto)
         self.client.force_login(self.ana)
-        self.assertNotContains(self.client.get(self.url), "Segredo")
+        self.assertNotContains(self.client.get(self.url), "Perfil da Outra")

@@ -2,7 +2,7 @@
 timeline lines, notifies the same people and sets off the same automations."""
 
 from django.db import transaction
-from django.db.models import F, Prefetch, Q
+from django.db.models import F, Q
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
@@ -62,17 +62,9 @@ def _coluna_visivel(membro, valor):
     return coluna
 
 
-def _com_relacoes(consulta):
-    return consulta.select_related("organizacao", "lider", "card_pai", "criado_por").prefetch_related(
-        "equipe",
-        "tags",
-        Prefetch("vinculos", queryset=Vinculo.objects.select_related("fluxo", "coluna").order_by("fluxo__nome", "pk")),
-    )
-
-
 def _card_em_json(request, membro, pk):
     # without the visibility filter: whoever just changed the card may have made it secret
-    return dados.card(_com_relacoes(Card.objects).get(pk=pk), request, _ids_dos_fluxos(membro))
+    return dados.card(dados.com_relacoes(Card.objects).get(pk=pk), request.build_absolute_uri, _ids_dos_fluxos(membro))
 
 
 def _tarefas(membro):
@@ -116,12 +108,12 @@ def fluxos(request, organizacao, membro, chave):
     consulta = _fluxos(membro).order_by("nome", "pk")
     if request.GET.get("arquivados") != "1":
         consulta = consulta.filter(arquivado=False)
-    return resposta(paginar(request, consulta, lambda objeto: dados.fluxo(objeto, request)))
+    return resposta(paginar(request, consulta, lambda objeto: dados.fluxo(objeto, request.build_absolute_uri)))
 
 
 @com_chave()
 def fluxo(request, organizacao, membro, chave, pk):
-    return resposta(dados.fluxo(get_object_or_404(_fluxos(membro), pk=pk), request))
+    return resposta(dados.fluxo(get_object_or_404(_fluxos(membro), pk=pk), request.build_absolute_uri))
 
 
 def _filtrar_cards(request, membro, consulta):
@@ -158,10 +150,10 @@ def _filtrar_cards(request, membro, consulta):
 @com_chave(metodos=("GET", "POST"))
 def cards(request, organizacao, membro, chave):
     if request.method == "GET":
-        consulta = _filtrar_cards(request, membro, _com_relacoes(Card.objects.visiveis_para(membro)))
+        consulta = _filtrar_cards(request, membro, dados.com_relacoes(Card.objects.visiveis_para(membro)))
         visiveis = _ids_dos_fluxos(membro)
         return resposta(
-            paginar(request, consulta.order_by("-atualizado_em", "-numero"), lambda c: dados.card(c, request, visiveis))
+            paginar(request, consulta.order_by("-atualizado_em", "-numero"), lambda c: dados.card(c, request.build_absolute_uri, visiveis))
         )
 
     exigir(membro, "cards.criar")
@@ -198,9 +190,9 @@ def cards(request, organizacao, membro, chave):
 
 @com_chave(metodos=("GET", "PATCH"))
 def card(request, organizacao, membro, chave, numero):
-    objeto = get_object_or_404(_com_relacoes(Card.objects.visiveis_para(membro)), numero=numero)
+    objeto = get_object_or_404(dados.com_relacoes(Card.objects.visiveis_para(membro)), numero=numero)
     if request.method == "GET":
-        return resposta(dados.card(objeto, request, _ids_dos_fluxos(membro)))
+        return resposta(dados.card(objeto, request.build_absolute_uri, _ids_dos_fluxos(membro)))
 
     exigir(membro, "cards.editar")
     valores = corpo(request)

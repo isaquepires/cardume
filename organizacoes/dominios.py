@@ -9,6 +9,16 @@ from django.urls import reverse
 
 from .models import Organizacao
 
+
+def endereco(organizacao, caminho):
+    """The absolute address of a page, for what goes out with no request at hand (emails, webhooks): on the
+    organization's own domain when it has one."""
+    base = settings.ENDERECO_DO_SITE
+    if organizacao.dominio and settings.DOMINIOS_PROPRIOS:
+        base = f"{base.split('://', 1)[0]}://{organizacao.dominio}"
+    return base + caminho
+
+
 # Caddy asks this address before getting a certificate for a domain (deploy/Caddyfile)
 CONSULTA_DO_CADDY = "/dominios/permitido/"
 

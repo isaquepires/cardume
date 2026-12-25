@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 16:10-0300\n"
+"POT-Creation-Date: 2026-12-25 17:05-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -5358,3 +5358,242 @@ msgstr[1] "See the history (%(total)s versions)"
 #, python-format
 msgid "A descrição voltou ao texto de %(quando)s."
 msgstr "The description went back to the text from %(quando)s."
+
+msgid "Webhooks"
+msgstr "Webhooks"
+
+msgid "Avisa outros sistemas, com um POST assinado, quando um card é criado, editado, movido ou comentado, muda de status ou ganha ou conclui uma tarefa. O que falha é tentado de novo por até dois dias."
+msgstr "Tells other systems, with a signed POST, when a card is created, edited, moved or commented on, changes status, or gets or completes a task. What fails is tried again for up to two days."
+
+msgid "Criar, alterar e apagar os webhooks da organização"
+msgstr "Create, change and delete the organization's webhooks"
+
+msgid "Webhook criado"
+msgstr "Webhook created"
+
+#, python-format
+msgid "criou o webhook %(webhook)s"
+msgstr "created the webhook %(webhook)s"
+
+msgid "Webhook alterado"
+msgstr "Webhook changed"
+
+#, python-format
+msgid "alterou o webhook %(webhook)s"
+msgstr "changed the webhook %(webhook)s"
+
+msgid "Webhook apagado"
+msgstr "Webhook deleted"
+
+#, python-format
+msgid "apagou o webhook %(webhook)s"
+msgstr "deleted the webhook %(webhook)s"
+
+msgid "Segredo de webhook trocado"
+msgstr "Webhook secret replaced"
+
+#, python-format
+msgid "gerou outro segredo para o webhook %(webhook)s"
+msgstr "made a new secret for the webhook %(webhook)s"
+
+msgid "Webhook desligado por falhas"
+msgstr "Webhook turned off after failures"
+
+#, python-format
+msgid "desligou o webhook %(webhook)s depois de várias entregas que falharam"
+msgstr "turned off the webhook %(webhook)s after several failed deliveries"
+
+msgid "O endereço precisa começar com https://."
+msgstr "The address must start with https://."
+
+msgid "Endereço inválido."
+msgstr "Invalid address."
+
+msgid "Não encontrei esse endereço."
+msgstr "That address could not be found."
+
+msgid "O endereço aponta para uma rede interna, que os webhooks não alcançam."
+msgstr "The address points to an internal network, which webhooks do not reach."
+
+#, python-format
+msgid "O sistema respondeu %(status)s."
+msgstr "The system answered %(status)s."
+
+msgid "O webhook ou o módulo foi desligado."
+msgstr "The webhook or the module was turned off."
+
+msgid "O webhook foi desligado."
+msgstr "The webhook was turned off."
+
+msgid "Eventos"
+msgstr "Events"
+
+msgid "O endereço do outro sistema que recebe os avisos, começando com https://."
+msgstr "The address of the other system that takes the calls, starting with https://."
+
+msgid "Só os eventos dos cards deste fluxo. Sem fluxo, os de todos."
+msgstr "Only the events of cards in this flow. Without a flow, those of all of them."
+
+msgid "Card entrou num fluxo ou mudou de coluna"
+msgstr "Card entered a flow or changed columns"
+
+msgid "Card saiu de um fluxo"
+msgstr "Card left a flow"
+
+msgid "Status do card mudou"
+msgstr "Card status changed"
+
+msgid "Comentário num card"
+msgstr "Comment on a card"
+
+msgid "Desligado depois de várias entregas que falharam"
+msgstr "Turned off after several failed deliveries"
+
+msgid "eventos"
+msgstr "events"
+
+msgid "fluxo"
+msgstr "flow"
+
+msgid "ligado"
+msgstr "on"
+
+msgid "webhook"
+msgstr "webhook"
+
+msgid "Pendente"
+msgstr "Pending"
+
+msgid "Falhou"
+msgstr "Failed"
+
+msgid "Criar webhook"
+msgstr "Create webhook"
+
+msgid "Um webhook avisa outro sistema quando algo muda aqui: o Cardume manda um POST com o que aconteceu, em JSON, assinado com um segredo, para o endereço que você der. Cards secretos e tarefas privadas ficam de fora."
+msgstr "A webhook tells another system when something changes here: Cardume sends a POST with what happened, in JSON, signed with a secret, to the address you give. Secret cards and private tasks stay out."
+
+msgid "Como receber os webhooks"
+msgstr "How to receive webhooks"
+
+msgid "Desligado"
+msgstr "Off"
+
+msgid "Última entrega falhou"
+msgstr "Last delivery failed"
+
+msgid "Tentando de novo"
+msgstr "Trying again"
+
+msgid "Funcionando"
+msgstr "Working"
+
+msgid "Nenhum webhook ainda."
+msgstr "No webhooks yet."
+
+msgid "avise outros sistemas quando um card é criado, editado, movido ou comentado, muda de status ou ganha ou conclui uma tarefa."
+msgstr "tell other systems when a card is created, edited, moved or commented on, changes status, or gets or completes a task."
+
+msgid "Ver os webhooks"
+msgstr "See the webhooks"
+
+msgid "Novo webhook"
+msgstr "New webhook"
+
+#, python-format
+msgid "Desligado sozinho depois de %(n)s entregas que falharam até o fim. Confira o endereço, envie um teste e ligue de novo."
+msgstr "Turned off on its own after %(n)s deliveries failed to the end. Check the address, send a test and turn it back on."
+
+msgid "Desligado: nada é enviado até ele ser ligado de novo."
+msgstr "Off: nothing is sent until it is turned back on."
+
+#, python-format
+msgid "O fluxo “%(nome)s” foi apagado, e o webhook não envia nada até você escolher outro fluxo, ou todos."
+msgstr "The flow “%(nome)s” was deleted, and the webhook sends nothing until you choose another flow, or all of them."
+
+msgid "Segredo"
+msgstr "Secret"
+
+msgid "Cada entrega leva o cabeçalho X-Cardume-Assinatura, um HMAC-SHA256 do corpo feito com este segredo. Guarde-o no outro sistema para ele conferir que o aviso veio daqui."
+msgstr "Each delivery carries the X-Cardume-Assinatura header, an HMAC-SHA256 of the body made with this secret. Keep it in the other system so it can check the call came from here."
+
+msgid "Como conferir"
+msgstr "How to check"
+
+msgid "Enviar um teste"
+msgstr "Send a test"
+
+msgid "Gerar outro segredo? O outro sistema vai recusar as entregas até receber o novo."
+msgstr "Make a new secret? The other system will refuse the deliveries until it gets the new one."
+
+msgid "Gerar outro segredo"
+msgstr "Make a new secret"
+
+msgid "Entregas"
+msgstr "Deliveries"
+
+#, python-format
+msgid "Saem em até meio minuto. Uma entrega que falha é tentada de novo, até %(n)s vez no total, por cerca de dois dias."
+msgid_plural "Saem em até meio minuto. Uma entrega que falha é tentada de novo, até %(n)s vezes no total, por cerca de dois dias."
+msgstr[0] "They go out within half a minute. A delivery that fails is tried again, up to %(n)s time in all, for about two days."
+msgstr[1] "They go out within half a minute. A delivery that fails is tried again, up to %(n)s times in all, for about two days."
+
+#, python-format
+msgid "%(n)s tentativa"
+msgid_plural "%(n)s tentativas"
+msgstr[0] "%(n)s attempt"
+msgstr[1] "%(n)s attempts"
+
+#, python-format
+msgid "próxima em %(quando)s"
+msgstr "next on %(quando)s"
+
+msgid "Ver o corpo"
+msgstr "See the body"
+
+msgid "Nenhuma entrega ainda. Envie um teste para ver como chega."
+msgstr "No deliveries yet. Send a test to see how one arrives."
+
+msgid "Apagar este webhook e as entregas dele?"
+msgstr "Delete this webhook and its deliveries?"
+
+msgid "Apagar o webhook"
+msgstr "Delete the webhook"
+
+msgid "Teste"
+msgstr "Test"
+
+#, python-format
+msgid "A organização já tem %(n)s webhooks."
+msgstr "The organization already has %(n)s webhooks."
+
+msgid "Webhook criado. Copie o segredo para o outro sistema conferir as assinaturas."
+msgstr "Webhook created. Copy the secret to the other system so it can check the signatures."
+
+msgid "Webhook salvo."
+msgstr "Webhook saved."
+
+#, python-format
+msgid "Webhook “%(nome)s” apagado."
+msgstr "Webhook “%(nome)s” deleted."
+
+msgid "Segredo novo gerado. Troque-o também no outro sistema."
+msgstr "New secret made. Replace it in the other system too."
+
+#, python-format
+msgid "Teste entregue: o sistema respondeu %(status)s."
+msgstr "Test delivered: the system answered %(status)s."
+
+#, python-format
+msgid "O teste não foi entregue: %(erro)s"
+msgstr "The test was not delivered: %(erro)s"
+
+msgid "Ligue o webhook antes de reenviar."
+msgstr "Turn the webhook on before sending again."
+
+msgid "Entrega reenviada."
+msgstr "Delivery sent again."
+
+#, python-format
+msgid "Ainda não deu: %(erro)s Novas tentativas vêm sozinhas."
+msgstr "Not yet: %(erro)s New attempts follow on their own."

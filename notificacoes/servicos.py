@@ -18,6 +18,7 @@ from django.utils.translation import gettext_lazy, gettext_noop, ngettext
 
 from modulos.registro import Aviso, ligado, ligados
 from organizacoes import vocabulario
+from organizacoes.dominios import endereco
 from organizacoes.models import Membro
 from trabalho.models import Card, Tarefa
 from trabalho.servicos import automacao_atual
@@ -149,14 +150,6 @@ def aviso(sender, organizacao, destinatarios, tipo, autor=None, caminho="", card
 
 
 # Sending
-
-
-def endereco(organizacao, caminho):
-    """The absolute address of a page, on the organization's own domain when it has one."""
-    base = settings.ENDERECO_DO_SITE
-    if organizacao.dominio and settings.DOMINIOS_PROPRIOS:
-        base = f"{base.split('://', 1)[0]}://{organizacao.dominio}"
-    return base + caminho
 
 
 def _autor(notificacao):
