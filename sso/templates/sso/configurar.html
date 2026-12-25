@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Entrada com a conta da empresa" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'configuracoes' organizacao.slug %}">{% translate "Configurações" %}</a></p>
+<h1>{% translate "Entrada com a conta da empresa" %}</h1>
+<p class="suave">{% translate "As pessoas entram com a conta que já têm na empresa, sem criar outra senha aqui. São quatro passos: confirmar o domínio, ligar o provedor, testar e abrir a entrada." %} <a href="{{ documentacao }}" target="_blank" rel="noopener">{% translate "Passo a passo de cada provedor" %}</a></p>
+
+<section class="secao" aria-labelledby="titulo-dominios">
+  <h2 id="titulo-dominios">{% translate "1. Domínios da empresa" %}</h2>
+  <p class="suave">{% translate "Só entra por aqui quem tem e-mail num domínio confirmado. O registro no DNS mostra que o domínio é mesmo da empresa." %}</p>
+  {% if dominios %}
+    <ul class="lista lista-de-dominios">
+      {% for item in dominios %}
+        <li>
+          <div>
+            <strong>{{ item.nome }}</strong>
+            {% if not item.confirmado_em %}
+              <p class="pequeno suave">{% translate "Crie este registro no DNS do domínio e depois confira:" %}</p>
+              <dl class="registro-dns">
+                <dt>{% translate "Tipo" %}</dt><dd><code>TXT</code></dd>
+                <dt>{% translate "Nome" %}</dt><dd><code>{{ item.registro_dns }}</code></dd>
+                <dt>{% translate "Valor" %}</dt><dd><code>{{ item.texto_dns }}</code></dd>
+              </dl>
+            {% endif %}
+          </div>
+          <span class="direita">
+            {% if item.confirmado_em %}<span class="selo selo-execucao-feita">{% translate "Confirmado" %}</span>
+            {% else %}<form method="post" action="{% url 'sso:dominio' organizacao.slug item.pk %}" class="em-linha">{% csrf_token %}<input type="hidden" name="acao" value="conferir"><button type="submit" class="botao botao-secundario">{% translate "Conferir" %}</button></form>{% endif %}
+            <form method="post" action="{% url 'sso:dominio' organizacao.slug item.pk %}" class="em-linha" onsubmit="return confirm('{% translate "Apagar este domínio? Quem tem e-mail nele deixa de entrar com a conta da empresa." %}')">{% csrf_token %}<input type="hidden" name="acao" value="apagar"><button type="submit" class="botao-texto">{% translate "Apagar" %}</button></form>
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <form method="post" action="{% url 'sso:adicionar_dominio' organizacao.slug %}" class="adicionar-dominio">
+    {% csrf_token %}
+    <p>{{ form_dominio.nome.label_tag }} {{ form_dominio.nome }}</p>
+    <p><button type="submit" class="botao botao-secundario">{% translate "Adicionar domínio" %}</button></p>
+  </form>
+</section>
+
+<section class="secao" aria-labelledby="titulo-provedor">
+  <h2 id="titulo-provedor">{% translate "2. Provedor" %}</h2>
+  {% if not tipo %}
+    <p class="suave">{% translate "Onde ficam as contas da empresa?" %}</p>
+    <ul class="lista">{% for valor, nome in tipos %}<li><a href="?tipo={{ valor }}#titulo-provedor"><strong>{{ nome }}</strong></a></li>{% endfor %}</ul>
+  {% else %}
+    <p><strong>{{ nome_do_tipo }}</strong>
+      <span class="pequeno">{% for valor, nome in tipos %}{% if valor != tipo %} <a href="?tipo={{ valor }}#titulo-provedor">{% blocktranslate %}Usar {{ nome }}{% endblocktranslate %}</a>{% endif %}{% endfor %}</span></p>
+    {% if trocando %}<p class="aviso aviso-warning">{% translate "Salvar outro provedor troca o de hoje e desliga a entrada até um novo teste." %}</p>{% endif %}
+    <p class="suave">{% if tipo == "google" %}{% translate "No Google Cloud, crie um ID do cliente OAuth do tipo “Aplicativo da Web”, com a tela de consentimento interna." %}{% elif tipo == "microsoft" %}{% translate "No centro de administração do Entra, registre um aplicativo só para o seu diretório, do tipo Web, e crie um segredo do cliente." %}{% else %}{% translate "No seu provedor, crie um cliente confidencial com o fluxo de código de autorização (authorization code)." %}{% endif %} {% blocktranslate count n=voltas|length %}Cadastre lá este endereço de retorno:{% plural %}Cadastre lá estes endereços de retorno:{% endblocktranslate %}</p>
+    {% for volta in voltas %}<p><input type="text" readonly value="{{ volta }}" aria-label="{% translate 'Endereço de retorno' %}" onclick="this.select()" class="chave-de-api"></p>{% endfor %}
+    <form method="post" action="{% url 'sso:salvar_conta' organizacao.slug %}" class="formulario">
+      {% csrf_token %}
+      <input type="hidden" name="tipo" value="{{ tipo }}">
+      {{ form_conta.non_field_errors }}
+      {% for campo in form_conta %}<p>{{ campo.errors }}{{ campo.label_tag }} {{ campo }}{% if campo.help_text %}<span class="ajuda">{{ campo.help_text }}</span>{% endif %}</p>{% endfor %}
+      <p><button type="submit" class="botao">{% translate "Salvar o provedor" %}</button></p>
+    </form>
+  {% endif %}
+</section>
+
+{% if conta and not trocando %}
+  <section class="secao" aria-labelledby="titulo-teste">
+    <h2 id="titulo-teste">{% translate "3. Teste" %}</h2>
+    <p class="suave">{% if conta.testada_em %}{% blocktranslate with quando=conta.testada_em|date:"SHORT_DATETIME_FORMAT" %}Último teste que funcionou: {{ quando }}{% endblocktranslate %}{% else %}{% translate "O teste vai ao provedor e volta, sem trocar a sua sessão, e mostra quem ele reconheceu." %}{% endif %}</p>
+    <form method="post" action="{% url 'sso:testar' organizacao.slug %}">{% csrf_token %}<button type="submit" class="botao botao-secundario">{% translate "Testar a entrada" %}</button></form>
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-opcoes">
+    <h2 id="titulo-opcoes">{% translate "4. Quem entra" %}</h2>
+    <form method="post" action="{% url 'sso:salvar_opcoes' organizacao.slug %}" class="formulario">
+      {% csrf_token %}
+      {{ form_opcoes.ativa.errors }}
+      <p class="campo-marcar">{{ form_opcoes.ativa }}<label for="{{ form_opcoes.ativa.id_for_label }}">{{ form_opcoes.ativa.label }}</label></p>
+      <p class="campo-marcar">{{ form_opcoes.entrada_automatica }}<label for="{{ form_opcoes.entrada_automatica.id_for_label }}">{{ form_opcoes.entrada_automatica.label }}</label></p>
+      <p>{{ form_opcoes.acesso.errors }}{{ form_opcoes.acesso.label_tag }} {{ form_opcoes.acesso }}<span class="ajuda">{% translate "Sem a entrada automática, só entra quem já é da organização ou tem um convite, com o perfil do convite." %}</span></p>
+      {{ form_opcoes.obrigatoria.errors }}
+      <p class="campo-marcar">{{ form_opcoes.obrigatoria }}<label for="{{ form_opcoes.obrigatoria.id_for_label }}">{{ form_opcoes.obrigatoria.label }}</label></p>
+      <p class="ajuda">{% translate "Vale para quem tem e-mail num domínio confirmado. Os administradores continuam podendo entrar com senha, para um problema no provedor não trancar todo mundo do lado de fora. As chaves de API continuam valendo." %}</p>
+      <p><button type="submit" class="botao">{% translate "Salvar as opções" %}</button></p>
+    </form>
+    {% if conta.ativa %}
+      <p class="suave">{% translate "Endereço direto da entrada, para pôr na intranet ou no painel de aplicativos da empresa:" %}</p>
+      <p><input type="text" readonly value="{{ pagina_de_entrada }}" aria-label="{% translate 'Endereço da entrada' %}" onclick="this.select()" class="chave-de-api"></p>
+    {% endif %}
+  </section>
+
+  <form method="post" action="{% url 'sso:apagar_conta' organizacao.slug %}" onsubmit="return confirm('{% translate "Apagar a configuração do provedor? As pessoas voltam a entrar com e-mail e senha." %}')">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo">{% translate "Apagar a configuração do provedor" %}</button></form>
+{% endif %}
+{% endblock %}

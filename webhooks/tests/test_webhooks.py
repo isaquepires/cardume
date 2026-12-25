@@ -4,7 +4,6 @@ attempts, and the pages."""
 import hashlib
 import hmac
 import json
-import socket
 import urllib.error
 from datetime import timedelta
 from unittest import mock
@@ -16,7 +15,7 @@ from django.utils import timezone
 from organizacoes.models import RegistroDeAuditoria
 from trabalho import servicos as trabalho
 from trabalho.tests.fabrica import fluxo, membro, organizacao_com_admin
-from webhooks import destino, entrega, eventos, servicos
+from webhooks import entrega, eventos, servicos
 from webhooks.models import Entrega, Evento, Webhook
 
 ENDERECO = "https://sistema.example.com/ganchos"
@@ -57,63 +56,6 @@ class Base(TestCase):
 
     def eventos(self, webhook=None):
         return list((webhook or self.webhook).entregas.order_by("pk").values_list("evento", flat=True))
-
-
-class DestinoTestes(TestCase):
-    def resolver(self, *ips):
-        return mock.patch(
-            "webhooks.destino.socket.getaddrinfo", return_value=[(None, None, None, "", (ip, 443)) for ip in ips]
-        )
-
-    def test_publico(self):
-        with self.resolver("93.184.216.34"):
-            destino.verificar(ENDERECO)
-
-    def test_recusados(self):
-        for url, ips in (
-            ("http://sistema.example.com/", ["93.184.216.34"]),
-            ("ftp://sistema.example.com/", ["93.184.216.34"]),
-            (ENDERECO, ["10.0.0.5"]),
-            (ENDERECO, ["93.184.216.34", "127.0.0.1"]),
-            (ENDERECO, ["169.254.169.254"]),
-            (ENDERECO, ["::1"]),
-            (ENDERECO, ["fe80::1%eth0"]),
-            ("https:///sem-host", ["93.184.216.34"]),
-        ):
-            with self.subTest(url=url, ips=ips), self.resolver(*ips), self.assertRaises(destino.DestinoRecusado):
-                destino.verificar(url)
-        with mock.patch("webhooks.destino.socket.getaddrinfo", side_effect=socket.gaierror), self.assertRaises(
-            destino.DestinoRecusado
-        ):
-            destino.verificar(ENDERECO)
-
-    def test_conecta_ao_endereco_conferido(self):
-        with self.resolver("93.184.216.34"), mock.patch("webhooks.destino.socket.create_connection") as criar:
-            destino.conectar(("sistema.example.com", 443), 10)
-        criar.assert_called_once_with(("93.184.216.34", 443), 10, None)
-        # the name now answers with an internal address: no connection
-        with self.resolver("10.0.0.5"), mock.patch("webhooks.destino.socket.create_connection") as criar, self.assertRaises(
-            destino.DestinoRecusado
-        ):
-            destino.conectar(("sistema.example.com", 443), 10)
-        criar.assert_not_called()
-        with mock.patch("webhooks.destino.socket.getaddrinfo", return_value=[]), self.assertRaises(destino.DestinoRecusado):
-            destino.conectar(("sistema.example.com", 443), 10)
-
-    def test_entregas_usam_a_conexao_conferida(self):
-        self.assertTrue(any(isinstance(item, entrega._Https) for item in entrega._abridor.handlers))
-        self.assertIs(entrega._Conexao("sistema.example.com")._create_connection, destino.conectar)
-        with self.resolver("10.0.0.5"), self.assertRaises(destino.DestinoRecusado):
-            entrega._abridor.open(ENDERECO, data=b"{}", timeout=1)
-
-    @override_settings(WEBHOOKS_REDE_INTERNA=True)
-    def test_rede_interna(self):
-        with mock.patch("webhooks.destino.socket.create_connection") as criar:
-            destino.conectar(("localhost", 9000), 5)
-        criar.assert_called_once_with(("localhost", 9000), 5, None)
-        destino.verificar("http://localhost:9000/ganchos")
-        with self.assertRaises(destino.DestinoRecusado):
-            destino.verificar("ftp://localhost/")
 
 
 class EventosTestes(Base):
@@ -282,10 +224,8 @@ class EntregaTestes(Base):
         self.assertEqual(self.webhook.falhas_seguidas, 0)
 
     def test_redirecionamento_nao_e_seguido(self):
-        abrir = mock.patch("webhooks.entrega._abridor.open")
         # the opener without redirects turns a 302 into an error
-        self.assertIsNone(entrega._SemRedirecionar().redirect_request(None, None, 302, "", {}, "https://outro/"))
-        with abrir as falso:
+        with mock.patch("webhooks.entrega._abridor.open") as falso:
             falso.side_effect = [falha_http(302)] * 2
             entrega.enviar_pendentes()
         self.item.refresh_from_db()
@@ -293,7 +233,7 @@ class EntregaTestes(Base):
 
     @override_settings(WEBHOOKS_REDE_INTERNA=False)
     def test_destino_recusado_na_hora_de_enviar(self):
-        with mock.patch("webhooks.destino.socket.getaddrinfo", return_value=[(None, None, None, "", ("10.0.0.5", 443))]):
+        with mock.patch("modulos.rede.socket.getaddrinfo", return_value=[(None, None, None, "", ("10.0.0.5", 443))]):
             abrir = self.enviar()
         self.assertEqual(abrir.call_count, 0)
         self.assertIn("rede interna", self.item.ultimo_erro)

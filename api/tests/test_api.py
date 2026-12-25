@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from api import servicos
 from api.models import ChaveDeApi
+from contas.sinais import conta_retomada
 from organizacoes import servicos as organizacoes
 from organizacoes.models import RegistroDeAuditoria
 from trabalho import servicos as trabalho
@@ -88,6 +89,13 @@ class ChavesTestes(Base):
         organizacoes.remover_membro(membro_de(self.organizacao, self.bia), por=self.ana)
         self.assertFalse(ChaveDeApi.objects.filter(usuario=self.bia).exists())
         self.assertTrue(ChaveDeApi.objects.filter(usuario=self.ana).exists())
+
+    def test_conta_retomada(self):
+        """The account went to its email's owner: the keys someone else made with it stop working."""
+        conta_retomada.send(sender=None, usuario=self.bia)
+        self.assertEqual(self.pedir("get", "inicio").status_code, 401)
+        self.assertEqual(self.pedir("get", "inicio", texto=self.texto_da_ana).status_code, 200)
+        self.assertTrue(RegistroDeAuditoria.objects.filter(acao="api_chave_revogada", autor=None).exists())
 
     def test_dados_pessoais(self):
         [item] = servicos.dados_pessoais(self.bia, [self.organizacao.pk])["chaves_de_api"]

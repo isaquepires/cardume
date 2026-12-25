@@ -12,6 +12,7 @@ from agenda.forms import CompromissoForm
 from agenda.models import Assinatura, Compromisso
 from agenda.templatetags.agenda import quando
 from contas import servicos as contas
+from contas.sinais import conta_retomada
 from organizacoes import servicos as organizacoes
 from organizacoes.models import Membro
 from trabalho import servicos as trabalho
@@ -182,6 +183,13 @@ class PaginasTestes(Base):
 
 
 class AssinaturaTestes(Base):
+    def test_conta_retomada(self):
+        """The account went to its email's owner: the address someone else may follow stops working."""
+        for pessoa in (self.ana, self.bia):
+            servicos.assinatura(membro_de(self.organizacao, pessoa))
+        conta_retomada.send(sender=None, usuario=self.bia)
+        self.assertEqual(Assinatura.objects.get().membro.usuario, self.ana)
+
     def test_link_e_calendario(self):
         reuniao = self.compromisso("Reunião, pauta; e \\ mais", dias=1, descricao="Linha 1\nLinha 2", local="Sala 2")
         reuniao.participantes.add(self.bia)

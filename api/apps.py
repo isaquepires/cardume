@@ -30,6 +30,7 @@ class ApiConfig(AppConfig):
     def ready(self):
         from django.db.models.signals import post_delete
 
+        from contas.sinais import conta_retomada
         from organizacoes import auditoria
         from organizacoes.models import Membro
 
@@ -42,3 +43,4 @@ class ApiConfig(AppConfig):
             }
         )
         post_delete.connect(servicos.apagar_chaves_de_quem_saiu, sender=Membro, dispatch_uid="api_chaves_de_quem_saiu")
+        conta_retomada.connect(servicos.revogar_chaves_da_conta_retomada, dispatch_uid="api_conta_retomada")

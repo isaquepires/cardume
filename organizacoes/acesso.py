@@ -7,7 +7,7 @@ from django.core.exceptions import PermissionDenied
 from django.http import Http404
 from django.utils.translation import gettext as _
 
-from modulos.registro import ligado
+from modulos.registro import conferir_entrada, ligado
 
 from . import vocabulario
 from .models import Membro
@@ -22,7 +22,7 @@ def com_organizacao(permissao=None, admin=False, modulo=None, recurso=None):
     get through. With `modulo` (a module's code), the page only exists
     while the module is on in the organization (otherwise 404); with `recurso` (a core feature's code, see
     organizacoes/recursos.py), only while that feature is on. On an organization's own domain, only that
-    organization's pages exist.
+    organization's pages exist. A module may ask for another sign-in first (`Modulo.conferir_entrada`).
     """
 
     def decorador(view):
@@ -39,6 +39,9 @@ def com_organizacao(permissao=None, admin=False, modulo=None, recurso=None):
             )
             if membro is None:
                 raise Http404(_("Organização não encontrada."))
+            outra_entrada = conferir_entrada(request, membro)
+            if outra_entrada is not None:
+                return outra_entrada
             if modulo and not ligado(membro.organizacao, modulo):
                 raise Http404(_("Este módulo não está ligado na organização."))
             if recurso and not membro.organizacao.recursos[recurso]:

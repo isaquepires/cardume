@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Entrar com a conta da empresa" %}{% endblock %}
+{% block classe_main %}pagina pagina-entrada{% endblock %}
+{% block conteudo %}
+<h1>{% translate "Entrar com a conta da empresa" %}</h1>
+<p>{% translate "Digite seu e-mail da empresa. Você continua na página dela, onde já tem a sua senha." %}</p>
+{% if erro %}<p class="aviso aviso-error" role="alert">{{ erro }}</p>{% endif %}
+<form method="post">
+  {% csrf_token %}
+  {% if proximo %}<input type="hidden" name="next" value="{{ proximo }}">{% endif %}
+  <p><label for="email">{% translate "E-mail" %}</label> <input id="email" type="email" name="email" value="{{ email }}" required autofocus autocomplete="email"></p>
+  <button type="submit">{% translate "Continuar" %}</button>
+</form>
+<p><a href="{% url 'account_login' %}{% if proximo %}?next={{ proximo|urlencode }}{% endif %}">{% translate "Entrar com e-mail e senha" %}</a></p>
+{% endblock %}

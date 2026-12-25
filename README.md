@@ -17,7 +17,7 @@ In Cardume, every project, client, ticket or request is a **card**, and the same
 
 The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
 
-> Status: **phases 1 to 4 done**: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Phase 3 added contacts, forms, files, the calendar, email invitations, email notifications, emails to a card's contacts and a service inbox. Phase 4 brought a report for each flow, time tracking on cards, Excel downloads, a Gantt view and dashboards of metrics. Phase 5, integrations, began with a REST API and signed webhooks; sign-in with company accounts comes next. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
+> Status: **phases 1 to 4 done**: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Phase 3 added contacts, forms, files, the calendar, email invitations, email notifications, emails to a card's contacts and a service inbox. Phase 4 brought a report for each flow, time tracking on cards, Excel downloads, a Gantt view and dashboards of metrics. Phase 5, integrations, began with a REST API, signed webhooks and sign-in with company accounts. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
 ## Features
 
@@ -53,7 +53,8 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Time tracking:** each person records the time they worked on a card, typed as `1h30` or `45min` or with a timer that runs while they work, and a card can have expected hours. Each person has a weekly timesheet, and admins see the team's hours by card and by person and download them as Excel or CSV. It starts turned off; the agency and customer support kits turn it on.
 - **A REST API** for other systems (a spreadsheet, an ERP, a script, a BI tool) to read and change the flows, cards, comments and tasks. Each person creates their own access keys, read-only if they want, which act with their access and can be revoked at any time; admins see every key of the organization. It starts turned off. See the [API reference](docs/API.md).
 - **Webhooks** tell other systems when a card is created, edited, moved or commented on, changes status, or gets or completes a task: Cardume sends a POST signed with a secret (HMAC-SHA256) to the address you give, for every flow or one of them. Failed deliveries are tried again for about two days, and a webhook whose deliveries keep failing turns itself off. Its page shows the latest deliveries, sends a test and sends a failed one again. Only public HTTPS addresses are accepted. It starts turned off. See [Webhooks](docs/API.md#webhooks).
-- **Modules:** optional features plug into a small core; each organization turns them on or off, and the ones about flows (custom fields, automations, color signals, reports, time tracking, the Gantt view) can also be turned off in a single flow. Automations, color signals, custom fields, recurring tasks, description versions, flow templates with use kits, reports, time tracking, the Gantt view, metrics dashboards, the API and webhooks are the first ones.
+- **Sign-in with the company's account:** people come in with their Google Workspace, Microsoft Entra ID or other OpenID Connect account, without another password. The organization proves its email domain with a DNS record, tests the provider before turning it on, and may require it from its people or let them join without an invitation. It starts turned off. See [the setup guide](docs/SSO.md).
+- **Modules:** optional features plug into a small core; each organization turns them on or off, and the ones about flows (custom fields, automations, color signals, reports, time tracking, the Gantt view) can also be turned off in a single flow. Automations, color signals, custom fields, recurring tasks, description versions, flow templates with use kits, reports, time tracking, the Gantt view, metrics dashboards, the API, webhooks and company sign-in are the first ones.
 - **Your data, your call (LGPD, GDPR):** anyone downloads everything Cardume keeps about them, or deletes their account, from My account.
 
 ## Screenshots
@@ -183,10 +184,11 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `MARCA_NOME`, `MARCA_COR` and `MARCA_LOGO` give the installation your product's name, main color and icon. Each organization's admins can set their own name, color and logo in **Settings**.
 - `CODIGO_FONTE` is the address of the source code, linked in the footer of every page. If you change the code, point it to your repository: the AGPL requires offering the source to everyone who uses your version over the network.
 - `DOMINIOS_PROPRIOS=True` lets an organization answer at its own address, with its brand from the sign-in page on. Point the domain's DNS at the server, set it on the organization in the admin (`/admin/`) and, with Caddy (`--profile https`), its HTTPS certificate comes on the first visit. Keep your own hosts in `ALLOWED_HOSTS`: the others are only accepted if an organization owns them.
-- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, the calendar, files, the service inbox, automations, color signals, contacts, custom fields, forms, email notifications, recurring tasks, reports, time tracking, the Gantt view, metrics dashboards, the REST API, webhooks, description versions and flow templates), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
+- `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, the calendar, files, the service inbox, automations, color signals, contacts, custom fields, forms, email notifications, recurring tasks, reports, time tracking, the Gantt view, metrics dashboards, the REST API, webhooks, company sign-in, description versions and flow templates), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
 - **Plans:** to offer different packages, create plans in the admin, each with the modules it includes, and put organizations on them. An organization without a plan can use every installed module; the default plan, if you mark one, goes to new organizations.
 - `ARQUIVOS_COTA_MB` (1024 by default) is how much each organization may store in files, and `ARQUIVOS_TAMANHO_MAXIMO_MB` (20) the largest file. A plan can give its organizations another quota. Files live in the database, so they go into its backup.
 - `WEBHOOKS_REDE_INTERNA` (`False` by default): `True` lets webhooks call addresses of your internal network, over HTTP too, for integrating with your own systems. Without it, they call only public HTTPS addresses.
+- `SSO_REDE_INTERNA` (`False` by default): the same for the companies' sign-in providers, when one only exists on your internal network.
 
 You may run Cardume under another name; keep the license notices and the source code link, and don't present a modified version as the official Cardume.
 
@@ -201,7 +203,7 @@ The tests create and drop their own database, so the database user needs permiss
 
 ## Architecture
 
-A modular Django monolith with PostgreSQL, server-rendered pages with HTMX and a small hand-written JavaScript file for the board. Every state change goes through the services (`trabalho/servicos.py`), which write the timeline and fire domain signals; the automations listen to those signals, and so will the webhooks of the next phase; the reports are rebuilt from the timeline.
+A modular Django monolith with PostgreSQL, server-rendered pages with HTMX and a small hand-written JavaScript file for the board. Every state change goes through the services (`trabalho/servicos.py`), which write the timeline and fire domain signals; the automations and the webhooks listen to those signals; the reports are rebuilt from the timeline.
 
 Names in the code are in Portuguese, like the interface; the [glossary](docs/ARCHITECTURE.md#glossary) translates them. Comments and documentation are in English.
 
@@ -223,6 +225,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `indicadores/` | The metrics dashboards module: dashboards and their metrics, and computing them (`calculo.py`) |
 | `api/` | The REST API module: access keys and their pages, checking each request (`acesso.py`) and the addresses of version 1 (`v1.py`) |
 | `webhooks/` | The webhooks module: the events it sends (`eventos.py`), signing and sending them with new attempts (`entrega.py`) and where a webhook may point (`destino.py`) |
+| `sso/` | The company sign-in module: proving a domain (`dominios.py`), the conversation with the provider (`oidc.py`) and who comes in (`servicos.py`) |
 | `cronograma/` | The Gantt view module: each card's planned start, the chart (`grafico.py`) and changing a card's dates |
 | `horas/` | The time tracking module: entries, the timer, expected hours, the timesheet (`folha.py`), the team's hours and their download |
 | `versoes/` | The description versions module: each text of a card's description, the changes and going back |

@@ -1,0 +1,4 @@
+{% load i18n %}{% if membro.e_admin %}<div class="aviso-modelos">
+  <p><strong>{% translate "Entrada com a conta da empresa" %}</strong>: {% translate "deixe as pessoas entrarem com a conta do Google Workspace, do Microsoft Entra ID ou de outro provedor da empresa." %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'sso:configurar' organizacao.slug %}">{% translate "Configurar a entrada" %}</a></p>
+</div>{% endif %}

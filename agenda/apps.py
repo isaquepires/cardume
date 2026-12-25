@@ -33,3 +33,10 @@ class AgendaConfig(AppConfig):
         ),
         dados_pessoais="agenda.servicos.dados_pessoais",
     )
+
+    def ready(self):
+        from contas.sinais import conta_retomada
+
+        from . import servicos
+
+        conta_retomada.connect(servicos.apagar_assinaturas_da_conta_retomada, dispatch_uid="agenda_conta_retomada")

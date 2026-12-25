@@ -45,7 +45,7 @@ def opcoes_de_acesso(organizacao):
     return [*prontos, *((f"perfil:{perfil.pk}", perfil.nome) for perfil in organizacao.perfis.all())]
 
 
-def _ler_acesso(organizacao, valor):
+def ler_acesso(organizacao, valor):
     """(papel, perfil) from a value of opcoes_de_acesso."""
     if valor in PAPEIS_PRONTOS:
         return valor, None
@@ -65,7 +65,7 @@ def adicionar_membro(organizacao, email, acesso=Membro.Papel.MEMBRO, *, por=None
             _("Ninguém com esse e-mail tem conta no %(produto)s. Peça para a pessoa se cadastrar antes.")
             % {"produto": settings.MARCA_NOME}
         )
-    papel, perfil = _ler_acesso(organizacao, acesso)
+    papel, perfil = ler_acesso(organizacao, acesso)
     membro, criado = Membro.objects.get_or_create(
         organizacao=organizacao, usuario=usuario, defaults={"papel": papel, "perfil": perfil}
     )
@@ -84,7 +84,7 @@ def convidar(organizacao, email, acesso=Membro.Papel.MEMBRO, *, por=None):
     email = email.strip().lower()
     if get_user_model().objects.filter(email__iexact=email).exists():
         return adicionar_membro(organizacao, email, acesso, por=por)
-    papel, perfil = _ler_acesso(organizacao, acesso)
+    papel, perfil = ler_acesso(organizacao, acesso)
     convite, _criado = Convite.objects.update_or_create(
         organizacao=organizacao,
         email=email,
@@ -180,7 +180,7 @@ def _sobra_um_admin(membro, novo_papel=None):
 
 def alterar_papel(membro, acesso, *, por=None):
     """Gives the member a built-in role or a custom profile (a value of opcoes_de_acesso)."""
-    papel, perfil = _ler_acesso(membro.organizacao, acesso)
+    papel, perfil = ler_acesso(membro.organizacao, acesso)
     if not _sobra_um_admin(membro, papel):
         raise ValidationError(_("A organização precisa de pelo menos um administrador."))
     antes = str(membro.acesso)

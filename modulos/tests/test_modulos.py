@@ -4,6 +4,7 @@ from io import StringIO
 from types import SimpleNamespace
 from unittest import mock
 
+from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.db.models import ProtectedError
@@ -248,6 +249,9 @@ class PlanosTestes(TestCase):
         dono.is_staff = dono.is_superuser = True
         dono.save()
         self.client.force_login(dono)
+        # the admin filled its list with every module's models before this test took the modules out
+        instalados = {modelo: tela for modelo, tela in admin.site._registry.items() if modelo._meta.app_config}
+        self.enterContext(mock.patch.object(admin.site, "_registry", instalados))
         resposta = self.client.get(reverse("admin:organizacoes_plano_changelist"))
         self.assertContains(resposta, "Completo")
         self.assertContains(resposta, '<td class="field-lista_de_modulos">Exemplo</td>', html=True)

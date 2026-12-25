@@ -71,6 +71,12 @@ def revogar_chave(chave, por):
     return True
 
 
+def revogar_chaves_da_conta_retomada(sender, usuario, **kwargs):
+    """Whoever used the account before may have kept its keys."""
+    for chave in ChaveDeApi.objects.filter(usuario=usuario, revogada_em=None).select_related("organizacao", "usuario"):
+        revogar_chave(chave, None)
+
+
 def apagar_chaves_de_quem_saiu(sender, instance, **kwargs):
     """A person who leaves an organization loses their keys there, so coming back does not bring them back to life."""
     ChaveDeApi.objects.filter(organizacao_id=instance.organizacao_id, usuario_id=instance.usuario_id).delete()

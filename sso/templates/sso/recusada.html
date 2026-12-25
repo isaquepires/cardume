@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Não deu para entrar" %}{% endblock %}
+{% block classe_main %}pagina pagina-entrada{% endblock %}
+{% block conteudo %}
+<h1>{% translate "Não deu para entrar" %}</h1>
+<p>{{ mensagem }}</p>
+<p><a class="botao" href="{{ de_novo }}">{% translate "Tentar com outra conta" %}</a></p>
+<p>{% if user.is_authenticated %}<a href="{% url 'inicio' %}">{% translate "Voltar ao início" %}</a>{% else %}<a href="{% url 'account_login' %}">{% translate "Entrar com e-mail e senha" %}</a>{% endif %}</p>
+{% endblock %}

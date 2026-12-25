@@ -31,6 +31,8 @@ CAIXA_ENDERECO = config("CAIXA_ENDERECO", default="").strip().lower()
 # Webhooks (the webhooks module) reach only public addresses over HTTPS; True lets them call addresses of the internal
 # network too, over HTTP as well, for an installation that integrates with its own systems
 WEBHOOKS_REDE_INTERNA = config("WEBHOOKS_REDE_INTERNA", default=False, cast=bool)
+# The same for the companies' sign-in providers (the sso module), for one that only exists on the internal network
+SSO_REDE_INTERNA = config("SSO_REDE_INTERNA", default=False, cast=bool)
 CAIXA_IMAP_SERVIDOR = config("CAIXA_IMAP_SERVIDOR", default="")
 CAIXA_IMAP_PORTA = config("CAIXA_IMAP_PORTA", default=993, cast=int)
 CAIXA_IMAP_USUARIO = config("CAIXA_IMAP_USUARIO", default="")
@@ -55,7 +57,7 @@ INSTALLED_APPS = [
 # Modules (see docs/ARCHITECTURE.md, "Modules"): the ones that come with Cardume are listed here, and the MODULOS
 # variable replaces the list (app paths, or names from the "cardume.modulos" entry point group of installed packages)
 # (empty or unset: the built-in ones; "nenhum": the core alone)
-MODULOS_EMBUTIDOS = ["agenda", "api", "arquivos", "atendimento", "automacoes", "campos", "contatos", "cronograma", "formularios", "horas", "indicadores", "modelos", "notificacoes", "recorrencia", "relatorios", "sinalizacao", "versoes", "webhooks"]
+MODULOS_EMBUTIDOS = ["agenda", "api", "arquivos", "atendimento", "automacoes", "campos", "contatos", "cronograma", "formularios", "horas", "indicadores", "modelos", "notificacoes", "recorrencia", "relatorios", "sinalizacao", "sso", "versoes", "webhooks"]
 _modulos = config("MODULOS", default="").strip() or ",".join(MODULOS_EMBUTIDOS)
 APPS_DOS_MODULOS = apps_dos_modulos([] if _modulos == "nenhum" else Csv()(_modulos))
 INSTALLED_APPS += APPS_DOS_MODULOS

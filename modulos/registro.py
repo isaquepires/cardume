@@ -108,6 +108,13 @@ class Modulo:
       doing it, and sets the flow up with it, leaving out what does not fit;
     - `avisos`: what the module tells people about (`Aviso`); it sends the core's `aviso` signal, and the
       notifications module, when on, emails the people who want it;
+    - `urls_gerais`: path of a URL module for pages outside any organization, mounted at `/<codigo>/` with the
+      namespace `<codigo>-geral`;
+    - `entradas`: dotted path of a function that receives the request of the sign-in page and yields `(title, url)`
+      pairs, other ways to sign in that show under the password form;
+    - `conferir_entrada`: dotted path of a function that receives the request and the `Membro` making it, on every
+      page of an organization that has the module on; a response it returns (a redirect to sign in another way) takes
+      the page's place, None lets the page through;
     - `dados_pessoais`: dotted path of a function that receives a person and the ids of the organizations they are
       in, and returns what the module keeps about that person, ready for JSON; it goes into the person's data export
       (LGPD, GDPR) whether the module is on or not, since the data stays when it is off.
@@ -130,6 +137,9 @@ class Modulo:
     exportar_fluxo: str | None = None
     importar_fluxo: str | None = None
     avisos: tuple[Aviso, ...] = ()
+    urls_gerais: str | None = None
+    entradas: str | None = None
+    conferir_entrada: str | None = None
     dados_pessoais: str | None = None
 
     @property
@@ -261,6 +271,23 @@ def importar_fluxo(organizacao, fluxo, dados, por=None):
             continue
         import_string(modulo.importar_fluxo)(fluxo, parte, por)
     return deixados
+
+
+def entradas(request):
+    """The other ways to sign in the installed modules offer on the sign-in page, as `(title, url)` pairs."""
+    for modulo in instalados():
+        if modulo.entradas:
+            yield from import_string(modulo.entradas)(request)
+
+
+def conferir_entrada(request, membro):
+    """The response of the first of the organization's modules that does not let this session in, or None."""
+    for modulo in ligados(membro.organizacao):
+        if modulo.conferir_entrada:
+            resposta = import_string(modulo.conferir_entrada)(request, membro)
+            if resposta is not None:
+                return resposta
+    return None
 
 
 def dados_pessoais(usuario, organizacoes):

@@ -2,7 +2,6 @@
 
 import hashlib
 import hmac
-import http.client
 import json
 import logging
 import time
@@ -52,26 +51,7 @@ def assinatura(segredo, momento, corpo):
     return f"t={momento},v1={resumo}"
 
 
-class _SemRedirecionar(urllib.request.HTTPRedirectHandler):
-    # a redirect could lead to an address the check refused: it counts as a failure
-    def redirect_request(self, *args, **kwargs):
-        return None
-
-
-class _Conexao(http.client.HTTPSConnection):
-    # connects to the address the check approved; the certificate is still checked against the name
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self._create_connection = destino.conectar
-
-
-class _Https(urllib.request.HTTPSHandler):
-    def https_open(self, req):
-        return self.do_open(_Conexao, req, context=self._context)
-
-
-# no proxy from the environment: the check must see the address the delivery really connects to
-_abridor = urllib.request.build_opener(urllib.request.ProxyHandler({}), _Https, _SemRedirecionar)
+_abridor = destino.saida.abridor()
 
 
 def postar(webhook, entrega):

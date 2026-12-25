@@ -3,6 +3,7 @@ from django.template.loader import render_to_string
 from django.utils.html import format_html_join
 from django.utils.safestring import mark_safe
 
+from modulos import registro
 from modulos.registro import ligados, ligados_no_fluxo
 
 register = template.Library()
@@ -25,3 +26,9 @@ def paineis(context, lugar, fluxo=None):
         if lugar in modulo.paineis
     ]
     return format_html_join("\n", "{}", ((parte,) for parte in partes if parte))
+
+
+@register.simple_tag(takes_context=True)
+def entradas(context):
+    """The other ways to sign in the modules offer, as `(title, url)` pairs, for the sign-in page."""
+    return list(registro.entradas(context["request"]))

@@ -92,6 +92,11 @@ def assinatura(membro):
     return Assinatura.objects.get_or_create(membro=membro)[0]
 
 
+def apagar_assinaturas_da_conta_retomada(sender, usuario, **kwargs):
+    """Whoever used the account before may follow the calendar by its secret address."""
+    Assinatura.objects.filter(membro__usuario=usuario).delete()
+
+
 def trocar_chave(membro):
     """A new secret address: the old one stops working at once."""
     atual = assinatura(membro)

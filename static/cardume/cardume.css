@@ -828,3 +828,12 @@ pre.codigo { background: var(--papel); border: 1px solid var(--linha); border-ra
 .lista-de-eventos { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0 1rem; }
 .lista-de-eventos .campo-marcar { margin: 0.25rem 0; }
 .acoes-do-webhook { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+
+/* Signing in with the company's account */
+.outras-entradas { margin-top: 1.25rem; text-align: center; }
+.outras-entradas .botao { width: 100%; justify-content: center; }
+.lista-de-dominios > li { align-items: flex-start; }
+.registro-dns { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 0.75rem; margin: 0.25rem 0 0; font-size: 0.875rem; }
+.registro-dns dt { color: var(--tinta-suave); }
+.registro-dns dd { margin: 0; overflow-wrap: anywhere; }
+.adicionar-dominio { margin-top: 1rem; }

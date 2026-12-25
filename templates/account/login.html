@@ -1,0 +1,12 @@
+{% extends "account/login.html" %}
+{% load i18n modulos %}
+{% block content %}
+{{ block.super }}
+{% entradas as outras_entradas %}
+{% if outras_entradas %}
+  <div class="outras-entradas">
+    <p class="suave">{% translate "ou" %}</p>
+    {% for titulo, url in outras_entradas %}<p><a class="botao botao-secundario" href="{{ url }}">{{ titulo }}</a></p>{% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

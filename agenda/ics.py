@@ -8,7 +8,7 @@ from django.utils import timezone
 
 def _texto(valor):
     return (
-        str(valor).replace("\\", "\\\\").replace(";", "\;").replace(",", "\\,").replace("\r\n", "\\n").replace("\n", "\\n")
+        str(valor).replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r\n", "\\n").replace("\n", "\\n")
     )
 
 

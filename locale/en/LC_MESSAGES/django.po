@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:16-0300\n"
+"POT-Creation-Date: 2026-12-25 20:09-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -3228,6 +3228,18 @@ msgstr "Kit %(kit)s applied. Flows created: %(fluxos)s."
 msgid "Alguns módulos do kit não estão no plano da organização e ficaram de fora: %(modulos)s."
 msgstr "Some of the kit's modules are not in the organization's plan and were left out: %(modulos)s."
 
+msgid "Não encontrei esse endereço."
+msgstr "That address could not be found."
+
+msgid "O endereço aponta para uma rede interna, que o servidor não chama."
+msgstr "The address points to an internal network, which the server does not call."
+
+msgid "Endereço inválido."
+msgstr "Invalid address."
+
+msgid "O endereço precisa começar com https://."
+msgstr "The address must start with https://."
+
 msgid "Notificações por e-mail"
 msgstr "Email notifications"
 
@@ -4564,6 +4576,412 @@ msgstr "Change the signals"
 msgid "Sinais de cor salvos."
 msgstr "Color signals saved."
 
+msgid "Conta da empresa"
+msgstr "Company account"
+
+msgid "Entrada com a conta da empresa"
+msgstr "Company account sign-in"
+
+msgid "As pessoas entram com a conta que já têm na empresa (Google Workspace, Microsoft Entra ID ou outro provedor OpenID Connect), sem outra senha. Dá para exigir essa entrada e para aceitar sem convite quem é da empresa."
+msgstr "People sign in with the account they already have at the company (Google Workspace, Microsoft Entra ID or another OpenID Connect provider), without another password. You can require it, and let people from the company join without an invitation."
+
+msgid "Conta da empresa configurada"
+msgstr "Company account set up"
+
+#, python-format
+msgid "salvou a configuração da conta da empresa (%(provedor)s)"
+msgstr "saved the company account setup (%(provedor)s)"
+
+msgid "Conta da empresa apagada"
+msgstr "Company account setup deleted"
+
+#, python-format
+msgid "apagou a configuração da conta da empresa (%(provedor)s)"
+msgstr "deleted the company account setup (%(provedor)s)"
+
+msgid "Entrada com a conta da empresa ligada"
+msgstr "Company account sign-in turned on"
+
+msgid "ligou a entrada com a conta da empresa"
+msgstr "turned on the company account sign-in"
+
+msgid "Entrada com a conta da empresa desligada"
+msgstr "Company account sign-in turned off"
+
+msgid "desligou a entrada com a conta da empresa"
+msgstr "turned off the company account sign-in"
+
+msgid "Conta da empresa exigida"
+msgstr "Company account required"
+
+msgid "passou a exigir a conta da empresa"
+msgstr "started requiring the company account"
+
+msgid "Conta da empresa não mais exigida"
+msgstr "Company account no longer required"
+
+msgid "deixou de exigir a conta da empresa"
+msgstr "stopped requiring the company account"
+
+msgid "Entrada sem convite alterada"
+msgstr "Joining without an invitation changed"
+
+msgid "mudou a entrada sem convite de quem usa a conta da empresa"
+msgstr "changed how people with a company account join without an invitation"
+
+msgid "Domínio confirmado"
+msgstr "Domain confirmed"
+
+#, python-format
+msgid "confirmou o domínio %(dominio)s"
+msgstr "confirmed the domain %(dominio)s"
+
+msgid "Domínio passou a outra organização"
+msgstr "Domain moved to another organization"
+
+#, python-format
+msgid "tirou o domínio %(dominio)s, que outra organização confirmou no DNS"
+msgstr "took out the domain %(dominio)s, which another organization confirmed in the DNS"
+
+msgid "Domínio apagado"
+msgstr "Domain deleted"
+
+#, python-format
+msgid "apagou o domínio %(dominio)s"
+msgstr "deleted the domain %(dominio)s"
+
+msgid "Não deu para consultar o DNS agora. Tente de novo daqui a pouco."
+msgstr "The DNS could not be checked right now. Try again in a little while."
+
+msgid "Digite um domínio como suaempresa.com.br."
+msgstr "Type a domain such as yourcompany.com."
+
+#, python-format
+msgid "A organização já tem %(n)s domínios."
+msgstr "The organization already has %(n)s domains."
+
+msgid "Este domínio já está na lista."
+msgstr "This domain is already on the list."
+
+#, python-format
+msgid "O registro ainda não aparece em %(nome)s. O DNS pode levar algumas horas para mostrar a mudança."
+msgstr "The record does not show up at %(nome)s yet. The DNS can take a few hours to show the change."
+
+msgid "Outra organização já confirmou este domínio."
+msgstr "Another organization has already confirmed this domain."
+
+msgid "Domínio dos e-mails da empresa"
+msgstr "Domain of the company's emails"
+
+msgid "Segredo do cliente"
+msgstr "Client secret"
+
+msgid "ID do diretório (locatário)"
+msgstr "Directory (tenant) ID"
+
+msgid "Na visão geral do aplicativo no Entra, com a forma 00000000-0000-…."
+msgstr "On the application's overview in Entra, in the form 00000000-0000-…."
+
+msgid "O “issuer” do provedor, como https://login.suaempresa.com.br. O Cardume lê o resto da configuração dele."
+msgstr "The provider's “issuer”, such as https://login.yourcompany.com. Cardume reads the rest of the setup from it."
+
+msgid "Já guardado. Preencha só para trocar."
+msgstr "Already saved. Fill it in only to change it."
+
+msgid "O ID do diretório tem a forma 00000000-0000-0000-0000-000000000000."
+msgstr "The directory ID looks like 00000000-0000-0000-0000-000000000000."
+
+#, python-format
+msgid "Não deu para ler a configuração do provedor: %(motivo)s"
+msgstr "The provider's setup could not be read: %(motivo)s"
+
+msgid "Perfil de quem entra assim"
+msgstr "Profile of whoever joins this way"
+
+msgid "Deixar as pessoas entrarem com a conta da empresa"
+msgstr "Let people sign in with the company's account"
+
+msgid "Exigir a conta da empresa para ver a organização"
+msgstr "Require the company's account to see the organization"
+
+msgid "Quem entrar com a conta da empresa passa a fazer parte da organização, sem convite"
+msgstr "Whoever signs in with the company's account joins the organization, without an invitation"
+
+msgid "Teste a entrada antes de ligar."
+msgstr "Test the sign-in before turning it on."
+
+msgid "Confirme um domínio antes de ligar."
+msgstr "Confirm a domain before turning it on."
+
+msgid "Só dá para exigir com a entrada ligada."
+msgstr "It can only be required while the sign-in is on."
+
+msgid "domínio"
+msgstr "domain"
+
+msgid "confirmado em"
+msgstr "confirmed on"
+
+msgid "domínio de e-mail"
+msgstr "email domain"
+
+msgid "domínios de e-mail"
+msgstr "email domains"
+
+msgid "Google Workspace"
+msgstr "Google Workspace"
+
+msgid "Microsoft Entra ID"
+msgstr "Microsoft Entra ID"
+
+msgid "Outro provedor (OpenID Connect)"
+msgstr "Another provider (OpenID Connect)"
+
+msgid "provedor"
+msgstr "provider"
+
+msgid "endereço do provedor"
+msgstr "provider's address"
+
+msgid "ID do cliente"
+msgstr "client ID"
+
+msgid "segredo do cliente"
+msgstr "client secret"
+
+msgid "entrada automática"
+msgstr "joining without an invitation"
+
+msgid "conta da empresa"
+msgstr "company account"
+
+msgid "contas da empresa"
+msgstr "company accounts"
+
+msgid "Este pedido de entrada venceu ou já foi usado. Comece de novo."
+msgstr "This sign-in request expired or was already used. Start again."
+
+msgid "O provedor da empresa não autorizou a entrada."
+msgstr "The company's provider did not authorize the sign-in."
+
+msgid "O provedor da empresa respondeu com um erro."
+msgstr "The company's provider answered with an error."
+
+msgid "A resposta não veio do provedor da empresa."
+msgstr "The answer did not come from the company's provider."
+
+msgid "Não deu para confirmar a entrada com o provedor da empresa."
+msgstr "The sign-in could not be confirmed with the company's provider."
+
+msgid "A resposta do provedor da empresa não passou na conferência."
+msgstr "The answer from the company's provider did not pass the checks."
+
+msgid "O provedor da empresa não informou o seu e-mail."
+msgstr "The company's provider did not give your email."
+
+#, python-format
+msgid "O provedor da empresa diz que o e-mail %(email)s não foi confirmado."
+msgstr "The company's provider says the email %(email)s was not confirmed."
+
+#, python-format
+msgid "%(email)s não é uma conta do Google Workspace da empresa."
+msgstr "%(email)s is not an account of the company's Google Workspace."
+
+#, python-format
+msgid "O domínio do e-mail %(email)s não é um dos confirmados em %(organizacao)s."
+msgstr "The domain of the email %(email)s is not one of those confirmed in %(organizacao)s."
+
+#, python-format
+msgid "O e-mail %(email)s já entrou aqui com outra conta da empresa. Peça a um administrador de %(organizacao)s para tirar essa pessoa da organização antes."
+msgstr "The email %(email)s has already come in here with another company account. Ask an admin of %(organizacao)s to remove that person from the organization first."
+
+#, python-format
+msgid "O e-mail %(email)s está em outra conta, como endereço extra. Entre nela e tire o e-mail de lá antes."
+msgstr "The email %(email)s is on another account, as an extra address. Sign in to it and remove the email there first."
+
+msgid "Esta conta está desativada."
+msgstr "This account is disabled."
+
+msgid "Esta conta administra a instalação e só entra com e-mail e senha."
+msgstr "This account manages the installation and only signs in with email and password."
+
+#, python-format
+msgid "Você ainda não faz parte de %(organizacao)s. Peça um convite a um administrador."
+msgstr "You are not part of %(organizacao)s yet. Ask an admin for an invitation."
+
+msgid "As pessoas entram com a conta que já têm na empresa, sem criar outra senha aqui. São quatro passos: confirmar o domínio, ligar o provedor, testar e abrir a entrada."
+msgstr "People sign in with the account they already have at the company, without creating another password here. There are four steps: confirm the domain, connect the provider, test and open the sign-in."
+
+msgid "Passo a passo de cada provedor"
+msgstr "Steps for each provider"
+
+msgid "1. Domínios da empresa"
+msgstr "1. The company's domains"
+
+msgid "Só entra por aqui quem tem e-mail num domínio confirmado. O registro no DNS mostra que o domínio é mesmo da empresa."
+msgstr "Only people with an email in a confirmed domain come in this way. The DNS record shows that the domain really is the company's."
+
+msgid "Crie este registro no DNS do domínio e depois confira:"
+msgstr "Create this record in the domain's DNS, then check it:"
+
+msgid "Confirmado"
+msgstr "Confirmed"
+
+msgid "Conferir"
+msgstr "Check"
+
+msgid "Apagar este domínio? Quem tem e-mail nele deixa de entrar com a conta da empresa."
+msgstr "Delete this domain? People with an email in it will no longer sign in with the company's account."
+
+msgid "Adicionar domínio"
+msgstr "Add domain"
+
+msgid "2. Provedor"
+msgstr "2. The provider"
+
+msgid "Onde ficam as contas da empresa?"
+msgstr "Where are the company's accounts?"
+
+#, python-format
+msgid "Usar %(nome)s"
+msgstr "Use %(nome)s"
+
+msgid "Salvar outro provedor troca o de hoje e desliga a entrada até um novo teste."
+msgstr "Saving another provider replaces the current one and turns the sign-in off until a new test."
+
+msgid "No Google Cloud, crie um ID do cliente OAuth do tipo “Aplicativo da Web”, com a tela de consentimento interna."
+msgstr "In Google Cloud, create an OAuth client of the “Web application” type, with the Internal audience."
+
+msgid "No centro de administração do Entra, registre um aplicativo só para o seu diretório, do tipo Web, e crie um segredo do cliente."
+msgstr "In the Entra admin center, register a single-tenant application of the Web platform, and create a client secret."
+
+msgid "No seu provedor, crie um cliente confidencial com o fluxo de código de autorização (authorization code)."
+msgstr "In your provider, create a confidential client with the authorization code flow."
+
+msgid "Cadastre lá este endereço de retorno:"
+msgid_plural "Cadastre lá estes endereços de retorno:"
+msgstr[0] "Register this return address there:"
+msgstr[1] "Register these return addresses there:"
+
+msgid "Endereço de retorno"
+msgstr "Return address"
+
+msgid "Salvar o provedor"
+msgstr "Save the provider"
+
+msgid "3. Teste"
+msgstr "3. The test"
+
+#, python-format
+msgid "Último teste que funcionou: %(quando)s"
+msgstr "Last test that worked: %(quando)s"
+
+msgid "O teste vai ao provedor e volta, sem trocar a sua sessão, e mostra quem ele reconheceu."
+msgstr "The test goes to the provider and back, without changing your session, and shows who it recognized."
+
+msgid "Testar a entrada"
+msgstr "Test the sign-in"
+
+msgid "4. Quem entra"
+msgstr "4. Who comes in"
+
+msgid "Sem a entrada automática, só entra quem já é da organização ou tem um convite, com o perfil do convite."
+msgstr "Without this, only members and people with an invitation come in, with the invitation's profile."
+
+msgid "Vale para quem tem e-mail num domínio confirmado. Os administradores continuam podendo entrar com senha, para um problema no provedor não trancar todo mundo do lado de fora. As chaves de API continuam valendo."
+msgstr "Applies to people with an email in a confirmed domain. Admins can still sign in with a password, so a problem at the provider does not lock everyone out. API keys keep working."
+
+msgid "Salvar as opções"
+msgstr "Save the options"
+
+msgid "Endereço direto da entrada, para pôr na intranet ou no painel de aplicativos da empresa:"
+msgstr "Direct address of the sign-in, to put on the company's intranet or app panel:"
+
+msgid "Endereço da entrada"
+msgstr "Sign-in address"
+
+msgid "Apagar a configuração do provedor? As pessoas voltam a entrar com e-mail e senha."
+msgstr "Delete the provider's setup? People go back to signing in with email and password."
+
+msgid "Apagar a configuração do provedor"
+msgstr "Delete the provider's setup"
+
+msgid "deixe as pessoas entrarem com a conta do Google Workspace, do Microsoft Entra ID ou de outro provedor da empresa."
+msgstr "let people sign in with their account at the company's Google Workspace, Microsoft Entra ID or other provider."
+
+msgid "Configurar a entrada"
+msgstr "Set up the sign-in"
+
+msgid "Entrar com a conta da empresa"
+msgstr "Sign in with the company's account"
+
+msgid "Digite seu e-mail da empresa. Você continua na página dela, onde já tem a sua senha."
+msgstr "Type your company email. You continue on the company's page, where you already have your password."
+
+msgid "E-mail"
+msgstr "Email"
+
+msgid "Continuar"
+msgstr "Continue"
+
+msgid "Entrar com e-mail e senha"
+msgstr "Sign in with email and password"
+
+msgid "Não deu para entrar"
+msgstr "Could not sign in"
+
+msgid "Tentar com outra conta"
+msgstr "Try another account"
+
+msgid "Voltar ao início"
+msgstr "Back to the start"
+
+msgid "Configuração salva."
+msgstr "Setup saved."
+
+msgid "Configuração salva. Agora teste a entrada."
+msgstr "Setup saved. Now test the sign-in."
+
+msgid "Opções salvas."
+msgstr "Options saved."
+
+msgid "Configuração apagada. As pessoas voltam a entrar com e-mail e senha."
+msgstr "Setup deleted. People go back to signing in with email and password."
+
+#, python-format
+msgid "O teste não passou: %(motivo)s"
+msgstr "The test did not pass: %(motivo)s"
+
+msgid "Domínio adicionado. Crie o registro no DNS e confira."
+msgstr "Domain added. Create the DNS record, then check it."
+
+#, python-format
+msgid "Domínio %(nome)s apagado."
+msgstr "Domain %(nome)s deleted."
+
+#, python-format
+msgid "Domínio %(nome)s confirmado."
+msgstr "Domain %(nome)s confirmed."
+
+msgid "O provedor da empresa não respondeu. Tente de novo em instantes."
+msgstr "The company's provider did not answer. Try again in a moment."
+
+msgid "A entrada com a conta da empresa foi desligada."
+msgstr "Signing in with the company's account was turned off."
+
+msgid "O e-mail desta conta nunca tinha sido confirmado, então a senha antiga deixou de valer. Para ter uma de novo, use “Esqueceu sua senha?” na página de entrada."
+msgstr "This account's email had never been confirmed, so the old password no longer works. To have one again, use “Forgot your password?” on the sign-in page."
+
+#, python-format
+msgid "Funcionou: o provedor reconheceu %(nome)s, com o e-mail %(email)s."
+msgstr "It worked: the provider recognized %(nome)s, with the email %(email)s."
+
+msgid "Nenhuma empresa com esse domínio de e-mail entra por aqui. Use e-mail e senha."
+msgstr "No company with that email domain signs in this way. Use your email and password."
+
+msgid "ou"
+msgstr "or"
+
 msgid "Pular para o conteúdo"
 msgstr "Skip to content"
 
@@ -5402,18 +5820,6 @@ msgstr "Webhook turned off after failures"
 #, python-format
 msgid "desligou o webhook %(webhook)s depois de várias entregas que falharam"
 msgstr "turned off the webhook %(webhook)s after several failed deliveries"
-
-msgid "Não encontrei esse endereço."
-msgstr "That address could not be found."
-
-msgid "O endereço aponta para uma rede interna, que os webhooks não alcançam."
-msgstr "The address points to an internal network, which webhooks do not reach."
-
-msgid "O endereço precisa começar com https://."
-msgstr "The address must start with https://."
-
-msgid "Endereço inválido."
-msgstr "Invalid address."
 
 #, python-format
 msgid "O sistema respondeu %(status)s."
