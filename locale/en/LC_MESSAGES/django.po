@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:05-0300\n"
+"POT-Creation-Date: 2026-12-25 17:16-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -5403,17 +5403,17 @@ msgstr "Webhook turned off after failures"
 msgid "desligou o webhook %(webhook)s depois de várias entregas que falharam"
 msgstr "turned off the webhook %(webhook)s after several failed deliveries"
 
-msgid "O endereço precisa começar com https://."
-msgstr "The address must start with https://."
-
-msgid "Endereço inválido."
-msgstr "Invalid address."
-
 msgid "Não encontrei esse endereço."
 msgstr "That address could not be found."
 
 msgid "O endereço aponta para uma rede interna, que os webhooks não alcançam."
 msgstr "The address points to an internal network, which webhooks do not reach."
+
+msgid "O endereço precisa começar com https://."
+msgstr "The address must start with https://."
+
+msgid "Endereço inválido."
+msgstr "Invalid address."
 
 #, python-format
 msgid "O sistema respondeu %(status)s."
