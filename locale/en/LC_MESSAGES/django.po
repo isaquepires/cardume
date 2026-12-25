@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-17 09:51-0300\n"
+"POT-Creation-Date: 2026-12-25 16:10-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -275,6 +275,266 @@ msgstr "New link created. The previous one stopped working."
 msgid "Prazo: %(tarefa)s"
 msgstr "Due: %(tarefa)s"
 
+msgid "O corpo do pedido não é um JSON válido."
+msgstr "The request body is not valid JSON."
+
+msgid "O corpo do pedido precisa ser um objeto JSON."
+msgstr "The request body must be a JSON object."
+
+#, python-format
+msgid "Campos que não se aceitam aqui: %(campos)s. Aceitos: %(aceitos)s."
+msgstr "Fields not accepted here: %(campos)s. Accepted: %(aceitos)s."
+
+#, python-format
+msgid "%(nome)s precisa ser um número."
+msgstr "%(nome)s must be a number."
+
+msgid "Esta página não existe."
+msgstr "This page does not exist."
+
+msgid "Seu perfil de acesso não permite fazer isso."
+msgstr "Your access profile does not allow this."
+
+#, python-format
+msgid "Este endereço não aceita %(metodo)s."
+msgstr "This address does not accept %(metodo)s."
+
+msgid "Mande a chave de API no cabeçalho \"Authorization: Bearer <chave>\"."
+msgstr "Send the API key in the header \"Authorization: Bearer <key>\"."
+
+msgid "A chave é inválida, expirou, foi revogada ou é de outra organização."
+msgstr "The key is invalid, has expired, was revoked or belongs to another organization."
+
+msgid "A API não está ligada nesta organização."
+msgstr "The API is not turned on in this organization."
+
+msgid "Muitos pedidos com esta chave. Tente de novo daqui a um minuto."
+msgstr "Too many requests with this key. Try again in a minute."
+
+msgid "Seu perfil de acesso não permite usar a API."
+msgstr "Your access profile does not allow using the API."
+
+msgid "Esta chave é somente leitura."
+msgstr "This key is read-only."
+
+msgid "Não encontrado, ou você não tem acesso."
+msgstr "Not found, or you have no access to it."
+
+msgid "API"
+msgstr "API"
+
+msgid "Uma API REST para outros sistemas lerem e mudarem os fluxos, cards, comentários e tarefas, com chaves de acesso que cada pessoa cria e que agem com o acesso dela."
+msgstr "A REST API for other systems to read and change the flows, cards, comments and tasks, with access keys each person creates and that act with that person's access."
+
+msgid "Criar chaves de API e usar a API com o próprio acesso"
+msgstr "Create API keys and use the API with one's own access"
+
+msgid "Chave de API criada"
+msgstr "API key created"
+
+#, python-format
+msgid "criou a chave de API %(chave)s"
+msgstr "created the API key %(chave)s"
+
+msgid "Chave de API revogada"
+msgstr "API key revoked"
+
+#, python-format
+msgid "revogou a chave de API %(chave)s, de %(dono)s"
+msgstr "revoked the API key %(chave)s, of %(dono)s"
+
+msgid "Nome"
+msgstr "Name"
+
+msgid "Para lembrar onde a chave é usada, como “Planilha de vendas” ou “Integração com o ERP”."
+msgstr "To remember where the key is used, such as “Sales spreadsheet” or “ERP integration”."
+
+msgid "Validade"
+msgstr "Valid for"
+
+msgid "30 dias"
+msgstr "30 days"
+
+msgid "90 dias"
+msgstr "90 days"
+
+msgid "1 ano"
+msgstr "1 year"
+
+msgid "Sem prazo"
+msgstr "No due date"
+
+msgid "Somente leitura"
+msgstr "Read-only"
+
+msgid "A chave só consulta: não cria nem muda nada."
+msgstr "The key only reads: it creates and changes nothing."
+
+msgid "nome"
+msgstr "name"
+
+msgid "somente leitura"
+msgstr "read-only"
+
+msgid "expira em"
+msgstr "expires at"
+
+msgid "usada em"
+msgstr "used at"
+
+msgid "chave de API"
+msgstr "API key"
+
+#, python-format
+msgid "Criada em %(quando)s"
+msgstr "Created on %(quando)s"
+
+#, python-format
+msgid "usada pela última vez em %(quando)s"
+msgstr "last used on %(quando)s"
+
+msgid "nunca usada"
+msgstr "never used"
+
+#, python-format
+msgid "expira em %(quando)s"
+msgstr "expires on %(quando)s"
+
+msgid "Revogada"
+msgstr "Revoked"
+
+msgid "Expirada"
+msgstr "Expired"
+
+msgid "Revogar esta chave? O que a usa para de funcionar na hora."
+msgstr "Revoke this key? Whatever uses it stops working right away."
+
+msgid "Revogar"
+msgstr "Revoke"
+
+msgid "Nenhuma chave."
+msgstr "No keys."
+
+msgid "Chave criada"
+msgstr "Key created"
+
+msgid "Chaves de API"
+msgstr "API keys"
+
+#, python-format
+msgid "Chave “%(nome)s” criada"
+msgstr "Key “%(nome)s” created"
+
+msgid "Copie a chave agora: ela não aparece de novo."
+msgstr "Copy the key now: it will not be shown again."
+
+msgid "Guarde-a como uma senha. Se ela vazar, revogue e crie outra."
+msgstr "Keep it like a password. If it leaks, revoke it and create another."
+
+#, python-format
+msgid "Ela expira em %(quando)s."
+msgstr "It expires on %(quando)s."
+
+msgid "Para testar"
+msgstr "To try it"
+
+msgid "Este comando lista os cards que você vê:"
+msgstr "This command lists the cards you see:"
+
+msgid "Voltar para as chaves"
+msgstr "Back to the keys"
+
+msgid "Uma chave deixa outro sistema, como uma planilha, um ERP ou um script, usar o Cardume em seu nome nesta organização: ele vê e muda só o que você vê e muda nas páginas."
+msgstr "A key lets another system, such as a spreadsheet, an ERP or a script, use Cardume on your behalf in this organization: it sees and changes only what you see and change on the pages."
+
+msgid "Como usar a API"
+msgstr "How to use the API"
+
+msgid "Endereço da API"
+msgstr "API address"
+
+msgid "Criar uma chave"
+msgstr "Create a key"
+
+msgid "Criar chave"
+msgstr "Create key"
+
+msgid "Suas chaves"
+msgstr "Your keys"
+
+msgid "Chaves das outras pessoas"
+msgstr "Other people's keys"
+
+msgid "Como administrador, você vê as chaves de toda a organização e pode revogar qualquer uma."
+msgstr "As an admin, you see the keys of the whole organization and can revoke any of them."
+
+msgid "cada pessoa cria as próprias chaves no menu da conta, e elas agem com o acesso dela. Como administrador, você vê e revoga as chaves de toda a organização."
+msgstr "each person creates their own keys in the account menu, and they act with that person's access. As an admin, you see and revoke the keys of the whole organization."
+
+msgid "Ver as chaves de API"
+msgstr "See the API keys"
+
+msgid "Confira os campos."
+msgstr "Check the fields."
+
+msgid "Precisa ser um número."
+msgstr "Must be a number."
+
+msgid "Coluna não encontrada, ou num fluxo que você não vê."
+msgstr "Column not found, or in a flow you do not see."
+
+msgid "Os cards secretos estão desligados na organização."
+msgstr "Secret cards are turned off in the organization."
+
+#, python-format
+msgid "status precisa ser um de: %(valores)s."
+msgstr "status must be one of: %(valores)s."
+
+msgid "atualizados_desde precisa ser uma data e hora ISO 8601."
+msgstr "atualizados_desde must be an ISO 8601 date and time."
+
+msgid "Os cards filhos estão desligados na organização."
+msgstr "Child cards are turned off in the organization."
+
+msgid "Card não encontrado."
+msgstr "Card not found."
+
+#, python-format
+msgid "Precisa ser um de: %(valores)s."
+msgstr "Must be one of: %(valores)s."
+
+msgid "O card não está no fluxo desta coluna."
+msgstr "The card is not in this column's flow."
+
+msgid "Esse card não está nesta coluna."
+msgstr "That card is not in this column."
+
+msgid "O comentário precisa de um texto."
+msgstr "The comment needs a text."
+
+msgid "As tarefas privadas estão desligadas na organização."
+msgstr "Private tasks are turned off in the organization."
+
+msgid "Os grupos de tarefas estão desligados na organização."
+msgstr "Task groups are turned off in the organization."
+
+msgid "Precisa ser um texto."
+msgstr "Must be a text."
+
+msgid "Precisa ser true ou false."
+msgstr "Must be true or false."
+
+msgid "Só quem é responsável pela tarefa, ou quem gerencia tarefas, muda isso."
+msgstr "Only whoever is assigned to the task, or manages tasks, changes this."
+
+#, python-format
+msgid "Você já tem %(n)s chaves ativas. Revogue uma antes."
+msgstr "You already have %(n)s active keys. Revoke one first."
+
+#, python-format
+msgid "Chave “%(nome)s” revogada. Ela não funciona mais."
+msgstr "Key “%(nome)s” revoked. It no longer works."
+
 msgid "Arquivos"
 msgstr "Files"
 
@@ -289,9 +549,6 @@ msgstr "Upload files and delete the ones they uploaded"
 
 msgid "Apagar arquivos enviados por outras pessoas"
 msgstr "Delete files uploaded by other people"
-
-msgid "nome"
-msgstr "name"
 
 msgid "arquivo"
 msgstr "file"
@@ -1205,9 +1462,6 @@ msgstr "None"
 msgid "Só para pessoas: a empresa onde a pessoa trabalha, se for um contato."
 msgstr "For people only: the company where the person works, if it is a contact."
 
-msgid "Nome"
-msgstr "Name"
-
 msgid "Email"
 msgstr "Email"
 
@@ -1564,9 +1818,6 @@ msgstr "starts on %(inicio)s"
 
 msgid "Cada barra vai do início do card até o prazo dele. Sem um início marcado, a barra começa no dia em que o card entrou no fluxo e tem a ponta clara."
 msgstr "Each bar runs from the card's start to its due date. Without a set start, the bar begins on the day the card entered the flow and has a faded end."
-
-msgid "Sem prazo"
-msgstr "No due date"
 
 msgid "Estes cards só entram no cronograma quando tiverem um prazo."
 msgstr "These cards join the schedule once they have a due date."
@@ -3076,9 +3327,6 @@ msgstr "This feature is turned off in the organization."
 
 msgid "Só administradores podem fazer isso."
 msgstr "Only admins can do this."
-
-msgid "Seu perfil de acesso não permite fazer isso."
-msgstr "Your access profile does not allow this."
 
 msgid "Módulos"
 msgstr "Modules"

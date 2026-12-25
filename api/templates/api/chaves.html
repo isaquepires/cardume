@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Chaves de API" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<h1>{% translate "Chaves de API" %}</h1>
+<p class="suave">{% blocktranslate trimmed %}Uma chave deixa outro sistema, como uma planilha, um ERP ou um script, usar o Cardume em seu nome nesta organização: ele vê e muda só o que você vê e muda nas páginas.{% endblocktranslate %} <a href="{{ documentacao }}" target="_blank" rel="noopener">{% translate "Como usar a API" %}</a></p>
+<p class="pequeno">{% translate "Endereço da API" %}: <code class="endereco-da-api">{{ endereco }}</code></p>
+
+<section class="secao" aria-labelledby="titulo-nova-chave">
+  <h2 id="titulo-nova-chave">{% translate "Criar uma chave" %}</h2>
+  <form method="post" class="formulario">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for campo in form %}
+      {% if campo.field.widget.input_type == "checkbox" %}
+        <p class="campo-marcar">{{ campo }}{{ campo.label_tag }}</p>{% if campo.help_text %}<p class="ajuda">{{ campo.help_text }}</p>{% endif %}
+      {% else %}
+        <p>{{ campo.errors }}{{ campo.label_tag }} {{ campo }}{% if campo.help_text %}<span class="ajuda">{{ campo.help_text }}</span>{% endif %}</p>
+      {% endif %}
+    {% endfor %}
+    <p><button type="submit" class="botao">{% translate "Criar chave" %}</button></p>
+  </form>
+</section>
+
+<section class="secao" aria-labelledby="titulo-minhas">
+  <h2 id="titulo-minhas">{% translate "Suas chaves" %}</h2>
+  {% include "api/_lista.html" with chaves=minhas mostrar_dono=False %}
+</section>
+
+{% if outras is not None %}
+  <section class="secao" aria-labelledby="titulo-outras">
+    <h2 id="titulo-outras">{% translate "Chaves das outras pessoas" %}</h2>
+    <p class="suave">{% translate "Como administrador, você vê as chaves de toda a organização e pode revogar qualquer uma." %}</p>
+    {% include "api/_lista.html" with chaves=outras mostrar_dono=True %}
+  </section>
+{% endif %}
+{% endblock %}

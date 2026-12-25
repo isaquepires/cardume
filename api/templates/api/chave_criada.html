@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Chave criada" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'api:chaves' organizacao.slug %}">{% translate "Chaves de API" %}</a></p>
+<h1>{% blocktranslate with nome=chave.nome %}Chave “{{ nome }}” criada{% endblocktranslate %}</h1>
+<section class="aviso-modelos" aria-labelledby="titulo-chave">
+  <p><strong id="titulo-chave">{% translate "Copie a chave agora: ela não aparece de novo." %}</strong></p>
+  <p><input type="text" readonly value="{{ texto }}" aria-labelledby="titulo-chave" onclick="this.select()" class="chave-de-api" autocomplete="off" spellcheck="false"></p>
+  <p class="pequeno">{% translate "Guarde-a como uma senha. Se ela vazar, revogue e crie outra." %}{% if chave.somente_leitura %} {% translate "Esta chave é somente leitura." %}{% endif %}{% if chave.expira_em %} {% blocktranslate with quando=chave.expira_em|date:"SHORT_DATE_FORMAT" %}Ela expira em {{ quando }}.{% endblocktranslate %}{% endif %}</p>
+</section>
+<h2>{% translate "Para testar" %}</h2>
+<p class="suave">{% translate "Este comando lista os cards que você vê:" %}</p>
+<pre class="codigo"><code>curl -H "Authorization: Bearer {{ texto }}" \
+  {{ endereco }}cards/</code></pre>
+<p><a class="botao botao-secundario" href="{% url 'api:chaves' organizacao.slug %}">{% translate "Voltar para as chaves" %}</a></p>
+{% endblock %}

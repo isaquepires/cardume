@@ -1,0 +1,4 @@
+{% load i18n %}{% if membro.e_admin %}<div class="aviso-modelos">
+  <p><strong>{% translate "API" %}</strong>: {% translate "cada pessoa cria as próprias chaves no menu da conta, e elas agem com o acesso dela. Como administrador, você vê e revoga as chaves de toda a organização." %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'api:chaves' organizacao.slug %}">{% translate "Ver as chaves de API" %}</a></p>
+</div>{% endif %}

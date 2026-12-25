@@ -807,3 +807,12 @@ tr:last-child td { border-bottom: 0; }
   .indicadores { grid-template-columns: minmax(0, 1fr); }
   .indicador, .indicador-metade { grid-column: auto; }
 }
+
+/* API keys */
+.em-linha { display: inline; }
+.endereco-da-api, .lista-de-chaves code, .chave-de-api, .codigo { font-family: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace; }
+.endereco-da-api { overflow-wrap: anywhere; }
+.lista-de-chaves > li { align-items: center; }
+.lista-de-chaves code { color: var(--tinta-suave); }
+.chave-de-api { width: 100%; font-size: var(--t-1); }
+pre.codigo { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.75rem 1rem; font-size: var(--t-1); overflow-x: auto; white-space: pre; }

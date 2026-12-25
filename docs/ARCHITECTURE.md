@@ -72,6 +72,8 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `consultas`, `vinculos_do_quadro`, `filtrar` | queries: the board's links and its filters, shared by the flow's views | `trabalho/consultas.py` |
 | `horas`, `Registro`, `Cronometro`, `Previsao`, `folha` | time tracking, a time entry, timer, a card's expected hours, timesheet | `horas/` |
 | `recorrencia`, `Recorrencia`, `repetir`, `anterior` | recurring tasks, a task's repeat rule, repeat, previous occurrence | `recorrencia/` |
+| `api`, `ChaveDeApi`, `chave`, `prefixo`, `resumo`, `somente_leitura`, `revogar` | the REST API, an API key, key, the key's first characters, its hash, read-only, revoke | `api/` |
+| `resultados`, `pagina`, `por_pagina`, `proxima`, `anterior`, `atualizados_desde`, `eu`, `nenhum` | results, page, page size, next, previous, changed since, me, nobody (the API's parameters and answers) | `api/` |
 
 ## Concepts
 
@@ -105,9 +107,9 @@ The code names the domain in Portuguese. These are the words you will meet most 
 ## Layers
 
 ```
-browser (HTML + HTMX)          mobile app / integrations (phase 5)
+browser (HTML + HTMX)          mobile app / integrations
         │                                   │
-   HTML views (Django)               REST API (phase 5)
+   HTML views (Django)               REST API (api)
         └───────────────┬───────────────────┘
                  services (rules)
                         │  write an Evento and fire domain signals (after commit)
@@ -120,7 +122,7 @@ browser (HTML + HTMX)          mobile app / integrations (phase 5)
 
 - **Models** (`models.py`): data and reusable queries, such as `Fluxo.objects.visiveis_para(membro)` and `Card.objects.visiveis_para(membro)`.
 - **Services** (`servicos.py`): the only functions that change the state of the work (`criar_card`, `mover_card`, `vincular_card`, `comentar`...). Each one runs in a transaction, writes an `Evento` and, after the commit, fires a signal from `sinais.py` (`card_entrou_na_coluna`, `tarefa_concluida`...). That way the automations and webhooks of the next phases only need to listen to the signals, without touching the pages.
-- **Views:** take the request, resolve the organization and the role (`organizacoes/acesso.py`), call services and return HTML. The dynamic parts use HTMX (adding a card without reloading, completing a task) and a small hand-written JavaScript file for drag and drop on the board.
+- **Views:** take the request, resolve the organization and the role (`organizacoes/acesso.py`), call services and return HTML; the API's views (`api/v1.py`) do the same from a key (`api/acesso.py`) and return JSON. The dynamic parts use HTMX (adding a card without reloading, completing a task) and a small hand-written JavaScript file for drag and drop on the board.
 
 ## Modules
 
@@ -351,7 +353,7 @@ Cardume follows the LGPD and the GDPR for the people who use it. Each organizati
 | Real time *(phase 6)* | First, periodic refresh through HTMX; later, Server-Sent Events | Starts simple and needs no extra infrastructure. |
 | Files | In PostgreSQL, a table of their own (`Conteudo`) apart from their descriptions, with a size limit per file and a storage quota per organization (its plan's, or the installation's) | A copy of the database stays a copy of Cardume, with no disk or bucket to back up apart and nothing more to run. It suits files of a team's daily work, up to tens of megabytes each; object storage (S3 or compatible, through `django-storages`) can come later, behind the same services, for installations that need much more. |
 | Spreadsheets | Excel workbooks written by hand (`trabalho/planilhas.py`), next to CSV | One dependency fewer for a few XML files; the CSV stays for any other spreadsheet. |
-| API *(phase 5)* | REST with per-organization tokens and signed (HMAC) outgoing webhooks | For the mobile app, integrations and BI tools. |
+| API | REST over JSON with plain Django views, versioned under `/o/<slug>/api/v1/`, and keys per person and organization of which only a hash is stored; signed (HMAC) outgoing webhooks next | For the mobile app, integrations and BI tools. A dozen addresses need no framework, and the views reuse the pages' forms and services, so the API checks and does exactly what the pages do. |
 
 ## Reports
 
@@ -412,6 +414,16 @@ The `horas` module records the time each person worked on each card. It comes wi
 - **Cards the viewer does not see** still count in the totals, so they match whoever looks, but come together in one line with no title.
 - An entry keeps its person with `SET_NULL`: when an account goes, its hours stay with the organization without a name. The entries and the timer show up in the person's data export.
 
+## REST API
+
+The `api` module (reference: [API.md](API.md)) lets other systems read and change an organization's work. It comes with Cardume but starts turned off, because an integration is a deliberate choice.
+
+- **Keys** (`ChaveDeApi`): each person creates theirs, for one organization, read-only or not, for 30 days, 90 days, a year or until revoked. A key acts with its person's access (`Membro`), so it sees and changes only what they could on the pages, and stops working when the person leaves (their keys there are deleted, so coming back does not revive them), loses `api.usar` or is deactivated. Only a SHA-256 hash (`resumo`) and the first characters (`prefixo`) are stored; the key itself, `cdm_` and 40 random characters, is shown once. Admins see and revoke everyone's keys; creating and revoking go to the audit log, and the person's keys to their data export.
+- **Checking a request** (`api/acesso.py`, `com_chave`): only the `Authorization: Bearer` header counts, never the session, so the views need no CSRF protection and a page on another site cannot borrow someone's sign-in. Then the organization in the address must be the key's (and the domain's, on an organization's own domain), the module on and the person allowed. 120 requests a minute per key, counted in the cache like the public forms. The time of last use is written at most once a minute.
+- **The views** (`api/v1.py`) call the core's services and validate with the pages' own forms (`CardForm`, `TarefaDoCardForm`), so a rule changes in one place. Visibility comes from the same queries (`visiveis_para`): a secret card answers 404, and a card's private flows the person does not see stay out of it. A turned off core feature (secret cards, child cards, private tasks, task groups) answers `recurso_desligado` instead of being ignored.
+- **The answers** (`api/dados.py`) use the models' field names, pages with links to the next one, and errors with a stable code and a translated message.
+- **Versions:** the addresses start with `v1/`; a change that would break programs gets a `v2/` beside it.
+
 ## Roadmap
 
 From phase 2 on, each item is a [module](#modules), unless it changes the core. Hosting, onboarding, support and contracts are services offered by whoever runs Cardume, not features of the software; the software helps with data import, flow templates and the documents companies ask for when they assess a supplier.
@@ -422,7 +434,7 @@ From phase 2 on, each item is a [module](#modules), unless it changes the core. 
 2. **Automations (done):** per-column rules (trigger, delay, conditions, and actions such as linking to another flow, changing the status, adding tags and tasks, setting the lead, creating a child card) and the platform's worker are done, in the `automacoes` module, and so are the color signals (due date, time in the column, time without activity), in `sinalizacao`, the custom fields, in `campos`, and the recurring tasks, in `recorrencia`. Task groups are in the core, description versions in `versoes`, the list view with bulk actions in the core, and the flow templates in `modelos`.
 3. **Relationships (done):** contacts and contact groups are done, in the `contatos` module, forms that create cards, in `formularios`, organization and card files with a storage quota, in `arquivos`, and the calendar with events that can be private, in `agenda`. Email invitations to organizations are done too, in the core, and email notifications, in `notificacoes`. Emails to a card's contacts are done too, in `contatos`, and the service inbox by email, in `atendimento`. Phase 3 is done; other channels (WhatsApp, chat) may come to the inbox later.
 4. **Reports and time** (done): the flow report with the metrics above is done, in `relatorios`, and so is time tracking on cards, with a timer, timesheets and the team's hours, in `horas`; the list, the reports and the hours download as Excel or CSV, the Gantt view is in `cronograma` and custom dashboards are in `indicadores`.
-5. **Integrations:** REST API, tokens, webhooks; social and enterprise sign-in (Microsoft Entra ID, Google, OIDC, SAML) and provisioning people from the company's directory (SCIM); data import; WhatsApp through an official provider, in the contact's timeline and as a channel of the service inbox.
+5. **Integrations:** the REST API with access keys is done, in `api`; next come webhooks; social and enterprise sign-in (Microsoft Entra ID, Google, OIDC, SAML) and provisioning people from the company's directory (SCIM); data import; WhatsApp through an official provider, in the contact's timeline and as a channel of the service inbox.
 6. **Portal and mobile:** client portal with a feed and the organization's brand; installable app (PWA) and, later, native apps; real-time updates.
 
 Done in parallel with phase 1: the Docker image and `docker compose` for self-hosting.

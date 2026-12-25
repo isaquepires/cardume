@@ -1,0 +1,1 @@
+{% load i18n %}{% if membro.permite.api.usar %}{% url 'api:chaves' organizacao.slug as url_chaves %}<a href="{{ url_chaves }}" {% if request.path == url_chaves %}aria-current="page"{% endif %}>{% translate "Chaves de API" %}</a>{% endif %}

@@ -1,6 +1,7 @@
 """The calendar: events and their times, who sees them, the month page, the panels and the subscription address."""
 
 from datetime import date, datetime, time, timedelta
+from unittest import mock
 
 from django.test import TestCase
 from django.urls import reverse
@@ -129,7 +130,9 @@ class PaginasTestes(Base):
         self.assertNotContains(so_meus, "Mandar a proposta", msg_prefix="Bia's task")
         self.assertContains(self.client.get(url, {"mes": "2031-02"}), "2031")
         self.assertEqual(self.client.get(url, {"mes": "nada"}).status_code, 200)
-        painel = self.client.get(reverse("trabalho:painel", args=[self.slug]))
+        # the dashboard lists what has not ended yet: a morning clock keeps today's 15:00 event ahead
+        with mock.patch("django.utils.timezone.now", return_value=momento(self.hoje, 9)):
+            painel = self.client.get(reverse("trabalho:painel", args=[self.slug]))
         self.assertContains(painel, "Sua agenda")
         self.assertContains(painel, "Briefing")
 

@@ -1,0 +1,351 @@
+"""Version 1 of the REST API. Every change goes through the same services as the pages, so it writes the same
+timeline lines, notifies the same people and sets off the same automations."""
+
+from django.db import transaction
+from django.db.models import F, Prefetch, Q
+from django.shortcuts import get_object_or_404
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.dateparse import parse_datetime
+from django.utils.translation import gettext as _
+
+from organizacoes.models import Membro
+from trabalho import servicos
+from trabalho.forms import CardForm, TarefaDoCardForm
+from trabalho.models import Card, Coluna, Evento, Fluxo, Tag, Tarefa, Vinculo
+
+from . import dados
+from .acesso import Erro, campos_aceitos, com_chave, corpo, erros_do_formulario, exigir, numero, paginar, resposta
+
+CAMPOS_DO_CARD = ("titulo", "descricao", "prazo", "lider", "equipe", "tags", "secreto")
+CAMPOS_DA_TAREFA = ("titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo")
+
+
+def _inteiro(valor, nome):
+    """A whole number sent in the body; a 400 that names the field otherwise."""
+    if isinstance(valor, int) and not isinstance(valor, bool):
+        return valor
+    if isinstance(valor, str) and valor.isdigit():
+        return int(valor)
+    raise Erro(400, "dados_invalidos", _("Confira os campos."), {nome: [_("Precisa ser um número.")]})
+
+
+def _nao_achou(nome, mensagem):
+    return Erro(400, "dados_invalidos", _("Confira os campos."), {nome: [mensagem]})
+
+
+def _pessoa_do_filtro(texto, membro):
+    """The "lider" and "responsavel" filters: a person's id, "eu" for whoever owns the key, "nenhum" for nobody."""
+    if texto == "eu":
+        return membro.usuario_id
+    if texto == "nenhum":
+        return None
+    return numero(texto, "pessoa")
+
+
+def _fluxos(membro):
+    return Fluxo.objects.visiveis_para(membro).select_related("organizacao").prefetch_related("colunas")
+
+
+def _ids_dos_fluxos(membro):
+    return set(Fluxo.objects.visiveis_para(membro).values_list("pk", flat=True))
+
+
+def _coluna_visivel(membro, valor):
+    coluna = (
+        Coluna.objects.filter(pk=_inteiro(valor, "coluna"), fluxo__in=Fluxo.objects.visiveis_para(membro))
+        .select_related("fluxo")
+        .first()
+    )
+    if coluna is None:
+        raise _nao_achou("coluna", _("Coluna não encontrada, ou num fluxo que você não vê."))
+    return coluna
+
+
+def _com_relacoes(consulta):
+    return consulta.select_related("organizacao", "lider", "card_pai", "criado_por").prefetch_related(
+        "equipe",
+        "tags",
+        Prefetch("vinculos", queryset=Vinculo.objects.select_related("fluxo", "coluna").order_by("fluxo__nome", "pk")),
+    )
+
+
+def _card_em_json(request, membro, pk):
+    # without the visibility filter: whoever just changed the card may have made it secret
+    return dados.card(_com_relacoes(Card.objects).get(pk=pk), request, _ids_dos_fluxos(membro))
+
+
+def _tarefas(membro):
+    return Tarefa.objects.visiveis_para(membro).select_related(
+        "card", "grupo", "responsavel", "concluida_por", "criada_por"
+    )
+
+
+def _validar_card(organizacao, valores, card=None):
+    """Checks the fields with the card page's own form and returns the clean values of those sent."""
+    if "secreto" in valores and not organizacao.recursos["cards_secretos"]:
+        raise Erro(400, "recurso_desligado", _("Os cards secretos estão desligados na organização."))
+    if card is not None:
+        inicial = CardForm(organizacao=organizacao, card=card).initial
+    else:
+        inicial = {"titulo": "", "descricao": "", "lider": None, "equipe": [], "tags": [], "prazo": None}
+    form = CardForm(data={**inicial, **valores}, organizacao=organizacao, card=card)
+    if not form.is_valid():
+        raise Erro(400, "dados_invalidos", _("Confira os campos."), erros_do_formulario(form))
+    return {campo: form.cleaned_data[campo] for campo in valores}
+
+
+@com_chave()
+def inicio(request, organizacao, membro, chave):
+    def endereco(nome):
+        return request.build_absolute_uri(reverse(f"api:{nome}", args=[organizacao.slug]))
+
+    return resposta(
+        {
+            "organizacao": {"slug": organizacao.slug, "nome": organizacao.nome},
+            "pessoa": dados.pessoa(membro.usuario),
+            "chave": {"nome": chave.nome, "somente_leitura": chave.somente_leitura, "expira_em": chave.expira_em},
+            "permissoes": sorted(membro.permissoes),
+            "enderecos": {nome: endereco(nome) for nome in ("fluxos", "cards", "tarefas", "tags", "pessoas")},
+        }
+    )
+
+
+@com_chave()
+def fluxos(request, organizacao, membro, chave):
+    consulta = _fluxos(membro).order_by("nome", "pk")
+    if request.GET.get("arquivados") != "1":
+        consulta = consulta.filter(arquivado=False)
+    return resposta(paginar(request, consulta, lambda objeto: dados.fluxo(objeto, request)))
+
+
+@com_chave()
+def fluxo(request, organizacao, membro, chave, pk):
+    return resposta(dados.fluxo(get_object_or_404(_fluxos(membro), pk=pk), request))
+
+
+def _filtrar_cards(request, membro, consulta):
+    filtros = request.GET
+    visiveis = _ids_dos_fluxos(membro)
+    if (fluxo_id := numero(filtros.get("fluxo"), "fluxo")) is not None:
+        # a flow the person does not see filters out everything, so it tells nothing about who is in it
+        consulta = consulta.filter(vinculos__fluxo_id=fluxo_id) if fluxo_id in visiveis else consulta.none()
+    if (coluna_id := numero(filtros.get("coluna"), "coluna")) is not None:
+        consulta = consulta.filter(vinculos__coluna_id=coluna_id, vinculos__fluxo_id__in=visiveis)
+    if status := filtros.get("status"):
+        if status not in Card.Status.values:
+            raise Erro(400, "parametro_invalido", _("status precisa ser um de: %(valores)s.") % {
+                "valores": ", ".join(Card.Status.values)
+            })
+        consulta = consulta.filter(status=status)
+    if (tag_id := numero(filtros.get("tag"), "tag")) is not None:
+        consulta = consulta.filter(tags__id=tag_id)
+    if filtros.get("lider"):
+        consulta = consulta.filter(lider_id=_pessoa_do_filtro(filtros["lider"], membro))
+    if desde := filtros.get("atualizados_desde"):
+        quando = parse_datetime(desde)
+        if quando is None:
+            raise Erro(400, "parametro_invalido", _("atualizados_desde precisa ser uma data e hora ISO 8601."))
+        if timezone.is_naive(quando):
+            quando = timezone.make_aware(quando)
+        consulta = consulta.filter(atualizado_em__gte=quando)
+    if busca := filtros.get("busca", "").strip():
+        por_numero = Q(numero=int(busca.lstrip("#"))) if busca.lstrip("#").isdigit() else Q()
+        consulta = consulta.filter(Q(titulo__icontains=busca) | por_numero)
+    return consulta.distinct()
+
+
+@com_chave(metodos=("GET", "POST"))
+def cards(request, organizacao, membro, chave):
+    if request.method == "GET":
+        consulta = _filtrar_cards(request, membro, _com_relacoes(Card.objects.visiveis_para(membro)))
+        visiveis = _ids_dos_fluxos(membro)
+        return resposta(
+            paginar(request, consulta.order_by("-atualizado_em", "-numero"), lambda c: dados.card(c, request, visiveis))
+        )
+
+    exigir(membro, "cards.criar")
+    valores = corpo(request)
+    campos_aceitos(valores, ("coluna", "card_pai", *CAMPOS_DO_CARD))
+    coluna = _coluna_visivel(membro, valores.pop("coluna")) if valores.get("coluna") is not None else None
+    card_pai = None
+    if valores.get("card_pai") is not None:
+        if not organizacao.recursos["cards_filhos"]:
+            raise Erro(400, "recurso_desligado", _("Os cards filhos estão desligados na organização."))
+        card_pai = Card.objects.visiveis_para(membro).filter(numero=_inteiro(valores["card_pai"], "card_pai")).first()
+        if card_pai is None:
+            raise _nao_achou("card_pai", _("Card não encontrado."))
+    valores.pop("card_pai", None)
+    valores.pop("coluna", None)
+    extras = sorted(set(valores) - {"titulo", "descricao"})
+    if extras:
+        # the quick form on the board takes only a title: the other fields are an edit
+        exigir(membro, "cards.editar")
+    limpos = _validar_card(organizacao, {"titulo": valores.get("titulo"), **valores})
+    with transaction.atomic():
+        card = servicos.criar_card(
+            organizacao,
+            limpos["titulo"],
+            membro.usuario,
+            coluna=coluna,
+            descricao=limpos.get("descricao", ""),
+            card_pai=card_pai,
+        )
+        if extras:
+            servicos.editar_card(card, membro.usuario, **{campo: limpos[campo] for campo in extras})
+    return resposta(_card_em_json(request, membro, card.pk), status=201)
+
+
+@com_chave(metodos=("GET", "PATCH"))
+def card(request, organizacao, membro, chave, numero):
+    objeto = get_object_or_404(_com_relacoes(Card.objects.visiveis_para(membro)), numero=numero)
+    if request.method == "GET":
+        return resposta(dados.card(objeto, request, _ids_dos_fluxos(membro)))
+
+    exigir(membro, "cards.editar")
+    valores = corpo(request)
+    campos_aceitos(valores, (*CAMPOS_DO_CARD, "status"))
+    status = valores.pop("status", None)
+    if status is not None and status not in Card.Status.values:
+        raise _nao_achou("status", _("Precisa ser um de: %(valores)s.") % {"valores": ", ".join(Card.Status.values)})
+    limpos = _validar_card(organizacao, valores, card=objeto) if valores else {}
+    with transaction.atomic():
+        if limpos:
+            servicos.editar_card(objeto, membro.usuario, **limpos)
+        if status is not None:
+            servicos.alterar_status(objeto, status, membro.usuario)
+    return resposta(_card_em_json(request, membro, objeto.pk))
+
+
+@com_chave(metodos=("POST",))
+def mover(request, organizacao, membro, chave, numero):
+    """Moves the card to a column of a flow it is in; with "antes_de", right before that card of the column."""
+    exigir(membro, "cards.editar")
+    objeto = get_object_or_404(Card.objects.visiveis_para(membro), numero=numero)
+    valores = corpo(request)
+    campos_aceitos(valores, ("coluna", "antes_de"))
+    coluna = _coluna_visivel(membro, valores.get("coluna"))
+    vinculo = objeto.vinculos.filter(fluxo_id=coluna.fluxo_id).first()
+    if vinculo is None:
+        raise Erro(400, "fora_do_fluxo", _("O card não está no fluxo desta coluna."))
+    antes_de = None
+    if valores.get("antes_de") is not None:
+        vizinho = Vinculo.objects.filter(
+            coluna=coluna,
+            card__numero=_inteiro(valores["antes_de"], "antes_de"),
+            card__in=Card.objects.visiveis_para(membro),
+        ).first()
+        if vizinho is None:
+            raise _nao_achou("antes_de", _("Esse card não está nesta coluna."))
+        antes_de = vizinho.pk
+    servicos.mover_card(vinculo, coluna, membro.usuario, antes_de=antes_de)
+    return resposta(_card_em_json(request, membro, objeto.pk))
+
+
+@com_chave(metodos=("GET", "POST"))
+def comentarios(request, organizacao, membro, chave, numero):
+    objeto = get_object_or_404(Card.objects.visiveis_para(membro), numero=numero)
+    if request.method == "GET":
+        consulta = objeto.eventos.filter(tipo=Evento.Tipo.COMENTARIO).select_related("autor").order_by("quando", "pk")
+        return resposta(paginar(request, consulta, dados.comentario))
+
+    exigir(membro, "cards.comentar")
+    valores = corpo(request)
+    campos_aceitos(valores, ("texto",))
+    if not isinstance(valores.get("texto"), str):
+        raise _nao_achou("texto", _("O comentário precisa de um texto."))
+    return resposta(dados.comentario(servicos.comentar(objeto, membro.usuario, valores["texto"])), status=201)
+
+
+def _ordenar_tarefas(consulta):
+    return consulta.order_by(
+        F("concluida_em").desc(nulls_first=True), F("prazo").asc(nulls_last=True), "-prioridade", "pk"
+    )
+
+
+@com_chave(metodos=("GET", "POST"))
+def tarefas_do_card(request, organizacao, membro, chave, numero):
+    objeto = get_object_or_404(Card.objects.visiveis_para(membro), numero=numero)
+    if request.method == "GET":
+        return resposta(paginar(request, _ordenar_tarefas(_tarefas(membro).filter(card=objeto)), dados.tarefa))
+
+    exigir(membro, "tarefas.gerenciar")
+    valores = corpo(request)
+    campos_aceitos(valores, CAMPOS_DA_TAREFA)
+    if valores.get("privada") and not organizacao.recursos["tarefas_privadas"]:
+        raise Erro(400, "recurso_desligado", _("As tarefas privadas estão desligadas na organização."))
+    if valores.get("grupo") is not None and not organizacao.recursos["grupos_de_tarefas"]:
+        raise Erro(400, "recurso_desligado", _("Os grupos de tarefas estão desligados na organização."))
+    descricao = valores.get("descricao") or ""
+    if not isinstance(descricao, str):
+        raise _nao_achou("descricao", _("Precisa ser um texto."))
+    form = TarefaDoCardForm(
+        data={"prioridade": Tarefa.Prioridade.NORMAL, **valores}, organizacao=organizacao, card=objeto
+    )
+    if not form.is_valid():
+        raise Erro(400, "dados_invalidos", _("Confira os campos."), erros_do_formulario(form))
+    limpos = form.cleaned_data
+    tarefa = servicos.criar_tarefa(
+        organizacao,
+        limpos["titulo"],
+        membro.usuario,
+        card=objeto,
+        responsavel=limpos["responsavel"],
+        prazo=limpos["prazo"],
+        prioridade=limpos["prioridade"],
+        descricao=descricao,
+        privada=limpos["privada"],
+        grupo=limpos["grupo"],
+    )
+    return resposta(dados.tarefa(_tarefas(membro).get(pk=tarefa.pk)), status=201)
+
+
+@com_chave()
+def tarefas(request, organizacao, membro, chave):
+    consulta = _tarefas(membro)
+    filtros = request.GET
+    if filtros.get("responsavel"):
+        consulta = consulta.filter(responsavel_id=_pessoa_do_filtro(filtros["responsavel"], membro))
+    if filtros.get("concluidas") in ("0", "1"):
+        consulta = consulta.filter(concluida_em__isnull=filtros["concluidas"] == "0")
+    if (card_numero := numero(filtros.get("card"), "card")) is not None:
+        consulta = consulta.filter(card__numero=card_numero)
+    return resposta(paginar(request, _ordenar_tarefas(consulta), dados.tarefa))
+
+
+@com_chave(metodos=("GET", "PATCH"))
+def tarefa(request, organizacao, membro, chave, pk):
+    objeto = get_object_or_404(_tarefas(membro), pk=pk)
+    if request.method == "PATCH":
+        valores = corpo(request)
+        campos_aceitos(valores, ("concluida",))
+        if not isinstance(valores.get("concluida"), bool):
+            raise _nao_achou("concluida", _("Precisa ser true ou false."))
+        # as on the pages: without "tarefas.gerenciar", only the tasks assigned to the person
+        if not membro.pode("tarefas.gerenciar") and objeto.responsavel_id != membro.usuario_id:
+            raise Erro(403, "sem_permissao", _("Só quem é responsável pela tarefa, ou quem gerencia tarefas, muda isso."))
+        if valores["concluida"]:
+            servicos.concluir_tarefa(objeto, membro.usuario)
+        else:
+            servicos.reabrir_tarefa(objeto, membro.usuario)
+        objeto = _tarefas(membro).get(pk=pk)
+    return resposta(dados.tarefa(objeto))
+
+
+@com_chave()
+def tags(request, organizacao, membro, chave):
+    return resposta(paginar(request, Tag.objects.filter(organizacao=organizacao).order_by("nome", "pk"), dados.tag))
+
+
+@com_chave()
+def pessoas(request, organizacao, membro, chave):
+    """The organization's people, to fill "lider", "equipe" and "responsavel"; emails only for admins."""
+
+    def converter(outro):
+        item = {**dados.pessoa(outro.usuario), "papel": outro.papel}
+        if membro.e_admin:
+            item["email"] = outro.usuario.email
+        return item
+
+    consulta = Membro.objects.filter(organizacao=organizacao).select_related("usuario").order_by("usuario__nome", "pk")
+    return resposta(paginar(request, consulta, converter))

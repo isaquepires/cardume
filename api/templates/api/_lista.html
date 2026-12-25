@@ -1,0 +1,29 @@
+{% load i18n %}{% if chaves %}
+  <ul class="lista lista-de-chaves">
+    {% for chave in chaves %}
+      <li>
+        <div>
+          <strong>{{ chave.nome }}</strong> <code class="pequeno">{{ chave.prefixo }}…</code>
+          {% if mostrar_dono %}<span class="pequeno">{{ chave.usuario.nome_de_exibicao }}</span>{% endif %}
+          <div class="pequeno suave">
+            {% blocktranslate with quando=chave.criada_em|date:"SHORT_DATE_FORMAT" %}Criada em {{ quando }}{% endblocktranslate %}
+            {% if chave.usada_em %} · {% blocktranslate with quando=chave.usada_em|date:"SHORT_DATETIME_FORMAT" %}usada pela última vez em {{ quando }}{% endblocktranslate %}{% else %} · {% translate "nunca usada" %}{% endif %}
+            {% if chave.expira_em and chave.ativa %} · {% blocktranslate with quando=chave.expira_em|date:"SHORT_DATE_FORMAT" %}expira em {{ quando }}{% endblocktranslate %}{% endif %}
+          </div>
+        </div>
+        <span class="direita">
+          {% if chave.somente_leitura %}<span class="selo selo-neutro">{% translate "Somente leitura" %}</span>{% endif %}
+          {% if chave.revogada_em %}<span class="selo selo-cancelado">{% translate "Revogada" %}</span>
+          {% elif chave.expirada %}<span class="selo selo-cancelado">{% translate "Expirada" %}</span>
+          {% else %}
+            <form method="post" action="{% url 'api:revogar' organizacao.slug chave.pk %}" class="em-linha" onsubmit="return confirm('{% translate "Revogar esta chave? O que a usa para de funcionar na hora." %}')">
+              {% csrf_token %}<button type="submit" class="botao-texto botao-perigo">{% translate "Revogar" %}</button>
+            </form>
+          {% endif %}
+        </span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="vazio">{% translate "Nenhuma chave." %}</p>
+{% endif %}
