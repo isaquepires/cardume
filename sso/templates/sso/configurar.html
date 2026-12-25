@@ -47,11 +47,14 @@
     <p class="suave">{% translate "Onde ficam as contas da empresa?" %}</p>
     <ul class="lista">{% for valor, nome in tipos %}<li><a href="?tipo={{ valor }}#titulo-provedor"><strong>{{ nome }}</strong></a></li>{% endfor %}</ul>
   {% else %}
-    <p><strong>{{ nome_do_tipo }}</strong>
-      <span class="pequeno">{% for valor, nome in tipos %}{% if valor != tipo %} <a href="?tipo={{ valor }}#titulo-provedor">{% blocktranslate %}Usar {{ nome }}{% endblocktranslate %}</a>{% endif %}{% endfor %}</span></p>
+    <p><strong>{{ nome_do_tipo }}</strong></p>
+    <p class="pequeno outros-provedores">{% translate "Trocar por:" %}{% for valor, nome in tipos %}{% if valor != tipo %} <a href="?tipo={{ valor }}#titulo-provedor">{{ nome }}</a>{% endif %}{% endfor %}</p>
     {% if trocando %}<p class="aviso aviso-warning">{% translate "Salvar outro provedor troca o de hoje e desliga a entrada até um novo teste." %}</p>{% endif %}
-    <p class="suave">{% if tipo == "google" %}{% translate "No Google Cloud, crie um ID do cliente OAuth do tipo “Aplicativo da Web”, com a tela de consentimento interna." %}{% elif tipo == "microsoft" %}{% translate "No centro de administração do Entra, registre um aplicativo só para o seu diretório, do tipo Web, e crie um segredo do cliente." %}{% else %}{% translate "No seu provedor, crie um cliente confidencial com o fluxo de código de autorização (authorization code)." %}{% endif %} {% blocktranslate count n=voltas|length %}Cadastre lá este endereço de retorno:{% plural %}Cadastre lá estes endereços de retorno:{% endblocktranslate %}</p>
+    <p class="suave">{% if tipo == "google" %}{% translate "No Google Cloud, crie um ID do cliente OAuth do tipo “Aplicativo da Web”, com a tela de consentimento interna." %}{% elif tipo == "microsoft" %}{% translate "No centro de administração do Entra, registre um aplicativo só para o seu diretório, do tipo Web, e crie um segredo do cliente." %}{% elif tipo == "saml" %}{% translate "No seu provedor, crie um aplicativo SAML 2.0 e registre nele o identificador (Entity ID) do Cardume:" %}</p>
+    <p><input type="text" readonly value="{{ identificador }}" aria-label="{% translate 'Identificador (Entity ID)' %}" onclick="this.select()" class="chave-de-api"></p>
+    <p class="suave">{% else %}{% translate "No seu provedor, crie um cliente confidencial com o fluxo de código de autorização (authorization code)." %}{% endif %} {% blocktranslate count n=voltas|length %}Cadastre lá este endereço de retorno:{% plural %}Cadastre lá estes endereços de retorno:{% endblocktranslate %}</p>
     {% for volta in voltas %}<p><input type="text" readonly value="{{ volta }}" aria-label="{% translate 'Endereço de retorno' %}" onclick="this.select()" class="chave-de-api"></p>{% endfor %}
+    {% if tipo == "saml" %}<p class="suave">{% translate "Se o provedor pedir um arquivo ou endereço de metadados, use este:" %} <a href="{% url 'sso:metadados' organizacao.slug %}">{% translate "metadados do Cardume" %}</a></p>{% endif %}
     <form method="post" action="{% url 'sso:salvar_conta' organizacao.slug %}" class="formulario">
       {% csrf_token %}
       <input type="hidden" name="tipo" value="{{ tipo }}">

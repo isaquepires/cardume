@@ -1,6 +1,6 @@
 # Sign-in with the company's account
 
-People sign in to an organization with the account they already have at their company, in Google Workspace, Microsoft Entra ID or any other OpenID Connect provider (Keycloak, Okta, Authentik, Zitadel...), without another password.
+People sign in to an organization with the account they already have at their company, in Google Workspace, Microsoft Entra ID or any other provider that speaks OpenID Connect or SAML 2.0 (Keycloak, Okta, Authentik, AD FS...), without another password.
 
 The **Company account sign-in** module comes with Cardume and starts turned off. How it works inside is in [ARCHITECTURE.md](ARCHITECTURE.md#company-sign-in).
 
@@ -41,7 +41,9 @@ Cardume accepts only accounts that Google says belong to the Workspace of a conf
 3. In **Certificates & secrets**, create a client secret and copy its **Value**, not its ID. Write down when it expires: people stop coming in on that day, until an admin saves a new one in Cardume.
 4. Recommended: in **Token configuration**, add the optional claim `email` to the **ID** token. Without it, Cardume uses the person's sign-in name (`preferred_username`), which works when it is the same as their email.
 
-### Another provider
+### Another provider (OpenID Connect)
+
+Prefer this one to SAML when your provider offers both: there is less to set up, and the provider's keys renew on their own.
 
 Create a **confidential client** with the **authorization code** flow, and copy its ID and secret to Cardume. The provider's address is its *issuer*, such as `https://login.company.com` or, in Keycloak, `https://login.company.com/realms/company`. Cardume reads the rest from `<issuer>/.well-known/openid-configuration`.
 
@@ -50,6 +52,21 @@ The provider needs to:
 - sign the ID tokens with an asymmetric key (RS256, ES256 and the like) published in its `jwks_uri`;
 - send the `email` claim, in the ID token or in the userinfo endpoint. When it sends `email_verified: false`, the person is refused;
 - have a public HTTPS address. For a provider on the internal network, whoever runs the installation sets `SSO_REDE_INTERNA=True`.
+
+### Another provider (SAML 2.0)
+
+For providers that only offer SAML applications, such as older versions of AD FS.
+
+1. In your provider, create a SAML 2.0 application. Register the **identifier (Entity ID)** and the **return address** (also called ACS or Reply URL) that Cardume's page shows, or give the provider the address of Cardume's metadata, linked on the same page.
+2. Set what the provider sends:
+   - a **NameID** that never changes for a person, with the *persistent* format if you can choose (in Entra ID, `user.objectid`). An email works too, but a person whose email changes becomes someone new to Cardume. The *transient* format is refused;
+   - an **email** attribute, named `email`, `mail` or as Microsoft's and LDAP's claims. Without it, Cardume uses the NameID when it is an email;
+   - optionally, the name: `displayName`, or `firstName` and `lastName`.
+3. In Cardume, give the **address of the provider's metadata** (in AD FS, `https://<server>/FederationMetadata/2007-06/FederationMetadata.xml`), or paste the XML. Prefer the address: when the provider changes its certificate, Cardume reads the new one from there on its own. With a pasted XML, people stop coming in until an admin pastes the new one.
+
+The provider needs to accept requests by HTTP-Redirect and answer by HTTP-POST, and to sign the assertion or the whole response with SHA-256 or better. Cardume does not sign its requests, does not take encrypted assertions (the connection is already HTTPS) and has no single logout.
+
+Opening Cardume from the provider's own panel works: Cardume does not trust a response it did not ask for, so it sends the person back to the provider with a request, usually without them noticing.
 
 ## 3. The test
 

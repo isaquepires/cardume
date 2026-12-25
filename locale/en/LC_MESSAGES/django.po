@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:09-0300\n"
+"POT-Creation-Date: 2026-12-25 20:21-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -4582,8 +4582,8 @@ msgstr "Company account"
 msgid "Entrada com a conta da empresa"
 msgstr "Company account sign-in"
 
-msgid "As pessoas entram com a conta que já têm na empresa (Google Workspace, Microsoft Entra ID ou outro provedor OpenID Connect), sem outra senha. Dá para exigir essa entrada e para aceitar sem convite quem é da empresa."
-msgstr "People sign in with the account they already have at the company (Google Workspace, Microsoft Entra ID or another OpenID Connect provider), without another password. You can require it, and let people from the company join without an invitation."
+msgid "As pessoas entram com a conta que já têm na empresa (Google Workspace, Microsoft Entra ID ou outro provedor OpenID Connect ou SAML), sem outra senha. Dá para exigir essa entrada e para aceitar sem convite quem é da empresa."
+msgstr "People sign in with the account they already have at the company (Google Workspace, Microsoft Entra ID or another OpenID Connect or SAML provider), without another password. You can require it, and let people from the company in without an invitation."
 
 msgid "Conta da empresa configurada"
 msgstr "Company account set up"
@@ -4673,6 +4673,10 @@ msgstr "Another organization has already confirmed this domain."
 msgid "Domínio dos e-mails da empresa"
 msgstr "Domain of the company's emails"
 
+#, python-format
+msgid "Não deu para ler a configuração do provedor: %(motivo)s"
+msgstr "The provider's setup could not be read: %(motivo)s"
+
 msgid "Segredo do cliente"
 msgstr "Client secret"
 
@@ -4691,9 +4695,17 @@ msgstr "Already saved. Fill it in only to change it."
 msgid "O ID do diretório tem a forma 00000000-0000-0000-0000-000000000000."
 msgstr "The directory ID looks like 00000000-0000-0000-0000-000000000000."
 
-#, python-format
-msgid "Não deu para ler a configuração do provedor: %(motivo)s"
-msgstr "The provider's setup could not be read: %(motivo)s"
+msgid "Ou cole aqui o XML dos metadados"
+msgstr "Or paste the metadata XML here"
+
+msgid "Para provedores que só dão o arquivo. Quando o certificado deles mudar, cole o arquivo novo."
+msgstr "For providers that only give you the file. When their certificate changes, paste the new file."
+
+msgid "De preferência este: o Cardume lê o endereço de novo quando o certificado do provedor muda."
+msgstr "Prefer this one: Cardume reads the address again when the provider's certificate changes."
+
+msgid "Preencha o endereço dos metadados ou cole o XML."
+msgstr "Fill in the metadata address or paste the XML."
 
 msgid "Perfil de quem entra assim"
 msgstr "Profile of whoever joins this way"
@@ -4716,6 +4728,9 @@ msgstr "Confirm a domain before turning it on."
 msgid "Só dá para exigir com a entrada ligada."
 msgstr "It can only be required while the sign-in is on."
 
+msgid "O provedor da empresa não informou o seu e-mail."
+msgstr "The company's provider did not give your email."
+
 msgid "domínio"
 msgstr "domain"
 
@@ -4737,6 +4752,9 @@ msgstr "Microsoft Entra ID"
 msgid "Outro provedor (OpenID Connect)"
 msgstr "Another provider (OpenID Connect)"
 
+msgid "Outro provedor (SAML)"
+msgstr "Another provider (SAML)"
+
 msgid "provedor"
 msgstr "provider"
 
@@ -4749,6 +4767,9 @@ msgstr "client ID"
 msgid "segredo do cliente"
 msgstr "client secret"
 
+msgid "endereço dos metadados"
+msgstr "metadata address"
+
 msgid "entrada automática"
 msgstr "joining without an invitation"
 
@@ -4757,9 +4778,6 @@ msgstr "company account"
 
 msgid "contas da empresa"
 msgstr "company accounts"
-
-msgid "Este pedido de entrada venceu ou já foi usado. Comece de novo."
-msgstr "This sign-in request expired or was already used. Start again."
 
 msgid "O provedor da empresa não autorizou a entrada."
 msgstr "The company's provider did not authorize the sign-in."
@@ -4776,9 +4794,6 @@ msgstr "The sign-in could not be confirmed with the company's provider."
 msgid "A resposta do provedor da empresa não passou na conferência."
 msgstr "The answer from the company's provider did not pass the checks."
 
-msgid "O provedor da empresa não informou o seu e-mail."
-msgstr "The company's provider did not give your email."
-
 #, python-format
 msgid "O provedor da empresa diz que o e-mail %(email)s não foi confirmado."
 msgstr "The company's provider says the email %(email)s was not confirmed."
@@ -4786,6 +4801,12 @@ msgstr "The company's provider says the email %(email)s was not confirmed."
 #, python-format
 msgid "%(email)s não é uma conta do Google Workspace da empresa."
 msgstr "%(email)s is not an account of the company's Google Workspace."
+
+msgid "Este pedido de entrada venceu ou já foi usado. Comece de novo."
+msgstr "This sign-in request expired or was already used. Start again."
+
+msgid "O provedor da empresa não manda um identificador fixo das pessoas."
+msgstr "The company's provider does not send a fixed identifier for people."
 
 #, python-format
 msgid "O domínio do e-mail %(email)s não é um dos confirmados em %(organizacao)s."
@@ -4842,9 +4863,8 @@ msgstr "2. The provider"
 msgid "Onde ficam as contas da empresa?"
 msgstr "Where are the company's accounts?"
 
-#, python-format
-msgid "Usar %(nome)s"
-msgstr "Use %(nome)s"
+msgid "Trocar por:"
+msgstr "Change to:"
 
 msgid "Salvar outro provedor troca o de hoje e desliga a entrada até um novo teste."
 msgstr "Saving another provider replaces the current one and turns the sign-in off until a new test."
@@ -4854,6 +4874,12 @@ msgstr "In Google Cloud, create an OAuth client of the “Web application” typ
 
 msgid "No centro de administração do Entra, registre um aplicativo só para o seu diretório, do tipo Web, e crie um segredo do cliente."
 msgstr "In the Entra admin center, register a single-tenant application of the Web platform, and create a client secret."
+
+msgid "No seu provedor, crie um aplicativo SAML 2.0 e registre nele o identificador (Entity ID) do Cardume:"
+msgstr "In your provider, create a SAML 2.0 application and register Cardume's identifier (Entity ID) in it:"
+
+msgid "Identificador (Entity ID)"
+msgstr "Identifier (Entity ID)"
 
 msgid "No seu provedor, crie um cliente confidencial com o fluxo de código de autorização (authorization code)."
 msgstr "In your provider, create a confidential client with the authorization code flow."
@@ -4865,6 +4891,12 @@ msgstr[1] "Register these return addresses there:"
 
 msgid "Endereço de retorno"
 msgstr "Return address"
+
+msgid "Se o provedor pedir um arquivo ou endereço de metadados, use este:"
+msgstr "If the provider asks for a metadata file or address, use this one:"
+
+msgid "metadados do Cardume"
+msgstr "Cardume's metadata"
 
 msgid "Salvar o provedor"
 msgstr "Save the provider"
@@ -4935,6 +4967,9 @@ msgstr "Try another account"
 
 msgid "Voltar ao início"
 msgstr "Back to the start"
+
+msgid "Entrando…"
+msgstr "Signing in…"
 
 msgid "Configuração salva."
 msgstr "Setup saved."

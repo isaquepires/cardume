@@ -22,7 +22,7 @@ from contas.servicos import exportar_dados
 from contas.sinais import conta_retomada
 from organizacoes import servicos as organizacoes
 from organizacoes.models import Convite, Membro, RegistroDeAuditoria
-from sso import dominios, oidc, servicos
+from sso import dominios, oidc, pedidos, saml, servicos, views
 from sso.models import ContaDaEmpresa, Dominio, Vinculo
 from sso.tests.provedor import EMISSOR, OUTRA_CHAVE, Provedor
 from trabalho.tests.fabrica import membro, organizacao_com_admin
@@ -49,7 +49,8 @@ class Base(TestCase):
         no_ar = self.provedor.no_ar()
         no_ar.__enter__()
         self.addCleanup(no_ar.__exit__, None, None, None)
-        self.enterContext(mock.patch.object(oidc, "logger"))
+        for modulo in (oidc, saml, views):
+            self.enterContext(mock.patch.object(modulo, "logger"))
 
     def rota(self, nome, *args):
         return reverse(f"sso:{nome}", args=[self.slug, *args])
@@ -217,7 +218,7 @@ class ConversaTestes(Base):
 
     def test_volta_tarde_ou_depois_de_mudar(self):
         volta = self.provedor.ir(self.client.get(self.rota("entrar")))
-        with mock.patch("sso.oidc.time.time", return_value=time.time() + oidc.VALIDADE_DO_PEDIDO):
+        with mock.patch("sso.pedidos.time.time", return_value=time.time() + pedidos.VALIDADE):
             self.assertRecusada(self.client.get(self.rota("retorno"), volta), "venceu")
         volta = self.provedor.ir(self.client.get(self.rota("entrar")))
         self.mudar(cliente="outro")
@@ -228,9 +229,9 @@ class ConversaTestes(Base):
         self.assertRecusada(self.client.get(self.rota("retorno"), volta), "foi desligada")
 
     def test_poucos_pedidos_por_navegador(self):
-        for _i in range(oidc.MAXIMO_DE_PEDIDOS + 3):
+        for _i in range(pedidos.MAXIMO + 3):
             ida = self.client.get(self.rota("entrar"))
-        self.assertEqual(len(self.client.session[oidc.PEDIDOS]), oidc.MAXIMO_DE_PEDIDOS)
+        self.assertEqual(len(self.client.session[pedidos.SESSAO]), pedidos.MAXIMO)
         self.assertEqual(self.client.get(self.rota("retorno"), self.provedor.ir(ida)).status_code, 302)
 
     def test_erros_do_provedor(self):
@@ -257,26 +258,26 @@ class ConversaTestes(Base):
         ruins = [{"jwks_uri": None}, {"authorization_endpoint": "javascript:alert(1)"}]
         for mudanca in ruins:
             with self.subTest(mudanca):
-                oidc.esquecer(EMISSOR)
+                oidc.esquecer(self.conta)
                 boa = dict(self.provedor.configuracao)
                 self.provedor.configuracao = {**boa, **mudanca}
                 with self.assertRaises(oidc.FalhaDoProvedor):
                     oidc.configuracao(EMISSOR)
                 self.provedor.configuracao = boa
-        with mock.patch("sso.oidc.TAMANHO_MAXIMO", 10), self.assertRaises(oidc.FalhaDoProvedor):
+        with mock.patch("sso.provedor.TAMANHO_MAXIMO", 10), self.assertRaises(oidc.FalhaDoProvedor):
             oidc.configuracao(EMISSOR)
 
     def test_respostas_ruins(self):
         for resposta in (b"<html>", b"[1]"):
             with self.subTest(resposta), mock.patch(
-                "sso.oidc._abridor.open", return_value=contextlib.nullcontext(io.BytesIO(resposta))
+                "sso.provedor._abridor.open", return_value=contextlib.nullcontext(io.BytesIO(resposta))
             ), self.assertRaisesMessage(oidc.FalhaDoProvedor, "not a JSON object"):
                 oidc._chamar(f"{EMISSOR}/x")
         for erro, texto in (
             (TimeoutError("timed out"), "timed out"),
             (urllib.error.HTTPError(EMISSOR, 502, "erro", hdrs={}, fp=io.BytesIO(b"<html>")), "HTTP 502"),
         ):
-            with self.subTest(texto), mock.patch("sso.oidc._abridor.open", side_effect=erro), self.assertRaisesMessage(
+            with self.subTest(texto), mock.patch("sso.provedor._abridor.open", side_effect=erro), self.assertRaisesMessage(
                 oidc.FalhaDoProvedor, texto
             ):
                 oidc._chamar(f"{EMISSOR}/x")
@@ -289,14 +290,14 @@ class ConversaTestes(Base):
                 return self.provedor.responder({"keys": []})
             return original(pedido, timeout)
 
-        with mock.patch("sso.oidc._abridor.open", side_effect=sem_chaves):
+        with mock.patch("sso.provedor._abridor.open", side_effect=sem_chaves):
             self.assertRecusada(self.entrar(), "Não deu para confirmar")
 
     def test_email_so_no_userinfo(self):
         self.provedor.pessoa = {"sub": "p-1"}
         self.assertRecusada(self.entrar(), "não informou o seu e-mail")
         self.provedor.configuracao["userinfo_endpoint"] = f"{EMISSOR}/pessoa"
-        oidc.esquecer(EMISSOR)
+        oidc.esquecer(self.conta)
         self.provedor.usuario = {"sub": "outra", "email": "bia@empresa.com.br"}
         self.assertRecusada(self.entrar(), "Não deu para confirmar")
         self.provedor.usuario = {"sub": "p-1", "email": "bia@empresa.com.br"}
@@ -573,7 +574,7 @@ class PaginaDeEntradaTestes(Base):
         self.mudar(ativa=False)
         self.assertContains(self.client.post(url, {"email": "bia@empresa.com.br"}), "Nenhuma empresa")
         self.mudar(ativa=True)
-        oidc.esquecer(EMISSOR)
+        oidc.esquecer(self.conta)
         self.provedor.configuracao["issuer"] = "outro"
         self.assertContains(self.client.post(url, {"email": "bia@empresa.com.br"}), "não respondeu")
 
@@ -653,13 +654,13 @@ class ConfigurarTestes(Base):
         self.assertEqual(self.conta.emissor, emissor)
         self.assertContains(self.client.get(self.rota("configurar")), f'value="{DIRETORIO}"')
 
-    def testar(self, **volta):
+    def fazer_teste(self, **volta):
         ida = self.client.post(self.rota("testar"))
         return self.client.get(self.rota("retorno"), {**self.provedor.ir(ida), **volta}, follow=True)
 
     def test_testar(self):
         self.mudar(testada_em=None, ativa=False)
-        self.assertContains(self.testar(), "Funcionou: o provedor reconheceu Bia Lima")
+        self.assertContains(self.fazer_teste(), "Funcionou: o provedor reconheceu Bia Lima")
         self.conta.refresh_from_db()
         self.assertIsNotNone(self.conta.testada_em)
         # nobody came in, and nobody was created
@@ -669,10 +670,10 @@ class ConfigurarTestes(Base):
     def test_teste_que_nao_passa(self):
         self.mudar(testada_em=None, ativa=False)
         self.provedor.erro_no_token = {"error": "invalid_client", "error_description": "wrong secret"}
-        self.assertContains(self.testar(), "invalid_client wrong secret")
+        self.assertContains(self.fazer_teste(), "invalid_client wrong secret")
         self.provedor.erro_no_token = None
         self.provedor.pessoa["email"] = "bia@outra.com.br"
-        self.assertContains(self.testar(), "não é um dos confirmados")
+        self.assertContains(self.fazer_teste(), "não é um dos confirmados")
         self.provedor.configuracao["issuer"] = "outro"
         self.assertContains(self.client.post(self.rota("testar"), follow=True), "O teste não passou")
         self.conta.refresh_from_db()

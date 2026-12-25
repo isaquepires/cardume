@@ -6,24 +6,18 @@ import base64
 import hashlib
 import json
 import logging
-import re
 import secrets
-import time
-import urllib.error
-import urllib.request
-from urllib.parse import quote_plus, urlencode, urlsplit
+from urllib.parse import quote_plus, urlencode
 
 import jwt
 from django.core.cache import cache
-from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
 from django.utils.crypto import constant_time_compare
 from django.utils.translation import gettext as _
 
-from modulos.rede import DestinoRecusado, Saida
-
+from . import pedidos
 from .identidade import EntradaRecusada, Identidade
 from .models import ContaDaEmpresa
+from .provedor import ESPERA_POR_CHAVES, FalhaDoProvedor, chamar, conferir_endereco_de_entrada
 
 logger = logging.getLogger(__name__)
 
@@ -31,42 +25,15 @@ EMISSOR_DO_GOOGLE = "https://accounts.google.com"
 EMISSOR_DA_MICROSOFT = "https://login.microsoftonline.com/{diretorio}/v2.0"
 # signatures made with the provider's private key only: "none" and the ones made with a shared secret stay out
 ALGORITMOS = ["RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA"]
-TEMPO_LIMITE = 10
-TAMANHO_MAXIMO = 1024 * 1024
 # how long the provider's addresses and keys are kept before being read again
 VALIDADE_DO_CACHE = 60 * 60
-# a key the cache does not know makes the keys be read again, at most this often
-ESPERA_POR_CHAVES = 60
-# how long someone may take at the provider, and how many sign-ins one browser may have open at once
-VALIDADE_DO_PEDIDO = 10 * 60
-MAXIMO_DE_PEDIDOS = 5
-PEDIDOS = "sso_pedidos"
 FOLGA_DO_RELOGIO = 60
-
-saida = Saida("SSO_REDE_INTERNA")
-_abridor = saida.abridor()
-
-
-class FalhaDoProvedor(Exception):
-    """The provider did not answer as it should; the message says how."""
 
 
 def _chamar(url, campos=None, cabecalhos=None):
     """GETs the URL, or POSTs the form fields to it, and returns the JSON object it answers."""
     dados = urlencode(campos).encode() if campos is not None else None
-    try:
-        saida.verificar(url)
-        pedido = urllib.request.Request(url, data=dados, headers={"Accept": "application/json", **(cabecalhos or {})})
-        with _abridor.open(pedido, timeout=TEMPO_LIMITE) as resposta:
-            texto = resposta.read(TAMANHO_MAXIMO + 1)
-    except urllib.error.HTTPError as erro:
-        raise FalhaDoProvedor(f"HTTP {erro.code}: {_motivo(erro)}") from None
-    except DestinoRecusado as recusa:
-        raise FalhaDoProvedor(f"{urlsplit(url).hostname}: {recusa}") from None
-    except (urllib.error.URLError, OSError, ValueError) as erro:
-        raise FalhaDoProvedor(f"{urlsplit(url).hostname}: {getattr(erro, 'reason', erro)}") from None
-    if len(texto) > TAMANHO_MAXIMO:
-        raise FalhaDoProvedor(f"{url}: too long an answer")
+    texto = chamar(url, dados, {"Accept": "application/json", **(cabecalhos or {})})
     try:
         valor = json.loads(texto)
     except ValueError:
@@ -76,21 +43,14 @@ def _chamar(url, campos=None, cabecalhos=None):
     return valor
 
 
-def _motivo(erro):
-    # OAuth's own error body: {"error": "invalid_client", "error_description": "..."}
-    try:
-        corpo = json.loads(erro.read(10_000))
-        return f"{corpo.get('error', '')} {corpo.get('error_description', '')}".strip()[:300]
-    except (ValueError, AttributeError, OSError):
-        return ""
-
-
 def _chave_do_cache(nome, emissor):
     return f"sso:{nome}:{hashlib.sha256(emissor.encode()).hexdigest()}"
 
 
-def configuracao(emissor):
+def configuracao(emissor, de_novo=False):
     """The provider's addresses, which it publishes under its own (OpenID Connect Discovery)."""
+    if de_novo:
+        _esquecer(emissor)
     guardada = cache.get(_chave_do_cache("configuracao", emissor))
     if guardada:
         return guardada
@@ -104,16 +64,18 @@ def configuracao(emissor):
     ]
     if faltam:
         raise FalhaDoProvedor(f"missing: {', '.join(faltam)}")
-    # the person's browser goes to this one, so only its form is checked
-    if urlsplit(lida["authorization_endpoint"]).scheme not in ("https", "http" if saida.rede_interna else "https"):
-        raise FalhaDoProvedor("authorization_endpoint: not https")
+    conferir_endereco_de_entrada(lida["authorization_endpoint"], "authorization_endpoint")
     cache.set(_chave_do_cache("configuracao", emissor), lida, VALIDADE_DO_CACHE)
     return lida
 
 
-def esquecer(emissor):
-    """Drops what was kept about the provider, for when its setup is saved or tested."""
+def _esquecer(emissor):
     cache.delete_many([_chave_do_cache(nome, emissor) for nome in ("configuracao", "chaves", "chaves_lidas")])
+
+
+def esquecer(conta):
+    """Drops what was kept about the provider, so a test sees it as it is now."""
+    _esquecer(conta.emissor)
 
 
 def _chaves(emissor, endereco, de_novo=False):
@@ -144,27 +106,16 @@ def comecar(request, conta, endereco_de_volta, *, proximo="", teste=False, email
     """Keeps the sign-in's one-time values in the session and returns the provider's address to go to. With outra, the
     person picks an account there, instead of coming back with the one the provider remembers."""
     provedor = configuracao(conta.emissor)
-    state, nonce, verificador = (secrets.token_urlsafe(32) for _i in range(3))
-    agora = int(time.time())
-    pedidos = {
-        chave: pedido
-        for chave, pedido in request.session.get(PEDIDOS, {}).items()
-        if agora - pedido["quando"] < VALIDADE_DO_PEDIDO
-    }
-    for antigo in sorted(pedidos, key=lambda chave: pedidos[chave]["quando"])[: -(MAXIMO_DE_PEDIDOS - 1)]:
-        del pedidos[antigo]
-    pedidos[state] = {
-        "conta": conta.pk,
-        "cliente": conta.cliente,
-        "emissor": conta.emissor,
-        "nonce": nonce,
-        "verificador": verificador,
-        "volta": endereco_de_volta,
-        "proximo": proximo,
-        "teste": teste,
-        "quando": agora,
-    }
-    request.session[PEDIDOS] = pedidos
+    nonce, verificador = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
+    state = pedidos.guardar(
+        request,
+        conta,
+        nonce=nonce,
+        verificador=verificador,
+        volta=endereco_de_volta,
+        proximo=proximo,
+        teste=teste,
+    )
     desafio = base64.urlsafe_b64encode(hashlib.sha256(verificador.encode()).digest()).rstrip(b"=").decode()
     campos = {
         "response_type": "code",
@@ -186,20 +137,6 @@ def comecar(request, conta, endereco_de_volta, *, proximo="", teste=False, email
         campos["prompt"] = "login" if conta.tipo == ContaDaEmpresa.Tipo.OIDC else "select_account"
     endereco = provedor["authorization_endpoint"]
     return f"{endereco}{'&' if '?' in endereco else '?'}{urlencode(campos)}"
-
-
-def tirar_pedido(request, conta):
-    """The sign-in this return belongs to, taken out of the session: each one is good for a single return."""
-    pedidos = request.session.get(PEDIDOS, {})
-    pedido = pedidos.pop(request.GET.get("state", ""), None)
-    request.session[PEDIDOS] = pedidos
-    if (
-        pedido is None
-        or int(time.time()) - pedido["quando"] >= VALIDADE_DO_PEDIDO
-        or (pedido["conta"], pedido["cliente"], pedido["emissor"]) != (conta.pk, conta.cliente, conta.emissor)
-    ):
-        raise EntradaRecusada(_("Este pedido de entrada venceu ou já foi usado. Comece de novo."))
-    return pedido
 
 
 def terminar(request, conta, pedido):
@@ -283,19 +220,15 @@ def _identidade(conta, dados):
     if conta.tipo == ContaDaEmpresa.Tipo.MICROSOFT and not email:
         # an account without a mailbox has no email; its sign-in name has the form of one
         email = str(dados.get("preferred_username") or "")
-    email = email.strip().lower()
-    try:
-        validate_email(email)
-    except ValidationError:
-        raise EntradaRecusada(_("O provedor da empresa não informou o seu e-mail.")) from None
+    nome = dados.get("name") or " ".join(str(dados.get(campo) or "") for campo in ("given_name", "family_name"))
+    identidade = Identidade.ler(dados["sub"], email, nome)
     if str(dados.get("email_verified", True)).lower() != "true":
-        raise EntradaRecusada(_("O provedor da empresa diz que o e-mail %(email)s não foi confirmado.") % {"email": email})
+        raise EntradaRecusada(
+            _("O provedor da empresa diz que o e-mail %(email)s não foi confirmado.") % {"email": identidade.email}
+        )
     if conta.tipo == ContaDaEmpresa.Tipo.GOOGLE and str(dados.get("hd", "")).lower() not in conta.dominios:
         # anyone may open a Google account with an address of the company; only the company's own accounts carry `hd`
         raise EntradaRecusada(
-            _("%(email)s não é uma conta do Google Workspace da empresa.") % {"email": email}
+            _("%(email)s não é uma conta do Google Workspace da empresa.") % {"email": identidade.email}
         )
-    nome = str(dados.get("name") or "").strip()
-    if not nome:
-        nome = " ".join(str(dados.get(campo) or "") for campo in ("given_name", "family_name")).strip()
-    return Identidade(identificador=str(dados["sub"])[:255], email=email, nome=re.sub(r"\s+", " ", nome)[:150])
+    return identidade

@@ -837,3 +837,4 @@ pre.codigo { background: var(--papel); border: 1px solid var(--linha); border-ra
 .registro-dns dt { color: var(--tinta-suave); }
 .registro-dns dd { margin: 0; overflow-wrap: anywhere; }
 .adicionar-dominio { margin-top: 1rem; }
+.outros-provedores { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }

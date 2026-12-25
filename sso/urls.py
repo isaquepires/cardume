@@ -12,4 +12,6 @@ urlpatterns = [
     path("dominios/<int:pk>/", views.dominio, name="dominio"),
     path("entrar/", views.entrar, name="entrar"),
     path("retorno/", views.retorno, name="retorno"),
+    path("saml/", views.retorno_saml, name="retorno_saml"),
+    path("saml/metadados/", views.metadados, name="metadados"),
 ]

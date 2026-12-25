@@ -13,7 +13,7 @@ class SsoConfig(AppConfig):
         titulo=_("Entrada com a conta da empresa"),
         descricao=_(
             "As pessoas entram com a conta que já têm na empresa (Google Workspace, Microsoft Entra ID ou outro "
-            "provedor OpenID Connect), sem outra senha. Dá para exigir essa entrada e para aceitar sem convite quem é "
+            "provedor OpenID Connect ou SAML), sem outra senha. Dá para exigir essa entrada e para aceitar sem convite quem é "
             "da empresa."
         ),
         paineis={"configuracoes": "sso/painel_das_configuracoes.html"},

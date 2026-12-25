@@ -1,0 +1,22 @@
+{% load i18n static %}<!DOCTYPE html>
+{# On its own, without base.html: a page with forms would give the browser a new CSRF cookie, since it did not send the one it has, and break the tabs already open. #}
+{% get_current_language as idioma %}<html lang="{{ idioma }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% translate "Entrando…" %}</title>
+  <link rel="stylesheet" href="{% static 'cardume/cardume.css' %}">
+</head>
+<body>
+  <main class="pagina pagina-entrada">
+    <form method="post">
+      <input type="hidden" name="aqui" value="1">
+      <input type="hidden" name="RelayState" value="{{ estado }}">
+      <input type="hidden" name="SAMLResponse" value="{{ resposta }}">
+      <p>{% translate "Entrando…" %}</p>
+      <button type="submit">{% translate "Continuar" %}</button>
+    </form>
+  </main>
+  <script>document.forms[0].submit()</script>
+</body>
+</html>

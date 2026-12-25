@@ -7,8 +7,9 @@ from modulos.rede import DestinoRecusado
 from organizacoes import servicos as organizacoes
 from organizacoes.models import Membro
 
-from . import oidc
+from . import oidc, saml
 from .models import ContaDaEmpresa
+from .provedor import FalhaDoProvedor, saida
 
 
 class DominioForm(forms.Form):
@@ -19,9 +20,30 @@ class DominioForm(forms.Form):
     )
 
 
-class ContaForm(forms.ModelForm):
-    """The provider's setup, with the fields its kind needs. The secret is never shown back: left empty, the one saved
-    stays."""
+class ProvedorForm(forms.ModelForm):
+    """What the setup of every kind of provider has in common."""
+
+    def __init__(self, *args, organizacao, tipo, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.instance.organizacao = organizacao
+        self.tipo = tipo
+        self.antes = (self.instance.tipo, self.instance.emissor)
+        self.mesmo_tipo = self.instance.pk is not None and self.instance.tipo == tipo
+        if not self.mesmo_tipo:
+            # what is saved belongs to the other kind
+            self.initial = {}
+
+    @property
+    def emissor_mudou(self):
+        return self.antes != (self.instance.tipo, self.instance.emissor)
+
+    def nao_deu_para_ler(self, campo, falha):
+        self.add_error(campo, _("Não deu para ler a configuração do provedor: %(motivo)s") % {"motivo": falha})
+
+
+class ContaForm(ProvedorForm):
+    """An OpenID Connect provider, with the fields its kind needs. The secret is never shown back: left empty, the one
+    saved stays."""
 
     segredo = forms.CharField(
         label=_("Segredo do cliente"),
@@ -34,15 +56,8 @@ class ContaForm(forms.ModelForm):
         model = ContaDaEmpresa
         fields = ["emissor", "cliente", "segredo"]
 
-    def __init__(self, *args, organizacao, tipo, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.instance.organizacao = organizacao
-        self.tipo = tipo
-        self.antes = (self.instance.tipo, self.instance.emissor)
-        self.mesmo_tipo = self.instance.pk is not None and self.instance.tipo == tipo
-        if not self.mesmo_tipo:
-            self.initial.pop("cliente", None)
-            self.initial.pop("emissor", None)
+    def __init__(self, *args, tipo, **kwargs):
+        super().__init__(*args, tipo=tipo, **kwargs)
         if tipo == ContaDaEmpresa.Tipo.GOOGLE:
             del self.fields["emissor"]
         elif tipo == ContaDaEmpresa.Tipo.MICROSOFT:
@@ -63,10 +78,6 @@ class ContaForm(forms.ModelForm):
         partes = emissor.split("/")
         return partes[3] if len(partes) > 3 else ""
 
-    @property
-    def emissor_mudou(self):
-        return self.antes != (self.instance.tipo, self.instance.emissor)
-
     def clean_emissor(self):
         emissor = self.cleaned_data["emissor"].strip()
         if self.tipo == ContaDaEmpresa.Tipo.MICROSOFT:
@@ -77,7 +88,7 @@ class ContaForm(forms.ModelForm):
                 raise forms.ValidationError(_("O ID do diretório tem a forma 00000000-0000-0000-0000-000000000000.")) from None
         emissor = emissor.removesuffix("/.well-known/openid-configuration")
         try:
-            oidc.saida.verificar(emissor)
+            saida.verificar(emissor)
         except DestinoRecusado as recusa:
             raise forms.ValidationError(str(recusa)) from None
         return emissor
@@ -90,21 +101,83 @@ class ContaForm(forms.ModelForm):
         if self.tipo == ContaDaEmpresa.Tipo.GOOGLE:
             dados["emissor"] = oidc.EMISSOR_DO_GOOGLE
         if dados.get("emissor") and not self.errors:
-            oidc.esquecer(dados["emissor"])
             try:
-                oidc.configuracao(dados["emissor"])
-            except oidc.FalhaDoProvedor as falha:
-                self.add_error(
-                    "emissor" if "emissor" in self.fields else None,
-                    _("Não deu para ler a configuração do provedor: %(motivo)s") % {"motivo": falha},
-                )
+                oidc.configuracao(dados["emissor"], de_novo=True)
+            except FalhaDoProvedor as falha:
+                self.nao_deu_para_ler("emissor" if "emissor" in self.fields else None, falha)
         return dados
 
     def _post_clean(self):
         self.instance.tipo = self.tipo
         if self.cleaned_data.get("emissor"):
             self.instance.emissor = self.cleaned_data["emissor"]
+        self.instance.metadados = self.instance.entrada_saml = ""
+        self.instance.certificados = []
         super()._post_clean()
+
+
+class SamlForm(ProvedorForm):
+    """A SAML provider, set up from the document it publishes, its metadata."""
+
+    xml = forms.CharField(
+        label=_("Ou cole aqui o XML dos metadados"),
+        max_length=500_000,
+        required=False,
+        widget=forms.Textarea(attrs={"rows": 5, "spellcheck": "false"}),
+        help_text=_("Para provedores que só dão o arquivo. Quando o certificado deles mudar, cole o arquivo novo."),
+    )
+
+    class Meta:
+        model = ContaDaEmpresa
+        fields = ["metadados"]
+        help_texts = {
+            "metadados": _("De preferência este: o Cardume lê o endereço de novo quando o certificado do provedor muda."),
+        }
+
+    def __init__(self, *args, identificador, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.identificador = identificador
+
+    def clean_metadados(self):
+        endereco = self.cleaned_data["metadados"]
+        if endereco:
+            try:
+                saida.verificar(endereco)
+            except DestinoRecusado as recusa:
+                raise forms.ValidationError(str(recusa)) from None
+        return endereco
+
+    def clean(self):
+        dados = super().clean()
+        if self.errors:
+            return dados
+        campo = "metadados" if dados["metadados"] else "xml"
+        if not dados[campo]:
+            raise forms.ValidationError(_("Preencha o endereço dos metadados ou cole o XML."))
+        try:
+            lidos = saml.buscar_metadados(dados["metadados"]) if dados["metadados"] else saml.ler_metadados(dados["xml"])
+        except FalhaDoProvedor as falha:
+            self.nao_deu_para_ler(campo, falha)
+            return dados
+        conta = self.instance
+        conta.emissor, conta.entrada_saml, conta.certificados = (
+            lidos["emissor"], lidos["entrada_saml"], lidos["certificados"]
+        )
+        return dados
+
+    def _post_clean(self):
+        self.instance.tipo = self.tipo
+        self.instance.segredo = ""
+        if not self.mesmo_tipo:
+            self.instance.cliente = self.identificador
+        super()._post_clean()
+
+
+def form_do_provedor(dados=None, *, instance, organizacao, tipo, identificador):
+    """The setup form for a kind of provider. `identificador` is the name Cardume has for a new SAML one."""
+    if tipo == ContaDaEmpresa.Tipo.SAML:
+        return SamlForm(dados, instance=instance, organizacao=organizacao, tipo=tipo, identificador=identificador)
+    return ContaForm(dados, instance=instance, organizacao=organizacao, tipo=tipo)
 
 
 class OpcoesForm(forms.ModelForm):

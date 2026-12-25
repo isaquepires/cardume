@@ -57,13 +57,20 @@ class ContaDaEmpresa(models.Model):
         GOOGLE = "google", _("Google Workspace")
         MICROSOFT = "microsoft", _("Microsoft Entra ID")
         OIDC = "oidc", _("Outro provedor (OpenID Connect)")
+        SAML = "saml", _("Outro provedor (SAML)")
 
     organizacao = models.OneToOneField(Organizacao, on_delete=models.CASCADE, related_name="conta_da_empresa")
     tipo = models.CharField(_("provedor"), max_length=10, choices=Tipo.choices)
-    # the provider's address ("issuer"): Google's is always the same and Microsoft's carries the company's directory
+    # the provider's address ("issuer"; SAML's entity ID): Google's is always the same and Microsoft's carries the
+    # company's directory
     emissor = models.CharField(_("endereço do provedor"), max_length=500)
+    # how the provider knows Cardume; in SAML, our own entity ID, kept as it was when the provider was set up
     cliente = models.CharField(_("ID do cliente"), max_length=255)
-    segredo = models.CharField(_("segredo do cliente"), max_length=500)
+    segredo = models.CharField(_("segredo do cliente"), max_length=500, blank=True)
+    # SAML only: where its metadata is published (blank when an admin pasted the document) and what was read from it
+    metadados = models.URLField(_("endereço dos metadados"), max_length=500, blank=True)
+    entrada_saml = models.CharField(max_length=500, blank=True, editable=False)
+    certificados = models.JSONField(default=list, blank=True, editable=False)
     # when an admin last went through the provider and back with this setup; it is only turned on after that
     testada_em = models.DateTimeField(null=True, blank=True)
     ativa = models.BooleanField(_("ligada"), default=False)
@@ -84,7 +91,7 @@ class ContaDaEmpresa(models.Model):
     @property
     def nome_do_provedor(self):
         """The provider's name for what is stored, the same in every language."""
-        return "OpenID Connect" if self.tipo == self.Tipo.OIDC else str(self.get_tipo_display())
+        return {self.Tipo.OIDC: "OpenID Connect", self.Tipo.SAML: "SAML"}.get(self.tipo) or str(self.get_tipo_display())
 
     @property
     def valor_do_acesso(self):
