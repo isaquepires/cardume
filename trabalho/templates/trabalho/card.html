@@ -3,7 +3,7 @@
 {% block titulo %}#{{ card.numero }} {{ card.titulo }}{% endblock %}
 {% block conteudo %}
 {% translate "ninguém" as ninguem %}
-<div class="card-pagina">
+<div class="card-pagina" id="card-pagina" data-ao-vivo="card-{{ card.pk }}">
   <div>
     {% if card.card_pai %}
       {% url 'trabalho:card' organizacao.slug card.card_pai.numero as url_pai %}
@@ -193,7 +193,7 @@
       {% if filhos %}
         <ul class="lista">
           {% for filho in filhos %}
-            <li><span class="capa-numero">#{{ filho.numero }}</span> <a href="{% url 'trabalho:card' organizacao.slug filho.numero %}">{{ filho.titulo }}</a></li>
+            <li id="filho-{{ filho.pk }}"><span class="capa-numero">#{{ filho.numero }}</span> <a href="{% url 'trabalho:card' organizacao.slug filho.numero %}">{{ filho.titulo }}</a></li>
           {% endfor %}
         </ul>
       {% else %}

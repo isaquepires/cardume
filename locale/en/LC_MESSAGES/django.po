@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 09:53-0300\n"
+"POT-Creation-Date: 2026-12-26 10:08-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -274,6 +274,15 @@ msgstr "New link created. The previous one stopped working."
 #, python-format
 msgid "Prazo: %(tarefa)s"
 msgstr "Due: %(tarefa)s"
+
+msgid "Atualização ao vivo"
+msgstr "Live updates"
+
+msgid "O quadro, a lista, o cronograma e a página do card se atualizam sozinhos quando outra pessoa muda alguma coisa, sem recarregar a página nem perder o que você está escrevendo."
+msgstr "The board, the list, the Gantt view and the card page update by themselves when someone else changes something, without reloading the page or losing what you are writing."
+
+msgid "A página se atualizou com novidades."
+msgstr "The page has been updated."
 
 msgid "O corpo do pedido não é um JSON válido."
 msgstr "The request body is not valid JSON."

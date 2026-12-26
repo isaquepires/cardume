@@ -139,5 +139,8 @@
     if (form.matches && form.matches(".novo-card") && evento.detail.successful) form.reset();
   });
 
+  // someone else's change reached the page (the aovivo module)
+  document.addEventListener("cardume:atualizado", atualizarNiveis);
+
   atualizarNiveis();
 })();

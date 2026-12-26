@@ -1,0 +1,1 @@
+{% load static i18n aovivo %}{% if membro %}<script src="{% static 'aovivo/aovivo.js' %}" defer data-endereco="{% url 'aovivo:mudou' organizacao.slug %}" data-desde="{% desenhada_desde %}" data-segundos="{% segundos_entre_perguntas %}" data-aviso="{% translate 'A página se atualizou com novidades.' %}"></script>{% endif %}

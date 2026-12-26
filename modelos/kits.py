@@ -39,7 +39,7 @@ KITS = [
             "dos projetos e tarefas que se repetem."
         ),
         (
-            "agenda", "aplicativo", "arquivos", "automacoes", "campos", "contatos", "cronograma", "formularios",
+            "agenda", "aovivo", "aplicativo", "arquivos", "automacoes", "campos", "contatos", "cronograma", "formularios",
             "horas", "importacao", "notificacoes", "portal", "recorrencia", "indicadores", "relatorios",
             "sinalizacao", "versoes",
         ),
@@ -55,7 +55,7 @@ KITS = [
             "atendimento e o portal do cliente abrem chamados. O tempo gasto em cada chamado fica registrado."
         ),
         (
-            "aplicativo", "arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "horas",
+            "aovivo", "aplicativo", "arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "horas",
             "importacao", "indicadores", "notificacoes", "portal", "relatorios", "sinalizacao", "versoes",
         ),
         (("atendimento", _("Atendimento")),),
@@ -70,7 +70,7 @@ KITS = [
             "os clientes nos contatos, um formulário de pedido de orçamento e a agenda das reuniões."
         ),
         (
-            "agenda", "aplicativo", "automacoes", "campos", "contatos", "formularios", "importacao", "notificacoes",
+            "agenda", "aovivo", "aplicativo", "automacoes", "campos", "contatos", "formularios", "importacao", "notificacoes",
             "recorrencia", "indicadores", "relatorios", "sinalizacao",
         ),
         (("vendas", _("Vendas")),),
@@ -88,7 +88,7 @@ KITS = [
             "das gravações, os arquivos de cada peça e o cronograma das publicações."
         ),
         (
-            "agenda", "aplicativo", "arquivos", "automacoes", "campos", "cronograma", "importacao", "notificacoes",
+            "agenda", "aovivo", "aplicativo", "arquivos", "automacoes", "campos", "cronograma", "importacao", "notificacoes",
             "recorrencia", "indicadores", "relatorios", "sinalizacao", "versoes",
         ),
         (("conteudo", _("Conteúdo")),),
@@ -102,7 +102,7 @@ KITS = [
             "de inscrição, a agenda das entrevistas e os currículos em arquivo."
         ),
         (
-            "agenda", "aplicativo", "arquivos", "campos", "formularios", "importacao", "notificacoes", "indicadores",
+            "agenda", "aovivo", "aplicativo", "arquivos", "campos", "formularios", "importacao", "notificacoes", "indicadores",
             "relatorios", "sinalizacao", "versoes",
         ),
         (("recrutamento", _("Recrutamento")),),
@@ -112,7 +112,7 @@ KITS = [
         "simples",
         _("Só tarefas"),
         _("O essencial: um quadro de tarefas da equipe e tarefas que se repetem, sem mais nada na frente."),
-        ("aplicativo", "importacao", "notificacoes", "recorrencia"),
+        ("aovivo", "aplicativo", "importacao", "notificacoes", "recorrencia"),
         (("tarefas", _("Tarefas da equipe")),),
         recursos_desligados=("varios_fluxos", "cards_filhos", "grupos_de_tarefas", "cards_secretos"),
     ),

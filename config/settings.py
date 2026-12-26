@@ -33,6 +33,8 @@ CAIXA_ENDERECO = config("CAIXA_ENDERECO", default="").strip().lower()
 WEBHOOKS_REDE_INTERNA = config("WEBHOOKS_REDE_INTERNA", default=False, cast=bool)
 # The same for the companies' sign-in providers (the sso module), for one that only exists on the internal network
 SSO_REDE_INTERNA = config("SSO_REDE_INTERNA", default=False, cast=bool)
+# How often, in seconds, an open board or card asks whether it changed (the aovivo module), from 2 up
+AOVIVO_SEGUNDOS = config("AOVIVO_SEGUNDOS", default=5, cast=int)
 # WhatsApp (the whatsapp module): Meta's API and its version. Another address is for tests; a plain HTTP one can only be
 # a server of the installation's own, so then the internal network may be reached
 WHATSAPP_API = config("WHATSAPP_API", default="https://graph.facebook.com/v27.0").rstrip("/")
@@ -61,7 +63,7 @@ INSTALLED_APPS = [
 # Modules (see docs/ARCHITECTURE.md, "Modules"): the ones that come with Cardume are listed here, and the MODULOS
 # variable replaces the list (app paths, or names from the "cardume.modulos" entry point group of installed packages)
 # (empty or unset: the built-in ones; "nenhum": the core alone)
-MODULOS_EMBUTIDOS = ["agenda", "api", "aplicativo", "arquivos", "atendimento", "automacoes", "campos", "contatos", "cronograma", "diretorio", "formularios", "horas", "importacao", "indicadores", "modelos", "notificacoes", "portal", "recorrencia", "relatorios", "sinalizacao", "sso", "versoes", "webhooks", "whatsapp"]
+MODULOS_EMBUTIDOS = ["agenda", "aovivo", "api", "aplicativo", "arquivos", "atendimento", "automacoes", "campos", "contatos", "cronograma", "diretorio", "formularios", "horas", "importacao", "indicadores", "modelos", "notificacoes", "portal", "recorrencia", "relatorios", "sinalizacao", "sso", "versoes", "webhooks", "whatsapp"]
 _modulos = config("MODULOS", default="").strip() or ",".join(MODULOS_EMBUTIDOS)
 APPS_DOS_MODULOS = apps_dos_modulos([] if _modulos == "nenhum" else Csv()(_modulos))
 INSTALLED_APPS += APPS_DOS_MODULOS

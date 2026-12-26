@@ -6,7 +6,7 @@
 {% block conteudo %}
 {% include "trabalho/_cabecalho_do_fluxo.html" with visao="lista" %}
 
-<div class="lista-do-fluxo">
+<div class="lista-do-fluxo" id="lista-do-fluxo" data-ao-vivo="fluxo-{{ fluxo.pk }}">
   {% if vinculos and membro.permite.cards.editar %}
     <form id="lote" method="post" action="{% url 'trabalho:lote' organizacao.slug fluxo.pk %}" class="acoes-em-lote" aria-label="{% translate 'Ações nos cards marcados' %}">
       {% csrf_token %}
@@ -62,7 +62,7 @@
         </thead>
         <tbody>
           {% for vinculo in vinculos %}{% with card=vinculo.card %}
-            <tr class="{{ card.status }}{% if vinculo.cor %} sinal-{{ vinculo.cor }}{% endif %}">
+            <tr id="linha-{{ vinculo.pk }}" class="{{ card.status }}{% if vinculo.cor %} sinal-{{ vinculo.cor }}{% endif %}">
               {% if membro.permite.cards.editar %}<td class="marcar-card"><input type="checkbox" name="vinculos" value="{{ vinculo.pk }}" form="lote" aria-label="{% blocktranslate with numero=card.numero %}Marcar o card #{{ numero }}{% endblocktranslate %}"></td>{% endif %}
               <td class="numero">#{{ card.numero }}</td>
               <th scope="row"><a href="{% url 'trabalho:card' organizacao.slug card.numero %}">{{ card.titulo }}</a></th>

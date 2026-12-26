@@ -24,6 +24,10 @@ tarefa_criada = Signal()
 # tarefa (task)
 tarefa_concluida = Signal()
 
+# fluxos (their ids): many cards created at once (servicos.criar_cards_em_lote), which send none of the signals above.
+# Only for keeping what is on the screen up to date: it must not set off automations, webhooks or emails
+cards_em_lote = Signal()
+
 # A module asks that people be told about something of its own (a calendar event they were added to...), without
 # knowing who tells them: the notifications module listens, when it is on. Carries organizacao, destinatarios (the
 # people), tipo (one of the module's Modulo.avisos codes), caminho (the page's path), permissao (the one that page asks

@@ -6,7 +6,7 @@
 {% block conteudo %}
 {% include "trabalho/_cabecalho_do_fluxo.html" with visao="cronograma" %}
 
-<div class="cronograma">
+<div class="cronograma" id="cronograma" data-ao-vivo="fluxo-{{ fluxo.pk }}">
   <div class="cronograma-controles">
     <nav class="cronograma-periodo" aria-label="{% translate 'Período do cronograma' %}">
       <a class="botao botao-secundario" href="{{ anterior }}" aria-label="{% translate 'Semanas anteriores' %}">‹</a>

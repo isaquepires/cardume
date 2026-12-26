@@ -901,3 +901,9 @@ pre.codigo { background: var(--papel); border: 1px solid var(--linha); border-ra
 .icones-do-aplicativo { display: flex; flex-wrap: wrap; gap: 1.5rem; }
 .icones-do-aplicativo figure { margin: 0; width: 6.5rem; text-align: center; }
 .icones-do-aplicativo figcaption { font-size: var(--t-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Live updates: what someone else has just changed */
+.mudou { animation: mudou 2.4s ease-out; }
+.capa.mudou { animation-name: capa-mudou; }
+@keyframes mudou { from { background-color: var(--boia-clara); } to { background-color: transparent; } }
+@keyframes capa-mudou { from { outline: 3px solid var(--boia); outline-offset: 1px; } to { outline: 3px solid transparent; outline-offset: 1px; } }

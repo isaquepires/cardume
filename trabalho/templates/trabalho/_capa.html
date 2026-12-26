@@ -1,6 +1,6 @@
 {% load i18n %}{% with card=vinculo.card %}
 <li class="capa {{ card.status }}{% if vinculo.cor %} sinal-{{ vinculo.cor }}{% endif %}"
-    data-vinculo="{{ vinculo.pk }}"
+    id="capa-{{ vinculo.pk }}" data-vinculo="{{ vinculo.pk }}"
     {% if pode_arrastar %}draggable="true" tabindex="0" aria-describedby="como-mover"
     data-titulo="#{{ card.numero }} {{ card.titulo }}"
     data-mover="{% url 'trabalho:mover' organizacao.slug vinculo.pk %}"{% endif %}>

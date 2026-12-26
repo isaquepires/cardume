@@ -10,12 +10,13 @@
 <p id="aviso-do-quadro" class="oculto" aria-live="polite"></p>
 
 {# texts the board script needs, with {placeholders} it fills in #}
-<div class="quadro" {% if pode_arrastar %}data-quadro{% endif %}
+{# data-ao-vivo says what a region shows, for whoever keeps it up to date (the aovivo module) #}
+<div class="quadro" id="quadro" data-ao-vivo="fluxo-{{ fluxo.pk }}" {% if pode_arrastar %}data-quadro{% endif %}
      data-texto-contagem="{% blocktranslate with total='{total}' limite='{limite}' %}{{ total }} de {{ limite }}{% endblocktranslate %}"
      data-texto-movido="{% blocktranslate with card='{card}' coluna='{coluna}' %}{{ card }} está em {{ coluna }}.{% endblocktranslate %}"
      data-texto-erro="{% translate 'Não deu para mover o card. A página vai recarregar com a posição salva.' %}">
   {% for coluna in colunas %}
-    <section class="raia" aria-labelledby="raia-{{ coluna.pk }}">
+    <section class="raia" id="coluna-{{ coluna.pk }}" aria-labelledby="raia-{{ coluna.pk }}">
       <header class="raia-topo">
         <h2 id="raia-{{ coluna.pk }}">{{ coluna.nome }}</h2>
         {% if coluna.tipo != "andamento" %}<span class="raia-tipo">{{ coluna.get_tipo_display }}</span>{% endif %}

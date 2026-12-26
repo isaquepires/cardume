@@ -174,8 +174,8 @@ def criar_cards_em_lote(organizacao, novos, autor, frase, **valores):
     """Creates many cards brought from somewhere else (a file, another tool), all or none, in a fixed number of
     queries. `frase` and `valores` are the timeline line that tells where each came from, as in `registrar_no_card`.
 
-    It sends no domain signals: work that already existed must not fire automations, webhooks or emails, by the
-    hundreds. The move line is marked `importado`, so a card that comes already in a done column does not count in the
+    It sends no domain signals but `cards_em_lote`: work that already existed must not fire automations, webhooks or
+    emails, by the hundreds. The move line is marked `importado`, so a card that comes already in a done column does not count in the
     reports as finished today. Returns the cards, in the given order."""
     novos = list(novos)
     if not novos:
@@ -273,6 +273,7 @@ def criar_cards_em_lote(organizacao, novos, autor, frase, **valores):
         for tarefa in novo.tarefas
         if tarefa.titulo.strip()
     )
+    _avisar_depois_do_commit(sinais.cards_em_lote, fluxos={vinculo.fluxo_id for vinculo in vinculos})
     return cards
 
 
