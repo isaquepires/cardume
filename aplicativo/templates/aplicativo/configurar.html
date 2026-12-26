@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Aplicativo instalável" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'configuracoes' organizacao.slug %}">{% translate "Configurações" %}</a></p>
+<h1>{% translate "Aplicativo instalável" %}</h1>
+{% url 'aplicativo:instalar' organizacao.slug as url_instalar %}
+<p>{% blocktranslate with url=url_instalar %}Cada pessoa instala o aplicativo pelo navegador, como explica a página <a href="{{ url }}">Instalar o aplicativo</a>. Ele usa o nome, a cor e o logo da organização; aqui dá para trocar o nome e o ícone.{% endblocktranslate %}</p>
+
+<section class="secao" aria-labelledby="titulo-como-fica">
+  <h2 id="titulo-como-fica">{% translate "Como fica" %}</h2>
+  <div class="icones-do-aplicativo">
+    <figure><img class="icone-de-aplicativo" src="{{ icone }}" alt="" width="72" height="72"><figcaption>{{ nome_do_aplicativo }}</figcaption></figure>
+    <figure><img class="icone-de-aplicativo icone-redondo" src="{{ icone_com_margem }}" alt="" width="72" height="72"><figcaption>{{ nome_do_aplicativo }}</figcaption></figure>
+  </div>
+  <p class="pequeno suave">{% translate "O redondo é como muitos celulares Android recortam o ícone." %}</p>
+</section>
+
+<section class="secao">
+  <form method="post" enctype="multipart/form-data" class="formulario">
+    {% csrf_token %}{{ form.as_p }}
+    <button type="submit">{% translate "Salvar" %}</button>
+  </form>
+</section>
+{% endblock %}

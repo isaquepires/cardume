@@ -1,0 +1,4 @@
+{% load i18n %}{% if membro.e_admin %}<div class="aviso-modelos">
+  <p><strong>{% translate "Aplicativo instalável" %}</strong>: {% translate "escolha o ícone e o nome que aparecem no celular de quem instalar." %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'aplicativo:configurar' organizacao.slug %}">{% translate "Configurar o aplicativo" %}</a></p>
+</div>{% endif %}

@@ -17,12 +17,11 @@ from modulos.registro import disponiveis, instalados, ligado
 
 from . import auditoria, permissoes, servicos, vocabulario
 from .acesso import com_organizacao
-from .marca import validar_cor, validar_logo
+from .marca import COR_PADRAO, validar_cor, validar_logo
 from .models import Convite, Logo, Membro, Perfil
 from .recursos import RECURSOS
 
 # the color of Cardume's own palette (--agua in cardume.css), suggested when nothing else is set
-COR_PADRAO = "#1961da"
 
 
 class OrganizacaoForm(forms.Form):

@@ -11,6 +11,7 @@ gunicorn==27.0.1
 isodate==0.7.2
 lxml==6.2.1
 openpyxl==3.1.5
+pillow==13.0.0
 psycopg==3.3.10
 psycopg-binary==3.3.10
 pycparser==3.12

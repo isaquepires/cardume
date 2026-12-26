@@ -11,6 +11,7 @@
     <style>:root { --agua: {{ marca.cor }}; --agua-funda: color-mix(in oklab, {{ marca.cor }} 62%, #000); --agua-clara: color-mix(in oklab, {{ marca.cor }} 14%, #fff); --agua-bebe: color-mix(in oklab, {{ marca.cor }} 5%, #fff); }</style>
   {% endif %}
   {% htmx_script %}
+  {% paineis "cabeca" %}
   {% block extra_head %}{% endblock %}
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>

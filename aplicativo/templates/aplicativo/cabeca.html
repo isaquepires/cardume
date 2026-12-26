@@ -1,0 +1,5 @@
+{% load i18n static aplicativo %}{% if membro %}{% get_current_language as idioma %}{% dados_do_aplicativo organizacao as app %}<link rel="manifest" href="{% url 'aplicativo-geral:manifesto' app.chave %}?idioma={{ idioma }}">
+  <meta name="theme-color" content="{{ app.cor }}">
+  <link rel="apple-touch-icon" href="{{ app.icone }}">
+  <meta name="apple-mobile-web-app-title" content="{{ app.nome }}">
+  <script src="{% static 'aplicativo/aplicativo.js' %}" defer data-trabalhador="{% url 'aplicativo-geral:trabalhador' %}?idioma={{ idioma }}"></script>{% endif %}

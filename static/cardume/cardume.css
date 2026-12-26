@@ -887,3 +887,17 @@ pre.codigo { background: var(--papel); border: 1px solid var(--linha); border-ra
   .colunas-do-portal { grid-template-columns: 1fr; gap: 1rem; }
   .topo-do-portal { flex-wrap: wrap; gap: .5rem 1rem; }
 }
+
+/* The installable app: how to install it, and its icons in the settings */
+.so-no-aplicativo { display: none; }
+@media (display-mode: standalone) {
+  .so-no-aplicativo { display: block; }
+  .so-no-navegador { display: none; }
+}
+.aplicativo-topo { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.aplicativo-topo h1 { margin: 0; }
+.icone-de-aplicativo { border-radius: 22%; box-shadow: 0 0 0 1px var(--linha); flex: none; }
+.icone-redondo { border-radius: 50%; }
+.icones-do-aplicativo { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+.icones-do-aplicativo figure { margin: 0; width: 6.5rem; text-align: center; }
+.icones-do-aplicativo figcaption { font-size: var(--t-1); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Instalar o aplicativo" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<div class="aplicativo-topo">
+  <img class="icone-de-aplicativo" src="{{ icone }}" alt="" width="64" height="64">
+  <h1>{% blocktranslate with nome=nome_do_aplicativo %}{{ nome }} como aplicativo{% endblocktranslate %}</h1>
+</div>
+<p>{% translate "Instalado, ele fica junto dos outros aplicativos e abre na sua própria janela, sem a barra do navegador. É o mesmo site: nada muda no que você vê, e não é preciso atualizar." %}</p>
+
+<p class="so-no-aplicativo aviso">{% translate "Você já está usando o aplicativo." %}</p>
+<p hidden data-instalar><button type="button">{% translate "Instalar neste aparelho" %}</button></p>
+
+<section class="secao" aria-labelledby="titulo-android">
+  <h2 id="titulo-android">{% translate "No Android" %}</h2>
+  <p>{% blocktranslate %}No Chrome, abra o menu <strong>⋮</strong> e toque em <strong>Adicionar à tela inicial</strong> ou <strong>Instalar app</strong>.{% endblocktranslate %}</p>
+</section>
+<section class="secao" aria-labelledby="titulo-iphone">
+  <h2 id="titulo-iphone">{% translate "No iPhone e no iPad" %}</h2>
+  <p>{% blocktranslate %}No Safari, toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>. No aplicativo, entre de novo na sua conta: o iPhone o separa do Safari.{% endblocktranslate %}</p>
+</section>
+<section class="secao" aria-labelledby="titulo-computador">
+  <h2 id="titulo-computador">{% translate "No computador" %}</h2>
+  <p>{% blocktranslate %}No Chrome ou no Edge, clique no ícone de instalar, no fim da barra de endereço. No Safari do Mac, use <strong>Arquivo</strong> e <strong>Adicionar ao Dock</strong>.{% endblocktranslate %}</p>
+</section>
+{% if membro.e_admin %}<p class="pequeno suave"><a href="{% url 'aplicativo:configurar' organizacao.slug %}">{% translate "Mudar o nome e o ícone do aplicativo" %}</a></p>{% endif %}
+{% endblock %}

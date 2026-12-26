@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 23:09-0300\n"
+"POT-Creation-Date: 2026-12-26 09:53-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -535,6 +535,129 @@ msgstr "You already have %(n)s active keys. Revoke one first."
 msgid "Chave “%(nome)s” revogada. Ela não funciona mais."
 msgstr "Key “%(nome)s” revoked. It no longer works."
 
+msgid "Aplicativo instalável"
+msgstr "Installable app"
+
+msgid "Cada pessoa pode instalar o sistema no celular ou no computador, como um aplicativo com o nome, a cor e o ícone da organização, sem passar por loja de aplicativos."
+msgstr "Each person can install the system on their phone or computer, as an app with the organization's name, color and icon, without going through an app store."
+
+msgid "Aplicativo configurado"
+msgstr "App set up"
+
+msgid "mudou o nome ou o ícone do aplicativo"
+msgstr "changed the app's name or icon"
+
+msgid "Nome que aparece embaixo do ícone"
+msgstr "Name shown under the icon"
+
+msgid "Os celulares cortam nomes com mais de umas 12 letras. Vazio, é o nome da organização."
+msgstr "Phones cut names longer than about 12 letters. If empty, it is the organization's name."
+
+msgid "Ícone"
+msgstr "Icon"
+
+msgid "Uma imagem quadrada, em PNG, JPEG ou WebP, de preferência com 512 pixels de lado. Sem ela, o ícone é o logo da organização, se ele for quase quadrado, ou as iniciais do nome."
+msgstr "A square image, in PNG, JPEG or WebP, preferably 512 pixels wide. Without it, the icon is the organization's logo, if it is close to a square, or the initials of its name."
+
+msgid "Remover o ícone enviado"
+msgstr "Remove the uploaded icon"
+
+msgid "O ícone pode ter até 2 MB."
+msgstr "The icon can be up to 2 MB."
+
+msgid "Envie o ícone em PNG, JPEG ou WebP."
+msgstr "Upload the icon in PNG, JPEG or WebP."
+
+#, python-format
+msgid "O ícone precisa ser quadrado, com pelo menos %(lado)s pixels de cada lado. Este tem %(largura)s por %(altura)s."
+msgstr "The icon has to be square, at least %(lado)s pixels on each side. This one is %(largura)s by %(altura)s."
+
+msgid "nome curto"
+msgstr "short name"
+
+msgid "aplicativo"
+msgstr "app"
+
+msgid "aplicativos"
+msgstr "apps"
+
+msgid "Minhas tarefas"
+msgstr "My tasks"
+
+msgid "Fluxos"
+msgstr "Flows"
+
+msgid "Configurações"
+msgstr "Settings"
+
+#, python-format
+msgid "Cada pessoa instala o aplicativo pelo navegador, como explica a página <a href=\"%(url)s\">Instalar o aplicativo</a>. Ele usa o nome, a cor e o logo da organização; aqui dá para trocar o nome e o ícone."
+msgstr "Each person installs the app from their browser, as the <a href=\"%(url)s\">Install the app</a> page explains. It uses the organization's name, color and logo; here you can change the name and the icon."
+
+msgid "Como fica"
+msgstr "How it looks"
+
+msgid "O redondo é como muitos celulares Android recortam o ícone."
+msgstr "The round one is how many Android phones crop the icon."
+
+msgid "Salvar"
+msgstr "Save"
+
+msgid "Instalar o aplicativo"
+msgstr "Install the app"
+
+#, python-format
+msgid "%(nome)s como aplicativo"
+msgstr "%(nome)s as an app"
+
+msgid "Instalado, ele fica junto dos outros aplicativos e abre na sua própria janela, sem a barra do navegador. É o mesmo site: nada muda no que você vê, e não é preciso atualizar."
+msgstr "Once installed, it sits with your other apps and opens in its own window, without the browser's bar. It is the same site: what you see does not change, and there is nothing to update."
+
+msgid "Você já está usando o aplicativo."
+msgstr "You are already using the app."
+
+msgid "Instalar neste aparelho"
+msgstr "Install on this device"
+
+msgid "No Android"
+msgstr "On Android"
+
+msgid "No Chrome, abra o menu <strong>⋮</strong> e toque em <strong>Adicionar à tela inicial</strong> ou <strong>Instalar app</strong>."
+msgstr "In Chrome, open the <strong>⋮</strong> menu and tap <strong>Add to home screen</strong> or <strong>Install app</strong>."
+
+msgid "No iPhone e no iPad"
+msgstr "On iPhone and iPad"
+
+msgid "No Safari, toque em <strong>Compartilhar</strong> e depois em <strong>Adicionar à Tela de Início</strong>. No aplicativo, entre de novo na sua conta: o iPhone o separa do Safari."
+msgstr "In Safari, tap <strong>Share</strong> and then <strong>Add to Home Screen</strong>. In the app, sign in to your account again: the iPhone keeps it apart from Safari."
+
+msgid "No computador"
+msgstr "On a computer"
+
+msgid "No Chrome ou no Edge, clique no ícone de instalar, no fim da barra de endereço. No Safari do Mac, use <strong>Arquivo</strong> e <strong>Adicionar ao Dock</strong>."
+msgstr "In Chrome or Edge, click the install icon, at the end of the address bar. In Safari on a Mac, use <strong>File</strong> and <strong>Add to Dock</strong>."
+
+msgid "Mudar o nome e o ícone do aplicativo"
+msgstr "Change the app's name and icon"
+
+msgid "escolha o ícone e o nome que aparecem no celular de quem instalar."
+msgstr "choose the icon and the name shown on the phones of whoever installs it."
+
+msgid "Configurar o aplicativo"
+msgstr "Set up the app"
+
+msgid "Sem conexão"
+msgstr "No connection"
+
+msgid "Não deu para falar com o servidor. A página abre sozinha quando a internet voltar."
+msgstr "The server could not be reached. The page opens on its own when the internet is back."
+
+msgid "Tentar de novo"
+msgstr "Try again"
+
+msgid "Aplicativo salvo. Quem já instalou recebe a mudança em alguns dias."
+msgstr "App saved. Whoever has already installed it gets the change within a few days."
+
 msgid "Arquivos"
 msgstr "Files"
 
@@ -713,9 +836,6 @@ msgstr "Choose the column for new cards: until then, new conversations wait in t
 #, python-format
 msgid "Esta instalação do %(produto)s ainda não tem uma caixa de e-mail. Quem cuida dela configura as variáveis CAIXA_* (veja o README)."
 msgstr "This %(produto)s installation has no mailbox yet. Whoever runs it sets the CAIXA_* variables (see the README)."
-
-msgid "Salvar"
-msgstr "Save"
 
 #, python-format
 msgid "Conversas novas viram cards em %(fluxo)s, na coluna %(coluna)s."
@@ -2051,9 +2171,6 @@ msgstr "Steps for each directory"
 
 msgid "Continuar a configuração"
 msgstr "Continue the setup"
-
-msgid "Configurações"
-msgstr "Settings"
 
 msgid "O diretório onde a empresa guarda as contas das pessoas põe cada uma aqui, mantém o nome e o e-mail em dia e tira quem saiu. Funciona com o Microsoft Entra ID, o Okta e outros que falam SCIM 2.0."
 msgstr "The directory where the company keeps people's accounts brings each one here, keeps their name and email up to date and takes out who left. It works with Microsoft Entra ID, Okta and others that speak SCIM 2.0."
@@ -4415,9 +4532,6 @@ msgstr "audit log entry"
 msgid "registros de auditoria"
 msgstr "audit log entries"
 
-msgid "Fluxos"
-msgstr "Flows"
-
 msgid "Ver os fluxos públicos da organização"
 msgstr "See the organization's public flows"
 
@@ -5327,9 +5441,6 @@ msgstr[1] "If that address has access to the portal, a link to sign in arrives i
 #, python-format
 msgid "Não chegou? Confira o endereço e a caixa de spam. Quem dá o acesso é a equipe de %(nome)s."
 msgstr "Nothing arrived? Check the address and the spam folder. The %(nome)s team is who gives access."
-
-msgid "Tentar de novo"
-msgstr "Try again"
 
 #, python-format
 msgid "Portal de %(nome)s"
@@ -6358,9 +6469,6 @@ msgstr "Skip to content"
 
 msgid "Painel"
 msgstr "Dashboard"
-
-msgid "Minhas tarefas"
-msgstr "My tasks"
 
 msgid "Buscar cards"
 msgstr "Search cards"

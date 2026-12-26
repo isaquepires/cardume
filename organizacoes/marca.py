@@ -10,6 +10,8 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 COR = re.compile(r"^#[0-9a-f]{6}$")
+# the default palette's main color (--agua), for the places that need its value
+COR_PADRAO = "#1961da"
 # a host name with at least one dot, such as projetos.suaempresa.com.br (international names in their xn-- form)
 DOMINIO = re.compile(r"^(?=.{4,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 # white text on buttons, and links on the page background (--fundo), need WCAG AA contrast

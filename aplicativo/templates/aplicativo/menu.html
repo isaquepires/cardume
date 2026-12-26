@@ -1,0 +1,1 @@
+{% load i18n %}{% url 'aplicativo:instalar' organizacao.slug as url_instalar %}<a class="so-no-navegador" href="{{ url_instalar }}" {% if request.path == url_instalar %}aria-current="page"{% endif %}>{% translate "Instalar o aplicativo" %}</a>
