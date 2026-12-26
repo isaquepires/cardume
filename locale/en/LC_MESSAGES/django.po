@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 22:09-0300\n"
+"POT-Creation-Date: 2026-12-25 22:34-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -6780,3 +6780,523 @@ msgstr "Delivery sent again."
 #, python-format
 msgid "Ainda não deu: %(erro)s Novas tentativas vêm sozinhas."
 msgstr "Not yet: %(erro)s New attempts follow on their own."
+
+msgid "O número da empresa na plataforma oficial da Meta: cada conversa nova vira um card, e a equipe responde pela página dele. Precisa de um app na Meta, que cobra pelas mensagens."
+msgstr "The company's number on Meta's official platform: each new conversation becomes a card, and the team answers from its page. It takes an app at Meta, which charges for the messages."
+
+msgid "Ver as conversas do WhatsApp"
+msgstr "See the WhatsApp conversations"
+
+msgid "Escrever no WhatsApp pelos cards"
+msgstr "Write on WhatsApp from the cards"
+
+msgid "Quando chega uma mensagem do WhatsApp num card de que participo"
+msgstr "When a WhatsApp message arrives on a card I take part in"
+
+#, python-format
+msgid "%(remetente)s escreveu no WhatsApp, no card #%(numero)s “%(card)s”."
+msgstr "%(remetente)s wrote on WhatsApp, on card #%(numero)s “%(card)s”."
+
+msgid "Quando uma mensagem minha no WhatsApp não chega"
+msgstr "When a WhatsApp message of mine does not arrive"
+
+#, python-format
+msgid "Sua mensagem para %(contato)s no WhatsApp, no card #%(numero)s “%(card)s”, não chegou. %(motivo)s"
+msgstr "Your WhatsApp message to %(contato)s, on card #%(numero)s “%(card)s”, did not arrive. %(motivo)s"
+
+msgid "WhatsApp conectado"
+msgstr "WhatsApp connected"
+
+#, python-format
+msgid "conectou o número %(numero)s do WhatsApp"
+msgstr "connected the WhatsApp number %(numero)s"
+
+msgid "WhatsApp configurado"
+msgstr "WhatsApp set up"
+
+msgid "mudou para onde vão as conversas do WhatsApp"
+msgstr "changed where WhatsApp conversations go"
+
+msgid "WhatsApp desconectado"
+msgstr "WhatsApp disconnected"
+
+#, python-format
+msgid "desconectou o número %(numero)s do WhatsApp"
+msgstr "disconnected the WhatsApp number %(numero)s"
+
+msgid "escreveu no WhatsApp."
+msgstr "wrote on WhatsApp."
+
+msgid "O WhatsApp não respondeu, e a mensagem pode ter saído ou não. Confira com a pessoa antes de mandar de novo."
+msgstr "WhatsApp did not answer, and the message may or may not have gone out. Check with the person before sending it again."
+
+msgid "Escreva a mensagem."
+msgstr "Write the message."
+
+#, python-format
+msgid "A mensagem passa de %(limite)s caracteres."
+msgstr "The message is over %(limite)s characters."
+
+msgid "Faz mais de 24 horas que a pessoa escreveu. Agora só dá para mandar um modelo aprovado."
+msgstr "The person wrote more than 24 hours ago. Now only an approved template can be sent."
+
+msgid "Este modelo não está mais na lista. Escolha outro."
+msgstr "This template is no longer in the list. Choose another one."
+
+msgid "Este contato não tem um telefone completo, com DDD."
+msgstr "This contact does not have a complete phone number, with its area code."
+
+msgid "A organização já mandou muitas mensagens na última hora. Tente de novo mais tarde."
+msgstr "The organization has sent too many messages in the last hour. Try again later."
+
+msgid "O token de acesso venceu ou foi revogado. Um administrador precisa pôr outro na configuração do WhatsApp."
+msgstr "The access token has expired or been revoked. An admin needs to put a new one in the WhatsApp settings."
+
+msgid "O token de acesso não tem permissão para isto. Confira as permissões e as contas do usuário do sistema na Meta."
+msgstr "The access token does not have permission for this. Check the system user's permissions and accounts at Meta."
+
+msgid "O WhatsApp pediu para mandar mais devagar. Tente de novo em alguns minutos."
+msgstr "WhatsApp asked to slow down. Try again in a few minutes."
+
+msgid "O WhatsApp está com um problema agora. Tente de novo em alguns minutos."
+msgstr "WhatsApp is having a problem right now. Try again in a few minutes."
+
+msgid "A pessoa bloqueou as mensagens da empresa."
+msgstr "The person blocked the company's messages."
+
+msgid "Este é o número da própria empresa."
+msgstr "This is the company's own number."
+
+msgid "A mensagem não pode chegar a este número: ele pode não ter WhatsApp ou usar uma versão antiga do aplicativo."
+msgstr "The message cannot reach this number: it may not have WhatsApp, or may use an old version of the app."
+
+msgid "O número de teste da Meta só escreve para quem está na lista de destinatários dele. Ponha este número na lista, na página do app."
+msgstr "Meta's test number only writes to those on its list of recipients. Add this number to the list, on the app's page."
+
+msgid "O WhatsApp não entregou, para a pessoa não receber mensagens de marketing demais. Tente outro dia."
+msgstr "WhatsApp did not deliver it, to spare the person from too many marketing messages. Try another day."
+
+msgid "A pessoa pediu para não receber mensagens de marketing da empresa."
+msgstr "The person asked not to receive the company's marketing messages."
+
+msgid "O WhatsApp não aceitou este modelo: ele mudou, está pausado ou não está aprovado neste idioma. Atualize a lista de modelos na configuração."
+msgstr "WhatsApp did not accept this template: it changed, is paused or is not approved in this language. Refresh the list of templates in the settings."
+
+#, python-format
+msgid "O WhatsApp recusou: %(detalhe)s (código %(codigo)s)."
+msgstr "WhatsApp refused: %(detalhe)s (code %(codigo)s)."
+
+msgid "Só números, como aparece na página do app na Meta."
+msgstr "Digits only, as shown on the app's page at Meta."
+
+msgid "Identificação do número de telefone"
+msgstr "Phone number ID"
+
+msgid "“Phone number ID” na página do app. Não é o número de telefone."
+msgstr "On the app's page at Meta. It is not the phone number."
+
+msgid "Identificação da conta do WhatsApp Business"
+msgstr "WhatsApp Business Account ID"
+
+msgid "“WhatsApp Business Account ID”, na mesma página."
+msgstr "On the same page."
+
+msgid "Token de acesso"
+msgstr "Access token"
+
+msgid "O de um usuário do sistema, feito no portfólio empresarial. O token de teste da página do app vale poucas horas."
+msgstr "A system user's, made in the business portfolio. The test token on the app's page only lasts a few hours."
+
+msgid "Chave secreta do app"
+msgstr "App secret"
+
+msgid "Em Configurações do app, Básico. É ela que prova que os avisos vêm mesmo da Meta."
+msgstr "In App settings, Basic. It proves that the notices really come from Meta."
+
+msgid "Guardado. Preencha só para trocar."
+msgstr "Saved. Fill in only to replace it."
+
+msgid "Código do país"
+msgstr "Country code"
+
+msgid "Vale para os telefones anotados sem ele. O do Brasil é 55."
+msgstr "For the phone numbers written down without one. Brazil's is 55."
+
+msgid "Cada conversa nova vira um card aqui."
+msgstr "Each new conversation becomes a card here."
+
+#, python-format
+msgid "A da caixa de atendimento (%(coluna)s)"
+msgstr "The service inbox's (%(coluna)s)"
+
+msgid "Nenhuma (as conversas novas esperam)"
+msgstr "None (new conversations wait)"
+
+#, python-format
+msgid "Quem lidera os da caixa de atendimento (%(pessoa)s)"
+msgstr "The lead of the service inbox's cards (%(pessoa)s)"
+
+#, python-format
+msgid "Campo %(nome)s"
+msgstr "Field %(nome)s"
+
+#, python-format
+msgid "O WhatsApp respondeu com o erro %(status)s."
+msgstr "WhatsApp answered with error %(status)s."
+
+msgid "Não consegui falar com o WhatsApp. Tente de novo em instantes."
+msgstr "Could not reach WhatsApp. Try again in a moment."
+
+msgid "O WhatsApp não respondeu a tempo."
+msgstr "WhatsApp did not answer in time."
+
+msgid "Não consegui baixar o arquivo do WhatsApp."
+msgstr "Could not download the file from WhatsApp."
+
+msgid "O WhatsApp só guarda os arquivos por sete dias, e este não pôde ser baixado antes."
+msgstr "WhatsApp only keeps files for seven days, and this one could not be downloaded in time."
+
+#, python-format
+msgid "O arquivo tem %(tamanho)s e passa do tamanho máximo de %(limite)s. Ele continua no celular de quem mandou."
+msgstr "The file is %(tamanho)s, over the maximum size of %(limite)s. It is still on the sender's phone."
+
+msgid "identificação do número de telefone"
+msgstr "phone number ID"
+
+msgid "identificação da conta do WhatsApp Business"
+msgstr "WhatsApp Business Account ID"
+
+msgid "token de acesso"
+msgstr "access token"
+
+msgid "chave secreta do app"
+msgstr "app secret"
+
+msgid "código do país"
+msgstr "country code"
+
+msgid "conta do WhatsApp"
+msgstr "WhatsApp account"
+
+msgid "contas do WhatsApp"
+msgstr "WhatsApp accounts"
+
+msgid "conversa do WhatsApp"
+msgstr "WhatsApp conversation"
+
+msgid "conversas do WhatsApp"
+msgstr "WhatsApp conversations"
+
+msgid "Texto"
+msgstr "Text"
+
+msgid "Foto"
+msgstr "Photo"
+
+msgid "Vídeo"
+msgstr "Video"
+
+msgid "Áudio"
+msgstr "Audio"
+
+msgid "Documento"
+msgstr "Document"
+
+msgid "Figurinha"
+msgstr "Sticker"
+
+msgid "Localização"
+msgstr "Location"
+
+msgid "Contato"
+msgstr "Contact"
+
+msgid "Modelo"
+msgstr "Template"
+
+msgid "Mensagem que só aparece no celular de quem mandou"
+msgstr "Message that only shows on the sender's phone"
+
+msgid "enviando"
+msgstr "sending"
+
+msgid "enviada"
+msgstr "sent"
+
+msgid "entregue"
+msgstr "delivered"
+
+msgid "lida"
+msgstr "read"
+
+msgid "não chegou"
+msgstr "did not arrive"
+
+msgid "baixando"
+msgstr "downloading"
+
+msgid "salva"
+msgstr "saved"
+
+msgid "não baixou"
+msgstr "not downloaded"
+
+msgid "situação"
+msgstr "status"
+
+msgid "erro"
+msgstr "error"
+
+msgid "mensagem do WhatsApp"
+msgstr "WhatsApp message"
+
+msgid "mensagens do WhatsApp"
+msgstr "WhatsApp messages"
+
+msgid "Preencha todos os campos do modelo."
+msgstr "Fill in all the template's fields."
+
+msgid "Um dos campos do modelo está longo demais."
+msgstr "One of the template's fields is too long."
+
+msgid "recebeu mensagens no WhatsApp."
+msgstr "received WhatsApp messages."
+
+msgid "Alguém no WhatsApp"
+msgstr "Someone on WhatsApp"
+
+#, python-format
+msgid "WhatsApp de %(nome)s"
+msgstr "WhatsApp from %(nome)s"
+
+msgid "Informe o token de acesso e a chave secreta do app."
+msgstr "Enter the access token and the app secret."
+
+msgid "um contato"
+msgstr "a contact"
+
+msgid "Um contato apagado"
+msgstr "A deleted contact"
+
+#, python-format
+msgid "não baixou ainda (%(erro)s). O sistema tenta de novo."
+msgstr "not downloaded yet (%(erro)s). The system will try again."
+
+msgid "chega em instantes aos arquivos do card."
+msgstr "will be in the card's files in a moment."
+
+msgid "o arquivo foi apagado."
+msgstr "the file was deleted."
+
+msgid "O WhatsApp não entrega este tipo de mensagem à empresa. Ela só aparece no celular de quem mandou."
+msgstr "WhatsApp does not deliver this kind of message to companies. It only shows on the sender's phone."
+
+msgid "Reação da pessoa"
+msgstr "The person's reaction"
+
+msgid "Não chegou."
+msgstr "Did not arrive."
+
+msgid "Nenhuma mensagem do WhatsApp neste card ainda."
+msgstr "No WhatsApp messages on this card yet."
+
+msgid "A pessoa escreveu, e agora dá para responder com as suas palavras."
+msgstr "The person wrote, and now you can answer in your own words."
+
+msgid "Atualizar a página"
+msgstr "Refresh the page"
+
+#, python-format
+msgid "O %(produto)s usa a plataforma oficial da Meta (WhatsApp Business Platform), com um app da própria empresa. A Meta cobra dela pelas mensagens, e o número não pode estar em uso no aplicativo comum do WhatsApp."
+msgstr "%(produto)s uses Meta's official platform (WhatsApp Business Platform), with an app of the company's own. Meta charges the company for the messages, and the number cannot be in use in the regular WhatsApp app."
+
+msgid "Passo a passo (em inglês)"
+msgstr "Step by step"
+
+msgid "Situação"
+msgstr "Status"
+
+msgid "Nome no WhatsApp"
+msgstr "Name on WhatsApp"
+
+msgid "Última chamada da Meta"
+msgstr "Last call from Meta"
+
+msgid "nenhuma ainda"
+msgstr "none yet"
+
+#, python-format
+msgid "A Meta recusou o token de acesso em %(quando)s. Faça outro e troque-o aqui embaixo."
+msgstr "Meta refused the access token on %(quando)s. Make a new one and replace it below."
+
+msgid "Chegaram avisos com uma assinatura que não confere, e eles foram ignorados. Confira se a chave secreta é a do mesmo app em que o endereço foi cadastrado."
+msgstr "Notices arrived with a signature that does not match, and were ignored. Check that the app secret is from the same app where the address was registered."
+
+msgid "Escolha a coluna dos cards novos: até lá, as conversas novas esperam."
+msgstr "Choose the column for new cards: until then, new conversations wait."
+
+#, python-format
+msgid "Há %(total)s conversa esperando."
+msgid_plural "Há %(total)s conversas esperando."
+msgstr[0] "%(total)s conversation is waiting."
+msgstr[1] "%(total)s conversations are waiting."
+
+msgid "O que cadastrar na Meta"
+msgstr "What to register at Meta"
+
+msgid "Na página do app, em WhatsApp, Configuração, cole estes dois valores no webhook e assine o campo “messages”. Sem isso, as mensagens não chegam aqui."
+msgstr "On the app's page, under WhatsApp, Configuration, paste these two values into the webhook and subscribe to the “messages” field. Without this, messages do not get here."
+
+msgid "A Meta só chama endereços públicos com HTTPS, e esta instalação ainda não tem um (variável ENDERECO_DO_SITE)."
+msgstr "Meta only calls public addresses over HTTPS, and this installation does not have one yet (the ENDERECO_DO_SITE variable)."
+
+msgid "URL de callback"
+msgstr "Callback URL"
+
+msgid "Token de verificação"
+msgstr "Verify token"
+
+msgid "Conversas novas"
+msgstr "New conversations"
+
+msgid "Modelos aprovados"
+msgstr "Approved templates"
+
+msgid "Servem para começar uma conversa ou retomar uma depois de 24 horas. São criados e aprovados no Gerenciador do WhatsApp, na Meta."
+msgstr "They start a conversation, or pick one up again after 24 hours. They are created and approved in WhatsApp Manager, at Meta."
+
+msgid "Nenhum modelo que dê para mandar daqui."
+msgstr "No templates that can be sent from here."
+
+#, python-format
+msgid "Mais %(total)s modelo aprovado ficou de fora, porque tem imagem, código ou botão com campo."
+msgid_plural "Mais %(total)s modelos aprovados ficaram de fora, porque têm imagem, código ou botão com campo."
+msgstr[0] "%(total)s more approved template was left out, because it has an image, a code or a button with a field."
+msgstr[1] "%(total)s more approved templates were left out, because they have an image, a code or a button with a field."
+
+msgid "Atualizar a lista"
+msgstr "Refresh the list"
+
+msgid "Trocar a conexão"
+msgstr "Change the connection"
+
+msgid "Conectar o número"
+msgstr "Connect the number"
+
+msgid "Testar e salvar"
+msgstr "Test and save"
+
+msgid "Testar e conectar"
+msgstr "Test and connect"
+
+msgid "Desconectar o número? As mensagens continuam nos cards, mas as novas não chegam mais, e as conversas que esperam uma coluna são apagadas."
+msgstr "Disconnect the number? The messages stay on the cards, but new ones no longer arrive, and conversations waiting for a column are deleted."
+
+msgid "Desconectar o número"
+msgstr "Disconnect the number"
+
+#, python-format
+msgid "WhatsApp do card #%(numero)s"
+msgstr "WhatsApp of card #%(numero)s"
+
+msgid "A organização não tem um número do WhatsApp conectado, por isso não dá para escrever."
+msgstr "The organization has no WhatsApp number connected, so you cannot write."
+
+msgid "Escrever"
+msgstr "Write"
+
+msgid "Este card não tem contatos. Ligue ao card um contato com telefone, pela página do card."
+msgstr "This card has no contacts. Link a contact with a phone to it, on the card's page."
+
+msgid "Para quem"
+msgstr "To whom"
+
+#, python-format
+msgid "Para %(nome)s, %(numero)s."
+msgstr "To %(nome)s, %(numero)s."
+
+#, python-format
+msgid "Para %(nome)s, que não mostra o número."
+msgstr "To %(nome)s, who does not show their number."
+
+#, python-format
+msgid "A conversa está agora no card #%(numero)s %(titulo)s. Se você escrever daqui, as respostas passam a vir para este card."
+msgstr "The conversation is now on card #%(numero)s %(titulo)s. If you write from here, the answers will come to this card."
+
+msgid "A conversa está agora em outro card. Se você escrever daqui, as respostas passam a vir para este."
+msgstr "The conversation is now on another card. If you write from here, the answers will come to this one."
+
+#, python-format
+msgid "%(nome)s não tem um telefone completo, com DDD. Complete o cadastro na página do contato."
+msgstr "%(nome)s does not have a complete phone number, with its area code. Complete it on the contact's page."
+
+#, python-format
+msgid "Dá para escrever à vontade até %(ate)s, 24 horas depois da última mensagem da pessoa."
+msgstr "You can write freely until %(ate)s, 24 hours after the person's last message."
+
+msgid "O que você escreveu"
+msgstr "What you wrote"
+
+msgid "Faz mais de 24 horas que a pessoa escreveu. Até ela responder, o WhatsApp só aceita um modelo de mensagem aprovado pela Meta."
+msgstr "The person wrote more than 24 hours ago. Until they answer, WhatsApp only accepts a message template approved by Meta."
+
+msgid "Para começar uma conversa, o WhatsApp só aceita um modelo de mensagem aprovado pela Meta."
+msgstr "To start a conversation, WhatsApp only accepts a message template approved by Meta."
+
+msgid "Mandar um modelo aprovado"
+msgstr "Send an approved template"
+
+msgid "Escolher"
+msgstr "Choose"
+
+msgid "Nenhum modelo aprovado que dê para mandar daqui. Os modelos são criados no Gerenciador do WhatsApp, na Meta, e a lista é atualizada na configuração."
+msgstr "No approved templates that can be sent from here. Templates are created in WhatsApp Manager, at Meta, and the list is refreshed in the settings."
+
+msgid "Enviar o modelo"
+msgstr "Send the template"
+
+msgid "conecte o número da empresa, para as conversas virarem cards e a equipe responder por eles."
+msgstr "connect the company's number, so conversations become cards and the team answers from them."
+
+msgid "Configurar o WhatsApp"
+msgstr "Set up WhatsApp"
+
+msgid "Nenhum número conectado ainda."
+msgstr "No number connected yet."
+
+msgid "Conectar o número da empresa"
+msgstr "Connect the company's number"
+
+msgid "esperando resposta"
+msgstr "waiting for an answer"
+
+msgid "Nenhuma conversa ainda."
+msgstr "No conversations yet."
+
+#, python-format
+msgid "%(total)s mensagem no WhatsApp"
+msgid_plural "%(total)s mensagens no WhatsApp"
+msgstr[0] "%(total)s WhatsApp message"
+msgstr[1] "%(total)s WhatsApp messages"
+
+msgid "Escrever no WhatsApp aos contatos"
+msgstr "Write to the contacts on WhatsApp"
+
+msgid "recebida"
+msgstr "received"
+
+msgid "Esta pessoa ainda não escreveu. Comece por um modelo aprovado."
+msgstr "This person has not written yet. Start with an approved template."
+
+msgid "Configuração do WhatsApp salva."
+msgstr "WhatsApp settings saved."
+
+#, python-format
+msgid "Número %(numero)s conectado."
+msgstr "Number %(numero)s connected."
+
+msgid "Lista de modelos atualizada."
+msgstr "Template list refreshed."
+
+msgid "Número desconectado. As mensagens continuam nos cards."
+msgstr "Number disconnected. The messages stay on the cards."

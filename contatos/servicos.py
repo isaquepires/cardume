@@ -67,7 +67,7 @@ def apagar_contato(contato, *, por=None):
 def exportar_contato(contato, *, por=None):
     """Everything the organization keeps about the contact, ready for JSON, for when they ask for it."""
     auditoria.registrar(contato.organizacao, "contato_exportado", por, contato=str(contato.pk))
-    return {
+    dados = {
         "tipo": contato.tipo,
         "nome": contato.nome,
         "empresa": contato.empresa.nome if contato.empresa else None,
@@ -91,6 +91,9 @@ def exportar_contato(contato, *, por=None):
         "criado_em": contato.criado_em.isoformat(),
         "atualizado_em": contato.atualizado_em.isoformat(),
     }
+    for _receptor, parte in sinais.dados_do_contato.send(sender=Contato, contato=contato):
+        dados.update(parte or {})
+    return dados
 
 
 def vincular(card, contato, autor):

@@ -385,6 +385,17 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .mensagem h2 { font-size: var(--t1); margin: .35rem 0 .5rem; }
 .mensagem .texto p { margin: 0 0 .6rem; }
 .mensagem-recebida { border-left: 3px solid var(--agua); }
+.conversa-curta { gap: .5rem; }
+.conversa-curta .mensagem { justify-self: start; max-width: min(34rem, 88%); padding: .5rem .75rem; overflow-wrap: anywhere; }
+.conversa-curta .mensagem-enviada { justify-self: end; background: var(--agua-clara); }
+.conversa-curta .texto { margin: .2rem 0; }
+.conversa-curta .aviso { margin: .35rem 0 0; }
+.conversa-curta blockquote, .modelo-do-whatsapp blockquote { margin: .25rem 0; padding-left: .6rem; border-left: 2px solid var(--linha); color: var(--tinta-suave); }
+.modelo-do-whatsapp blockquote { margin-bottom: 1rem; color: var(--tinta); }
+.modelo-do-whatsapp { margin-top: 1.25rem; }
+.reacao { font-size: var(--t0); }
+.para-quem { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin: 0 0 .5rem; padding: 0; }
+.para-quem [aria-current] { color: var(--tinta); font-weight: 600; text-decoration: none; }
 
 /* Invitations */
 .convites li { align-items: flex-start; }

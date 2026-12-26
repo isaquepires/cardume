@@ -1,0 +1,16 @@
+{% load i18n whatsapp %}{% if membro.permite.whatsapp.ver %}{% whatsapp_do_card card as whatsapp %}{% if whatsapp %}
+<section class="bloco" aria-labelledby="titulo-whatsapp-do-card">
+  <h2 id="titulo-whatsapp-do-card">{% translate "WhatsApp" %}</h2>
+  {% if whatsapp.ultima %}
+    {% with ultima=whatsapp.ultima %}
+      <p class="pequeno"><strong>{% if ultima.direcao == "recebida" %}{% firstof ultima.contato.nome _("Um contato apagado") %}{% else %}{% firstof ultima.enviada_por.nome_de_exibicao _("Alguém") %}{% endif %}</strong>: {{ ultima.resumo|truncatechars:140 }}</p>
+      <p class="pequeno suave"><time datetime="{{ ultima.enviada_em|date:'c' }}">{{ ultima.enviada_em|date:"SHORT_DATETIME_FORMAT" }}</time>{% if ultima.situacao %}, {{ ultima.get_situacao_display }}{% endif %} {% if whatsapp.esperando %}<span class="selo selo-acima">{% translate "esperando resposta" %}</span>{% endif %}</p>
+    {% endwith %}
+    <p class="pequeno"><a href="{% url 'whatsapp:conversa' organizacao.slug card.numero %}">{% blocktranslate count total=whatsapp.total %}{{ total }} mensagem no WhatsApp{% plural %}{{ total }} mensagens no WhatsApp{% endblocktranslate %}</a></p>
+  {% elif membro.permite.whatsapp.enviar %}
+    <p class="pequeno"><a href="{% url 'whatsapp:conversa' organizacao.slug card.numero %}">{% translate "Escrever no WhatsApp aos contatos" %}</a></p>
+  {% else %}
+    <p class="vazio pequeno">{% translate "Nenhuma mensagem do WhatsApp neste card ainda." %}</p>
+  {% endif %}
+</section>
+{% endif %}{% endif %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with numero=card.numero %}WhatsApp do card #{{ numero }}{% endblocktranslate %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:card' organizacao.slug card.numero %}">#{{ card.numero }} {{ card.titulo }}</a></p>
+<h1>{% translate "WhatsApp" %}</h1>
+
+{% include "whatsapp/_mensagens.html" %}
+
+{% if not conta %}
+  <p class="vazio">{% translate "A organização não tem um número do WhatsApp conectado, por isso não dá para escrever." %}</p>
+{% elif pode_enviar %}
+  <section class="secao" aria-labelledby="titulo-escrever">
+    <h2 id="titulo-escrever">{% translate "Escrever" %}</h2>
+    {% if not pessoa %}
+      <p class="vazio">{% translate "Este card não tem contatos. Ligue ao card um contato com telefone, pela página do card." %}</p>
+    {% else %}
+      {% if pessoas|length > 1 %}
+        <nav aria-label="{% translate 'Para quem' %}"><ul class="para-quem">
+          {% for outra in pessoas %}<li><a href="?para={{ outra.contato.pk }}#titulo-escrever"{% if outra.contato.pk == pessoa.contato.pk %} aria-current="true"{% endif %}>{{ outra.contato.nome }}</a></li>{% endfor %}
+        </ul></nav>
+      {% endif %}
+      <p class="pequeno suave">{% if pessoa.numero %}{% blocktranslate with nome=pessoa.contato.nome numero=pessoa.numero %}Para {{ nome }}, {{ numero }}.{% endblocktranslate %}{% elif pessoa.alcancavel %}{% blocktranslate with nome=pessoa.contato.nome %}Para {{ nome }}, que não mostra o número.{% endblocktranslate %}{% endif %}
+        {% if outro_card.numero %}{% blocktranslate with numero=outro_card.numero titulo=outro_card.titulo %}A conversa está agora no card #{{ numero }} {{ titulo }}. Se você escrever daqui, as respostas passam a vir para este card.{% endblocktranslate %}{% elif outro_card %}{% translate "A conversa está agora em outro card. Se você escrever daqui, as respostas passam a vir para este." %}{% endif %}</p>
+
+      {% if not pessoa.alcancavel %}
+        <p class="vazio">{% blocktranslate with nome=pessoa.contato.nome %}{{ nome }} não tem um telefone completo, com DDD. Complete o cadastro na página do contato.{% endblocktranslate %}</p>
+      {% else %}
+        {% if pessoa.aberta %}
+          <form method="post" action="{% url 'whatsapp:conversa' organizacao.slug card.numero %}" class="formulario">
+            {% csrf_token %}<input type="hidden" name="para" value="{{ pessoa.contato.pk }}">
+            {{ form.non_field_errors }}
+            <p>{{ form.texto.errors }}{{ form.texto.label_tag }} {{ form.texto }}<span class="ajuda">{% blocktranslate with ate=pessoa.conversa.janela_ate|date:"SHORT_DATETIME_FORMAT" %}Dá para escrever à vontade até {{ ate }}, 24 horas depois da última mensagem da pessoa.{% endblocktranslate %}</span></p>
+            <button type="submit">{% translate "Enviar" %}</button>
+          </form>
+        {% else %}
+          {{ form.non_field_errors }}
+          {% if form.is_bound and form.texto.value %}<p><label for="texto-nao-enviado">{% translate "O que você escreveu" %}</label><textarea id="texto-nao-enviado" rows="4" readonly>{{ form.texto.value }}</textarea></p>{% endif %}
+          <p>{% if pessoa.conversa and pessoa.conversa.janela_ate %}{% translate "Faz mais de 24 horas que a pessoa escreveu. Até ela responder, o WhatsApp só aceita um modelo de mensagem aprovado pela Meta." %}{% else %}{% translate "Para começar uma conversa, o WhatsApp só aceita um modelo de mensagem aprovado pela Meta." %}{% endif %}</p>
+        {% endif %}
+
+        {% if pessoa.aberta %}<details class="editar-campos"{% if modelo %} open{% endif %}><summary>{% translate "Mandar um modelo aprovado" %}</summary>{% endif %}
+        {% if modelos %}
+          <form method="get" action="{% url 'whatsapp:conversa' organizacao.slug card.numero %}#titulo-modelo" class="linha-form">
+            <input type="hidden" name="para" value="{{ pessoa.contato.pk }}">
+            <div><label for="escolher-modelo">{% translate "Modelo" %}</label>
+              <select id="escolher-modelo" name="modelo">{% for valor, opcao in modelos %}<option value="{{ valor }}"{% if valor == chave %} selected{% endif %}>{{ opcao.nome }} ({{ opcao.idioma }}): {{ opcao.corpo|truncatechars:60 }}</option>{% endfor %}</select>
+            </div>
+            <button type="submit" class="botao-secundario">{% translate "Escolher" %}</button>
+          </form>
+        {% else %}
+          <p class="vazio">{% translate "Nenhum modelo aprovado que dê para mandar daqui. Os modelos são criados no Gerenciador do WhatsApp, na Meta, e a lista é atualizada na configuração." %}</p>
+        {% endif %}
+        {% if modelo %}
+          <form method="post" action="{% url 'whatsapp:conversa' organizacao.slug card.numero %}" class="formulario modelo-do-whatsapp">
+            {% csrf_token %}<input type="hidden" name="acao" value="modelo"><input type="hidden" name="para" value="{{ pessoa.contato.pk }}"><input type="hidden" name="modelo" value="{{ chave }}">
+            <h3 id="titulo-modelo">{{ modelo.nome }}</h3>
+            <blockquote>{% if modelo.cabecalho %}<strong>{{ modelo.cabecalho }}</strong><br>{% endif %}{{ modelo.corpo|linebreaksbr }}{% if modelo.rodape %}<br><span class="pequeno suave">{{ modelo.rodape }}</span>{% endif %}{% for botao in modelo.botoes %}<br><span class="selo selo-neutro">{{ botao }}</span>{% endfor %}</blockquote>
+            {{ form_do_modelo.as_p }}
+            <button type="submit">{% translate "Enviar o modelo" %}</button>
+          </form>
+        {% endif %}
+        {% if pessoa.aberta %}</details>{% endif %}
+      {% endif %}
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

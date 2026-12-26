@@ -1,8 +1,10 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n modulos %}
 {% block titulo %}{% translate "Caixa de atendimento" %}{% endblock %}
 {% block conteudo %}
 <div class="cabecalho"><h1>{% translate "Caixa de atendimento" %}</h1></div>
+
+{% paineis "atendimento" %}
 
 <div class="colunas-do-painel">
   <section class="secao" aria-labelledby="titulo-recebidos">

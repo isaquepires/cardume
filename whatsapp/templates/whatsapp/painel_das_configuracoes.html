@@ -1,0 +1,4 @@
+{% load i18n %}{% if membro.e_admin %}<div class="aviso-modelos">
+  <p><strong>{% translate "WhatsApp" %}</strong>: {% translate "conecte o número da empresa, para as conversas virarem cards e a equipe responder por eles." %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'whatsapp:configurar' organizacao.slug %}">{% translate "Configurar o WhatsApp" %}</a></p>
+</div>{% endif %}

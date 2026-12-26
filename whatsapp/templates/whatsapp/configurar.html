@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "WhatsApp" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'configuracoes' organizacao.slug %}">{% translate "Configurações" %}</a></p>
+<h1>{% translate "WhatsApp" %}</h1>
+<p>{% blocktranslate with produto=marca.nome %}O {{ produto }} usa a plataforma oficial da Meta (WhatsApp Business Platform), com um app da própria empresa. A Meta cobra dela pelas mensagens, e o número não pode estar em uso no aplicativo comum do WhatsApp.{% endblocktranslate %} <a href="{{ documentacao }}" rel="noopener noreferrer" target="_blank">{% translate "Passo a passo (em inglês)" %}</a></p>
+
+{% if conta %}
+  <section class="secao" aria-labelledby="titulo-situacao">
+    <h2 id="titulo-situacao">{% translate "Situação" %}</h2>
+    <dl class="dados-do-contato">
+      <div><dt>{% translate "Número" %}</dt><dd>{% firstof conta.numero conta.numero_id %}</dd></div>
+      {% if conta.nome %}<div><dt>{% translate "Nome no WhatsApp" %}</dt><dd>{{ conta.nome }}</dd></div>{% endif %}
+      <div><dt>{% translate "Última chamada da Meta" %}</dt><dd>{% if conta.chamada_em %}{{ conta.chamada_em|date:"SHORT_DATETIME_FORMAT" }}{% else %}{% translate "nenhuma ainda" %}{% endif %}</dd></div>
+    </dl>
+    {% if conta.token_recusado_em %}<p class="aviso aviso-error">{% blocktranslate with quando=conta.token_recusado_em|date:"SHORT_DATETIME_FORMAT" %}A Meta recusou o token de acesso em {{ quando }}. Faça outro e troque-o aqui embaixo.{% endblocktranslate %}</p>{% endif %}
+    {% if assinatura_errada %}<p class="aviso aviso-error">{% translate "Chegaram avisos com uma assinatura que não confere, e eles foram ignorados. Confira se a chave secreta é a do mesmo app em que o endereço foi cadastrado." %}</p>{% endif %}
+    {% if sem_coluna %}<p class="aviso aviso-warning">{% translate "Escolha a coluna dos cards novos: até lá, as conversas novas esperam." %}{% if esperando %} {% blocktranslate count total=esperando %}Há {{ total }} conversa esperando.{% plural %}Há {{ total }} conversas esperando.{% endblocktranslate %}{% endif %}</p>{% endif %}
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-avisos">
+    <h2 id="titulo-avisos">{% translate "O que cadastrar na Meta" %}</h2>
+    <p>{% translate "Na página do app, em WhatsApp, Configuração, cole estes dois valores no webhook e assine o campo “messages”. Sem isso, as mensagens não chegam aqui." %}</p>
+    {% if sem_https %}<p class="aviso aviso-warning">{% translate "A Meta só chama endereços públicos com HTTPS, e esta instalação ainda não tem um (variável ENDERECO_DO_SITE)." %}</p>{% endif %}
+    <p><label for="endereco-dos-avisos">{% translate "URL de callback" %}</label><input id="endereco-dos-avisos" type="text" readonly value="{{ endereco }}" onclick="this.select()" class="chave-de-api"></p>
+    <p><label for="codigo-de-verificacao">{% translate "Token de verificação" %}</label><input id="codigo-de-verificacao" type="text" readonly value="{{ conta.codigo_de_verificacao }}" onclick="this.select()" class="chave-de-api"></p>
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-destino">
+    <h2 id="titulo-destino">{% translate "Conversas novas" %}</h2>
+    <form method="post" class="formulario">
+      {% csrf_token %}
+      {{ form_do_destino.as_p }}
+      <button type="submit">{% translate "Salvar" %}</button>
+    </form>
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-modelos">
+    <h2 id="titulo-modelos">{% translate "Modelos aprovados" %}</h2>
+    <p class="suave">{% translate "Servem para começar uma conversa ou retomar uma depois de 24 horas. São criados e aprovados no Gerenciador do WhatsApp, na Meta." %}</p>
+    {% if conta.modelos %}
+      <ul class="lista">{% for modelo in conta.modelos %}<li><div><strong>{{ modelo.nome }}</strong> <span class="pequeno suave">{{ modelo.idioma }}</span><div class="pequeno">{{ modelo.corpo|truncatechars:160 }}</div></div></li>{% endfor %}</ul>
+    {% else %}
+      <p class="vazio">{% translate "Nenhum modelo que dê para mandar daqui." %}</p>
+    {% endif %}
+    {% if conta.modelos_fora %}<p class="pequeno suave">{% blocktranslate count total=conta.modelos_fora %}Mais {{ total }} modelo aprovado ficou de fora, porque tem imagem, código ou botão com campo.{% plural %}Mais {{ total }} modelos aprovados ficaram de fora, porque têm imagem, código ou botão com campo.{% endblocktranslate %}</p>{% endif %}
+    <form method="post" action="{% url 'whatsapp:atualizar_modelos' organizacao.slug %}">{% csrf_token %}<button type="submit" class="botao-secundario">{% translate "Atualizar a lista" %}</button></form>
+  </section>
+{% endif %}
+
+<section class="secao" aria-labelledby="titulo-conexao">
+  <h2 id="titulo-conexao">{% if conta %}{% translate "Trocar a conexão" %}{% else %}{% translate "Conectar o número" %}{% endif %}</h2>
+  <form method="post" action="{% url 'whatsapp:conectar' organizacao.slug %}" class="formulario">
+    {% csrf_token %}
+    {{ form_da_conta.as_p }}
+    <button type="submit">{% if conta %}{% translate "Testar e salvar" %}{% else %}{% translate "Testar e conectar" %}{% endif %}</button>
+  </form>
+  {% if conta %}
+    <form method="post" action="{% url 'whatsapp:desconectar' organizacao.slug %}" class="espaco-acima" onsubmit="return confirm('{% translate "Desconectar o número? As mensagens continuam nos cards, mas as novas não chegam mais, e as conversas que esperam uma coluna são apagadas." %}')">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo">{% translate "Desconectar o número" %}</button></form>
+  {% endif %}
+</section>
+{% endblock %}

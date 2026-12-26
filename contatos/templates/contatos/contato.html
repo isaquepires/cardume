@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n modulos %}
 {% block titulo %}{% if contato %}{{ contato.nome }}{% else %}{% translate "Novo contato" %}{% endif %}{% endblock %}
 {% block conteudo %}
 <p><a href="{% url 'contatos:lista' organizacao.slug %}">{% translate "Contatos" %}</a></p>
@@ -58,6 +58,8 @@
         </ul>
       </section>
     {% endif %}
+
+    {% paineis "contato" %}
 
     {% if eventos %}
       <section class="secao" aria-labelledby="titulo-historico">

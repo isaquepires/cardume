@@ -1,0 +1,25 @@
+{% load i18n %}<div id="mensagens" hx-get="{% url 'whatsapp:conversa' organizacao.slug card.numero %}?versao={{ versao }}{% if fechada %}&amp;fechada=1{% endif %}" hx-trigger="every 15s [!document.hidden]" hx-swap="outerHTML">
+{% if mensagens %}
+  <ol class="conversa conversa-curta">
+    {% for mensagem in mensagens %}
+      <li id="mensagem-{{ mensagem.pk }}" class="mensagem mensagem-{{ mensagem.direcao }}">
+        <p class="pequeno suave">
+          {% if mensagem.direcao == "recebida" %}<strong>{% firstof mensagem.contato.nome _("Um contato apagado") %}</strong>{% else %}<strong>{% firstof mensagem.enviada_por.nome_de_exibicao _("Alguém") %}</strong> {% translate "para" %} {% firstof mensagem.contato.nome _("um contato apagado") %}{% endif %}
+        </p>
+        {% if mensagem.resposta_a %}<blockquote class="pequeno">{{ mensagem.resposta_a.resumo|truncatechars:120 }}</blockquote>{% endif %}
+        {% if mensagem.midia_situacao %}
+          <p>{{ mensagem.get_tipo_display }}: {% if mensagem.arquivo %}<a href="{% url 'arquivos:baixar' organizacao.slug mensagem.arquivo.pk %}">{{ mensagem.arquivo.nome }}</a>{% elif mensagem.midia_situacao == "pendente" %}<span class="suave">{% if mensagem.midia_erro %}{% blocktranslate with erro=mensagem.midia_erro %}não baixou ainda ({{ erro }}). O sistema tenta de novo.{% endblocktranslate %}{% else %}{% translate "chega em instantes aos arquivos do card." %}{% endif %}</span>{% elif mensagem.midia_situacao == "falhou" %}<span class="suave">{{ mensagem.midia_erro }}</span>{% else %}<span class="suave">{% translate "o arquivo foi apagado." %}</span>{% endif %}</p>
+        {% elif mensagem.tipo == "outro" %}<p class="suave">{% translate "O WhatsApp não entrega este tipo de mensagem à empresa. Ela só aparece no celular de quem mandou." %}</p>{% endif %}
+        {% if mensagem.texto %}<div class="texto">{{ mensagem.texto|urlize|linebreaksbr }}</div>{% endif %}
+        <p class="pequeno suave">
+          <time datetime="{{ mensagem.enviada_em|date:'c' }}">{{ mensagem.enviada_em|date:"SHORT_DATETIME_FORMAT" }}</time>{% if mensagem.situacao and mensagem.situacao != "falhou" %}, {{ mensagem.get_situacao_display }}{% endif %}{% if mensagem.reacao %} <span class="reacao" title="{% translate 'Reação da pessoa' %}">{{ mensagem.reacao }}</span>{% endif %}
+        </p>
+        {% if mensagem.situacao == "falhou" %}<p class="aviso aviso-error">{% translate "Não chegou." %} {{ mensagem.motivo }}</p>{% endif %}
+      </li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <p class="vazio">{% translate "Nenhuma mensagem do WhatsApp neste card ainda." %}</p>
+{% endif %}
+{% if reabriu %}<p class="aviso" role="status">{% translate "A pessoa escreveu, e agora dá para responder com as suas palavras." %} <a href="{% url 'whatsapp:conversa' organizacao.slug card.numero %}">{% translate "Atualizar a página" %}</a></p>{% endif %}
+</div>

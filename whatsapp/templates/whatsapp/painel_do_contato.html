@@ -1,0 +1,16 @@
+{% load i18n whatsapp %}{% if membro.permite.whatsapp.ver %}{% whatsapp_do_contato contato membro as mensagens %}{% if mensagens %}
+<section class="secao" aria-labelledby="titulo-whatsapp-do-contato">
+  <h2 id="titulo-whatsapp-do-contato">{% translate "WhatsApp" %}</h2>
+  <ul class="lista">
+    {% for mensagem in mensagens %}
+      <li>
+        <div>
+          <a href="{% url 'whatsapp:conversa' organizacao.slug mensagem.card.numero %}#mensagem-{{ mensagem.pk }}">{{ mensagem.resumo|truncatechars:100 }}</a>
+          <div class="pequeno suave">#{{ mensagem.card.numero }} {{ mensagem.card.titulo }}, {% if mensagem.direcao == "recebida" %}{% translate "recebida" %}{% else %}{% firstof mensagem.enviada_por.nome_de_exibicao _("enviada") %}{% endif %}</div>
+        </div>
+        <time class="direita pequeno suave" datetime="{{ mensagem.enviada_em|date:'c' }}">{{ mensagem.enviada_em|date:"SHORT_DATETIME_FORMAT" }}</time>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}{% endif %}

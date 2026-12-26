@@ -1,0 +1,26 @@
+{% load i18n whatsapp %}{% if membro.permite.whatsapp.ver %}{% whatsapp_do_atendimento organizacao membro as whatsapp %}{% if whatsapp or membro.e_admin %}
+<section class="secao" aria-labelledby="titulo-whatsapp">
+  <h2 id="titulo-whatsapp">{% translate "WhatsApp" %}{% if whatsapp.conta.numero %} <span class="pequeno suave">{{ whatsapp.conta.numero }}</span>{% endif %}</h2>
+  {% if not whatsapp %}
+    <p class="vazio">{% translate "Nenhum número conectado ainda." %} <a href="{% url 'whatsapp:configurar' organizacao.slug %}">{% translate "Conectar o número da empresa" %}</a></p>
+  {% else %}
+    {% if whatsapp.conversas %}
+      <ul class="lista">
+        {% for conversa in whatsapp.conversas %}
+          <li>
+            <div>
+              <a href="{% url 'whatsapp:conversa' organizacao.slug conversa.card.numero %}">{{ conversa.contato.nome }}</a>
+              {% if conversa.esperando_resposta %}<span class="selo selo-acima">{% translate "esperando resposta" %}</span>{% endif %}
+              <div class="pequeno suave">#{{ conversa.card.numero }} {{ conversa.card.titulo }}{% if conversa.telefone %}, {{ conversa.telefone|telefone_legivel }}{% endif %}</div>
+            </div>
+            <time class="direita pequeno suave" datetime="{{ conversa.ultima_em|date:'c' }}">{{ conversa.ultima_em|date:"SHORT_DATETIME_FORMAT" }}</time>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="vazio">{% translate "Nenhuma conversa ainda." %}</p>
+    {% endif %}
+    {% if membro.e_admin %}<p class="pequeno"><a href="{% url 'whatsapp:configurar' organizacao.slug %}">{% translate "Configurar o WhatsApp" %}</a></p>{% endif %}
+  {% endif %}
+</section>
+{% endif %}{% endif %}
