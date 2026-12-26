@@ -120,12 +120,17 @@ class Organizacao(models.Model):
 
     def proximo_numero_de_card(self):
         """Reserves the organization's next card number (the row lock prevents duplicate numbers)."""
+        return self.reservar_numeros_de_card(1)[0]
+
+    def reservar_numeros_de_card(self, quantos):
+        """Reserves the next `quantos` card numbers, in order."""
         with transaction.atomic():
             travada = Organizacao.objects.select_for_update().get(pk=self.pk)
-            travada.ultimo_numero_de_card += 1
+            primeiro = travada.ultimo_numero_de_card + 1
+            travada.ultimo_numero_de_card += quantos
             travada.save(update_fields=["ultimo_numero_de_card"])
         self.ultimo_numero_de_card = travada.ultimo_numero_de_card
-        return travada.ultimo_numero_de_card
+        return range(primeiro, primeiro + quantos)
 
 
 class Logo(models.Model):

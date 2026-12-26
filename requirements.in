@@ -1,10 +1,15 @@
 # direct dependencies only; requirements.txt lists these and everything they pull in, with exact versions
 # to update: install these in a fresh environment, run the tests and rewrite requirements.txt with pip freeze
+cryptography
 Django
 django-allauth
 django-htmx
 dj-database-url
+dnspython
 gunicorn
+openpyxl
 psycopg[binary]
+PyJWT
 python-decouple
+python3-saml
 whitenoise

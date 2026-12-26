@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Conferir a importação" %}{% endblock %}
+{% block classe_main %}pagina{% endblock %}
+{% block conteudo %}
+{% url 'importacao:importacao' organizacao.slug importacao.pk as url_desta %}
+<h1>{% translate "Conferir a importação" %}</h1>
+<p class="suave">{% if importacao.fluxo %}{% blocktranslate with arquivo=importacao.arquivo fluxo=importacao.fluxo.nome %}{{ arquivo }}, para o fluxo {{ fluxo }}. Nada foi gravado ainda.{% endblocktranslate %}{% else %}{% blocktranslate with arquivo=importacao.arquivo fluxo=importacao.nome_do_fluxo %}{{ arquivo }}, para um fluxo novo: {{ fluxo }}. Nada foi gravado ainda.{% endblocktranslate %}{% endif %}</p>
+{% for aviso in avisos %}<p class="aviso aviso-warning">{{ aviso }}</p>{% endfor %}
+
+{# every change is checked again right away; without JavaScript, the button does it #}
+<form id="conferencia" method="post" action="{{ url_desta }}" hx-post="{{ url_desta }}" hx-trigger="change" hx-target="#conferencia" hx-select="#conferencia" hx-swap="outerHTML" hx-sync="this:replace">
+  {% csrf_token %}
+  <div class="conferir-importacao">
+    <div>
+      <section class="secao">
+        <h2>{% translate "Para onde vai cada coluna do arquivo" %}</h2>
+        <div class="tabela-rolavel">
+          <table class="colunas-do-arquivo">
+            <thead><tr><th scope="col">{% translate "No arquivo" %}</th><th scope="col">{% translate "No card" %}</th></tr></thead>
+            <tbody>
+              {% for coluna in plano.colunas_do_arquivo %}
+                <tr>
+                  <th scope="row"><label for="destino-{{ coluna.indice }}">{{ coluna.nome }}</label><span class="pequeno suave">{{ coluna.exemplos|join:" · " }}</span></th>
+                  <td>
+                    <select id="destino-{{ coluna.indice }}" name="destino-{{ coluna.indice }}"{% if not coluna.destino %} class="suave"{% endif %}>
+                      <option value="">{% translate "Não importar" %}</option>
+                      {% for titulo, destinos in plano.grupos %}
+                        <optgroup label="{{ titulo }}">{% for destino in destinos %}<option value="{{ destino.codigo }}"{% if destino.codigo == coluna.destino %} selected{% endif %}>{{ destino.titulo }}</option>{% endfor %}</optgroup>
+                      {% endfor %}
+                    </select>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {% if plano.etapas %}
+        <section class="secao">
+          <h2>{% translate "Etapas que o fluxo não tem" %}</h2>
+          <p class="suave">{% translate "Escolha a coluna que recebe os cards de cada uma." %}</p>
+          <div class="tabela-rolavel">
+            <table class="colunas-do-arquivo">
+              <thead><tr><th scope="col">{% translate "No arquivo" %}</th><th scope="col">{% translate "No fluxo" %}</th></tr></thead>
+              <tbody>
+                {% for etapa in plano.etapas %}
+                  <tr>
+                    <th scope="row"><label for="etapa-{{ forloop.counter }}">{{ etapa.nome }}</label><span class="pequeno suave">{% blocktranslate count n=etapa.quantos %}{{ n }} card{% plural %}{{ n }} cards{% endblocktranslate %}</span></th>
+                    <td>
+                      <input type="hidden" name="etapa" value="{{ etapa.chave }}">
+                      <select id="etapa-{{ forloop.counter }}" name="coluna-da-etapa">
+                        {% for coluna in plano.colunas %}<option value="{{ coluna.chave }}"{% if coluna.chave == etapa.coluna|stringformat:"s" %} selected{% endif %}>{{ coluna.nome }}</option>{% endfor %}
+                      </select>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% endif %}
+
+      {% if plano.linhas %}
+        <section class="secao">
+          <h2>{% translate "Como os cards vão ficar" %}</h2>
+          <div class="tabela-rolavel">
+            <table>
+              <caption class="oculto">{% translate "Os primeiros cards do arquivo" %}</caption>
+              <thead><tr>
+                <th scope="col">{% translate "Título" %}</th><th scope="col">{% translate "Coluna" %}</th><th scope="col">{% translate "Status" %}</th>
+                <th scope="col">{% translate "Líder" %}</th><th scope="col">{% translate "Prazo" %}</th><th scope="col">{% translate "Tags" %}</th>
+              </tr></thead>
+              <tbody>
+                {% for linha, coluna in plano.amostra %}
+                  <tr>
+                    <td>{{ linha.titulo|truncatechars:80 }}{% if linha.descricao %}<span class="descricao-da-amostra pequeno suave">{{ linha.descricao|truncatechars:120 }}</span>{% endif %}</td>
+                    <td>{{ coluna }}</td><td>{{ linha.nome_do_status }}</td><td>{{ linha.lider.nome_de_exibicao|default:"" }}</td>
+                    <td>{{ linha.prazo|date:"SHORT_DATE_FORMAT" }}</td><td>{{ linha.tags|join:", " }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if plano.linhas|length > plano.amostra|length %}<p class="pequeno suave">{% blocktranslate with n=plano.amostra|length total=plano.linhas|length %}Os {{ n }} primeiros de {{ total }}.{% endblocktranslate %}</p>{% endif %}
+        </section>
+      {% endif %}
+    </div>
+
+    <div class="lateral">
+      <section class="bloco" aria-live="polite">
+        <h2>{% translate "O que será criado" %}</h2>
+        {% if plano.impedimentos %}
+          <ul class="errorlist">{% for impedimento in plano.impedimentos %}<li>{{ impedimento }}</li>{% endfor %}</ul>
+        {% else %}
+          <p><strong>{% blocktranslate count n=plano.linhas|length %}{{ n }} card{% plural %}{{ n }} cards{% endblocktranslate %}</strong>{% if plano.tarefas %}, {% blocktranslate count n=plano.tarefas %}{{ n }} tarefa{% plural %}{{ n }} tarefas{% endblocktranslate %}{% endif %}{% if plano.comentarios %}, {% blocktranslate count n=plano.comentarios %}{{ n }} comentário{% plural %}{{ n }} comentários{% endblocktranslate %}{% endif %}</p>
+          <ul class="contagem-por-coluna">
+            {% for coluna in plano.colunas %}<li><span>{{ coluna.nome }}</span> <span>{{ coluna.quantos }}</span></li>{% endfor %}
+          </ul>
+          {% if plano.tags_novas %}<p class="pequeno">{% translate "Tags novas:" %} {{ plano.tags_novas|join:", " }}</p>{% endif %}
+        {% endif %}
+        <div class="botoes">
+          <noscript><button type="submit" name="acao" value="conferir" class="botao-secundario">{% translate "Conferir de novo" %}</button></noscript>
+          {% if not plano.impedimentos %}<button type="submit" name="acao" value="importar">{% blocktranslate count n=plano.linhas|length %}Importar {{ n }} card{% plural %}Importar {{ n }} cards{% endblocktranslate %}</button>{% endif %}
+        </div>
+      </section>
+
+      {% if plano.problemas or plano.sem_titulo or plano.repetidos or plano.de_fora or plano.arquivados %}
+        <section class="bloco">
+          <h2>{% translate "Vale conferir" %}</h2>
+          <ul class="problemas-da-importacao">
+            {% for problema in plano.problemas %}
+              <li><strong>{{ problema.cabecalho }}:</strong> {{ problema.explicacao }} ({{ problema.total }}). {% translate "Vão para a descrição do card:" %} <span class="suave">{{ problema.exemplos|join:"; " }}{% if problema.valores|length > problema.exemplos|length %}…{% endif %}</span></li>
+            {% endfor %}
+            {% if plano.sem_titulo %}<li>{% blocktranslate count n=plano.sem_titulo|length %}{{ n }} linha sem título fica de fora:{% plural %}{{ n }} linhas sem título ficam de fora:{% endblocktranslate %} <span class="suave">{{ plano.sem_titulo|slice:":10"|join:", " }}{% if plano.sem_titulo|length > 10 %}…{% endif %}</span></li>{% endif %}
+            {% if plano.repetidos %}<li>{% blocktranslate count n=plano.repetidos|length %}{{ n }} card já está no fluxo com o mesmo título e fica de fora.{% plural %}{{ n }} cards já estão no fluxo com o mesmo título e ficam de fora.{% endblocktranslate %}</li>{% endif %}
+            {% if plano.arquivados %}<li>{% blocktranslate count n=plano.arquivados %}{{ n }} card arquivado no Trello fica de fora.{% plural %}{{ n }} cards arquivados no Trello ficam de fora.{% endblocktranslate %}</li>{% endif %}
+            {% if plano.de_fora %}<li>{% translate "Colunas que não serão importadas:" %} <span class="suave">{{ plano.de_fora|join:", " }}</span></li>{% endif %}
+          </ul>
+        </section>
+      {% endif %}
+
+      <section class="bloco opcoes-da-importacao">
+        <h2>{% translate "Opções" %}</h2>
+        {% if plano.datas_duvidosas %}
+          <p><label for="ordem">{% translate "Uma data como 03/04 é" %}</label>
+          <select id="ordem" name="ordem"><option value="dmy"{% if plano.ordem == "dmy" %} selected{% endif %}>{% translate "3 de abril" %}</option><option value="mdy"{% if plano.ordem == "mdy" %} selected{% endif %}>{% translate "4 de março" %}</option></select></p>
+        {% endif %}
+        {% if importacao.fluxo %}
+          <input type="hidden" name="com_repetidos" value="1">
+          <div class="campo-marcar"><input type="checkbox" id="pular_repetidos" name="pular_repetidos"{% if importacao.escolhas.pular_repetidos %} checked{% endif %}><label for="pular_repetidos">{% translate "Deixar de fora os cards com título que o fluxo já tem" %}</label></div>
+        {% endif %}
+        {% if importacao.origem == "trello" %}
+          <input type="hidden" name="com_arquivados" value="1">
+          <div class="campo-marcar"><input type="checkbox" id="arquivados" name="arquivados"{% if importacao.escolhas.arquivados %} checked{% endif %}><label for="arquivados">{% translate "Trazer também os cards arquivados, já finalizados" %}</label></div>
+        {% endif %}
+        <p class="pequeno suave">{% translate "Ninguém recebe avisos dos cards importados, e as automações não rodam para eles." %}</p>
+      </section>
+    </div>
+  </div>
+</form>
+<form method="post" action="{% url 'importacao:descartar' organizacao.slug importacao.pk %}">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo">{% translate "Descartar este arquivo" %}</button></form>
+{% endblock %}

@@ -72,9 +72,11 @@ def _campo_do_form(campo, organizacao):
     Tipo = Campo.Tipo
     comum = {"label": campo.nome, "required": False}
     if campo.tipo == Tipo.TEXTO:
-        return forms.CharField(max_length=500, **comum)
+        return forms.CharField(max_length=Campo.MAXIMO_DE_LETRAS[Tipo.TEXTO], **comum)
     if campo.tipo == Tipo.PARAGRAFO:
-        return forms.CharField(max_length=5000, widget=forms.Textarea(attrs={"rows": 3}), **comum)
+        return forms.CharField(
+            max_length=Campo.MAXIMO_DE_LETRAS[Tipo.PARAGRAFO], widget=forms.Textarea(attrs={"rows": 3}), **comum
+        )
     if campo.tipo == Tipo.NUMERO:
         return CampoDeNumero(max_digits=15, decimal_places=2, localize=True, **comum)
     if campo.tipo == Tipo.DATA:
@@ -82,7 +84,7 @@ def _campo_do_form(campo, organizacao):
     if campo.tipo == Tipo.SIM_NAO:
         return forms.NullBooleanField(widget=SimOuNao, **comum)
     if campo.tipo == Tipo.LINK:
-        return forms.URLField(max_length=500, assume_scheme="https", **comum)
+        return forms.URLField(max_length=Campo.MAXIMO_DE_LETRAS[Tipo.LINK], assume_scheme="https", **comum)
     if campo.tipo == Tipo.PESSOA:
         return forms.ModelChoiceField(queryset=pessoas_da_organizacao(organizacao), empty_label="—", **comum)
     if campo.tipo == Tipo.LISTA:

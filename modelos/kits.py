@@ -39,7 +39,7 @@ KITS = [
         ),
         (
             "agenda", "arquivos", "automacoes", "campos", "contatos", "cronograma", "formularios", "horas",
-            "notificacoes", "recorrencia", "indicadores", "relatorios", "sinalizacao", "versoes",
+            "importacao", "notificacoes", "recorrencia", "indicadores", "relatorios", "sinalizacao", "versoes",
         ),
         (("vendas", _("Comercial")), ("projetos", _("Produção"))),
         ((_("Cliente novo"), Cor.VERDE), (_("Urgente"), Cor.VERMELHO), (_("Recorrente"), Cor.AZUL)),
@@ -53,8 +53,8 @@ KITS = [
             "atendimento abrem chamados. O tempo gasto em cada chamado fica registrado."
         ),
         (
-            "arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "horas", "indicadores", "notificacoes",
-            "relatorios", "sinalizacao", "versoes",
+            "arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "horas", "importacao",
+            "indicadores", "notificacoes", "relatorios", "sinalizacao", "versoes",
         ),
         (("atendimento", _("Atendimento")),),
         ((_("Urgente"), Cor.VERMELHO), (_("Reclamação"), Cor.LARANJA)),
@@ -68,8 +68,8 @@ KITS = [
             "os clientes nos contatos, um formulário de pedido de orçamento e a agenda das reuniões."
         ),
         (
-            "agenda", "automacoes", "campos", "contatos", "formularios", "notificacoes", "recorrencia", "indicadores", "relatorios",
-            "sinalizacao",
+            "agenda", "automacoes", "campos", "contatos", "formularios", "importacao", "notificacoes", "recorrencia",
+            "indicadores", "relatorios", "sinalizacao",
         ),
         (("vendas", _("Vendas")),),
         ((_("Cliente novo"), Cor.VERDE), (_("Quente"), Cor.VERMELHO)),
@@ -86,8 +86,8 @@ KITS = [
             "das gravações, os arquivos de cada peça e o cronograma das publicações."
         ),
         (
-            "agenda", "arquivos", "automacoes", "campos", "cronograma", "notificacoes", "recorrencia", "indicadores", "relatorios",
-            "sinalizacao", "versoes",
+            "agenda", "arquivos", "automacoes", "campos", "cronograma", "importacao", "notificacoes", "recorrencia",
+            "indicadores", "relatorios", "sinalizacao", "versoes",
         ),
         (("conteudo", _("Conteúdo")),),
         vocabulario={"pt-br": {"card": "conteúdo", "cards": "conteúdos"}, "en": {"card": "post", "cards": "posts"}},
@@ -99,7 +99,10 @@ KITS = [
             "Candidatos com vaga, currículo, pretensão e entrevistador, alertas de candidatos esquecidos, um formulário "
             "de inscrição, a agenda das entrevistas e os currículos em arquivo."
         ),
-        ("agenda", "arquivos", "campos", "formularios", "notificacoes", "indicadores", "relatorios", "sinalizacao", "versoes"),
+        (
+            "agenda", "arquivos", "campos", "formularios", "importacao", "notificacoes", "indicadores", "relatorios",
+            "sinalizacao", "versoes",
+        ),
         (("recrutamento", _("Recrutamento")),),
         vocabulario={"pt-br": {"card": "candidato", "cards": "candidatos"}, "en": {"card": "candidate", "cards": "candidates"}},
     ),
@@ -107,7 +110,7 @@ KITS = [
         "simples",
         _("Só tarefas"),
         _("O essencial: um quadro de tarefas da equipe e tarefas que se repetem, sem mais nada na frente."),
-        ("notificacoes", "recorrencia"),
+        ("importacao", "notificacoes", "recorrencia"),
         (("tarefas", _("Tarefas da equipe")),),
         recursos_desligados=("varios_fluxos", "cards_filhos", "grupos_de_tarefas", "cards_secretos"),
     ),

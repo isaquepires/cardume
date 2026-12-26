@@ -6,9 +6,11 @@ Django==6.1.4
 django-allauth==65.23.1
 django-htmx==1.29.0
 dnspython==2.9.2
+et_xmlfile==2.0.0
 gunicorn==27.0.1
 isodate==0.7.2
 lxml==6.2.1
+openpyxl==3.1.5
 psycopg==3.3.10
 psycopg-binary==3.3.10
 pycparser==3.12

@@ -8,6 +8,17 @@ from trabalho import servicos as trabalho
 
 from .models import Campo, Opcao, Valor
 
+# where each type keeps its value; the ones with choices keep them in `Valor.opcoes`
+COLUNA_DO_TIPO = {
+    Campo.Tipo.TEXTO: "texto",
+    Campo.Tipo.PARAGRAFO: "texto",
+    Campo.Tipo.LINK: "texto",
+    Campo.Tipo.NUMERO: "numero",
+    Campo.Tipo.DATA: "data",
+    Campo.Tipo.SIM_NAO: "sim",
+    Campo.Tipo.PESSOA: "pessoa",
+}
+
 
 def _registrar(campo, acao, por):
     auditoria.registrar(campo.organizacao, acao, por, campo=campo.nome, fluxo=campo.fluxo.nome)
@@ -66,22 +77,48 @@ def salvar_valores(card, valores, autor):
             continue
         valor = atual or Valor(card=card, campo=campo)
         valor.texto, valor.numero, valor.data, valor.sim, valor.pessoa = "", None, None, None, None
-        Tipo = Campo.Tipo
-        if campo.tipo in (Tipo.TEXTO, Tipo.PARAGRAFO, Tipo.LINK):
-            valor.texto = novo
-        elif campo.tipo == Tipo.NUMERO:
-            valor.numero = novo
-        elif campo.tipo == Tipo.DATA:
-            valor.data = novo
-        elif campo.tipo == Tipo.SIM_NAO:
-            valor.sim = novo
-        elif campo.tipo == Tipo.PESSOA:
-            valor.pessoa = novo
+        if not campo.tem_opcoes:
+            setattr(valor, COLUNA_DO_TIPO[campo.tipo], novo)
         valor.save()
         if campo.tem_opcoes:
-            valor.opcoes.set(novo if campo.tipo == Tipo.VARIAS else [novo])
+            valor.opcoes.set(novo if campo.tipo == Campo.Tipo.VARIAS else [novo])
     trabalho.registrar_edicao(card, autor, alterados)
     return alterados
+
+
+@transaction.atomic
+def criar_campo(fluxo, nome, tipo, opcoes=(), *, por=None):
+    """Creates a field for something being brought in, with a name the flow does not have yet."""
+    existentes = {existente.casefold() for existente in fluxo.campos.values_list("nome", flat=True)}
+    nome = base = nome.strip()[:60]
+    numero = 2
+    while nome.casefold() in existentes:
+        sufixo = f" ({numero})"
+        nome, numero = base[: 60 - len(sufixo)] + sufixo, numero + 1
+    campo = Campo.objects.create(
+        organizacao_id=fluxo.organizacao_id, fluxo=fluxo, nome=nome, tipo=tipo, ordem=min(len(existentes) + 1, 32767)
+    )
+    Opcao.objects.bulk_create(Opcao(campo=campo, nome=opcao[:60]) for opcao in opcoes)
+    _registrar(campo, "campo_criado", por)
+    return campo
+
+
+@transaction.atomic
+def gravar_em_lote(campo, valores):
+    """Saves the field's values for many cards that have none yet, given as {card: value} like in `salvar_valores`. It
+    writes nothing in the timelines: whoever calls it creates the cards and says where they came from."""
+    coluna = COLUNA_DO_TIPO.get(campo.tipo)
+    novos = {card: novo for card, novo in valores.items() if not _vazio(_comparavel(novo))}
+    linhas = Valor.objects.bulk_create(
+        Valor(card=card, campo=campo, **({coluna: novo} if coluna else {})) for card, novo in novos.items()
+    )
+    if campo.tem_opcoes:
+        ligacao = Valor.opcoes.through
+        ligacao.objects.bulk_create(
+            ligacao(valor=linha, opcao=opcao)
+            for linha, novo in zip(linhas, novos.values(), strict=True)
+            for opcao in dict.fromkeys(novo if campo.tipo == Campo.Tipo.VARIAS else [novo])
+        )
 
 
 def exportar_fluxo(fluxo):

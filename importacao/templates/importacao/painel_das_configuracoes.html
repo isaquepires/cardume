@@ -1,0 +1,4 @@
+{% load i18n %}{% if membro.permite.importacao.importar and membro.permite.cards.criar %}<div class="aviso-modelos">
+  <p><strong>{% translate "Importação" %}</strong>: {% translate "traga os cards de uma planilha ou de um quadro do Trello, conferindo antes o que será criado." %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'importacao:inicio' organizacao.slug %}">{% translate "Importar cards" %}</a></p>
+</div>{% endif %}

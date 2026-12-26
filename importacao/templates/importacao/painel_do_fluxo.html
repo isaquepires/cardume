@@ -1,0 +1,5 @@
+{% load i18n %}{% if membro.permite.importacao.importar and membro.permite.cards.criar and not fluxo.arquivado %}<section class="secao">
+  <h2>{% translate "Importar cards" %}</h2>
+  <p class="suave">{% translate "Traga para este fluxo os cards de uma planilha ou de um quadro do Trello." %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'importacao:inicio' organizacao.slug %}?fluxo={{ fluxo.pk }}">{% translate "Escolher o arquivo" %}</a></p>
+</section>{% endif %}

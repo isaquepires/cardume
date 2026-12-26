@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Importar cards" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<h1>{% translate "Importar cards" %}</h1>
+<p class="suave">{% translate "Mande o arquivo e confira o que será criado. Nada é gravado antes de você confirmar, e depois ainda dá para desfazer." %}</p>
+<form method="post" enctype="multipart/form-data" class="formulario enviar-importacao">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for campo in form.principais %}
+    {# what is about the new flow hides while an existing one is chosen #}
+    <div{% if campo.name == "nome" %} class="so-fluxo-novo"{% endif %}>{{ campo.errors }}{{ campo.label_tag }}{{ campo }}{% if campo.help_text %}<span class="helptext" id="{{ campo.id_for_label }}_helptext">{{ campo.help_text }}</span>{% endif %}</div>
+  {% endfor %}
+  {% if form.privado %}
+    <div class="so-fluxo-novo">
+      <div class="campo-marcar">{{ form.privado }}<label for="{{ form.privado.id_for_label }}">{{ form.privado.label }}</label></div>
+      <span class="helptext" id="{{ form.privado.id_for_label }}_helptext">{{ form.privado.help_text }}</span>
+    </div>
+  {% endif %}
+  <button type="submit">{% translate "Ler o arquivo" %}</button>
+</form>
+<details class="espaco-acima">
+  <summary>{% translate "Como tirar os dados de onde estão" %}</summary>
+  <ul>
+    <li>{% blocktranslate trimmed %}<strong>Trello:</strong> no menu do quadro, em “Imprimir, exportar e compartilhar”, escolha “Exportar como JSON”. Vêm as listas, os cards com descrição, prazo, etiquetas e membros, as checklists e os comentários.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}<strong>Outras ferramentas:</strong> quase todas exportam os itens para Excel ou CSV. Mande o arquivo como ele vier.{% endblocktranslate %}</li>
+    <li>{% blocktranslate trimmed %}<strong>Uma planilha sua:</strong> uma linha por card, com os nomes das colunas no alto. Só o título é obrigatório. Pessoas são reconhecidas pelo e-mail ou pelo nome completo.{% endblocktranslate %}</li>
+  </ul>
+</details>
+{% if importacoes %}
+  <section class="secao espaco-acima">
+    <h2>{% translate "Importações" %}</h2>
+    <ul class="lista">
+      {% for importacao in importacoes %}
+        <li>
+          <div>
+            <a href="{% url 'importacao:importacao' organizacao.slug importacao.pk %}"><strong>{{ importacao.arquivo }}</strong></a>
+            <div class="pequeno suave">
+              {{ importacao.criada_em|date:"SHORT_DATETIME_FORMAT" }}{% if importacao.criada_por and importacao.criada_por != user %}, {{ importacao.criada_por.nome_de_exibicao }}{% endif %}{% if importacao.mostrar_fluxo %}, {% blocktranslate with fluxo=importacao.fluxo.nome %}para {{ fluxo }}{% endblocktranslate %}{% endif %}
+            </div>
+          </div>
+          <span class="direita">
+            {% if importacao.situacao == "rascunho" %}<span class="selo selo-execucao-agendada">{{ importacao.get_situacao_display }}</span>
+            {% elif importacao.situacao == "desfeita" %}<span class="selo selo-neutro">{{ importacao.get_situacao_display }}</span>
+            {% else %}{% blocktranslate count n=importacao.total %}{{ n }} card{% plural %}{{ n }} cards{% endblocktranslate %}{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% endblock %}

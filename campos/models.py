@@ -30,6 +30,8 @@ class Campo(models.Model):
         PESSOA = "pessoa", _("Pessoa da organização")
 
     COM_OPCOES = (Tipo.LISTA, Tipo.VARIAS)
+    # how long a value may be, by type
+    MAXIMO_DE_LETRAS = {Tipo.TEXTO: 500, Tipo.PARAGRAFO: 5000, Tipo.LINK: 500}
 
     organizacao = models.ForeignKey("organizacoes.Organizacao", on_delete=models.CASCADE, related_name="+")
     fluxo = models.ForeignKey(Fluxo, on_delete=models.CASCADE, related_name="campos")

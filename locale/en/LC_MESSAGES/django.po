@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:54-0300\n"
+"POT-Creation-Date: 2026-12-25 21:22-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1192,6 +1192,9 @@ msgstr "Yes"
 msgid "Não"
 msgstr "No"
 
+msgid "Campo novo, com o nome da coluna"
+msgstr "New field, named after the column"
+
 msgid "Texto curto"
 msgstr "Short text"
 
@@ -2360,6 +2363,471 @@ msgstr "Entry deleted."
 msgid "Registro salvo."
 msgstr "Entry saved."
 
+msgid "Importação"
+msgstr "Import"
+
+msgid "Trazer cards de uma planilha (Excel ou CSV) ou de um quadro do Trello, para um fluxo novo ou um que já existe, com uma conferência antes de criar e a opção de desfazer depois."
+msgstr "Bring in cards from a spreadsheet (Excel or CSV) or a Trello board, into a new flow or one that already exists, with a check before anything is created and a way to undo it later."
+
+msgid "Importar cards de planilhas e do Trello"
+msgstr "Import cards from spreadsheets and Trello"
+
+msgid "Cards importados"
+msgstr "Imported cards"
+
+#, python-format
+msgid "importou %(arquivo)s para %(fluxo)s: %(cards)s cards"
+msgstr "imported %(arquivo)s into %(fluxo)s: %(cards)s cards"
+
+msgid "Importação desfeita"
+msgstr "Import undone"
+
+#, python-format
+msgid "desfez a importação de %(arquivo)s: %(cards)s cards apagados"
+msgstr "undid the import of %(arquivo)s: %(cards)s cards deleted"
+
+msgid "Arquivo"
+msgstr "File"
+
+msgid "Uma planilha .xlsx ou .csv com uma linha por card e os nomes das colunas no alto, ou o arquivo .json que o Trello exporta."
+msgstr "An .xlsx or .csv spreadsheet with one row per card and the column names at the top, or the .json file Trello exports."
+
+msgid "Para onde vão os cards"
+msgstr "Where the cards go"
+
+msgid "Nome do fluxo novo"
+msgstr "Name of the new flow"
+
+msgid "Em branco, o fluxo leva o nome do quadro do Trello ou do arquivo."
+msgstr "If empty, the flow takes the name of the Trello board or of the file."
+
+msgid "Fluxo novo privado"
+msgstr "Private new flow"
+
+msgid "Só administradores e as pessoas que você incluir no fluxo vão vê-lo."
+msgstr "Only admins and the people you add to the flow will see it."
+
+msgid "Um fluxo novo"
+msgstr "A new flow"
+
+#, python-format
+msgid "O arquivo passa do tamanho máximo de %(limite)s."
+msgstr "The file is over the maximum size of %(limite)s."
+
+msgid "O arquivo está vazio."
+msgstr "The file is empty."
+
+msgid "Este é um arquivo antigo do Excel (.xls). Salve como .xlsx ou CSV e mande de novo."
+msgstr "This is an old Excel file (.xls). Save it as .xlsx or CSV and send it again."
+
+msgid "Não deu para ler este arquivo. Mande uma planilha (.xlsx ou CSV) ou o JSON do Trello."
+msgstr "This file could not be read. Send a spreadsheet (.xlsx or CSV) or Trello's JSON."
+
+msgid "Não deu para ler este CSV. Abra-o numa planilha e salve de novo como .xlsx."
+msgstr "This CSV could not be read. Open it in a spreadsheet program and save it again as .xlsx."
+
+msgid "A planilha é grande demais. Divida o arquivo em partes."
+msgstr "The spreadsheet is too big. Split the file into parts."
+
+msgid "Não deu para ler esta planilha. Abra-a, salve de novo como .xlsx e tente outra vez."
+msgstr "This spreadsheet could not be read. Open it, save it again as .xlsx and try once more."
+
+msgid "A planilha está vazia: ela precisa de uma linha com os nomes das colunas e outra com dados."
+msgstr "The spreadsheet is empty: it needs a row with the column names and another with data."
+
+#, python-format
+msgid "O arquivo tem mais de uma aba com dados. Só a primeira, %(aba)s, será usada."
+msgstr "The file has more than one sheet with data. Only the first one, %(aba)s, will be used."
+
+#, python-format
+msgid "O arquivo tem mais de %(maximo)s linhas. Divida-o em partes e importe uma de cada vez."
+msgstr "The file has more than %(maximo)s rows. Split it into parts and import one at a time."
+
+#, python-format
+msgid "O arquivo tem mais de %(maximo)s colunas. Tire as que não vai usar."
+msgstr "The file has more than %(maximo)s columns. Take out the ones you will not use."
+
+msgid "Não há dados abaixo da linha com os nomes das colunas."
+msgstr "There is no data below the row with the column names."
+
+#, python-format
+msgid "Coluna %(letra)s"
+msgstr "Column %(letra)s"
+
+msgid "Este JSON não é de um quadro do Trello. No Trello, use o menu do quadro: Imprimir, exportar e compartilhar, e Exportar como JSON."
+msgstr "This JSON is not from a Trello board. In Trello, use the board's menu: Print, export, and share, then Export as JSON."
+
+msgid "Este quadro do Trello não tem cards."
+msgstr "This Trello board has no cards."
+
+msgid "Finalizado"
+msgstr "Done"
+
+#, python-format
+msgid "%(n)s arquivo anexado continua no Trello: o card leva só o link dele, na descrição."
+msgid_plural "%(n)s arquivos anexados continuam no Trello: os cards levam só os links deles, na descrição."
+msgstr[0] "%(n)s attached file stays in Trello: the card only gets its link, in the description."
+msgstr[1] "%(n)s attached files stay in Trello: the cards only get their links, in the description."
+
+msgid "O Trello exporta só as 1.000 ações mais recentes do quadro: comentários mais antigos ficam de fora."
+msgstr "Trello only exports the board's latest 1,000 actions: older comments are left out."
+
+msgid "Lista"
+msgstr "List"
+
+msgid "Etiquetas"
+msgstr "Labels"
+
+msgid "Membros"
+msgstr "Members"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Anexos no Trello:"
+msgstr "Attachments in Trello:"
+
+msgid "Verde"
+msgstr "Green"
+
+msgid "Amarelo"
+msgstr "Yellow"
+
+msgid "Laranja"
+msgstr "Orange"
+
+msgid "Vermelho"
+msgstr "Red"
+
+msgid "Roxo"
+msgstr "Purple"
+
+msgid "Azul"
+msgstr "Blue"
+
+msgid "Rosa"
+msgstr "Pink"
+
+msgid "Em conferência"
+msgstr "Being checked"
+
+msgid "Importada"
+msgstr "Imported"
+
+msgid "Desfeita"
+msgstr "Undone"
+
+msgid "Planilha"
+msgstr "Spreadsheet"
+
+msgid "Trello"
+msgstr "Trello"
+
+msgid "Coluna do fluxo"
+msgstr "Flow column"
+
+msgid "Status (ativo, finalizado, cancelado)"
+msgstr "Status (active, done, canceled)"
+
+msgid "Líder"
+msgstr "Lead"
+
+msgid "Equipe"
+msgstr "Team"
+
+msgid "Tags"
+msgstr "Tags"
+
+msgid "Tarefas, uma por linha"
+msgstr "Tasks, one per line"
+
+msgid "Anotar na descrição, com o nome da coluna"
+msgstr "Note in the description, with the column's name"
+
+#, python-format
+msgid "Mais de uma coluna do arquivo vai para “%(destino)s”. Escolha só uma."
+msgstr "More than one column of the file goes to “%(destino)s”. Choose only one."
+
+msgid "Escolha a coluna do arquivo que tem o título dos cards."
+msgstr "Choose the column of the file that has the cards' title."
+
+msgid "Nenhum card para importar."
+msgstr "No cards to import."
+
+msgid "Datas que não deu para entender"
+msgstr "Dates that could not be understood"
+
+msgid "Pessoas que não estão na organização"
+msgstr "People who are not in the organization"
+
+msgid "Status que não são ativo, finalizado ou cancelado"
+msgstr "Statuses other than active, done or canceled"
+
+msgid "Tags que não existem na organização, e seu perfil não permite criar"
+msgstr "Tags the organization does not have, and your profile does not allow creating"
+
+msgid "Valores que o campo não aceita"
+msgstr "Values the field does not take"
+
+#, python-format
+msgid "A coluna “%(coluna)s” tem %(n)s valores diferentes: são muitos para virarem colunas do fluxo. Escolha outra."
+msgstr "The column “%(coluna)s” has %(n)s different values: too many to become the flow's columns. Choose another one."
+
+#, python-format
+msgid "A coluna “%(coluna)s” tem %(n)s valores que não são colunas do fluxo: são muitos. Escolha outra."
+msgstr "The column “%(coluna)s” has %(n)s values that are not columns of the flow: too many. Choose another one."
+
+#, python-format
+msgid "importou o card de %(arquivo)s."
+msgstr "imported the card from %(arquivo)s."
+
+msgid "Este arquivo já foi importado."
+msgstr "This file has already been imported."
+
+msgid "Esta importação já foi desfeita."
+msgstr "This import has already been undone."
+
+msgid "Conferir a importação"
+msgstr "Check the import"
+
+#, python-format
+msgid "%(arquivo)s, para o fluxo %(fluxo)s. Nada foi gravado ainda."
+msgstr "%(arquivo)s, into the flow %(fluxo)s. Nothing has been saved yet."
+
+#, python-format
+msgid "%(arquivo)s, para um fluxo novo: %(fluxo)s. Nada foi gravado ainda."
+msgstr "%(arquivo)s, into a new flow: %(fluxo)s. Nothing has been saved yet."
+
+msgid "Para onde vai cada coluna do arquivo"
+msgstr "Where each column of the file goes"
+
+msgid "No arquivo"
+msgstr "In the file"
+
+msgid "No card"
+msgstr "On the card"
+
+msgid "Não importar"
+msgstr "Don't import"
+
+msgid "Etapas que o fluxo não tem"
+msgstr "Stages the flow does not have"
+
+msgid "Escolha a coluna que recebe os cards de cada uma."
+msgstr "Choose the column that gets the cards of each one."
+
+msgid "No fluxo"
+msgstr "In the flow"
+
+#, python-format
+msgid "%(n)s card"
+msgid_plural "%(n)s cards"
+msgstr[0] "%(n)s card"
+msgstr[1] "%(n)s cards"
+
+msgid "Como os cards vão ficar"
+msgstr "How the cards will look"
+
+msgid "Os primeiros cards do arquivo"
+msgstr "The file's first cards"
+
+#, python-format
+msgid "Os %(n)s primeiros de %(total)s."
+msgstr "The first %(n)s of %(total)s."
+
+msgid "O que será criado"
+msgstr "What will be created"
+
+#, python-format
+msgid "%(n)s tarefa"
+msgid_plural "%(n)s tarefas"
+msgstr[0] "%(n)s task"
+msgstr[1] "%(n)s tasks"
+
+#, python-format
+msgid "%(n)s comentário"
+msgid_plural "%(n)s comentários"
+msgstr[0] "%(n)s comment"
+msgstr[1] "%(n)s comments"
+
+msgid "Tags novas:"
+msgstr "New tags:"
+
+msgid "Conferir de novo"
+msgstr "Check again"
+
+#, python-format
+msgid "Importar %(n)s card"
+msgid_plural "Importar %(n)s cards"
+msgstr[0] "Import %(n)s card"
+msgstr[1] "Import %(n)s cards"
+
+msgid "Vale conferir"
+msgstr "Worth checking"
+
+msgid "Vão para a descrição do card:"
+msgstr "They go into the card's description:"
+
+#, python-format
+msgid "%(n)s linha sem título fica de fora:"
+msgid_plural "%(n)s linhas sem título ficam de fora:"
+msgstr[0] "%(n)s row without a title is left out:"
+msgstr[1] "%(n)s rows without a title are left out:"
+
+#, python-format
+msgid "%(n)s card já está no fluxo com o mesmo título e fica de fora."
+msgid_plural "%(n)s cards já estão no fluxo com o mesmo título e ficam de fora."
+msgstr[0] "%(n)s card is already in the flow with the same title and is left out."
+msgstr[1] "%(n)s cards are already in the flow with the same title and are left out."
+
+#, python-format
+msgid "%(n)s card arquivado no Trello fica de fora."
+msgid_plural "%(n)s cards arquivados no Trello ficam de fora."
+msgstr[0] "%(n)s card archived in Trello is left out."
+msgstr[1] "%(n)s cards archived in Trello are left out."
+
+msgid "Colunas que não serão importadas:"
+msgstr "Columns that will not be imported:"
+
+msgid "Uma data como 03/04 é"
+msgstr "A date like 03/04 is"
+
+msgid "3 de abril"
+msgstr "April 3"
+
+msgid "4 de março"
+msgstr "March 4"
+
+msgid "Deixar de fora os cards com título que o fluxo já tem"
+msgstr "Leave out the cards whose title the flow already has"
+
+msgid "Trazer também os cards arquivados, já finalizados"
+msgstr "Bring in the archived cards too, already done"
+
+msgid "Ninguém recebe avisos dos cards importados, e as automações não rodam para eles."
+msgstr "Nobody is notified about imported cards, and automations do not run for them."
+
+msgid "Descartar este arquivo"
+msgstr "Discard this file"
+
+msgid "Importar cards"
+msgstr "Import cards"
+
+msgid "Mande o arquivo e confira o que será criado. Nada é gravado antes de você confirmar, e depois ainda dá para desfazer."
+msgstr "Send the file and check what will be created. Nothing is saved before you confirm, and you can still undo it afterwards."
+
+msgid "Ler o arquivo"
+msgstr "Read the file"
+
+msgid "Como tirar os dados de onde estão"
+msgstr "How to get the data out of where it is"
+
+msgid "<strong>Trello:</strong> no menu do quadro, em “Imprimir, exportar e compartilhar”, escolha “Exportar como JSON”. Vêm as listas, os cards com descrição, prazo, etiquetas e membros, as checklists e os comentários."
+msgstr "<strong>Trello:</strong> in the board's menu, under “Print, export, and share”, choose “Export as JSON”. It brings the lists, the cards with their description, due date, labels and members, the checklists and the comments."
+
+msgid "<strong>Outras ferramentas:</strong> quase todas exportam os itens para Excel ou CSV. Mande o arquivo como ele vier."
+msgstr "<strong>Other tools:</strong> almost all of them export their items to Excel or CSV. Send the file as it comes."
+
+msgid "<strong>Uma planilha sua:</strong> uma linha por card, com os nomes das colunas no alto. Só o título é obrigatório. Pessoas são reconhecidas pelo e-mail ou pelo nome completo."
+msgstr "<strong>A spreadsheet of yours:</strong> one row per card, with the column names at the top. Only the title is required. People are recognized by their email or full name."
+
+msgid "Importações"
+msgstr "Imports"
+
+#, python-format
+msgid "para %(fluxo)s"
+msgstr "into %(fluxo)s"
+
+msgid "traga os cards de uma planilha ou de um quadro do Trello, conferindo antes o que será criado."
+msgstr "bring in the cards from a spreadsheet or a Trello board, checking first what will be created."
+
+msgid "Traga para este fluxo os cards de uma planilha ou de um quadro do Trello."
+msgstr "Bring the cards from a spreadsheet or a Trello board into this flow."
+
+msgid "Escolher o arquivo"
+msgstr "Choose the file"
+
+msgid "O trabalho já está numa planilha ou no Trello?"
+msgstr "Is the work already in a spreadsheet or in Trello?"
+
+msgid "Importe os cards"
+msgstr "Import the cards"
+
+msgid "e o fluxo é criado com as etapas de lá."
+msgstr "and the flow is created with the stages it has there."
+
+#, python-format
+msgid "%(quem)s importou %(n)s card em %(quando)s."
+msgid_plural "%(quem)s importou %(n)s cards em %(quando)s."
+msgstr[0] "%(quem)s imported %(n)s card on %(quando)s."
+msgstr[1] "%(quem)s imported %(n)s cards on %(quando)s."
+
+#, python-format
+msgid "Abrir %(fluxo)s"
+msgstr "Open %(fluxo)s"
+
+#, python-format
+msgid "Importação desfeita em %(quando)s."
+msgstr "Import undone on %(quando)s."
+
+msgid "Desfazer"
+msgstr "Undo"
+
+#, python-format
+msgid "Desfazer apaga %(n)s card desta importação, e não dá para voltar atrás."
+msgid_plural "Desfazer apaga %(n)s cards desta importação, e não dá para voltar atrás."
+msgstr[0] "Undoing deletes %(n)s card from this import, and it cannot be brought back."
+msgstr[1] "Undoing deletes %(n)s cards from this import, and they cannot be brought back."
+
+#, python-format
+msgid "%(n)s card fica, porque alguém já o usou."
+msgid_plural "%(n)s cards ficam, porque alguém já os usou."
+msgstr[0] "%(n)s card stays, because someone has already used it."
+msgstr[1] "%(n)s cards stay, because someone has already used them."
+
+msgid "O fluxo, as tags e os campos criados com ela também ficam."
+msgstr "The flow, tags and fields created with it stay too."
+
+#, python-format
+msgid "Desfazer e apagar %(n)s card"
+msgid_plural "Desfazer e apagar %(n)s cards"
+msgstr[0] "Undo and delete %(n)s card"
+msgstr[1] "Undo and delete %(n)s cards"
+
+msgid "Os cards desta importação já foram usados, e por isso não dá mais para desfazê-la."
+msgstr "This import's cards have already been used, so it can no longer be undone."
+
+msgid "Importar outro arquivo"
+msgstr "Import another file"
+
+msgid "Seu perfil de acesso não permite criar cards."
+msgstr "Your access profile does not allow creating cards."
+
+msgid "O fluxo desta importação foi apagado. Mande o arquivo de novo."
+msgstr "This import's flow was deleted. Send the file again."
+
+msgid "As escolhas mudaram. Confira o resultado e importe de novo."
+msgstr "The choices changed. Check the result and import again."
+
+#, python-format
+msgid "%(n)s card importado."
+msgid_plural "%(n)s cards importados."
+msgstr[0] "%(n)s card imported."
+msgstr[1] "%(n)s cards imported."
+
+msgid "Arquivo descartado. Nada foi importado."
+msgstr "File discarded. Nothing was imported."
+
+#, python-format
+msgid "Importação desfeita: %(n)s card apagado."
+msgid_plural "Importação desfeita: %(n)s cards apagados."
+msgstr[0] "Import undone: %(n)s card deleted."
+msgstr[1] "Import undone: %(n)s cards deleted."
+
+#, python-format
+msgid "Ficaram os cards que alguém já usou: %(cards)s."
+msgstr "The cards someone has already used stayed: %(cards)s."
+
 msgid "Indicadores"
 msgstr "Metrics"
 
@@ -2508,14 +2976,8 @@ msgstr "Lead time"
 msgid "Lista de cards"
 msgstr "List of cards"
 
-msgid "Líder"
-msgstr "Lead"
-
 msgid "Tag"
 msgstr "Tag"
-
-msgid "Status"
-msgstr "Status"
 
 msgid "Qualquer líder"
 msgstr "Any lead"
@@ -3133,9 +3595,6 @@ msgstr "Out of the organization's plan, left out: %(modulos)s."
 #, python-format
 msgid "Fluxo %(nome)s"
 msgstr "%(nome)s flow"
-
-msgid "Tags"
-msgstr "Tags"
 
 #, python-format
 msgid "Chamar os cards de %(cards)s e os fluxos de %(fluxos)s"
@@ -4400,9 +4859,6 @@ msgstr "By tag"
 msgid "Coluna atual"
 msgstr "Current column"
 
-msgid "Equipe"
-msgstr "Team"
-
 msgid "Entrou no fluxo"
 msgstr "Entered the flow"
 
@@ -5065,9 +5521,6 @@ msgstr "Over time"
 msgid "Passou do tempo previsto para a coluna"
 msgstr "Past the column's expected time"
 
-msgid "Só administradores e as pessoas que você incluir no fluxo vão vê-lo."
-msgstr "Only admins and the people you add to the flow will see it."
-
 msgid "Uma coluna por linha. A primeira recebe os cards novos e a última junta os finalizados."
 msgstr "One column per line. The first one gets new cards and the last one gathers the finished ones."
 
@@ -5108,9 +5561,6 @@ msgstr "Intake"
 msgid "Andamento"
 msgstr "In progress"
 
-msgid "Finalizado"
-msgstr "Done"
-
 msgid "ordem"
 msgstr "order"
 
@@ -5128,27 +5578,6 @@ msgstr "How long a card should stay in the column."
 
 msgid "Cinza"
 msgstr "Gray"
-
-msgid "Azul"
-msgstr "Blue"
-
-msgid "Verde"
-msgstr "Green"
-
-msgid "Amarelo"
-msgstr "Yellow"
-
-msgid "Laranja"
-msgstr "Orange"
-
-msgid "Vermelho"
-msgstr "Red"
-
-msgid "Roxo"
-msgstr "Purple"
-
-msgid "Rosa"
-msgstr "Pink"
 
 msgid "cor"
 msgstr "color"
@@ -5293,9 +5722,6 @@ msgstr "How to see the flow"
 
 msgid "Quadro"
 msgstr "Board"
-
-msgid "Lista"
-msgstr "List"
 
 msgid "Filtrar cards do fluxo"
 msgstr "Filter the flow's cards"

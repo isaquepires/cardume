@@ -35,7 +35,8 @@ class Passagem:
     done column (`terminou`). `entrou` is None when the timeline does not show the card entering the flow.
 
     A card that entered straight into a done column (recorded already finished) counts as finished, but has no lead
-    time: its work did not go through the flow."""
+    time: its work did not go through the flow. One that came that way from another tool does not count: it was
+    finished there, not on the day someone imported it."""
 
     card_id: int
     entrou: datetime | None
@@ -56,10 +57,10 @@ def passagens(fluxo, cards, ate):
     eventos = (
         Evento.objects.filter(fluxo=fluxo, tipo__in=TIPOS, quando__lt=ate, card__in=cards)
         .order_by("card_id", "quando", "pk")
-        .values_list("card_id", "tipo", "para_coluna_id", "quando")
+        .values_list("card_id", "tipo", "para_coluna_id", "quando", "dados__importado")
     )
     resultado, atual = [], None
-    for card_id, tipo, para, quando in eventos.iterator():
+    for card_id, tipo, para, quando, importado in eventos.iterator():
         nova = atual is None or atual.card_id != card_id or atual.saiu is not None
         if nova and tipo == Evento.Tipo.DESVINCULADO:
             continue  # leaving a stay whose start the timeline does not show
@@ -75,7 +76,7 @@ def passagens(fluxo, cards, ate):
         if atual.estadias and atual.estadias[-1].fim is None:
             atual.estadias[-1].fim = quando
         atual.estadias.append(Estadia(para, quando))
-        if para in finalizadas and atual.terminou is None:
+        if para in finalizadas and atual.terminou is None and not importado:
             atual.terminou = quando
     return resultado
 

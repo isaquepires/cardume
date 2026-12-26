@@ -6,10 +6,12 @@ matching domain signal (see sinais.py). The pages, the future API and the automa
 
 from contextlib import contextmanager
 from contextvars import ContextVar, copy_context
+from dataclasses import dataclass, field
+from datetime import date
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -142,6 +144,175 @@ def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pa
     if coluna is not None:
         vincular_card(card, coluna, autor)
     return card
+
+
+@dataclass
+class TarefaNova:
+    titulo: str
+    grupo: str = ""  # the name of its group on the card, if any
+    concluida: bool = False
+
+
+@dataclass
+class CardNovo:
+    """A card for `criar_cards_em_lote`."""
+
+    titulo: str
+    descricao: str = ""
+    coluna: Coluna | None = None
+    status: str = Card.Status.ATIVO
+    prazo: date | None = None
+    lider: object = None
+    equipe: list = field(default_factory=list)
+    tags: list = field(default_factory=list)
+    tarefas: list = field(default_factory=list)  # of TarefaNova
+    comentarios: list = field(default_factory=list)  # texts, oldest first
+
+
+@transaction.atomic
+def criar_cards_em_lote(organizacao, novos, autor, frase, **valores):
+    """Creates many cards brought from somewhere else (a file, another tool), all or none, in a fixed number of
+    queries. `frase` and `valores` are the timeline line that tells where each came from, as in `registrar_no_card`.
+
+    It sends no domain signals: work that already existed must not fire automations, webhooks or emails, by the
+    hundreds. The move line is marked `importado`, so a card that comes already in a done column does not count in the
+    reports as finished today. Returns the cards, in the given order."""
+    novos = list(novos)
+    if not novos:
+        return []
+    if any(not novo.titulo.strip() for novo in novos):
+        raise ValidationError(_("O card precisa de um título."))
+    if any(novo.status not in Card.Status.values for novo in novos):
+        raise ValidationError(_("Status inválido."))
+    _exigir_membros(organizacao.pk, {pessoa for novo in novos for pessoa in (novo.lider, *novo.equipe)})
+    _exigir_mesma_organizacao(
+        organizacao.pk, *{novo.coluna.fluxo for novo in novos if novo.coluna}, *{tag for novo in novos for tag in novo.tags}
+    )
+    agora = timezone.now()
+    cards = Card.objects.bulk_create(
+        Card(
+            organizacao=organizacao,
+            numero=numero,
+            titulo=novo.titulo.strip()[:200],
+            descricao=novo.descricao,
+            status=novo.status,
+            finalizado_em=None if novo.status == Card.Status.ATIVO else agora,
+            prazo=novo.prazo,
+            lider=novo.lider,
+            criado_por=autor,
+        )
+        for numero, novo in zip(organizacao.reservar_numeros_de_card(len(novos)), novos, strict=True)
+    )
+    pares = list(zip(cards, novos, strict=True))
+    Card.equipe.through.objects.bulk_create(
+        Card.equipe.through(card=card, usuario=pessoa) for card, novo in pares for pessoa in dict.fromkeys(novo.equipe)
+    )
+    Card.tags.through.objects.bulk_create(
+        Card.tags.through(card=card, tag=tag) for card, novo in pares for tag in dict.fromkeys(novo.tags)
+    )
+
+    ultimas = dict(
+        Vinculo.objects.filter(coluna__in={novo.coluna for novo in novos if novo.coluna})
+        .order_by()
+        .values_list("coluna")
+        .annotate(Max("posicao"))
+    )
+    vinculos, eventos = [], []
+    for card, novo in pares:
+        eventos.append(
+            Evento(card=card, tipo=Evento.Tipo.MODULO, autor=autor, quando=agora, dados={"frase": frase, "valores": valores})
+        )
+        if novo.coluna is not None:
+            posicao = ultimas[novo.coluna.pk] = ultimas.get(novo.coluna.pk, -1) + 1
+            vinculos.append(
+                Vinculo(
+                    card=card,
+                    fluxo=novo.coluna.fluxo,
+                    coluna=novo.coluna,
+                    posicao=posicao,
+                    entrou_no_fluxo_em=agora,
+                    entrou_na_coluna_em=agora,
+                )
+            )
+            eventos.append(
+                Evento(
+                    card=card,
+                    tipo=Evento.Tipo.VINCULADO,
+                    autor=autor,
+                    quando=agora,
+                    fluxo=novo.coluna.fluxo,
+                    para_coluna=novo.coluna,
+                    dados={"importado": True},
+                )
+            )
+        eventos.extend(
+            Evento(card=card, tipo=Evento.Tipo.COMENTARIO, autor=autor, quando=agora, texto=texto.strip())
+            for texto in novo.comentarios
+            if texto.strip()
+        )
+    Vinculo.objects.bulk_create(vinculos)
+    Evento.objects.bulk_create(eventos)
+
+    grupos = {}
+    for card, novo in pares:
+        for tarefa in novo.tarefas:
+            nome = tarefa.grupo.strip()[:80]
+            if nome and (card.pk, nome) not in grupos:
+                grupos[card.pk, nome] = GrupoDeTarefas(card=card, nome=nome)
+    GrupoDeTarefas.objects.bulk_create(grupos.values())
+    Tarefa.objects.bulk_create(
+        Tarefa(
+            organizacao=organizacao,
+            card=card,
+            grupo=grupos.get((card.pk, tarefa.grupo.strip()[:80])),
+            titulo=tarefa.titulo.strip()[:200],
+            concluida_em=agora if tarefa.concluida else None,
+            criada_por=autor,
+        )
+        for card, novo in pares
+        for tarefa in novo.tarefas
+        if tarefa.titulo.strip()
+    )
+    return cards
+
+
+def tabelas_com_cards(cards):
+    """The tables, the modules' included, with rows about any of these cards: {"app.Model.field": card ids}."""
+    encontradas = {}
+    for relacao in Card._meta.get_fields(include_hidden=True):
+        # a many-to-many shows through the foreign key of its own table
+        if not relacao.auto_created or relacao.concrete or relacao.many_to_many:
+            continue
+        campo = relacao.field
+        ids = set(campo.model._base_manager.filter(**{f"{campo.name}__in": cards}).values_list(campo.attname, flat=True))
+        if ids:
+            encontradas[f"{campo.model._meta.label}.{campo.name}"] = ids
+    return encontradas
+
+
+def cards_sem_uso(cards, desde, tabelas):
+    """Of the cards created together (`criar_cards_em_lote`), the ones nobody touched after the moment `desde`: no new
+    line in the timeline nor new task (a private one leaves no line), and nothing about them in tables other than
+    `tabelas`, the ones that already had rows about them at that moment (see `tabelas_com_cards`)."""
+    ids = set(cards.values_list("pk", flat=True))
+    usados = set(Evento.objects.filter(card__in=ids, quando__gt=desde).values_list("card_id", flat=True))
+    usados |= set(
+        Tarefa.objects.filter(Q(criada_em__gt=desde) | Q(concluida_em__gt=desde), card__in=ids).values_list("card_id", flat=True)
+    )
+    for tabela, com_linhas in tabelas_com_cards(ids).items():
+        if tabela not in tabelas:
+            usados |= com_linhas
+    return ids - usados
+
+
+@transaction.atomic
+def desfazer_lote(cards, desde, tabelas):
+    """Deletes the cards created together that nobody touched since. Returns how many went and the ones that stay."""
+    travados = Card.objects.filter(pk__in=list(cards.select_for_update().values_list("pk", flat=True)))
+    sem_uso = cards_sem_uso(travados, desde, tabelas)
+    ficam = list(travados.exclude(pk__in=sem_uso).order_by("numero"))
+    travados.filter(pk__in=sem_uso).delete()
+    return len(sem_uso), ficam
 
 
 CAMPOS_SIMPLES = {"titulo", "descricao", "prazo", "secreto", "lider"}

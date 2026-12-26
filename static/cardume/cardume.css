@@ -838,3 +838,20 @@ pre.codigo { background: var(--papel); border: 1px solid var(--linha); border-ra
 .registro-dns dd { margin: 0; overflow-wrap: anywhere; }
 .adicionar-dominio { margin-top: 1rem; }
 .outros-provedores { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
+
+/* Importing cards: the file and the check page */
+.enviar-importacao:has(#id_fluxo option:checked:not([value=""])) .so-fluxo-novo { display: none; }
+.conferir-importacao { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2rem; align-items: start; }
+.conferir-importacao .lateral { position: sticky; top: 1rem; }
+.conferir-importacao .bloco > :last-child { margin-bottom: 0; }
+.colunas-do-arquivo th[scope="row"] { width: 55%; }
+.colunas-do-arquivo th[scope="row"] label { color: var(--tinta); margin: 0; overflow-wrap: anywhere; }
+.colunas-do-arquivo th[scope="row"] .pequeno { display: block; font-weight: 400; overflow-wrap: anywhere; }
+.descricao-da-amostra { display: block; overflow-wrap: anywhere; }
+.contagem-por-coluna { list-style: none; margin: 0 0 1rem; padding: 0; font-size: var(--t-1); }
+.contagem-por-coluna li { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; border-bottom: 1px solid var(--linha); }
+.problemas-da-importacao { margin: 0; padding-left: 1.1rem; font-size: var(--t-1); display: grid; gap: .5rem; overflow-wrap: anywhere; }
+@media (max-width: 60rem) {
+  .conferir-importacao { grid-template-columns: minmax(0, 1fr); }
+  .conferir-importacao .lateral { position: static; }
+}

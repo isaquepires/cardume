@@ -155,7 +155,7 @@ class KitsTestes(TestCase):
 
         self.client.post(reverse("modelos:aplicar", args=[self.slug, "simples"]), {"desligar_outros": "on"})
         self.organizacao.refresh_from_db()
-        self.assertEqual(self.ligados(), {"modelos", "notificacoes", "recorrencia"} & {m.codigo for m in registro.instalados()})
+        self.assertEqual(self.ligados(), {"importacao", "modelos", "notificacoes", "recorrencia"} & {m.codigo for m in registro.instalados()})
         self.assertTrue(Fluxo.objects.filter(organizacao=self.organizacao, nome="Tarefas da equipe").exists())
         self.assertEqual(
             self.organizacao.recursos_desligados, ["cards_filhos", "cards_secretos", "grupos_de_tarefas", "varios_fluxos"]

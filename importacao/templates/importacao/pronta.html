@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{{ importacao.arquivo }}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<h1>{{ importacao.arquivo }}</h1>
+{% with quem=importacao.criada_por.nome_de_exibicao|default:_("Alguém que saiu") quando=importacao.feita_em|date:"SHORT_DATETIME_FORMAT" %}
+<p>{% blocktranslate count n=importacao.total %}{{ quem }} importou {{ n }} card em {{ quando }}.{% plural %}{{ quem }} importou {{ n }} cards em {{ quando }}.{% endblocktranslate %}</p>
+{% endwith %}
+{% if ve_o_fluxo %}<p><a class="botao" href="{% url 'trabalho:quadro' organizacao.slug importacao.fluxo.pk %}">{% blocktranslate with fluxo=importacao.fluxo.nome %}Abrir {{ fluxo }}{% endblocktranslate %}</a></p>{% endif %}
+{% if importacao.situacao == "desfeita" %}
+  <p class="aviso">{% blocktranslate with quando=importacao.desfeita_em|date:"SHORT_DATETIME_FORMAT" %}Importação desfeita em {{ quando }}.{% endblocktranslate %}</p>
+{% elif apagar %}
+  <section class="secao espaco-acima">
+    <h2>{% translate "Desfazer" %}</h2>
+    <p>{% blocktranslate count n=apagar %}Desfazer apaga {{ n }} card desta importação, e não dá para voltar atrás.{% plural %}Desfazer apaga {{ n }} cards desta importação, e não dá para voltar atrás.{% endblocktranslate %}
+    {% if ficar %}{% blocktranslate count n=ficar %}{{ n }} card fica, porque alguém já o usou.{% plural %}{{ n }} cards ficam, porque alguém já os usou.{% endblocktranslate %}{% endif %}
+    {% translate "O fluxo, as tags e os campos criados com ela também ficam." %}</p>
+    <form method="post" action="{% url 'importacao:desfazer' organizacao.slug importacao.pk %}">{% csrf_token %}
+      <button type="submit" class="botao-apagar">{% blocktranslate count n=apagar %}Desfazer e apagar {{ n }} card{% plural %}Desfazer e apagar {{ n }} cards{% endblocktranslate %}</button>
+    </form>
+  </section>
+{% else %}
+  <p class="suave">{% translate "Os cards desta importação já foram usados, e por isso não dá mais para desfazê-la." %}</p>
+{% endif %}
+<p class="espaco-acima"><a href="{% url 'importacao:inicio' organizacao.slug %}">{% translate "Importar outro arquivo" %}</a></p>
+{% endblock %}

@@ -14,7 +14,7 @@ from relatorios import metricas
 from relatorios.templatetags.relatorios import duracao
 from trabalho import servicos as trabalho
 from trabalho.models import Card
-from trabalho.tests.fabrica import fluxo, ler_xlsx, membro, organizacao_com_admin
+from trabalho.tests.fabrica import fluxo, ler_xlsx, membro, membro_de, organizacao_com_admin
 
 DIA = timedelta(days=1)
 
@@ -248,3 +248,19 @@ class RelatoriosTestes(TestCase):
         site = next(linha for linha in corpo if linha[1] == "Site da padaria")
         self.assertEqual(site[11:], ["8.0", "2.0", "3.0", "3.0", "2.0"])
         self.assertTrue(float(site[8]) > 40000, "the day it entered the flow is a date")
+
+    def test_o_que_foi_importado_ja_pronto_nao_terminou_hoje(self):
+        antes = metricas.calcular(self.quadro, membro_de(self.organizacao, self.ana), self.hoje - 7 * DIA, self.hoje)
+        pronto, por_fazer = trabalho.criar_cards_em_lote(
+            self.organizacao,
+            [trabalho.CardNovo("Pronto lá", coluna=self.feito), trabalho.CardNovo("Por fazer", coluna=self.entrada)],
+            self.ana,
+            "importou o card.",
+        )
+        depois = metricas.calcular(self.quadro, membro_de(self.organizacao, self.ana), self.hoje - 7 * DIA, self.hoje)
+        self.assertEqual(len(depois.terminadas), len(antes.terminadas))
+        self.assertEqual(depois.em_andamento, antes.em_andamento + 1)
+        # what is worked on here counts as usual
+        trabalho.mover_card(por_fazer.vinculos.get(), self.feito, self.ana)
+        final = metricas.calcular(self.quadro, membro_de(self.organizacao, self.ana), self.hoje - 7 * DIA, self.hoje + DIA)
+        self.assertEqual(len(final.terminadas), len(antes.terminadas) + 1)

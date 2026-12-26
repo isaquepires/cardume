@@ -106,6 +106,9 @@ class Modulo:
       other flows; flow templates and use kits keep it;
     - `importar_fluxo`: dotted path of a function that receives a new flow, what `exportar_fluxo` gave and who is
       doing it, and sets the flow up with it, leaving out what does not fit;
+    - `destinos_de_importacao`: dotted path of a function that receives a flow (None for one still to be created) and
+      the `Membro` importing cards, and returns what the module can take from the columns of their file, as
+      `modulos.importacao.Destino` objects that know how to save it (custom fields);
     - `avisos`: what the module tells people about (`Aviso`); it sends the core's `aviso` signal, and the
       notifications module, when on, emails the people who want it;
     - `urls_gerais`: path of a URL module for pages outside any organization, mounted at `/<codigo>/` with the
@@ -136,6 +139,7 @@ class Modulo:
     preparar_tarefas: str | None = None
     exportar_fluxo: str | None = None
     importar_fluxo: str | None = None
+    destinos_de_importacao: str | None = None
     avisos: tuple[Aviso, ...] = ()
     urls_gerais: str | None = None
     entradas: str | None = None
@@ -271,6 +275,14 @@ def importar_fluxo(organizacao, fluxo, dados, por=None):
             continue
         import_string(modulo.importar_fluxo)(fluxo, parte, por)
     return deixados
+
+
+def destinos_de_importacao(organizacao, fluxo, membro):
+    """What the organization's modules can take from the columns of a file of cards, as (module, destinations) pairs.
+    `fluxo` is None when the import will create it."""
+    for modulo in ligados_no_fluxo(fluxo) if fluxo is not None else ligados(organizacao):
+        if modulo.destinos_de_importacao:
+            yield modulo, list(import_string(modulo.destinos_de_importacao)(fluxo, membro))
 
 
 def entradas(request):

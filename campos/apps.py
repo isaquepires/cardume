@@ -21,6 +21,7 @@ class CamposConfig(AppConfig):
         dados_pessoais="campos.regras.dados_pessoais",
         exportar_fluxo="campos.servicos.exportar_fluxo",
         importar_fluxo="campos.servicos.importar_fluxo",
+        destinos_de_importacao="campos.importacao.destinos",
     )
 
     def ready(self):
