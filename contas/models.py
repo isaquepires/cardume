@@ -52,6 +52,17 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         return self.nome_de_exibicao
 
     @property
+    def email_confirmado(self):
+        """Whether the person proved the account's email is theirs. Until then anyone may have opened the account with
+        it, so what is meant for the address (an invitation) must not go to the account."""
+        return self.emailaddress_set.filter(email__iexact=self.email, verified=True).exists()
+
+    def tirar_outros_enderecos(self):
+        """For when the owner of the account's email shows up: addresses left there before may be someone else's, and
+        any of them would get a link to a new password."""
+        self.emailaddress_set.exclude(email__iexact=self.email).delete()
+
+    @property
     def nome_de_exibicao(self):
         return self.nome or self.email.split("@")[0]
 

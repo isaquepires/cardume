@@ -82,10 +82,11 @@ def exportar_dados(usuario):
             }
             for participacao in participacoes
         ],
-        # invitations to the account's email still waiting to be accepted
+        # invitations to the account's email still waiting to be accepted; unconfirmed, the email may be someone else's
         "convites": [
             {"organizacao": convite.organizacao.nome, "perfil": str(convite.acesso), "expira_em": _data(convite.expira_em)}
             for convite in Convite.objects.filter(email=usuario.email.lower()).select_related("organizacao", "perfil")
+            if usuario.email_confirmado
         ],
         "cards": [
             {
@@ -192,3 +193,10 @@ def apagar_conta(usuario):
         auditoria.registrar(organizacao, auditoria.Acao.CONTA_APAGADA, usuario)
     Convite.objects.filter(email=usuario.email.lower()).delete()
     usuario.delete()
+
+
+def ao_confirmar_email(sender, email_address, **kwargs):
+    """The first time the account's own email is confirmed, its owner has just shown up."""
+    usuario = email_address.user
+    if email_address.email.lower() == usuario.email.lower():
+        usuario.tirar_outros_enderecos()

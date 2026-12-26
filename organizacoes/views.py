@@ -60,7 +60,11 @@ def inicio(request):
     participacoes = list(
         Membro.objects.filter(usuario=request.user).select_related("organizacao").order_by("organizacao__nome")
     )
-    convites = list(Convite.objects.pendentes().filter(email=request.user.email.lower()).select_related("organizacao"))
+    convites = []
+    if request.user.email_confirmado:
+        convites = list(
+            Convite.objects.pendentes().filter(email=request.user.email.lower()).select_related("organizacao")
+        )
     if not participacoes and not convites:
         return redirect("nova_organizacao")
     if len(participacoes) == 1 and not convites:

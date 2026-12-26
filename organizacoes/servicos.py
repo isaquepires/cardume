@@ -58,7 +58,8 @@ def ler_acesso(organizacao, valor):
 
 
 def adicionar_membro(organizacao, email, acesso=Membro.Papel.MEMBRO, *, por=None):
-    """Adds a person who already has a Cardume account to the organization; `convidar` also invites anyone else."""
+    """Adds a person who already has a Cardume account to the organization. The caller knows the account is theirs
+    (`email_confirmado`, or the company's provider said so); from an email someone typed, use `convidar`."""
     usuario = get_user_model().objects.filter(email__iexact=email.strip()).first()
     if usuario is None:
         raise ValidationError(
@@ -78,11 +79,15 @@ def adicionar_membro(organizacao, email, acesso=Membro.Papel.MEMBRO, *, por=None
 
 @transaction.atomic
 def convidar(organizacao, email, acesso=Membro.Papel.MEMBRO, *, por=None):
-    """Adds the person right away when they have an account; otherwise makes an invitation, or renews the one there
-    is, valid for DIAS_DO_CONVITE days. Returns the new member or the invitation; sending its email is up to the
-    caller (`enviar_convite`), which knows the site's address."""
+    """Adds the person right away when they have an account with a confirmed email; otherwise makes an invitation, or
+    renews the one there is, valid for DIAS_DO_CONVITE days. An unconfirmed account may be someone else's, waiting for
+    the invitation: only the link sent to the address tells. Returns the new member or the invitation; sending its
+    email is up to the caller (`enviar_convite`), which knows the site's address."""
     email = email.strip().lower()
-    if get_user_model().objects.filter(email__iexact=email).exists():
+    usuario = get_user_model().objects.filter(email__iexact=email).first()
+    if usuario is not None and (
+        usuario.email_confirmado or Membro.objects.filter(organizacao=organizacao, usuario=usuario).exists()
+    ):
         return adicionar_membro(organizacao, email, acesso, por=por)
     papel, perfil = ler_acesso(organizacao, acesso)
     convite, _criado = Convite.objects.update_or_create(
@@ -118,11 +123,17 @@ def cancelar_convite(convite, *, por=None):
 
 @transaction.atomic
 def aceitar_convite(convite, usuario):
-    """Makes the person a member with the invitation's profile and drops the invitation. Only for the invited email."""
+    """Makes the person a member with the invitation's profile and drops the invitation. Only for the invited email.
+
+    Having the link does not confirm the email, because admins see the link too. But when the email is not confirmed,
+    someone else may have opened the account and left addresses of their own in it, to get a new password later: those
+    go away."""
     if convite.vencido:
         raise ValidationError(_("Este convite venceu. Peça um novo a quem convidou você."))
     if usuario.email.lower() != convite.email:
         raise ValidationError(_("Este convite é para outro e-mail."))
+    if not usuario.email_confirmado:
+        usuario.tirar_outros_enderecos()
     papel, perfil = convite.papel, convite.perfil
     if papel == Membro.Papel.PERSONALIZADO and perfil is None:
         papel = Membro.Papel.MEMBRO

@@ -1,0 +1,5 @@
+{% load i18n %}{# the same for everyone with an unconfirmed email: it does not tell whether there is an invitation #}
+{% if not user.email_confirmado %}
+  <p class="suave espaco-acima">{% blocktranslate with email=user.email %}Convidaram você para uma organização? Abra o link que chegou em {{ email }}.{% endblocktranslate %}
+    <a href="{% url 'account_email' %}">{% translate "Confirmar o e-mail" %}</a></p>
+{% endif %}

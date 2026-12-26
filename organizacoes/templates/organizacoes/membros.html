@@ -47,7 +47,7 @@
   <section class="secao">
     {% if membro.e_admin %}
       <h2>{% translate "Adicionar pessoa" %}</h2>
-      <p class="suave">{% blocktranslate %}Quem já tem conta entra na hora; quem não tem recebe um convite por e-mail, que vale por 14 dias.{% endblocktranslate %}</p>
+      <p class="suave">{% blocktranslate %}Quem já tem conta, com o e-mail confirmado, entra na hora. As outras pessoas recebem um convite por e-mail, que vale por 14 dias.{% endblocktranslate %}</p>
       <form method="post" class="formulario">
         {% csrf_token %}
         {{ form.as_p }}

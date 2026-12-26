@@ -65,7 +65,7 @@ class TelasDeOrganizacaoTestes(TestCase):
 
     def test_admin_gerencia_pessoas(self):
         organizacao, ana = organizacao_com_admin()
-        bia = pessoa("bia@example.com", "Bia Lima")
+        bia = pessoa("bia@example.com", "Bia Lima", confirmado=True)
         self.client.force_login(ana)
         url = reverse("membros", args=[organizacao.slug])
         self.assertRedirects(self.client.post(url, {"email": "bia@example.com", "papel": "membro"}), url)

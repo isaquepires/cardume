@@ -179,10 +179,9 @@ def _confirmar_dono(usuario):
     """The company says the email is this person's. When the account never confirmed it, someone else may have opened
     the account with that email to wait for them: the password, the other emails that could open it and whatever
     else gives access to it (API keys...) go away. Returns whether a password was turned off."""
-    enderecos = EmailAddress.objects.filter(user=usuario)
-    if enderecos.filter(email__iexact=usuario.email, verified=True).exists():
+    if usuario.email_confirmado:
         return False
-    enderecos.delete()
+    EmailAddress.objects.filter(user=usuario).delete()
     EmailAddress.objects.create(user=usuario, email=usuario.email, verified=True, primary=True)
     tinha_senha = usuario.has_usable_password()
     # this also ends the sessions open with the old password

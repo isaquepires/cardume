@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:21-0300\n"
+"POT-Creation-Date: 2026-12-25 20:54-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -3780,6 +3780,13 @@ msgstr "Unknown module: %(codigos)s."
 msgid "Fora do plano da organização: %(codigos)s."
 msgstr "Not in the organization's plan: %(codigos)s."
 
+#, python-format
+msgid "Convidaram você para uma organização? Abra o link que chegou em %(email)s."
+msgstr "Were you invited to an organization? Open the link sent to %(email)s."
+
+msgid "Confirmar o e-mail"
+msgstr "Confirm the email"
+
 msgid "Registro de auditoria"
 msgstr "Audit log"
 
@@ -3959,8 +3966,8 @@ msgstr "Remove from organization"
 msgid "Adicionar pessoa"
 msgstr "Add a person"
 
-msgid "Quem já tem conta entra na hora; quem não tem recebe um convite por e-mail, que vale por 14 dias."
-msgstr "Whoever has an account joins right away; anyone else gets an invitation by email, valid for 14 days."
+msgid "Quem já tem conta, com o e-mail confirmado, entra na hora. As outras pessoas recebem um convite por e-mail, que vale por 14 dias."
+msgstr "People who already have an account with a confirmed email join right away. Everyone else gets an invitation by email, valid for 14 days."
 
 msgid "Adicionar"
 msgstr "Add"

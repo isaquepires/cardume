@@ -42,7 +42,7 @@ class ConvitesTestes(TestCase):
         self.client.post(link)
         self.assertFalse(Membro.objects.filter(usuario=bia).exists())
 
-        ze = pessoa("ZE@example.com", "Zé")
+        ze = pessoa("ZE@example.com", "Zé", confirmado=True)
         self.client.force_login(ze)
         self.assertContains(self.client.get(reverse("inicio")), "Convites para você")
         self.assertRedirects(self.client.post(link), reverse("trabalho:painel", args=[self.slug]))
@@ -53,7 +53,7 @@ class ConvitesTestes(TestCase):
         self.assertEqual((registro.autor, registro.pessoa), (self.ana, ze))
 
     def test_quem_ja_tem_conta_entra_e_recebe_aviso(self):
-        pessoa("bia@example.com", "Bia")
+        pessoa("bia@example.com", "Bia", confirmado=True)
         self.client.force_login(self.ana)
         self.assertContains(self.client.post(self.url, {"email": "bia@example.com", "papel": "membro"}, follow=True), "Bia entrou na organização.")
         self.assertEqual(mail.outbox[-1].to, ["bia@example.com"])
@@ -92,7 +92,7 @@ class ConvitesTestes(TestCase):
         from contas import servicos as contas
 
         servicos.convidar(self.organizacao, "ze@example.com", por=self.ana)
-        ze = pessoa("ze@example.com")
+        ze = pessoa("ze@example.com", confirmado=True)
         self.assertEqual(contas.exportar_dados(ze)["convites"][0]["organizacao"], self.organizacao.nome)
         contas.apagar_conta(ze)
         self.assertFalse(Convite.objects.exists())

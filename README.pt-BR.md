@@ -19,7 +19,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 
 ## Recursos
 
-- **Organizações** com **perfis de acesso**: administrador, membro e convidado já vêm prontos, e os administradores criam os seus marcando o que cada perfil pode fazer. Os administradores adicionam pessoas pelo e-mail: quem ainda não tem conta recebe um **convite** por e-mail, que vale por 14 dias. Um **registro de auditoria** mostra aos administradores quem mudou pessoas, perfis, configurações e fluxos.
+- **Organizações** com **perfis de acesso**: administrador, membro e convidado já vêm prontos, e os administradores criam os seus marcando o que cada perfil pode fazer. Os administradores adicionam pessoas pelo e-mail: quem ainda não tem conta, ou nunca confirmou o e-mail dela, recebe um **convite** por e-mail, que vale por 14 dias. Um **registro de auditoria** mostra aos administradores quem mudou pessoas, perfis, configurações e fluxos.
 - **Fluxos** como quadros kanban, públicos ou privados, com colunas de entrada, andamento e finalizado, **limites de WIP** (a coluna enche como um nível de água e fica amarela quando passa do limite) e um **tempo previsto** por coluna (o card ganha um aviso quando fica tempo demais).
 - **Cards** com número sequencial, descrição, líder, equipe, tags, prazo, status (ativo, finalizado, cancelado), card pai e cards filhos, e a opção de deixar um card secreto.
 - **Um card em vários fluxos**, movido de forma independente em cada um.

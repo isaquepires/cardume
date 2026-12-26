@@ -1,5 +1,6 @@
 """Shortcuts for building organizations, people and flows in tests."""
 
+from allauth.account.models import EmailAddress
 from django.contrib.auth import get_user_model
 
 from organizacoes.models import Membro
@@ -7,9 +8,12 @@ from organizacoes.servicos import criar_organizacao
 from trabalho import servicos
 
 
-def pessoa(email, nome=""):
+def pessoa(email, nome="", confirmado=False):
     # no password: tests sign in with force_login, so they spend no time hashing passwords
-    return get_user_model().objects.create_user(email=email, nome=nome)
+    usuario = get_user_model().objects.create_user(email=email, nome=nome)
+    if confirmado:
+        EmailAddress.objects.create(user=usuario, email=usuario.email, verified=True, primary=True)
+    return usuario
 
 
 def organizacao_com_admin(nome="Agência Maré", email="ana@example.com"):
