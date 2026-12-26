@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 21:22-0300\n"
+"POT-Creation-Date: 2026-12-25 22:09-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1844,6 +1844,324 @@ msgstr "6 months"
 msgid "Datas do card #%(numero)s salvas."
 msgstr "Dates of card #%(numero)s saved."
 
+msgid "Diretório da empresa"
+msgstr "Company directory"
+
+msgid "Diretório da empresa (SCIM)"
+msgstr "Company directory (SCIM)"
+
+msgid "O diretório da empresa (Microsoft Entra ID, Okta ou outro com SCIM 2.0) põe as pessoas na organização, mantém o nome e o e-mail delas em dia, dá o perfil de acesso pelos grupos e tira quem saiu da empresa."
+msgstr "The company's directory (Microsoft Entra ID, Okta or another one with SCIM 2.0) brings people into the organization, keeps their name and email up to date, gives them an access profile through its groups and takes out who left the company."
+
+msgid "Diretório da empresa ligado"
+msgstr "Company directory connected"
+
+msgid "ligou o diretório da empresa"
+msgstr "connected the company directory"
+
+msgid "Chave do diretório trocada"
+msgstr "Directory key changed"
+
+msgid "gerou outra chave para o diretório da empresa"
+msgstr "created another key for the company directory"
+
+msgid "Diretório da empresa desligado"
+msgstr "Company directory disconnected"
+
+msgid "desligou o diretório da empresa"
+msgstr "disconnected the company directory"
+
+msgid "Perfil de quem entra pelo diretório"
+msgstr "Profile of who comes in through the directory"
+
+#, python-format
+msgid "mudou o perfil de quem entra pelo diretório da empresa para %(perfil)s"
+msgstr "changed the profile of who comes in through the company directory to %(perfil)s"
+
+msgid "Perfil de um grupo do diretório"
+msgstr "Profile of a directory group"
+
+#, python-format
+msgid "mudou o perfil do grupo %(grupo)s, do diretório da empresa, para %(perfil)s"
+msgstr "changed the profile of the company directory's group %(grupo)s to %(perfil)s"
+
+msgid "E-mail trocado pelo diretório"
+msgstr "Email changed by the directory"
+
+#, python-format
+msgid "trocou o e-mail de %(pessoa)s de %(antes)s para %(depois)s, pelo diretório da empresa"
+msgstr "changed %(pessoa)s's email from %(antes)s to %(depois)s, through the company directory"
+
+msgid "Não muda o perfil"
+msgstr "No change"
+
+msgid "papel"
+msgstr "role"
+
+msgid "diretório da empresa"
+msgstr "company directory"
+
+msgid "diretórios das empresas"
+msgstr "company directories"
+
+msgid "pessoa do diretório"
+msgstr "directory person"
+
+msgid "pessoas do diretório"
+msgstr "directory people"
+
+msgid "grupo do diretório"
+msgstr "directory group"
+
+msgid "grupos do diretório"
+msgstr "directory groups"
+
+#, python-format
+msgid "%(campo)s não pode ser removido."
+msgstr "%(campo)s cannot be removed."
+
+#, python-format
+msgid "%(campo)s precisa ser um texto."
+msgstr "%(campo)s must be a text."
+
+#, python-format
+msgid "%(campo)s é longo demais ou tem letras inválidas."
+msgstr "%(campo)s is too long or has invalid characters."
+
+#, python-format
+msgid "%(campo)s precisa ser true ou false."
+msgstr "%(campo)s must be true or false."
+
+msgid "Filtro não aceito. Só há \"eq\" e \"and\", como em: userName eq \"ana@empresa.com\"."
+msgstr "Filter not accepted. There are only \"eq\" and \"and\", as in: userName eq \"ana@company.com\"."
+
+#, python-format
+msgid "Caminho inválido: %(caminho)s"
+msgstr "Invalid path: %(caminho)s"
+
+msgid "Faltam as operações (Operations)."
+msgstr "The operations are missing (Operations)."
+
+msgid "Operação desconhecida. Use add, replace ou remove."
+msgstr "Unknown operation. Use add, replace or remove."
+
+msgid "Para remover, diga o caminho (path)."
+msgstr "To remove, give the path."
+
+msgid "Sem o caminho (path), o valor precisa ser um objeto."
+msgstr "Without a path, the value must be an object."
+
+#, python-format
+msgid "%(campo)s precisa ser um objeto."
+msgstr "%(campo)s must be an object."
+
+msgid "São e-mails demais para uma pessoa."
+msgstr "Too many emails for one person."
+
+msgid "Cada membro do grupo precisa do id da pessoa em “value”."
+msgstr "Each member of the group needs the person's id in “value”."
+
+msgid "Mande a chave do diretório desta organização: Authorization: Bearer <chave>."
+msgstr "Send the key of this organization's directory: Authorization: Bearer <key>."
+
+msgid "O módulo Diretório da empresa está desligado nesta organização."
+msgstr "The Company directory module is turned off in this organization."
+
+msgid "Muitos pedidos em pouco tempo. Tente de novo daqui a um minuto."
+msgstr "Too many requests in a short time. Try again in a minute."
+
+msgid "O pedido é grande demais."
+msgstr "The request is too large."
+
+msgid "Não encontrado."
+msgstr "Not found."
+
+msgid "Esta lista não aceita filtro."
+msgstr "This list does not take a filter."
+
+msgid "O serviço SCIM do Cardume não tem este recurso, que é opcional."
+msgstr "Cardume's SCIM service does not have this feature, which is optional."
+
+msgid "Este endereço não existe no serviço SCIM do Cardume."
+msgstr "This address does not exist in Cardume's SCIM service."
+
+msgid "Confirme um domínio da empresa antes."
+msgstr "Confirm a company domain first."
+
+#, python-format
+msgid "Não dá para filtrar pessoas por %(campo)s."
+msgstr "People cannot be filtered by %(campo)s."
+
+msgid "Pessoa não encontrada."
+msgstr "Person not found."
+
+msgid "Falta o nome de usuário (userName)."
+msgstr "The user name is missing (userName)."
+
+#, python-format
+msgid "%(quem)s já existe."
+msgstr "%(quem)s already exists."
+
+#, python-format
+msgid "%(email)s não é um e-mail de um domínio confirmado em %(organizacao)s."
+msgstr "%(email)s is not an email of a domain confirmed in %(organizacao)s."
+
+#, python-format
+msgid "O e-mail %(email)s já está em outra conta."
+msgstr "The email %(email)s is already in another account."
+
+msgid "A conta desta pessoa passou a usar um e-mail de fora da empresa. Ela precisa voltar ao e-mail da empresa ou entrar por um convite."
+msgstr "This person's account now uses an email from outside the company. They need to go back to the company's email or come in through an invitation."
+
+msgid "Esta conta administra a instalação. Convide a pessoa pela página Pessoas."
+msgstr "This account manages the installation. Invite the person on the People page."
+
+msgid "Grupo não encontrado."
+msgstr "Group not found."
+
+#, python-format
+msgid "Não dá para filtrar grupos por %(campo)s."
+msgstr "Groups cannot be filtered by %(campo)s."
+
+msgid "Falta o nome do grupo (displayName)."
+msgstr "The group's name is missing (displayName)."
+
+#, python-format
+msgid "Pessoas não encontradas: %(ids)s."
+msgstr "People not found: %(ids)s."
+
+#, python-format
+msgid "O diretório da empresa tirou você de %(organizacao)s. Fale com um administrador."
+msgstr "The company directory took you out of %(organizacao)s. Talk to an admin."
+
+msgid "Chave do diretório"
+msgstr "Directory key"
+
+msgid "Ela deixa pôr e tirar pessoas da organização: cole-a só na configuração do diretório. A chave anterior, se havia uma, já não funciona."
+msgstr "It lets whoever has it add and remove people: paste it only in the directory's settings. The previous key, if there was one, no longer works."
+
+msgid "No diretório, use este endereço com ela:"
+msgstr "In the directory, use this address with it:"
+
+msgid "Endereço do serviço SCIM"
+msgstr "SCIM service address"
+
+msgid "Passo a passo de cada diretório"
+msgstr "Steps for each directory"
+
+msgid "Continuar a configuração"
+msgstr "Continue the setup"
+
+msgid "Configurações"
+msgstr "Settings"
+
+msgid "O diretório onde a empresa guarda as contas das pessoas põe cada uma aqui, mantém o nome e o e-mail em dia e tira quem saiu. Funciona com o Microsoft Entra ID, o Okta e outros que falam SCIM 2.0."
+msgstr "The directory where the company keeps people's accounts brings each one here, keeps their name and email up to date and takes out who left. It works with Microsoft Entra ID, Okta and others that speak SCIM 2.0."
+
+msgid "Ligação"
+msgstr "Connection"
+
+msgid "Antes, confirme o domínio dos e-mails da empresa. O diretório só cuida de quem tem e-mail num domínio confirmado."
+msgstr "First, confirm the domain of the company's emails. The directory only takes care of people with an email in a confirmed domain."
+
+msgid "Confirmar um domínio"
+msgstr "Confirm a domain"
+
+#, python-format
+msgid "O diretório cuida de quem tem e-mail em: %(lista)s. Convidados e clientes com outros e-mails continuam sendo chamados pela página Pessoas."
+msgstr "The directory takes care of people with an email in: %(lista)s. Guests and clients with other emails are still invited on the People page."
+
+msgid "Chave"
+msgstr "Key"
+
+#, python-format
+msgid "criada por %(quem)s em %(quando)s"
+msgstr "created by %(quem)s on %(quando)s"
+
+#, python-format
+msgid "criada em %(quando)s"
+msgstr "created on %(quando)s"
+
+#, python-format
+msgid "Último contato do diretório: %(quando)s"
+msgstr "Last contact from the directory: %(quando)s"
+
+msgid "O diretório ainda não usou esta chave."
+msgstr "The directory has not used this key yet."
+
+msgid "Gerar outra chave? A de hoje para de funcionar na hora, até você colar a nova no diretório."
+msgstr "Create another key? The current one stops working right away, until you paste the new one in the directory."
+
+msgid "Gerar outra chave"
+msgstr "Create another key"
+
+msgid "Gere a chave que o diretório vai usar. Ninguém entra nem sai até você ligar o envio do lado de lá."
+msgstr "Create the key the directory will use. Nobody comes in or leaves until you turn it on over there."
+
+msgid "Gerar a chave"
+msgstr "Create the key"
+
+msgid "Perfis de acesso"
+msgstr "Access profiles"
+
+msgid "Vale para quem entrar a partir de agora. O diretório nunca faz alguém administrador, nem muda o perfil de quem já é."
+msgstr "Counts for people who come in from now on. The directory never makes anyone an admin, nor changes the profile of one."
+
+msgid "Grupos do diretório"
+msgstr "Directory groups"
+
+msgid "Quem está num grupo com perfil recebe esse perfil na hora. Com mais de um grupo, vale o perfil que permite mais."
+msgstr "The people in a group with a profile get that profile right away. With more than one group, the profile that allows the most counts."
+
+#, python-format
+msgid "%(n)s pessoa"
+msgid_plural "%(n)s pessoas"
+msgstr[0] "%(n)s person"
+msgstr[1] "%(n)s people"
+
+msgid "Quando o diretório mandar grupos, eles aparecem aqui para você dar um perfil a cada um."
+msgstr "When the directory sends groups, they show up here for you to give each one a profile."
+
+msgid "Salvar os perfis"
+msgstr "Save the profiles"
+
+#, python-format
+msgid "O diretório cuida de %(n)s pessoa daqui."
+msgid_plural "O diretório cuida de %(n)s pessoas daqui."
+msgstr[0] "The directory takes care of %(n)s person here."
+msgstr[1] "The directory takes care of %(n)s people here."
+
+#, python-format
+msgid "Desativadas nele, e por isso fora da organização: %(n)s."
+msgstr "Disabled in it, and so out of the organization: %(n)s."
+
+#, python-format
+msgid "%(n)s pessoa com e-mail da empresa ainda não está ligada ao diretório. Se ela já saiu da empresa, tire-a pela página Pessoas:"
+msgid_plural "%(n)s pessoas com e-mail da empresa ainda não estão ligadas ao diretório. Se alguma já saiu da empresa, tire-a pela página Pessoas:"
+msgstr[0] "%(n)s person with a company email is not linked to the directory yet. If they have left the company, remove them on the People page:"
+msgstr[1] "%(n)s people with a company email are not linked to the directory yet. If any of them has left the company, remove them on the People page:"
+
+msgid "Ver as pessoas da organização"
+msgstr "See the organization's people"
+
+msgid "Desligar o diretório? A chave para de funcionar, e os grupos daqui são apagados. As pessoas continuam na organização."
+msgstr "Disconnect the directory? The key stops working, and the groups here are deleted. The people stay in the organization."
+
+msgid "Desligar o diretório"
+msgstr "Disconnect the directory"
+
+msgid "deixe o Microsoft Entra ID, o Okta ou outro diretório pôr e tirar as pessoas da organização."
+msgstr "let Microsoft Entra ID, Okta or another directory add and remove the organization's people."
+
+msgid "Configurar o diretório"
+msgstr "Set up the directory"
+
+msgid "Perfis salvos."
+msgstr "Profiles saved."
+
+msgid "Diretório desligado. As pessoas continuam na organização, com o perfil que têm."
+msgstr "Directory disconnected. The people stay in the organization, with the profile they have."
+
 msgid "Formulários"
 msgstr "Forms"
 
@@ -3576,9 +3894,6 @@ msgstr "Delete the template"
 msgid "Kits de uso"
 msgstr "Use kits"
 
-msgid "Configurações"
-msgstr "Settings"
-
 msgid "Um kit prepara a organização para um tipo de trabalho de uma vez: liga os módulos que ele usa, cria as tags e os fluxos com colunas, campos, automações e sinais de cor. Depois, tudo se ajusta como qualquer outro fluxo. Os fluxos e cards que já existem não mudam."
 msgstr "A kit sets the organization up for a kind of work at once: it turns on the modules it uses and creates the tags and the flows with columns, fields, automations and color signals. Afterwards, everything is adjusted like any other flow. The flows and cards that already exist do not change."
 
@@ -4015,9 +4330,6 @@ msgstr "Guest"
 msgid "Perfil personalizado"
 msgstr "Custom profile"
 
-msgid "papel"
-msgstr "role"
-
 msgid "perfil"
 msgstr "profile"
 
@@ -4444,9 +4756,6 @@ msgstr "Invitation link for %(email)s"
 
 msgid "Reenviar"
 msgstr "Send again"
-
-msgid "Perfis de acesso"
-msgstr "Access profiles"
 
 msgid "Cuida das pessoas, dos perfis e das configurações, e vê todos os fluxos e cards, mesmo os privados e secretos."
 msgstr "Manages people, profiles and settings, and sees every flow and card, private and secret ones included."

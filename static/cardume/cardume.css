@@ -837,6 +837,10 @@ pre.codigo { background: var(--papel); border: 1px solid var(--linha); border-ra
 .registro-dns dt { color: var(--tinta-suave); }
 .registro-dns dd { margin: 0; overflow-wrap: anywhere; }
 .adicionar-dominio { margin-top: 1rem; }
+.formulario ul.grupos-do-diretorio:not(.errorlist) { display: block; margin-bottom: 1rem; }
+.grupos-do-diretorio > li { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.grupos-do-diretorio label { min-width: 0; overflow-wrap: anywhere; }
+.grupos-do-diretorio select { width: 12rem; max-width: 45vw; }
 .outros-provedores { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
 
 /* Importing cards: the file and the check page */

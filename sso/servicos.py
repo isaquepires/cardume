@@ -17,6 +17,7 @@ from organizacoes.models import Convite, Membro
 from . import dominios
 from .identidade import EntradaRecusada
 from .models import ContaDaEmpresa, Dominio, Vinculo
+from .sinais import entrada_sem_convite
 
 # the session remembers, by organization, when the person last came in with the company's account
 SESSAO = "sso"
@@ -147,7 +148,7 @@ def receber(conta, identidade):
         usuario = get_user_model().objects.create_user(identidade.email, nome=identidade.nome)
         EmailAddress.objects.create(user=usuario, email=usuario.email, verified=True, primary=True)
     elif not vinculado:
-        senha_desligada = _confirmar_dono(usuario)
+        senha_desligada = confirmar_dono(usuario)
     if identidade.nome and not usuario.nome:
         usuario.nome = identidade.nome
         usuario.save(update_fields=["nome"])
@@ -155,6 +156,7 @@ def receber(conta, identidade):
         if convite is not None and convite.email == usuario.email.lower():
             organizacoes.aceitar_convite(convite, usuario)
         elif conta.entrada_automatica:
+            entrada_sem_convite.send(sender=ContaDaEmpresa, conta=conta, usuario=usuario)
             organizacoes.adicionar_membro(organizacao, usuario.email, conta.valor_do_acesso)
         else:
             raise EntradaRecusada(_("Este convite é para outro e-mail."))
@@ -175,7 +177,7 @@ def _ja_vinculado(conta, identidade):
     return vinculo.usuario
 
 
-def _confirmar_dono(usuario):
+def confirmar_dono(usuario):
     """The company says the email is this person's. When the account never confirmed it, someone else may have opened
     the account with that email to wait for them: the password, the other emails that could open it and whatever
     else gives access to it (API keys...) go away. Returns whether a password was turned off."""

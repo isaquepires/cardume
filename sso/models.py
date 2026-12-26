@@ -40,6 +40,12 @@ class Dominio(models.Model):
     def __str__(self):
         return self.nome
 
+    @classmethod
+    def confirmados(cls, organizacao_id):
+        """The names of the organization's confirmed domains."""
+        dela = cls.objects.filter(organizacao_id=organizacao_id, confirmado_em__isnull=False)
+        return set(dela.values_list("nome", flat=True))
+
     @property
     def registro_dns(self):
         """The name of the TXT record that confirms the domain."""
@@ -102,12 +108,7 @@ class ContaDaEmpresa(models.Model):
 
     @property
     def dominios(self):
-        """The names of the organization's confirmed domains."""
-        return set(
-            Dominio.objects.filter(organizacao_id=self.organizacao_id, confirmado_em__isnull=False).values_list(
-                "nome", flat=True
-            )
-        )
+        return Dominio.confirmados(self.organizacao_id)
 
 
 class Vinculo(models.Model):

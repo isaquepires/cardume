@@ -180,6 +180,12 @@ def form_do_provedor(dados=None, *, instance, organizacao, tipo, identificador):
     return ContaForm(dados, instance=instance, organizacao=organizacao, tipo=tipo)
 
 
+def opcoes_sem_admin(organizacao):
+    """The profiles someone may get without anybody of the organization choosing: joining as an admin takes a
+    person's decision."""
+    return [opcao for opcao in organizacoes.opcoes_de_acesso(organizacao) if opcao[0] != Membro.Papel.ADMIN]
+
+
 class OpcoesForm(forms.ModelForm):
     acesso = forms.ChoiceField(label=_("Perfil de quem entra assim"), required=False)
 
@@ -194,12 +200,7 @@ class OpcoesForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # joining as an admin takes someone's decision
-        self.fields["acesso"].choices = [
-            opcao
-            for opcao in organizacoes.opcoes_de_acesso(self.instance.organizacao)
-            if opcao[0] != Membro.Papel.ADMIN
-        ]
+        self.fields["acesso"].choices = opcoes_sem_admin(self.instance.organizacao)
         self.initial["acesso"] = self.instance.valor_do_acesso
 
     def clean(self):

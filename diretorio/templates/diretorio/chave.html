@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Chave do diretório" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'diretorio:configurar' organizacao.slug %}">{% translate "Diretório da empresa" %}</a></p>
+<h1>{% translate "Chave do diretório" %}</h1>
+<section class="aviso-modelos" aria-labelledby="titulo-chave">
+  <p><strong id="titulo-chave">{% translate "Copie a chave agora: ela não aparece de novo." %}</strong></p>
+  <p><input type="text" readonly value="{{ texto }}" aria-labelledby="titulo-chave" onclick="this.select()" class="chave-de-api" autocomplete="off" spellcheck="false"></p>
+  <p class="pequeno">{% translate "Ela deixa pôr e tirar pessoas da organização: cole-a só na configuração do diretório. A chave anterior, se havia uma, já não funciona." %}</p>
+</section>
+<p>{% translate "No diretório, use este endereço com ela:" %}</p>
+<p><input type="text" readonly value="{{ endereco }}" aria-label="{% translate 'Endereço do serviço SCIM' %}" onclick="this.select()" class="chave-de-api"></p>
+<p class="suave"><a href="{{ documentacao }}" target="_blank" rel="noopener">{% translate "Passo a passo de cada diretório" %}</a></p>
+<p><a class="botao botao-secundario" href="{% url 'diretorio:configurar' organizacao.slug %}">{% translate "Continuar a configuração" %}</a></p>
+{% endblock %}

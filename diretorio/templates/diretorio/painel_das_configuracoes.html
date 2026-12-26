@@ -1,0 +1,4 @@
+{% load i18n %}{% if membro.e_admin %}<div class="aviso-modelos">
+  <p><strong>{% translate "Diretório da empresa" %}</strong>: {% translate "deixe o Microsoft Entra ID, o Okta ou outro diretório pôr e tirar as pessoas da organização." %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'diretorio:configurar' organizacao.slug %}">{% translate "Configurar o diretório" %}</a></p>
+</div>{% endif %}

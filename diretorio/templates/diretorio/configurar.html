@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Diretório da empresa" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'configuracoes' organizacao.slug %}">{% translate "Configurações" %}</a></p>
+<h1>{% translate "Diretório da empresa" %}</h1>
+<p class="suave">{% translate "O diretório onde a empresa guarda as contas das pessoas põe cada uma aqui, mantém o nome e o e-mail em dia e tira quem saiu. Funciona com o Microsoft Entra ID, o Okta e outros que falam SCIM 2.0." %} <a href="{{ documentacao }}" target="_blank" rel="noopener">{% translate "Passo a passo de cada diretório" %}</a></p>
+
+<section class="secao" aria-labelledby="titulo-ligacao">
+  <h2 id="titulo-ligacao">{% translate "Ligação" %}</h2>
+  {% if not dominios %}
+    <p>{% translate "Antes, confirme o domínio dos e-mails da empresa. O diretório só cuida de quem tem e-mail num domínio confirmado." %}</p>
+    <p><a class="botao" href="{% url 'sso:configurar' organizacao.slug %}">{% translate "Confirmar um domínio" %}</a></p>
+  {% else %}
+    <p class="suave">{% blocktranslate with lista=dominios|join:", " %}O diretório cuida de quem tem e-mail em: {{ lista }}. Convidados e clientes com outros e-mails continuam sendo chamados pela página Pessoas.{% endblocktranslate %}</p>
+  {% endif %}
+  {% if diretorio %}
+    <p><label for="endereco-scim">{% translate "Endereço do serviço SCIM" %}</label> <input id="endereco-scim" type="text" readonly value="{{ endereco }}" onclick="this.select()" class="chave-de-api"></p>
+    <p class="pequeno">{% translate "Chave" %}: <code class="chave-de-api">{{ diretorio.prefixo }}…</code> {% if diretorio.chave_criada_por %}{% blocktranslate with quem=diretorio.chave_criada_por.nome_de_exibicao quando=diretorio.chave_criada_em|date:"SHORT_DATE_FORMAT" %}criada por {{ quem }} em {{ quando }}{% endblocktranslate %}{% else %}{% blocktranslate with quando=diretorio.chave_criada_em|date:"SHORT_DATE_FORMAT" %}criada em {{ quando }}{% endblocktranslate %}{% endif %}</p>
+    <p class="pequeno">{% if diretorio.usado_em %}{% blocktranslate with quando=diretorio.usado_em|date:"SHORT_DATETIME_FORMAT" %}Último contato do diretório: {{ quando }}{% endblocktranslate %}{% else %}{% translate "O diretório ainda não usou esta chave." %}{% endif %}</p>
+    <form method="post" action="{% url 'diretorio:gerar_chave' organizacao.slug %}" onsubmit="return confirm('{% translate "Gerar outra chave? A de hoje para de funcionar na hora, até você colar a nova no diretório." %}')">{% csrf_token %}<button type="submit" class="botao botao-secundario"{% if not dominios %} disabled{% endif %}>{% translate "Gerar outra chave" %}</button></form>
+  {% elif dominios %}
+    <p>{% translate "Gere a chave que o diretório vai usar. Ninguém entra nem sai até você ligar o envio do lado de lá." %}</p>
+    <form method="post" action="{% url 'diretorio:gerar_chave' organizacao.slug %}">{% csrf_token %}<button type="submit" class="botao">{% translate "Gerar a chave" %}</button></form>
+  {% endif %}
+</section>
+
+{% if diretorio %}
+  <section class="secao" aria-labelledby="titulo-perfis">
+    <h2 id="titulo-perfis">{% translate "Perfis de acesso" %}</h2>
+    <form method="post" action="{% url 'diretorio:salvar_opcoes' organizacao.slug %}" class="formulario">
+      {% csrf_token %}
+      <p>{{ form.acesso.errors }}{{ form.acesso.label_tag }} {{ form.acesso }}<span class="ajuda">{% translate "Vale para quem entrar a partir de agora. O diretório nunca faz alguém administrador, nem muda o perfil de quem já é." %}</span></p>
+      {% if grupos %}
+        <h3>{% translate "Grupos do diretório" %}</h3>
+        <p class="ajuda">{% translate "Quem está num grupo com perfil recebe esse perfil na hora. Com mais de um grupo, vale o perfil que permite mais." %}</p>
+        <ul class="lista grupos-do-diretorio">
+          {% for grupo, campo, total in grupos %}
+            <li><label for="{{ campo.id_for_label }}"><strong>{{ grupo.nome }}</strong> <span class="pequeno suave">{% blocktranslate count n=total %}{{ n }} pessoa{% plural %}{{ n }} pessoas{% endblocktranslate %}</span></label> <span class="direita">{{ campo.errors }}{{ campo }}</span></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="ajuda">{% translate "Quando o diretório mandar grupos, eles aparecem aqui para você dar um perfil a cada um." %}</p>
+      {% endif %}
+      <p><button type="submit" class="botao">{% translate "Salvar os perfis" %}</button></p>
+    </form>
+  </section>
+
+  <section class="secao" aria-labelledby="titulo-pessoas">
+    <h2 id="titulo-pessoas">{% translate "Pessoas" %}</h2>
+    <p>{% blocktranslate count n=ativas %}O diretório cuida de {{ n }} pessoa daqui.{% plural %}O diretório cuida de {{ n }} pessoas daqui.{% endblocktranslate %}{% if desativadas %} {% blocktranslate with n=desativadas %}Desativadas nele, e por isso fora da organização: {{ n }}.{% endblocktranslate %}{% endif %}</p>
+    {% if total_fora %}
+      <p>{% blocktranslate count n=total_fora %}{{ n }} pessoa com e-mail da empresa ainda não está ligada ao diretório. Se ela já saiu da empresa, tire-a pela página Pessoas:{% plural %}{{ n }} pessoas com e-mail da empresa ainda não estão ligadas ao diretório. Se alguma já saiu da empresa, tire-a pela página Pessoas:{% endblocktranslate %}</p>
+      <ul class="pequeno">{% for pessoa in fora %}<li>{{ pessoa.nome_de_exibicao }} ({{ pessoa.email }})</li>{% endfor %}{% if total_fora > fora|length %}<li>…</li>{% endif %}</ul>
+    {% endif %}
+    <p><a href="{% url 'membros' organizacao.slug %}">{% translate "Ver as pessoas da organização" %}</a></p>
+  </section>
+
+  <form method="post" action="{% url 'diretorio:desligar' organizacao.slug %}" onsubmit="return confirm('{% translate "Desligar o diretório? A chave para de funcionar, e os grupos daqui são apagados. As pessoas continuam na organização." %}')">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo">{% translate "Desligar o diretório" %}</button></form>
+{% endif %}
+{% endblock %}
