@@ -1,0 +1,20 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Entrar no portal" %}{% endblock %}
+{% block classe_main %}pagina pagina-entrada{% endblock %}
+{% block conteudo %}
+{% if enviado %}
+  <h1>{% translate "Veja o seu e-mail" %}</h1>
+  <p>{% blocktranslate count total=minutos %}Se esse endereço tem acesso ao portal, um link para entrar chega em instantes. Ele vale por {{ total }} minuto.{% plural %}Se esse endereço tem acesso ao portal, um link para entrar chega em instantes. Ele vale por {{ total }} minutos.{% endblocktranslate %}</p>
+  <p class="suave">{% blocktranslate with nome=da_casa.nome %}Não chegou? Confira o endereço e a caixa de spam. Quem dá o acesso é a equipe de {{ nome }}.{% endblocktranslate %}</p>
+  <p><a href="{% url 'portal-geral:entrar' da_casa.slug %}">{% translate "Tentar de novo" %}</a></p>
+{% else %}
+  <h1>{% blocktranslate with nome=da_casa.nome %}Portal de {{ nome }}{% endblocktranslate %}</h1>
+  <p>{% translate "Escreva o seu e-mail, e mandamos um link para entrar. Não é preciso ter senha." %}</p>
+  <form method="post" class="formulario">
+    {% csrf_token %}{% if assunto %}<input type="hidden" name="assunto" value="{{ assunto }}">{% endif %}
+    {{ form.as_p }}
+    <button type="submit">{% translate "Mandar o link" %}</button>
+  </form>
+{% endif %}
+{% endblock %}

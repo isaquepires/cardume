@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with numero=card.numero %}Card #{{ numero }} no portal do cliente{% endblocktranslate %}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:card' organizacao.slug card.numero %}">#{{ card.numero }} {{ card.titulo }}</a></p>
+<div class="card-pagina">
+  <div>
+    <h1>{% translate "Portal do cliente" %}</h1>
+    {% if no_ar or recados %}
+      <section class="secao" aria-labelledby="titulo-conversa">
+        <h2 id="titulo-conversa">{% translate "Conversa" %}</h2>
+        {% if recados %}
+          <ol class="conversa conversa-curta">
+            {% for recado in recados %}
+              <li id="recado-{{ recado.pk }}" class="mensagem {% if recado.da_equipe %}mensagem-enviada{% else %}mensagem-recebida{% endif %}">
+                <p class="pequeno suave"><strong>{% if recado.da_equipe %}{% firstof recado.autor.nome_de_exibicao _("Alguém") %}{% else %}{% firstof recado.contato.nome _("Um contato apagado") %}{% endif %}</strong></p>
+                {% if recado.texto %}<div class="texto">{{ recado.texto|urlize|linebreaksbr }}</div>{% endif %}
+                {% for arquivo in recado.arquivos.all %}<p><a href="{% url 'arquivos:baixar' organizacao.slug arquivo.pk %}">{{ arquivo.nome }}</a> <span class="pequeno suave">{{ arquivo.tamanho|filesizeformat }}</span></p>{% endfor %}
+                <div class="linha-de-acoes pequeno suave"><time datetime="{{ recado.criado_em|date:'c' }}">{{ recado.criado_em|date:"SHORT_DATETIME_FORMAT" }}</time>{% if pode_publicar %}{% if membro.e_admin or recado.autor_id == user.pk %} <form method="post" action="{% url 'portal:apagar_recado' organizacao.slug recado.pk %}">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo pequeno">{% translate "Apagar" %}</button></form>{% endif %}{% endif %}</div>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="vazio">{% translate "Nenhuma mensagem ainda." %}</p>
+        {% endif %}
+        {% if no_ar and pode_publicar %}
+          <form method="post" class="formulario">
+            {% csrf_token %}<input type="hidden" name="acao" value="escrever">
+            {{ form_do_recado.non_field_errors }}
+            <p>{{ form_do_recado.texto.errors }}{{ form_do_recado.texto.label_tag }} {{ form_do_recado.texto }}<span class="ajuda">{% translate "Aparece no portal na hora, com o seu nome. O e-mail aos contatos sai em alguns minutos." %}</span></p>
+            {% if form_do_recado.tem_arquivos %}<div>{{ form_do_recado.arquivos.errors }}{{ form_do_recado.arquivos.label_tag }} {{ form_do_recado.arquivos }}<span class="ajuda">{% translate "Os que não forem marcados continuam só com a equipe. Para mandar outro, ponha-o antes no card." %}</span></div>{% endif %}
+            <button type="submit">{% translate "Enviar ao portal" %}</button>
+          </form>
+        {% endif %}
+      </section>
+    {% endif %}
+    <section class="secao" aria-labelledby="titulo-o-que-aparece">
+      <h2 id="titulo-o-que-aparece">{% translate "O que o cliente vê" %}</h2>
+      {% if pode_publicar %}
+        <p>{% if no_ar %}{% translate "O card está no portal com o que está aqui, a situação dele (em andamento, concluído ou cancelado) e a conversa." %}{% else %}{% translate "O card não está no portal. Publicado, ele mostra o que estiver aqui, a situação dele (em andamento, concluído ou cancelado) e a conversa." %}{% endif %} {% translate "Comentários, tarefas, pessoas, campos e os outros arquivos ficam só com a equipe." %}</p>
+        <form method="post" class="formulario">
+          {% csrf_token %}<input type="hidden" name="acao" value="publicar">
+          {{ form.as_p }}
+          {% if form.fluxo_que_nao_ve %}<p class="pequeno suave">{% translate "A etapa mostrada é de um fluxo que você não vê, e continua como está." %}</p>{% endif %}
+          <button type="submit">{% if no_ar %}{% translate "Salvar" %}{% else %}{% translate "Publicar no portal" %}{% endif %}</button>
+        </form>
+        {% if no_ar %}<form method="post" action="{% url 'portal:tirar' organizacao.slug card.numero %}">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo">{% translate "Tirar do portal" %}</button></form>{% endif %}
+      {% elif no_ar %}
+        <p><strong>{{ publicacao.titulo }}</strong></p>
+        {% if publicacao.texto %}<div class="descricao">{{ publicacao.texto|urlize }}</div>{% endif %}
+      {% else %}
+        <p class="vazio">{% translate "O card não está no portal." %}</p>
+      {% endif %}
+    </section>
+  </div>
+  <aside class="lateral" aria-label="{% translate 'Quem vê' %}">
+    <section class="bloco">
+      <h2>{% if no_ar %}{% translate "Quem vê" %}{% else %}{% translate "Quem vai ver" %}{% endif %}</h2>
+      {% if quem_ve %}
+        <ul class="lista">
+          {% for pessoa in quem_ve %}
+            <li><div>
+              {% if pode_ver_contatos %}<a href="{% url 'contatos:contato' organizacao.slug pessoa.contato.pk %}">{{ pessoa.contato.nome }}</a>{% else %}{{ pessoa.contato.nome }}{% endif %}{% if pessoa.contato.empresa %} <span class="pequeno suave">{{ pessoa.contato.empresa.nome }}</span>{% endif %}
+              <div class="pequeno suave">{% if pessoa.situacao == "sim" %}{% translate "tem acesso" %}{% elif pessoa.situacao == "sem_email" %}{% translate "sem e-mail, não entra no portal" %}{% elif pessoa.situacao == "mudou" %}{% translate "o e-mail mudou, e o acesso parou" %}{% else %}{% translate "sem acesso ao portal" %}{% endif %}</div>
+              {% if pode_dar_acesso and pode_ver_contatos %}{% if pessoa.situacao == "nao" or pessoa.situacao == "mudou" %}<form method="post" action="{% url 'portal:dar_acesso' organizacao.slug pessoa.contato.pk %}">{% csrf_token %}<input type="hidden" name="voltar" value="{{ request.path }}"><button type="submit" class="botao-texto pequeno">{% translate "Dar acesso" %}</button></form>{% endif %}{% endif %}
+            </div></li>
+          {% endfor %}
+        </ul>
+        {% if not pode_dar_acesso %}<p class="pequeno suave">{% translate "Quem administra a organização dá o acesso ao portal." %}</p>{% endif %}
+      {% else %}
+        <p class="vazio pequeno">{% translate "Ninguém: o card não tem contatos. Ligue um pela página do card." %}</p>
+      {% endif %}
+    </section>
+  </aside>
+</div>
+{% endblock %}

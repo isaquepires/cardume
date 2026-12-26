@@ -34,12 +34,14 @@ KITS = [
         _("Agência de comunicação"),
         _(
             "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e "
-            "aprovação do cliente, os clientes nos contatos, pedidos de orçamento por formulário, a agenda, os "
-            "arquivos de cada trabalho, as horas de cada pessoa, o cronograma dos projetos e tarefas que se repetem."
+            "aprovação do cliente, os clientes nos contatos e num portal onde acompanham o trabalho, pedidos de "
+            "orçamento por formulário, a agenda, os arquivos de cada trabalho, as horas de cada pessoa, o cronograma "
+            "dos projetos e tarefas que se repetem."
         ),
         (
             "agenda", "arquivos", "automacoes", "campos", "contatos", "cronograma", "formularios", "horas",
-            "importacao", "notificacoes", "recorrencia", "indicadores", "relatorios", "sinalizacao", "versoes",
+            "importacao", "notificacoes", "portal", "recorrencia", "indicadores", "relatorios", "sinalizacao",
+            "versoes",
         ),
         (("vendas", _("Comercial")), ("projetos", _("Produção"))),
         ((_("Cliente novo"), Cor.VERDE), (_("Urgente"), Cor.VERMELHO), (_("Recorrente"), Cor.AZUL)),
@@ -49,12 +51,12 @@ KITS = [
         _("Atendimento ao cliente"),
         _(
             "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um "
-            "chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário e a caixa de "
-            "atendimento abrem chamados. O tempo gasto em cada chamado fica registrado."
+            "chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário, a caixa de "
+            "atendimento e o portal do cliente abrem chamados. O tempo gasto em cada chamado fica registrado."
         ),
         (
             "arquivos", "atendimento", "automacoes", "campos", "contatos", "formularios", "horas", "importacao",
-            "indicadores", "notificacoes", "relatorios", "sinalizacao", "versoes",
+            "indicadores", "notificacoes", "portal", "relatorios", "sinalizacao", "versoes",
         ),
         (("atendimento", _("Atendimento")),),
         ((_("Urgente"), Cor.VERMELHO), (_("Reclamação"), Cor.LARANJA)),

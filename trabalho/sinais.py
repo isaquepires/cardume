@@ -26,6 +26,7 @@ tarefa_concluida = Signal()
 
 # A module asks that people be told about something of its own (a calendar event they were added to...), without
 # knowing who tells them: the notifications module listens, when it is on. Carries organizacao, destinatarios (the
-# people), tipo (one of the module's Modulo.avisos codes), caminho (the page's path), card (or None) and dados (the
-# values the aviso's sentence names, ready for JSON). Send it after the commit.
+# people), tipo (one of the module's Modulo.avisos codes), caminho (the page's path), permissao (the one that page asks
+# for, if any: those without it are left out), card (or None) and dados (the values the aviso's sentence names, ready
+# for JSON). Send it after the commit.
 aviso = Signal()

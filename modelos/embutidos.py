@@ -190,6 +190,8 @@ EMBUTIDOS = [
             },
             # the service inbox's new conversations land in the first column
             "atendimento": {"coluna": 0},
+            # and so do the requests made in the client portal
+            "portal": {"coluna": 0},
         },
     ),
     Embutido(

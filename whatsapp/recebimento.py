@@ -15,7 +15,6 @@ from django.utils.translation import gettext_noop
 from contatos import servicos as contatos
 from trabalho import servicos as trabalho
 from trabalho import sinais
-from trabalho.models import Evento
 
 from . import servicos, telefones
 from .models import JANELA, Conta, Conversa, Mensagem
@@ -300,11 +299,7 @@ def criar_cards_que_esperam(conta):
 
 def escrever_na_linha_do_tempo(card, autor, frase):
     """A line for the first message of a stretch in each direction; the conversation has its own page."""
-    ha_pouco = Evento.objects.filter(
-        card=card, tipo=Evento.Tipo.MODULO, autor=autor, dados__frase=frase, quando__gt=timezone.now() - INTERVALO_DAS_LINHAS
-    )
-    if not ha_pouco.exists():
-        trabalho.registrar_no_card(card, autor, frase)
+    trabalho.registrar_no_card(card, autor, frase, a_cada=INTERVALO_DAS_LINHAS)
 
 
 def _avisar(card, recebida):
@@ -317,6 +312,7 @@ def _avisar(card, recebida):
         tipo="whatsapp.mensagem",
         card=card,
         caminho=reverse("whatsapp:conversa", args=[card.organizacao.slug, card.numero]) + f"#mensagem-{recebida.pk}",
+        permissao="whatsapp.ver",
         dados={"remetente": recebida.contato.nome},
     )
 

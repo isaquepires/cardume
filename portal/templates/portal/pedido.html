@@ -1,0 +1,12 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Fazer um pedido" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<h1>{% translate "Fazer um pedido" %}</h1>
+<form method="post" enctype="multipart/form-data" class="formulario">
+  {% csrf_token %}{{ form.as_p }}
+  {% include "portal/_anexos.html" %}
+  <button type="submit">{% translate "Enviar o pedido" %}</button>
+</form>
+{% endblock %}

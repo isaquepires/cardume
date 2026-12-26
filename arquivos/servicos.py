@@ -30,7 +30,8 @@ def usado(organizacao):
 
 @transaction.atomic
 def enviar(organizacao, envio, por, *, card=None):
-    """Keeps an uploaded file, of the card or of the organization. Refuses it past the size limit or the quota."""
+    """Keeps an uploaded file, of the card or of the organization. Refuses it past the size limit or the quota (a
+    ValidationError with the code "cota")."""
     if card is not None and card.organizacao_id != organizacao.pk:
         raise ValidationError(_("O card é de outra organização."))
     limite = settings.ARQUIVOS_TAMANHO_MAXIMO_MB * MB
@@ -42,7 +43,8 @@ def enviar(organizacao, envio, por, *, card=None):
     if envio.size > livre:
         raise ValidationError(
             _("Não há espaço para %(nome)s: a organização tem %(livre)s livres.")
-            % {"nome": envio.name, "livre": filesizeformat(max(livre, 0))}
+            % {"nome": envio.name, "livre": filesizeformat(max(livre, 0))},
+            code="cota",
         )
     arquivo = Arquivo.objects.create(
         organizacao=organizacao,

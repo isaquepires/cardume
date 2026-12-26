@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Portal do cliente" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'configuracoes' organizacao.slug %}">{% translate "Configurações" %}</a></p>
+<h1>{% translate "Portal do cliente" %}</h1>
+<p>{% translate "Os contatos entram com um link que chega no e-mail deles. Cada um vê só os cards publicados que estão ligados a ele ou à empresa dele." %}</p>
+<p><label for="endereco-do-portal">{% translate "Endereço do portal" %}</label> <input id="endereco-do-portal" type="text" readonly value="{{ endereco }}"></p>
+
+<section class="secao" aria-labelledby="titulo-escolhas">
+  <h2 id="titulo-escolhas">{% translate "O que o portal mostra e recebe" %}</h2>
+  <form method="post" class="formulario">
+    {% csrf_token %}{{ form.as_p }}
+    <button type="submit">{% translate "Salvar" %}</button>
+  </form>
+</section>
+
+<section class="secao" aria-labelledby="titulo-acessos">
+  <h2 id="titulo-acessos">{% translate "Quem tem acesso" %}</h2>
+  {% if acessos %}
+    <ul class="lista">
+      {% for acesso in acessos %}
+        <li>
+          <div>
+            <a href="{% url 'contatos:contato' organizacao.slug acesso.contato.pk %}">{{ acesso.contato.nome }}</a>{% if acesso.contato.empresa %} <span class="pequeno suave">{{ acesso.contato.empresa.nome }}</span>{% endif %}
+            <div class="pequeno suave">{{ acesso.email }}{% if not acesso.valido %} <span class="selo selo-acima">{% translate "o e-mail do contato mudou" %}</span>{% endif %}</div>
+          </div>
+          <span class="direita pequeno suave">{% if acesso.entrou_em %}{% blocktranslate with quando=acesso.entrou_em|date:"SHORT_DATE_FORMAT" %}entrou em {{ quando }}{% endblocktranslate %}{% else %}{% translate "ainda não entrou" %}{% endif %}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="vazio">{% translate "Ninguém ainda. Dê o acesso pela página de cada contato." %} <a href="{% url 'contatos:lista' organizacao.slug %}">{% translate "Ver os contatos" %}</a></p>
+  {% endif %}
+  <p class="pequeno suave">{% blocktranslate count total=publicados %}{{ total }} card publicado no portal.{% plural %}{{ total }} cards publicados no portal.{% endblocktranslate %}</p>
+</section>
+{% endblock %}

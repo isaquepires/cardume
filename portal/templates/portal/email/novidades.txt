@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with nome=contato.nome %}Olá, {{ nome }}.{% endblocktranslate %}
+
+{% for linha in linhas %}{{ linha.texto }}
+{% if linha.trecho %}{{ linha.trecho }}
+{% endif %}{{ linha.endereco }}
+
+{% endfor %}{% translate "Para responder, use o portal: as respostas a este e-mail não chegam à equipe." %}
+
+{% translate "Para parar de receber estes e-mails:" %}
+{{ parar }}
+{% endautoescape %}

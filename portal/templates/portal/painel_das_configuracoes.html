@@ -1,0 +1,4 @@
+{% load i18n %}{% if membro.e_admin %}<div class="aviso-modelos">
+  <p><strong>{% translate "Portal do cliente" %}</strong>: {% translate "escolha onde entram os pedidos e veja quem tem acesso." %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'portal:configurar' organizacao.slug %}">{% translate "Configurar o portal" %}</a></p>
+</div>{% endif %}

@@ -70,8 +70,11 @@ def enviar(request, organizacao, membro):
 
 @com_organizacao(modulo="arquivos")
 def baixar(request, organizacao, membro, pk):
+    return servir(_arquivo_visivel(organizacao, membro, pk))
+
+
+def servir(arquivo):
     """The file, always as a download: an HTML or SVG file opened in the browser could run scripts on this site."""
-    arquivo = _arquivo_visivel(organizacao, membro, pk)
     resposta = HttpResponse(bytes(arquivo.conteudo.dados), content_type="application/octet-stream")
     resposta["Content-Disposition"] = content_disposition_header(True, arquivo.nome)
     resposta["X-Content-Type-Options"] = "nosniff"

@@ -1,0 +1,20 @@
+{% load i18n portal %}{% if membro.permite.portal.ver %}{% portal_do_contato contato as portal %}
+<section class="secao" aria-labelledby="titulo-portal-do-contato">
+  <h2 id="titulo-portal-do-contato">{% translate "Portal do cliente" %}</h2>
+  {% if portal.situacao == "sim" %}
+    <p>{% if portal.acesso.entrou_em %}{% blocktranslate with quando=portal.acesso.entrou_em|date:"SHORT_DATETIME_FORMAT" %}Tem acesso, e entrou pela última vez em {{ quando }}.{% endblocktranslate %}{% else %}{% translate "Tem acesso, e ainda não entrou." %}{% endif %} {% blocktranslate count total=portal.publicados %}Vê {{ total }} card publicado.{% plural %}Vê {{ total }} cards publicados.{% endblocktranslate %}{% if not portal.acesso.avisos %} {% translate "Não quer receber as novidades por e-mail." %}{% endif %}</p>
+  {% elif portal.situacao == "mudou" %}
+    <p>{% blocktranslate with email=portal.acesso.email %}O acesso foi dado a {{ email }} e parou porque o e-mail do contato mudou. Dê o acesso de novo para valer o e-mail atual.{% endblocktranslate %}</p>
+  {% elif portal.situacao == "sem_email" %}
+    <p class="vazio">{% translate "Sem e-mail, o contato não entra no portal." %}</p>
+  {% else %}
+    <p class="vazio">{% translate "Não tem acesso ao portal." %}</p>
+  {% endif %}
+  {% if membro.permite.portal.acessos and portal.situacao != "sem_email" %}
+    <div class="linha-de-acoes">
+      <form method="post" action="{% url 'portal:dar_acesso' organizacao.slug contato.pk %}">{% csrf_token %}<button type="submit" class="botao-secundario">{% if portal.situacao == "sim" %}{% translate "Mandar outro convite" %}{% else %}{% translate "Dar acesso e mandar o convite" %}{% endif %}</button></form>
+      {% if portal.acesso %}<form method="post" action="{% url 'portal:tirar_acesso' organizacao.slug contato.pk %}">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo">{% translate "Tirar o acesso" %}</button></form>{% endif %}
+    </div>
+  {% endif %}
+</section>
+{% endif %}

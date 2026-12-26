@@ -246,6 +246,7 @@ def _avisar(card, recebida, contato):
         tipo="atendimento.email",
         card=card,
         caminho=reverse("contatos:emails", args=[card.organizacao.slug, card.numero]) + f"#email-{recebida.pk}",
+        permissao="contatos.ver",
         dados={"remetente": contato.nome, "assunto": recebida.assunto},
     )
 

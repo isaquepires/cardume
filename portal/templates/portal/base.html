@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block topo %}{% get_current_language as idioma %}<header class="topo topo-do-portal">
+    <a class="marca" href="{% url 'portal-geral:inicio' da_casa.slug %}">
+      {% if marca.logo %}<img class="logo" src="{{ marca.logo }}" alt="{{ da_casa.nome }}">{% else %}<span>{{ da_casa.nome }}</span>{% endif %}
+    </a>
+    {% if acesso %}
+      {% url 'portal-geral:inicio' da_casa.slug as url_inicio %}{% url 'portal-geral:pedido' da_casa.slug as url_pedido %}
+      <nav class="navegacao" aria-label="{% translate 'Seções' %}">
+        <a href="{{ url_inicio }}"{% if request.path == url_inicio %} aria-current="page"{% endif %}>{% translate "Início" context "página" %}</a>
+        {% if recebe_pedidos %}<a href="{{ url_pedido }}"{% if request.path == url_pedido %} aria-current="page"{% endif %}>{% translate "Fazer um pedido" %}</a>{% endif %}
+      </nav>
+    {% endif %}
+    <form class="idioma" action="{% url 'set_language' %}" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      {% if idioma == "en" %}<button type="submit" name="language" value="pt-br" lang="pt-BR" class="botao-texto">Português</button>{% else %}<button type="submit" name="language" value="en" lang="en" class="botao-texto">English</button>{% endif %}
+    </form>
+    {% if acesso %}
+      <form class="quem-entrou" action="{% url 'portal-geral:sair' da_casa.slug %}" method="post">
+        {% csrf_token %}<span class="pequeno suave">{{ contato.nome }}</span>
+        <button type="submit" class="botao-texto">{% translate "Sair" %}</button>
+      </form>
+    {% endif %}
+  </header>{% endblock %}

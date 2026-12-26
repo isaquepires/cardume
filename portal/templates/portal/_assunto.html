@@ -1,0 +1,7 @@
+{% load i18n %}<li>
+  <div>
+    <a href="{% url 'portal-geral:assunto' da_casa.slug assunto.numero %}">{{ assunto.titulo }}</a>
+    <div class="pequeno suave">#{{ assunto.numero }}{% if assunto.prazo %}, {% blocktranslate with prazo=assunto.prazo|date:"SHORT_DATE_FORMAT" %}previsto para {{ prazo }}{% endblocktranslate %}{% endif %}</div>
+  </div>
+  <span class="selo {% if assunto.em_andamento %}selo-ativo{% else %}selo-{{ assunto.card.status }}{% endif %} direita">{% firstof assunto.etapa assunto.situacao %}</span>
+</li>

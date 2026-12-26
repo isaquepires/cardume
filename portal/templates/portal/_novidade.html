@@ -1,0 +1,8 @@
+{% load i18n %}{% if novidade.tipo == "recado" %}{% with recado=novidade.recado %}<li id="recado-{{ recado.pk }}" class="mensagem {% if recado.da_equipe %}mensagem-recebida{% else %}mensagem-enviada{% endif %}">
+  <p class="pequeno suave"><strong>{% if recado.da_equipe %}{% firstof recado.autor.nome_de_exibicao da_casa.nome %}{% elif recado.contato_id == contato.pk %}{% translate "Você" %}{% else %}{% firstof recado.contato.nome _("Alguém que não está mais no portal") %}{% endif %}</strong></p>
+  {% if recado.texto %}<div class="texto">{{ recado.texto|urlize|linebreaksbr }}</div>{% endif %}
+  {% for arquivo in recado.arquivos.all %}<p><a href="{% url 'portal-geral:arquivo' da_casa.slug novidade.assunto.numero arquivo.pk %}">{{ arquivo.nome }}</a> <span class="pequeno suave">{{ arquivo.tamanho|filesizeformat }}</span></p>{% endfor %}
+  <p class="pequeno suave"><time datetime="{{ recado.criado_em|date:'c' }}">{{ recado.criado_em|date:"SHORT_DATETIME_FORMAT" }}</time></p>
+</li>{% endwith %}{% else %}<li class="passo">
+  <p class="pequeno suave">{% if novidade.tipo == "etapa" %}{% blocktranslate with etapa=novidade.texto %}Etapa: <strong>{{ etapa }}</strong>{% endblocktranslate %}{% elif novidade.tipo == "situacao" %}<strong>{{ novidade.texto }}</strong>{% else %}{% translate "Começou a aparecer aqui" %}{% endif %}, <time datetime="{{ novidade.quando|date:'c' }}">{{ novidade.quando|date:"SHORT_DATETIME_FORMAT" }}</time></p>
+</li>{% endif %}

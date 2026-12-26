@@ -387,21 +387,22 @@ def logo(request, slug, versao):
     own domain anyone sees it, since it shows on the sign-in page; elsewhere, only its members."""
     do_dominio = request.organizacao_do_dominio
     if do_dominio is not None and do_dominio.slug == slug:
-        return _servir_logo(request, do_dominio, versao)
+        return servir_logo(do_dominio, versao)
     return _logo_para_membros(request, slug=slug, versao=versao)
 
 
 @com_organizacao()
 def _logo_para_membros(request, organizacao, membro, versao):
-    return _servir_logo(request, organizacao, versao)
+    return servir_logo(organizacao, versao)
 
 
-def _servir_logo(request, organizacao, versao):
+def servir_logo(organizacao, versao, rota="logo"):
+    """The logo's file; an old version's address leads to the current one, at the same route."""
     imagem = Logo.objects.filter(organizacao=organizacao).first()
     if imagem is None:
         raise Http404
     if versao != organizacao.versao_do_logo:
-        return redirect("logo", slug=organizacao.slug, versao=organizacao.versao_do_logo)
+        return redirect(rota, slug=organizacao.slug, versao=organizacao.versao_do_logo)
     resposta = HttpResponse(bytes(imagem.conteudo), content_type=imagem.tipo)
     resposta["Cache-Control"] = "private, max-age=31536000, immutable"
     # an SVG can carry scripts: opened on its own, it runs sandboxed, with nothing to load

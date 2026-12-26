@@ -1,0 +1,15 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Entrar no portal" %}{% endblock %}
+{% block classe_main %}pagina pagina-entrada{% endblock %}
+{% block conteudo %}
+{% if entrada %}
+  <h1>{% blocktranslate with nome=entrada.acesso.contato.nome %}Olá, {{ nome }}{% endblocktranslate %}</h1>
+  <p>{% blocktranslate with nome=da_casa.nome %}Este link abre o portal de {{ nome }} neste navegador.{% endblocktranslate %}</p>
+  <form method="post" class="formulario">{% csrf_token %}<button type="submit">{% translate "Entrar" %}</button></form>
+{% else %}
+  <h1>{% translate "Este link não vale mais" %}</h1>
+  <p>{% translate "Cada link funciona uma vez só e por pouco tempo. Peça outro com o seu e-mail." %}</p>
+  <p><a class="botao" href="{% url 'portal-geral:entrar' da_casa.slug %}">{% translate "Pedir outro link" %}</a></p>
+{% endif %}
+{% endblock %}

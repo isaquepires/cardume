@@ -1,0 +1,12 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with nome=contato.nome %}Olá, {{ nome }}.{% endblocktranslate %}
+
+{% blocktranslate with organizacao=organizacao.nome %}{{ quem }} deu a você acesso ao portal de {{ organizacao }}, onde dá para acompanhar o que está em andamento e conversar com a equipe.{% endblocktranslate %}
+
+{% translate "Para entrar, abra este link:" %}
+{{ endereco }}
+
+{% blocktranslate %}Ele vale por {{ dias }} dias e funciona uma vez só. Depois, entre com o seu e-mail, sem senha, por aqui:{% endblocktranslate %}
+{{ portal }}
+
+{% translate "Se você não esperava por isto, pode ignorar este e-mail." %}
+{% endautoescape %}

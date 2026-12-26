@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 22:34-0300\n"
+"POT-Creation-Date: 2026-12-25 23:09-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -3811,8 +3811,8 @@ msgstr "Done"
 msgid "Agência de comunicação"
 msgstr "Communication agency"
 
-msgid "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e aprovação do cliente, os clientes nos contatos, pedidos de orçamento por formulário, a agenda, os arquivos de cada trabalho, as horas de cada pessoa, o cronograma dos projetos e tarefas que se repetem."
-msgstr "An agency's sales and production: proposals with value and source, projects with an agreed delivery and the client's approval, clients in contacts, quote requests through a form, the calendar, each job's files, each person's hours, the projects' schedule and tasks that repeat."
+msgid "O comercial e a produção de uma agência: propostas com valor e origem, projetos com entrega combinada e aprovação do cliente, os clientes nos contatos e num portal onde acompanham o trabalho, pedidos de orçamento por formulário, a agenda, os arquivos de cada trabalho, as horas de cada pessoa, o cronograma dos projetos e tarefas que se repetem."
+msgstr "An agency's sales and production: proposals with value and origin, projects with an agreed delivery and client approval, the clients in the contacts and on a portal where they follow the work, quote requests through a form, the calendar, each job's files, each person's hours, the projects' schedule and recurring tasks."
 
 msgid "Comercial"
 msgstr "Sales"
@@ -3832,8 +3832,8 @@ msgstr "Recurring"
 msgid "Atendimento ao cliente"
 msgstr "Customer support"
 
-msgid "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário e a caixa de atendimento abrem chamados. O tempo gasto em cada chamado fica registrado."
-msgstr "Requests and tickets with client, channel and urgency, short times and alerts for whoever is waiting; a solved ticket marks itself done. Clients live in contacts, and a form and the service inbox open tickets. The time spent on each ticket is recorded."
+msgid "Pedidos e chamados com cliente, canal e urgência, prazos curtos e alertas de quem está esperando; um chamado resolvido se finaliza sozinho. Os clientes ficam nos contatos, e um formulário, a caixa de atendimento e o portal do cliente abrem chamados. O tempo gasto em cada chamado fica registrado."
+msgstr "Requests and tickets with client, channel and urgency, short deadlines and alerts for whoever is waiting; a solved ticket finishes itself. The clients live in the contacts, and a form, the service inbox and the client portal open tickets. The time spent on each ticket is recorded."
 
 msgid "Reclamação"
 msgstr "Complaint"
@@ -4913,6 +4913,570 @@ msgstr "Modules saved."
 msgid "Marca salva."
 msgstr "Brand saved."
 
+msgid "Portal do cliente"
+msgstr "Client portal"
+
+msgid "Uma página com a marca da organização onde os contatos acompanham os cards que a equipe publicar para eles, conversam sobre cada um e fazem pedidos. Eles entram com um link no e-mail, sem senha."
+msgstr "A page with the organization's brand where contacts follow the cards the team publishes for them, talk about each one and make requests. They sign in with a link sent by email, with no password."
+
+msgid "Ver o que está no portal do cliente e as conversas de lá"
+msgstr "See what is on the client portal and its conversations"
+
+msgid "Publicar cards no portal do cliente e escrever para os contatos"
+msgstr "Publish cards on the client portal and write to the contacts"
+
+msgid "Dar e tirar o acesso de contatos ao portal do cliente"
+msgstr "Give and take away contacts' access to the client portal"
+
+msgid "Quando um contato escreve no portal do cliente, num card de que participo"
+msgstr "When a contact writes on the client portal, on a card I take part in"
+
+#, python-format
+msgid "%(remetente)s escreveu no portal do cliente, no card #%(numero)s “%(card)s”."
+msgstr "%(remetente)s wrote on the client portal, on card #%(numero)s “%(card)s”."
+
+msgid "Quando chega pelo portal do cliente um pedido que eu lidero"
+msgstr "When a request I lead comes in through the client portal"
+
+#, python-format
+msgid "%(remetente)s fez um pedido pelo portal do cliente: #%(numero)s “%(card)s”."
+msgstr "%(remetente)s made a request on the client portal: #%(numero)s “%(card)s”."
+
+msgid "Portal do cliente configurado"
+msgstr "Client portal set up"
+
+msgid "mudou a configuração do portal do cliente"
+msgstr "changed the client portal's settings"
+
+msgid "Acesso ao portal do cliente dado"
+msgstr "Client portal access given"
+
+#, python-format
+msgid "deu acesso ao portal do cliente ao contato número %(contato)s"
+msgstr "gave contact number %(contato)s access to the client portal"
+
+msgid "Acesso ao portal do cliente tirado"
+msgstr "Client portal access taken away"
+
+#, python-format
+msgid "tirou o acesso ao portal do cliente do contato número %(contato)s"
+msgstr "took away contact number %(contato)s's access to the client portal"
+
+msgid "Texto de abertura"
+msgstr "Opening text"
+
+msgid "Aparece no alto da página inicial do portal, para quem já entrou."
+msgstr "Shows at the top of the portal's home page, for those who are signed in."
+
+msgid "Coluna dos pedidos"
+msgstr "Column for requests"
+
+msgid "Nenhuma (o portal não recebe pedidos)"
+msgstr "None (the portal takes no requests)"
+
+msgid "Cada pedido feito no portal vira um card aqui, já publicado para quem pediu."
+msgstr "Each request made on the portal becomes a card here, already published for whoever asked."
+
+msgid "Líder dos pedidos"
+msgstr "Lead for requests"
+
+msgid "É quem fica sabendo por e-mail quando chega um pedido."
+msgstr "The person told by email when a request comes in."
+
+msgid "Mostrar a quem pediu a coluna em que o pedido está"
+msgstr "Show whoever asked the column their request is in"
+
+msgid "Os nomes das colunas do fluxo aparecem para o cliente."
+msgstr "The client sees the names of the flow's columns."
+
+msgid "Etapa que aparece"
+msgstr "Stage to show"
+
+msgid "Mudar o título do card não muda este."
+msgstr "Changing the card's title does not change this one."
+
+msgid "Só o que estiver aqui aparece. A descrição do card não vai para o portal."
+msgstr "Only what is here shows. The card's description does not go to the portal."
+
+msgid "O cliente vê o nome da coluna em que o card está nesse fluxo e quando ele muda de coluna."
+msgstr "The client sees the name of the column the card is in on that flow, and when it changes columns."
+
+#, python-format
+msgid "A coluna em %(fluxo)s"
+msgstr "The column in %(fluxo)s"
+
+msgid "Arquivos do card que vão junto"
+msgstr "Card files to send along"
+
+msgid "Seu e-mail"
+msgstr "Your email"
+
+msgid "Do que você precisa?"
+msgstr "What do you need?"
+
+msgid "Detalhes"
+msgstr "Details"
+
+msgid "título no portal"
+msgstr "title on the portal"
+
+msgid "texto para o cliente"
+msgstr "text for the client"
+
+msgid "mostrar o prazo do card"
+msgstr "show the card's due date"
+
+msgid "Em andamento"
+msgstr "In progress"
+
+msgid "Cancelado"
+msgstr "Canceled"
+
+msgid "publicou o card no portal do cliente."
+msgstr "published the card on the client portal."
+
+msgid "tirou o card do portal do cliente."
+msgstr "took the card off the client portal."
+
+msgid "escreveu no portal do cliente."
+msgstr "wrote on the client portal."
+
+msgid "recebeu mensagens pelo portal do cliente."
+msgstr "received messages through the client portal."
+
+msgid "recebeu um pedido pelo portal do cliente."
+msgstr "received a request through the client portal."
+
+msgid "O contato não tem e-mail. Complete o cadastro antes de dar o acesso."
+msgstr "The contact has no email. Fill it in before giving access."
+
+#, python-format
+msgid "Outro contato já entra no portal com este e-mail: %(nome)s."
+msgstr "Another contact already signs in to the portal with this email: %(nome)s."
+
+#, python-format
+msgid "Seu acesso ao portal de %(organizacao)s"
+msgstr "Your access to the %(organizacao)s portal"
+
+#, python-format
+msgid "Seu link para entrar no portal de %(organizacao)s"
+msgstr "Your link to sign in to the %(organizacao)s portal"
+
+msgid "Escreva o título que o cliente vai ver."
+msgstr "Write the title the client will see."
+
+msgid "O card não está nesse fluxo."
+msgstr "The card is not in that flow."
+
+msgid "O card não está no portal."
+msgstr "The card is not on the portal."
+
+msgid "Escreva a mensagem ou escolha um arquivo."
+msgstr "Write the message or choose a file."
+
+msgid "Escolha arquivos deste card."
+msgstr "Choose files of this card."
+
+#, python-format
+msgid "Mande até %(total)s arquivos por vez."
+msgstr "Send up to %(total)s files at a time."
+
+msgid "Não deu para receber os arquivos agora. Mande a mensagem sem eles e avise a equipe."
+msgstr "The files could not be taken in now. Send the message without them and tell the team."
+
+msgid "Você já mandou muitas mensagens na última hora. Tente de novo mais tarde."
+msgstr "You have sent many messages in the last hour. Try again later."
+
+msgid "O portal não está recebendo pedidos agora."
+msgstr "The portal is not taking requests now."
+
+msgid "Dê um título ao pedido."
+msgstr "Give the request a title."
+
+#, python-format
+msgid "“%(titulo)s” agora aparece no portal."
+msgstr "“%(titulo)s” is now on the portal."
+
+#, python-format
+msgid "%(quem)s escreveu em “%(titulo)s”:"
+msgstr "%(quem)s wrote on “%(titulo)s”:"
+
+#, python-format
+msgid "%(total)s novidade no portal de %(organizacao)s"
+msgid_plural "%(total)s novidades no portal de %(organizacao)s"
+msgstr[0] "%(total)s update on the %(organizacao)s portal"
+msgstr[1] "%(total)s updates on the %(organizacao)s portal"
+
+msgid "Arquivos (opcional)"
+msgstr "Files (optional)"
+
+#, python-format
+msgid "previsto para %(prazo)s"
+msgstr "expected by %(prazo)s"
+
+msgid "Você"
+msgstr "You"
+
+msgid "Alguém que não está mais no portal"
+msgstr "Someone no longer on the portal"
+
+#, python-format
+msgid "Etapa: <strong>%(etapa)s</strong>"
+msgstr "Stage: <strong>%(etapa)s</strong>"
+
+msgid "Começou a aparecer aqui"
+msgstr "Started showing here"
+
+msgctxt "página"
+msgid "Início"
+msgstr "Home"
+
+#, python-format
+msgid "Escrever para %(nome)s"
+msgstr "Write to %(nome)s"
+
+msgid "E-mails do portal"
+msgstr "Portal emails"
+
+#, python-format
+msgid "Parar de receber as novidades do portal de %(nome)s por e-mail?"
+msgstr "Stop getting the updates of the %(nome)s portal by email?"
+
+msgid "Parar os e-mails"
+msgstr "Stop the emails"
+
+msgid "Pronto. As novidades continuam no portal, sem e-mails. Dá para voltar a receber pela página inicial dele."
+msgstr "Done. The updates are still on the portal, without emails. You can turn them on again on its home page."
+
+msgid "Ir para o portal"
+msgstr "Go to the portal"
+
+msgid "Seções"
+msgstr "Sections"
+
+msgid "Fazer um pedido"
+msgstr "Make a request"
+
+msgid "Sair"
+msgstr "Sign out"
+
+#, python-format
+msgid "Card #%(numero)s no portal do cliente"
+msgstr "Card #%(numero)s on the client portal"
+
+msgid "Conversa"
+msgstr "Conversation"
+
+msgid "Um contato apagado"
+msgstr "A deleted contact"
+
+msgid "Nenhuma mensagem ainda."
+msgstr "No messages yet."
+
+msgid "Aparece no portal na hora, com o seu nome. O e-mail aos contatos sai em alguns minutos."
+msgstr "It shows on the portal right away, with your name. The email to the contacts goes out in a few minutes."
+
+msgid "Os que não forem marcados continuam só com a equipe. Para mandar outro, ponha-o antes no card."
+msgstr "Those left unticked stay with the team only. To send another one, add it to the card first."
+
+msgid "Enviar ao portal"
+msgstr "Send to the portal"
+
+msgid "O que o cliente vê"
+msgstr "What the client sees"
+
+msgid "O card está no portal com o que está aqui, a situação dele (em andamento, concluído ou cancelado) e a conversa."
+msgstr "The card is on the portal with what is here, its status (in progress, done or canceled) and the conversation."
+
+msgid "O card não está no portal. Publicado, ele mostra o que estiver aqui, a situação dele (em andamento, concluído ou cancelado) e a conversa."
+msgstr "The card is not on the portal. Once published, it shows what is here, its status (in progress, done or canceled) and the conversation."
+
+msgid "Comentários, tarefas, pessoas, campos e os outros arquivos ficam só com a equipe."
+msgstr "Comments, tasks, people, fields and the other files stay with the team only."
+
+msgid "A etapa mostrada é de um fluxo que você não vê, e continua como está."
+msgstr "The stage shown is from a flow you cannot see, and stays as it is."
+
+msgid "Publicar no portal"
+msgstr "Publish on the portal"
+
+msgid "Tirar do portal"
+msgstr "Take off the portal"
+
+msgid "Quem vê"
+msgstr "Who sees it"
+
+msgid "Quem vai ver"
+msgstr "Who will see it"
+
+msgid "tem acesso"
+msgstr "has access"
+
+msgid "sem e-mail, não entra no portal"
+msgstr "no email, cannot sign in to the portal"
+
+msgid "o e-mail mudou, e o acesso parou"
+msgstr "the email changed, and the access stopped"
+
+msgid "sem acesso ao portal"
+msgstr "no access to the portal"
+
+msgid "Dar acesso"
+msgstr "Give access"
+
+msgid "Quem administra a organização dá o acesso ao portal."
+msgstr "The organization's admins give access to the portal."
+
+msgid "Ninguém: o card não tem contatos. Ligue um pela página do card."
+msgstr "Nobody: the card has no contacts. Link one on the card's page."
+
+msgid "Os contatos entram com um link que chega no e-mail deles. Cada um vê só os cards publicados que estão ligados a ele ou à empresa dele."
+msgstr "Contacts sign in with a link sent to their email. Each one sees only the published cards linked to them or to their company."
+
+msgid "Endereço do portal"
+msgstr "Portal address"
+
+msgid "O que o portal mostra e recebe"
+msgstr "What the portal shows and takes in"
+
+msgid "Quem tem acesso"
+msgstr "Who has access"
+
+msgid "o e-mail do contato mudou"
+msgstr "the contact's email changed"
+
+#, python-format
+msgid "entrou em %(quando)s"
+msgstr "signed in on %(quando)s"
+
+msgid "ainda não entrou"
+msgstr "has not signed in yet"
+
+msgid "Ninguém ainda. Dê o acesso pela página de cada contato."
+msgstr "Nobody yet. Give access on each contact's page."
+
+msgid "Ver os contatos"
+msgstr "See the contacts"
+
+#, python-format
+msgid "%(total)s card publicado no portal."
+msgid_plural "%(total)s cards publicados no portal."
+msgstr[0] "%(total)s card published on the portal."
+msgstr[1] "%(total)s cards published on the portal."
+
+#, python-format
+msgid "%(quem)s deu a você acesso ao portal de %(organizacao)s, onde dá para acompanhar o que está em andamento e conversar com a equipe."
+msgstr "%(quem)s gave you access to the %(organizacao)s portal, where you can follow what is in progress and talk to the team."
+
+msgid "Para entrar, abra este link:"
+msgstr "To sign in, open this link:"
+
+#, python-format
+msgid "Ele vale por %(dias)s dias e funciona uma vez só. Depois, entre com o seu e-mail, sem senha, por aqui:"
+msgstr "It lasts %(dias)s days and works only once. After that, sign in with your email, with no password, here:"
+
+msgid "Se você não esperava por isto, pode ignorar este e-mail."
+msgstr "If you were not expecting this, you can ignore this email."
+
+#, python-format
+msgid "Para entrar no portal de %(organizacao)s, abra este link:"
+msgstr "To sign in to the %(organizacao)s portal, open this link:"
+
+#, python-format
+msgid "Ele vale por %(minutos)s minutos e funciona uma vez só. Se não foi você que pediu, pode ignorar este e-mail."
+msgstr "It lasts %(minutos)s minutes and works only once. If you did not ask for it, you can ignore this email."
+
+msgid "Para responder, use o portal: as respostas a este e-mail não chegam à equipe."
+msgstr "To answer, use the portal: replies to this email do not reach the team."
+
+msgid "Para parar de receber estes e-mails:"
+msgstr "To stop getting these emails:"
+
+msgid "Entrar no portal"
+msgstr "Sign in to the portal"
+
+#, python-format
+msgid "Olá, %(nome)s"
+msgstr "Hi, %(nome)s"
+
+#, python-format
+msgid "Este link abre o portal de %(nome)s neste navegador."
+msgstr "This link opens the %(nome)s portal in this browser."
+
+msgid "Entrar"
+msgstr "Sign in"
+
+msgid "Este link não vale mais"
+msgstr "This link no longer works"
+
+msgid "Cada link funciona uma vez só e por pouco tempo. Peça outro com o seu e-mail."
+msgstr "Each link works only once and for a short time. Ask for another one with your email."
+
+msgid "Pedir outro link"
+msgstr "Ask for another link"
+
+msgid "Veja o seu e-mail"
+msgstr "Check your email"
+
+#, python-format
+msgid "Se esse endereço tem acesso ao portal, um link para entrar chega em instantes. Ele vale por %(total)s minuto."
+msgid_plural "Se esse endereço tem acesso ao portal, um link para entrar chega em instantes. Ele vale por %(total)s minutos."
+msgstr[0] "If that address has access to the portal, a link to sign in arrives in a moment. It lasts %(total)s minute."
+msgstr[1] "If that address has access to the portal, a link to sign in arrives in a moment. It lasts %(total)s minutes."
+
+#, python-format
+msgid "Não chegou? Confira o endereço e a caixa de spam. Quem dá o acesso é a equipe de %(nome)s."
+msgstr "Nothing arrived? Check the address and the spam folder. The %(nome)s team is who gives access."
+
+msgid "Tentar de novo"
+msgstr "Try again"
+
+#, python-format
+msgid "Portal de %(nome)s"
+msgstr "%(nome)s portal"
+
+msgid "Escreva o seu e-mail, e mandamos um link para entrar. Não é preciso ter senha."
+msgstr "Type your email, and we send you a link to sign in. No password needed."
+
+msgid "Mandar o link"
+msgstr "Send the link"
+
+msgid "Nada em andamento agora. Precisa de alguma coisa? Faça um pedido."
+msgstr "Nothing in progress now. Need something? Make a request."
+
+#, python-format
+msgid "Nada em andamento agora. O que a equipe de %(nome)s publicar para você aparece aqui."
+msgstr "Nothing in progress now. What the %(nome)s team publishes for you shows here."
+
+#, python-format
+msgid "%(total)s encerrado"
+msgid_plural "%(total)s encerrados"
+msgstr[0] "%(total)s closed"
+msgstr[1] "%(total)s closed"
+
+msgid "Novidades"
+msgstr "Updates"
+
+msgid "Nenhuma novidade ainda."
+msgstr "No updates yet."
+
+#, python-format
+msgid "As novidades também vão para %(email)s."
+msgstr "The updates also go to %(email)s."
+
+msgid "Você não recebe as novidades por e-mail."
+msgstr "You do not get the updates by email."
+
+msgid "Receber"
+msgstr "Get them"
+
+msgid "escolha onde entram os pedidos e veja quem tem acesso."
+msgstr "choose where requests go and see who has access."
+
+msgid "Configurar o portal"
+msgstr "Set up the portal"
+
+msgid "Publicado para"
+msgstr "Published for"
+
+msgid "Publicado, mas nenhum contato do card tem acesso."
+msgstr "Published, but none of the card's contacts has access."
+
+msgid "mandou arquivos"
+msgstr "sent files"
+
+msgid "esperando resposta"
+msgstr "waiting for an answer"
+
+#, python-format
+msgid "%(total)s mensagem no portal"
+msgid_plural "%(total)s mensagens no portal"
+msgstr[0] "%(total)s message on the portal"
+msgstr[1] "%(total)s messages on the portal"
+
+msgid "Ver o que aparece e escrever"
+msgstr "See what shows and write"
+
+#, python-format
+msgid "Tem acesso, e entrou pela última vez em %(quando)s."
+msgstr "Has access, and last signed in on %(quando)s."
+
+msgid "Tem acesso, e ainda não entrou."
+msgstr "Has access, and has not signed in yet."
+
+#, python-format
+msgid "Vê %(total)s card publicado."
+msgid_plural "Vê %(total)s cards publicados."
+msgstr[0] "Sees %(total)s published card."
+msgstr[1] "Sees %(total)s published cards."
+
+msgid "Não quer receber as novidades por e-mail."
+msgstr "Does not want the updates by email."
+
+#, python-format
+msgid "O acesso foi dado a %(email)s e parou porque o e-mail do contato mudou. Dê o acesso de novo para valer o e-mail atual."
+msgstr "Access was given to %(email)s and stopped because the contact's email changed. Give access again to use the current email."
+
+msgid "Sem e-mail, o contato não entra no portal."
+msgstr "Without an email, the contact cannot sign in to the portal."
+
+msgid "Não tem acesso ao portal."
+msgstr "Has no access to the portal."
+
+msgid "Mandar outro convite"
+msgstr "Send another invitation"
+
+msgid "Dar acesso e mandar o convite"
+msgstr "Give access and send the invitation"
+
+msgid "Tirar o acesso"
+msgstr "Take access away"
+
+msgid "Enviar o pedido"
+msgstr "Send the request"
+
+msgid "Portal do cliente salvo."
+msgstr "Client portal saved."
+
+msgid "O que aparece no portal foi salvo."
+msgstr "What shows on the portal was saved."
+
+msgid "Card publicado no portal do cliente."
+msgstr "Card published on the client portal."
+
+msgid "Mensagem enviada ao portal."
+msgstr "Message sent to the portal."
+
+msgid "O card saiu do portal do cliente. A conversa fica guardada aqui."
+msgstr "The card left the client portal. The conversation is kept here."
+
+msgid "Mensagem apagada, aqui e no portal."
+msgstr "Message deleted, here and on the portal."
+
+#, python-format
+msgid "Convite do portal enviado a %(nome)s."
+msgstr "Portal invitation sent to %(nome)s."
+
+#, python-format
+msgid "%(nome)s já tem acesso, mas o e-mail com o convite não saiu. Mande de novo em instantes."
+msgstr "%(nome)s already has access, but the email with the invitation did not go out. Send it again in a moment."
+
+#, python-format
+msgid "%(nome)s não entra mais no portal."
+msgstr "%(nome)s can no longer sign in to the portal."
+
+msgid "Mensagem enviada."
+msgstr "Message sent."
+
+msgid "Pedido enviado. Você acompanha por aqui."
+msgstr "Request sent. You can follow it here."
+
+msgid "Você vai receber as novidades por e-mail."
+msgstr "You will get the updates by email."
+
+msgid "Você não vai mais receber as novidades por e-mail."
+msgstr "You will no longer get the updates by email."
+
 msgid "Tarefas recorrentes"
 msgstr "Recurring tasks"
 
@@ -5792,9 +6356,6 @@ msgstr "or"
 msgid "Pular para o conteúdo"
 msgstr "Skip to content"
 
-msgid "Seções"
-msgstr "Sections"
-
 msgid "Painel"
 msgstr "Dashboard"
 
@@ -5809,9 +6370,6 @@ msgstr "Search cards or #number"
 
 msgid "Menu da conta"
 msgstr "Account menu"
-
-msgid "Sair"
-msgstr "Sign out"
 
 #, python-format
 msgid "Software livre (AGPL): <a href=\"%(url)s\">código-fonte</a>."
@@ -5893,9 +6451,6 @@ msgstr "color"
 
 msgid "Ativo"
 msgstr "Active"
-
-msgid "Cancelado"
-msgstr "Canceled"
 
 msgid "número"
 msgstr "number"
@@ -6364,10 +6919,6 @@ msgstr "New flow"
 
 msgid "Um fluxo é um quadro com as etapas por onde os cards passam. Um mesmo card pode estar em vários fluxos, cada um na sua etapa."
 msgstr "A flow is a board with the stages cards go through. One card can be in several flows, at its own stage in each."
-
-#, python-format
-msgid "Olá, %(nome)s"
-msgstr "Hi, %(nome)s"
 
 msgid "Suas tarefas abertas"
 msgstr "Your open tasks"
@@ -7075,9 +7626,6 @@ msgstr "Enter the access token and the app secret."
 msgid "um contato"
 msgstr "a contact"
 
-msgid "Um contato apagado"
-msgstr "A deleted contact"
-
 #, python-format
 msgid "não baixou ainda (%(erro)s). O sistema tenta de novo."
 msgstr "not downloaded yet (%(erro)s). The system will try again."
@@ -7266,9 +7814,6 @@ msgstr "No number connected yet."
 
 msgid "Conectar o número da empresa"
 msgstr "Connect the company's number"
-
-msgid "esperando resposta"
-msgstr "waiting for an answer"
 
 msgid "Nenhuma conversa ainda."
 msgstr "No conversations yet."

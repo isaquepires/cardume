@@ -1,0 +1,7 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with nome=contato.nome %}Olá, {{ nome }}.{% endblocktranslate %}
+
+{% blocktranslate with organizacao=organizacao.nome %}Para entrar no portal de {{ organizacao }}, abra este link:{% endblocktranslate %}
+{{ endereco }}
+
+{% blocktranslate %}Ele vale por {{ minutos }} minutos e funciona uma vez só. Se não foi você que pediu, pode ignorar este e-mail.{% endblocktranslate %}
+{% endautoescape %}

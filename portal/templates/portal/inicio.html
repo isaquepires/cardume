@@ -1,0 +1,42 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Início" context "página" %}{% endblock %}
+{% block conteudo %}
+<div class="cabecalho">
+  <h1>{% blocktranslate with nome=contato.nome %}Olá, {{ nome }}{% endblocktranslate %}</h1>
+  {% if recebe_pedidos %}<div class="acoes"><a class="botao" href="{% url 'portal-geral:pedido' da_casa.slug %}">{% translate "Fazer um pedido" %}</a></div>{% endif %}
+</div>
+{% if boas_vindas %}<p class="boas-vindas">{{ boas_vindas|urlize|linebreaksbr }}</p>{% endif %}
+<div class="colunas-do-portal">
+  <div>
+    <section class="secao" aria-labelledby="titulo-em-andamento">
+      <h2 id="titulo-em-andamento">{% translate "Em andamento" %}</h2>
+      {% if em_andamento %}<ul class="lista">{% for assunto in em_andamento %}{% include "portal/_assunto.html" %}{% endfor %}</ul>
+      {% else %}<p class="vazio">{% if recebe_pedidos %}{% translate "Nada em andamento agora. Precisa de alguma coisa? Faça um pedido." %}{% else %}{% blocktranslate with nome=da_casa.nome %}Nada em andamento agora. O que a equipe de {{ nome }} publicar para você aparece aqui.{% endblocktranslate %}{% endif %}</p>{% endif %}
+    </section>
+    {% if encerrados %}
+      <details class="secao"><summary>{% blocktranslate count total=encerrados|length %}{{ total }} encerrado{% plural %}{{ total }} encerrados{% endblocktranslate %}</summary>
+        <ul class="lista">{% for assunto in encerrados %}{% include "portal/_assunto.html" %}{% endfor %}</ul>
+      </details>
+    {% endif %}
+  </div>
+  <section class="secao" aria-labelledby="titulo-novidades">
+    <h2 id="titulo-novidades">{% translate "Novidades" %}</h2>
+    {% if novidades %}
+      <ol class="novidades">
+        {% for novidade in novidades %}
+          <li>
+            <a href="{% url 'portal-geral:assunto' da_casa.slug novidade.assunto.numero %}{% if novidade.recado %}#recado-{{ novidade.recado.pk }}{% endif %}">{{ novidade.assunto.titulo }}</a>
+            <p>{% if novidade.tipo == "recado" %}{% with recado=novidade.recado %}<strong>{% if recado.da_equipe %}{% firstof recado.autor.nome_de_exibicao da_casa.nome %}{% elif recado.contato_id == contato.pk %}{% translate "Você" %}{% else %}{% firstof recado.contato.nome _("Alguém que não está mais no portal") %}{% endif %}</strong>: {% if recado.texto %}{{ recado.texto|truncatechars:160 }}{% else %}{% for arquivo in recado.arquivos.all %}{{ arquivo.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}{% endwith %}{% elif novidade.tipo == "etapa" %}{% blocktranslate with etapa=novidade.texto %}Etapa: <strong>{{ etapa }}</strong>{% endblocktranslate %}{% elif novidade.tipo == "situacao" %}<strong>{{ novidade.texto }}</strong>{% else %}{% translate "Começou a aparecer aqui" %}{% endif %}</p>
+            <time class="pequeno suave" datetime="{{ novidade.quando|date:'c' }}">{{ novidade.quando|date:"SHORT_DATETIME_FORMAT" }}</time>
+          </li>
+        {% endfor %}
+      </ol>
+    {% else %}<p class="vazio">{% translate "Nenhuma novidade ainda." %}</p>{% endif %}
+    <form method="post" action="{% url 'portal-geral:escolher_avisos' da_casa.slug %}" class="pequeno">
+      {% csrf_token %}
+      {% if acesso.avisos %}{% blocktranslate with email=acesso.email %}As novidades também vão para {{ email }}.{% endblocktranslate %} <button type="submit" name="avisos" value="nao" class="botao-texto">{% translate "Parar os e-mails" %}</button>{% else %}{% translate "Você não recebe as novidades por e-mail." %} <button type="submit" name="avisos" value="sim" class="botao-texto">{% translate "Receber" %}</button>{% endif %}
+    </form>
+  </section>
+</div>
+{% endblock %}

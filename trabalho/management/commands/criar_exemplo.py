@@ -92,6 +92,21 @@ EM_INGLES = {
     "Detalhes": "Details",
     "Briefing da padaria.txt": "Bakery briefing.txt",
     "Guia da marca da agência.txt": "Agency brand guide.txt",
+    "Aqui você acompanha o que estamos fazendo e fala com a equipe.": (
+        "Here you follow what we are working on and talk to the team."
+    ),
+    "Site novo da padaria": "The bakery's new website",
+    "O site com o cardápio e as encomendas pela internet, das primeiras telas até entrar no ar.": (
+        "The website with the menu and online orders, from the first screens until it goes live."
+    ),
+    "Relatório de outubro": "October report",
+    "Como foram as redes do café no mês.": "How the coffee shop's social media did in the month.",
+    "Oi, Marta! Subimos o resumo do que combinamos. Falta alguma coisa?": (
+        "Hi, Marta! We uploaded a summary of what we agreed on. Is anything missing?"
+    ),
+    "Está ótimo! Só faltou o pão de fermentação natural, que sai aos sábados.": (
+        "It looks great! Only the sourdough bread is missing, which we bake on Saturdays."
+    ),
     "Reunião de equipe": "Team meeting",
     "Briefing com a padaria": "Briefing with the bakery",
     "Padaria Pão Quente, centro": "Warm Loaf Bakery, downtown",
@@ -219,6 +234,7 @@ class Command(BaseCommand):
         self._formulario(criado[0], criado[2])
         self._atendimento(criado[0], criado[2])
         self._arquivos(criado[0], criado[1])
+        self._portal(criado[0], criado[1], criado[2])
         self._agenda(criado[0], criado[1])
         self._recorrencia(criado[0], criado[1])
         self._horas(criado[0], criado[1])
@@ -727,6 +743,49 @@ class Command(BaseCommand):
         arquivos.enviar(organizacao, SimpleUploadedFile(t("Briefing da padaria.txt"), briefing.encode()), bia, card=site)
         guia = "Agência Maré\n\nCores, fontes e o uso do logo.\n"
         arquivos.enviar(organizacao, SimpleUploadedFile(t("Guia da marca da agência.txt"), guia.encode()), ana)
+
+    def _portal(self, organizacao, ana, colunas_comercial):
+        """The bakery follows its site in the client portal: a message with a file from the team, and Marta's answer.
+        The coffee shop has its report there, and Davi has not come in yet."""
+        if not apps.is_installed("portal"):
+            return
+        from contatos.models import Contato
+        from portal import servicos as portal
+        from portal.models import Acesso, Novidade, Publicacao, Recado
+
+        t = self.t
+        organizacao.estado_dos_modulos["portal"] = True
+        organizacao.save(update_fields=["estado_dos_modulos"])
+        escolhas = portal.portal_de(organizacao)
+        escolhas.coluna, escolhas.lider = colunas_comercial[0], ana
+        escolhas.boas_vindas = t("Aqui você acompanha o que estamos fazendo e fala com a equipe.")
+        escolhas.save()
+        agora = timezone.now()
+        for email, entrou_em in (("marta@paoquente.example", agora - timedelta(hours=4)), ("davi@cafegrao.example", None)):
+            Acesso.objects.create(
+                organizacao=organizacao, contato=Contato.objects.get(organizacao=organizacao, email=email), email=email,
+                dado_por=ana, entrou_em=entrou_em,
+            )
+        bia = get_user_model().objects.get(email="bia@exemplo.cardume.test")
+        producao = organizacao.fluxos.get(nome=t("Produção"))
+        site, relatorio = organizacao.cards.get(numero=1), organizacao.cards.get(numero=10)
+        portal.publicar(
+            site, bia, titulo=t("Site novo da padaria"), fluxo=producao, mostrar_prazo=True,
+            texto=t("O site com o cardápio e as encomendas pela internet, das primeiras telas até entrar no ar."),
+        )
+        portal.publicar(relatorio, ana, titulo=t("Relatório de outubro"), texto=t("Como foram as redes do café no mês."))
+        layout = portal.escrever(
+            site, bia, t("Oi, Marta! Subimos o resumo do que combinamos. Falta alguma coisa?"), list(site.arquivos.all()[:1])
+        )
+        resposta = portal.responder(
+            Acesso.objects.get(email="marta@paoquente.example", organizacao=organizacao), site,
+            t("Está ótimo! Só faltou o pão de fermentação natural, que sai aos sábados."),
+        )
+        Publicacao.objects.filter(card=site).update(publicada_em=agora - timedelta(days=1, hours=2))
+        Recado.objects.filter(pk=layout.pk).update(criado_em=agora - timedelta(days=1))
+        Recado.objects.filter(pk=resposta.pk).update(criado_em=agora - timedelta(hours=4))
+        # the demo emails nobody
+        Novidade.objects.filter(card__organizacao=organizacao).delete()
 
     def _agenda(self, organizacao, ana):
         """A week of events around today: a team meeting, a briefing and a shoot on cards, a private appointment of

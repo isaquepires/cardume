@@ -15,7 +15,7 @@
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   <a class="pular" href="#conteudo">{% translate "Pular para o conteúdo" %}</a>
-  <header class="topo">
+  {% block topo %}<header class="topo">
     <a class="marca" href="{% url 'inicio' %}">
       {% if marca.logo %}
         <img class="logo" src="{{ marca.logo }}" alt="{% if organizacao %}{{ organizacao.nome }}{% else %}{{ marca.titulo }}{% endif %}">
@@ -74,7 +74,7 @@
         </div>
       </details>
     {% endif %}
-  </header>
+  </header>{% endblock %}
 
   {% if messages %}
     <div class="avisos" role="status">

@@ -1,0 +1,14 @@
+{% extends "portal/base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "E-mails do portal" %}{% endblock %}
+{% block classe_main %}pagina pagina-entrada{% endblock %}
+{% block conteudo %}
+<h1>{% translate "E-mails do portal" %}</h1>
+{% if acesso_dos_avisos.avisos %}
+  <p>{% blocktranslate with nome=da_casa.nome %}Parar de receber as novidades do portal de {{ nome }} por e-mail?{% endblocktranslate %}</p>
+  <form method="post" class="formulario">{% csrf_token %}<button type="submit">{% translate "Parar os e-mails" %}</button></form>
+{% else %}
+  <p>{% translate "Pronto. As novidades continuam no portal, sem e-mails. Dá para voltar a receber pela página inicial dele." %}</p>
+{% endif %}
+<p><a href="{% url 'portal-geral:inicio' da_casa.slug %}">{% translate "Ir para o portal" %}</a></p>
+{% endblock %}

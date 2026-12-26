@@ -354,10 +354,17 @@ def editar_card(card, autor, **valores):
     return alterados
 
 
-def registrar_no_card(card, autor, frase, **valores):
+def registrar_no_card(card, autor, frase, *, a_cada=None, **valores):
     """For modules: writes a line of their own in the card's timeline. `frase` follows the author's name ("sent an
     email to the contacts: %(assunto)s."), untranslated (gettext_noop), and the timeline shows it in each reader's
-    language; `valores` fill it and must be ready for JSON."""
+    language; `valores` fill it and must be ready for JSON. With `a_cada` (a timedelta), the author's same sentence
+    is written at most once in that time, for conversations kept on a page of their own."""
+    if a_cada is not None:
+        ha_pouco = Evento.objects.filter(
+            card=card, tipo=Evento.Tipo.MODULO, autor=autor, dados__frase=frase, quando__gt=timezone.now() - a_cada
+        ).first()
+        if ha_pouco is not None:
+            return ha_pouco
     return _registrar(card, Evento.Tipo.MODULO, autor, dados={"frase": frase, "valores": valores})
 
 

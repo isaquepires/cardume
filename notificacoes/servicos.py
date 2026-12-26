@@ -88,8 +88,9 @@ def escolher(membro, codigos_ligados):
 # Queueing
 
 
-def notificar(organizacao, destinatarios, tipo, autor, **campos):
-    """Queues the notice for each of these people who is a member and wants it, leaving out whoever did it."""
+def notificar(organizacao, destinatarios, tipo, autor, permissao="", **campos):
+    """Queues the notice for each of these people who is a member and wants it, leaving out whoever did it and those
+    without `permissao`, when there is one."""
     if not ligado(organizacao, "notificacoes"):
         return 0
     ids = {pessoa.pk for pessoa in destinatarios if pessoa is not None}
@@ -101,14 +102,14 @@ def notificar(organizacao, destinatarios, tipo, autor, **campos):
     if autor is None and automacao_atual():
         dados["automacao"] = automacao_atual()
     membros = Membro.objects.filter(organizacao=organizacao, usuario_id__in=ids).select_related(
-        "preferencia_de_notificacoes"
+        "organizacao", "perfil", "preferencia_de_notificacoes"
     )
     fila = [
         Notificacao(
             organizacao=organizacao, destinatario_id=membro.usuario_id, tipo=tipo, autor=autor, dados=dados, **campos
         )
         for membro in membros
-        if tipo not in desligados(membro)
+        if tipo not in desligados(membro) and (not permissao or membro.pode(permissao))
     ]
     Notificacao.objects.bulk_create(fila)
     return len(fila)
@@ -143,10 +144,12 @@ def status_alterado(sender, card, de, para, autor, **kwargs):
         notificar(card.organizacao, [card.lider], MEUS_CARDS, autor, card=card, dados={"status": para})
 
 
-def aviso(sender, organizacao, destinatarios, tipo, autor=None, caminho="", card=None, dados=None, **kwargs):
+def aviso(
+    sender, organizacao, destinatarios, tipo, autor=None, caminho="", permissao="", card=None, dados=None, **kwargs
+):
     """A module's notice (trabalho.sinais.aviso)."""
     if tipo in {aviso.codigo for modulo in ligados(organizacao) for aviso in modulo.avisos}:
-        notificar(organizacao, destinatarios, tipo, autor, caminho=caminho, card=card, dados=dados)
+        notificar(organizacao, destinatarios, tipo, autor, permissao, caminho=caminho, card=card, dados=dados)
 
 
 # Sending
