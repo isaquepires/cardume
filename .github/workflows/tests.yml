@@ -76,8 +76,10 @@ jobs:
           if [ "$MODULOS" = nenhum ]; then coverage report --fail-under=0 > /dev/null; else coverage report; fi
       - name: Known vulnerabilities in the dependencies
         # last, and even after a failure: an advisory still fails the job, without hiding what the tests say
+        # CVE-2026-137940 (Pillow 13.0.0) has no fixed version yet. It needs ImageMath, which Cardume does not use, on an
+        # image read from a TIFF, which it does not open. Remove the exception when a fixed Pillow comes out
         if: ${{ !cancelled() }}
-        run: pip-audit -r requirements.txt
+        run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940
 
   # brings up compose.yaml as a server would and checks that Cardume answers
   docker:
