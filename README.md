@@ -129,7 +129,7 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
 ## Running it
 
-You need Python 3.14 and PostgreSQL.
+You need Python 3.14 or 3.15 and PostgreSQL.
 
 ```bash
 python3.14 -m venv .venv

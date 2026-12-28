@@ -127,7 +127,7 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ## Como rodar
 
-Você precisa do Python 3.14 e do PostgreSQL.
+Você precisa do Python 3.14 ou 3.15 e do PostgreSQL.
 
 ```bash
 python3.14 -m venv .venv

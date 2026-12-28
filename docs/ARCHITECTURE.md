@@ -410,7 +410,7 @@ Cardume follows the LGPD and the GDPR for the people who use it. Each organizati
 
 | Topic | Decision | Why |
 |---|---|---|
-| Language and framework | Python 3.14, Django 6.1 | Mature, with admin, ORM, migrations, forms and security built in. |
+| Language and framework | Python 3.15 in the Docker image (3.14 also works), Django 6.1 | Mature, with admin, ORM, migrations, forms and security built in. |
 | Database | PostgreSQL | Transactions and row locks (card numbering, reordering), JSON for custom fields, search. |
 | Interface | Django templates + HTMX + hand-written JavaScript | A single application to install, fast pages, no front-end build step. |
 | Sign-in | django-allauth (email and password) | Sign-up, password reset and email verification out of the box; company accounts come from a module of ours, `sso`, because each organization brings its own provider and the rules for whose account it may open are the hard part. |

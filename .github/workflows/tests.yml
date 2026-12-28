@@ -15,14 +15,18 @@ concurrency:
 
 jobs:
   tests:
-    name: tests (${{ matrix.modulos == 'nenhum' && 'core alone' || 'with the built-in modules' }})
+    name: tests (${{ matrix.modulos == 'nenhum' && 'core alone' || 'with the built-in modules' }}, Python ${{ matrix.python }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        # empty: the modules that come with Cardume; "nenhum": the core must work without any module
-        modulos: ["", "nenhum"]
+        # modulos empty: the modules that come with Cardume; "nenhum": the core must work without any module
+        # python: the version in the Dockerfile and the oldest one Cardume supports (requires-python)
+        include:
+          - {modulos: "", python: "3.15"}
+          - {modulos: "nenhum", python: "3.15"}
+          - {modulos: "", python: "3.14"}
     services:
       postgres:
         image: postgres:18
@@ -46,7 +50,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version: ${{ matrix.python }}
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-dev.txt
