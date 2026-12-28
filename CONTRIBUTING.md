@@ -78,4 +78,4 @@ By contributing, you agree to license your contribution under AGPL-3.0-or-later,
 
 ## Releases
 
-Versions follow [semantic versioning](https://semver.org); until 1.0, a minor version may change the settings or the API. To publish one: set `version` in `pyproject.toml`, push to `main`, wait for a green CI and create the GitHub release on that commit, with a tag such as `v0.1.0` and notes saying what changed and what to do when updating.
+Versions follow [semantic versioning](https://semver.org); until 1.0, a minor version may change the settings or the API. To publish one: set `version` in `pyproject.toml` and in the examples of both READMEs and `docs/SERVER.md`, push to `main`, wait for a green CI and create the GitHub release on that commit, with a tag such as `v0.1.0` and notes saying what changed and what to do when updating.

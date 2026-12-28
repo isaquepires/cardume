@@ -154,7 +154,7 @@ cd cardume
 cp .env.example .env
 ```
 
-This follows `main`, which changes as the work goes on. To stay on a fixed version, pick one from the [releases](https://github.com/isaquepires/cardume/releases) and run `git checkout v0.1.0` (with its name) before going on.
+This follows `main`, which changes as the work goes on. To stay on a fixed version, pick one from the [releases](https://github.com/isaquepires/cardume/releases) and run `git checkout v0.1.1` (with its name) before going on.
 
 `sh deploy/preparar.sh cardume.example.com` (with your address, instead of the `cp`) fills in everything below but the email, with sign-up by invitation only. By hand, in `.env`:
 
@@ -175,7 +175,7 @@ Without `--profile https`, Cardume listens only on http://127.0.0.1:8000, for se
 | To | Run |
 |---|---|
 | Update, following `main` | `git pull && docker compose --profile https up -d --build` |
-| Update to another release | `git fetch --tags && git checkout v0.1.0 && docker compose --profile https up -d --build`, with the new version's name |
+| Update to another release | `git fetch --tags && git checkout v0.1.1 && docker compose --profile https up -d --build`, with the new version's name |
 | Follow the logs | `docker compose logs -f app trabalhador` |
 | Back up the database | `docker compose exec -T banco pg_dump -U cardume --format=custom cardume > cardume.dump` (restoring, scheduling and what else to keep: [docs/BACKUP.md](docs/BACKUP.md)) |
 
