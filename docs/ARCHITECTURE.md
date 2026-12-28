@@ -69,7 +69,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `versoes`, `Versao`, `historico`, `restaurar` | description versions, a saved text, history, bring back | `versoes/` |
 | `indicadores`, `Painel`, `Indicador`, `calculo`, `dono`, `agrupar_por`, `vazao` | metrics dashboards, a dashboard, a metric, computing it, a personal dashboard's owner, group by, throughput | `indicadores/` |
 | `cronograma`, `Inicio`, `grafico`, `escala`, `sem_prazo` | Gantt view (a schedule), a card's planned start, the chart, the window's length, without a due date | `cronograma/` |
-| `consultas`, `vinculos_do_quadro`, `filtrar` | queries: the board's links and its filters, shared by the flow's views | `trabalho/consultas.py` |
+| `consultas`, `vinculos_visiveis`, `filtrar`, `carregar` | queries: the links a member sees in a flow, the board's filters and loading the ones a page shows, shared by the flow's views | `trabalho/consultas.py` |
 | `horas`, `Registro`, `Cronometro`, `Previsao`, `folha` | time tracking, a time entry, timer, a card's expected hours, timesheet | `horas/` |
 | `recorrencia`, `Recorrencia`, `repetir`, `anterior` | recurring tasks, a task's repeat rule, repeat, previous occurrence | `recorrencia/` |
 | `api`, `ChaveDeApi`, `chave`, `prefixo`, `resumo`, `somente_leitura`, `revogar` | the REST API, an API key, key, the key's first characters, its hash, read-only, revoke | `api/` |
@@ -155,7 +155,7 @@ The **core** is what every installation has: organizations and people, flows, ca
   - *notices:* a module that has something to tell people (a calendar event they were added to) declares it in `Modulo.avisos` (`Aviso`: a code, a title for the person's settings and the email's sentence, untranslated) and sends the core's `aviso` signal; the notifications module, when on, emails whoever wants it. Neither module knows the other;
   - *color signals:* `Modulo.sinais_de_cor` is the path of a function that receives flow links and yields `(link, SinalDeCor)` pairs; the core asks it for the board and the card page (see [Color signals](#color-signals));
   - *card faces:* `Modulo.detalhes_da_capa`, like `sinais_de_cor`, yields `(link, Detalhe)` pairs: short lines ("Source: Referral") the card faces on the board show under their tags;
-  - *the board's query:* a module's own view of a flow starts from the board's links and filters (`trabalho/consultas.py`: `vinculos_do_quadro` and `filtrar`) and paints them with `capas.preparar`, so it shows the same cards with the same signals;
+  - *the board's query:* a module's own view of a flow starts from the board's links and filters (`trabalho/consultas.py`: `vinculos_visiveis` and `filtrar`), loads the ones it shows with `carregar` and paints them with `capas.preparar`, so it shows the same cards with the same signals (see [Flows with many cards](#flows-with-many-cards));
   - *tasks:* `Modulo.preparar_tarefas` loads in one go, for a list of tasks, what the module's `tarefa` panel shows; the views that list tasks call it through `modulos.registro.preparar_tarefas`;
   - *a flow's setup:* `Modulo.exportar_fluxo` gives the module's setup of a flow (custom fields, rules, limits) as JSON, with columns by position, tags by name and nothing that points to people or other flows (custom fields, automations, color signals and forms do it, a form getting a new address in the new flow); `Modulo.importar_fluxo` sets a new flow up with it, leaving out what does not fit. Flow templates and use kits go through `modulos.registro.exportar_fluxo` and `importar_fluxo`, so a module that is off, or not installed, simply has its part left out;
   - *imported files:* `Modulo.destinos_de_importacao` gives the places in the module where a column of an imported file may go, for a flow, each one a `modulos.importacao.Destino` that knows how to read a cell and how to save the column's values on many new cards at once (the custom fields give the flow's fields and a new one made from the column); the core's reader of cells (`modulos.importacao.Leitor`) understands dates, numbers, people and yes or no however they were written;
@@ -440,13 +440,23 @@ The period is the last 30, 90 or 365 days or two dates of up to three years. The
 
 The reports module can be turned off in a single flow. Custom dashboards build on the same metrics (see [Metrics dashboards](#metrics-dashboards)).
 
+## Flows with many cards
+
+Delivered cards stay in their flow, so a team that finishes 20 a week has a thousand in a year. A page never draws them all:
+
+- **Two steps** (`trabalho/consultas.py`): a page first reads only the ids of the links the person sees, with the filters, which is quick for thousands of them. It counts them, chooses the ones it shows and loads just those, with what a card face needs (`carregar`).
+- **The board** shows 50 cards per column: the first ones or, in a done column, the ones that got there last, wherever they sit in it. The link at the column's foot brings 100 more, in the address (`ate-<column>=150`), so a reload, a shared link and a live update keep them. The count and the WIP limit are always about every card. A card dropped or created at the end of a column that has more goes right after the ones on the screen, where the person left it.
+- **The list** comes in pages of 100, and the spreadsheets have every card. **The Gantt view** leaves out old finished work.
+- **Moving a card** does not renumber the column. Positions leave gaps (`ESPACO`), the card takes one in the middle, and only when there is none do the cards after it step forward, in one query. Moves in the same flow happen one at a time.
+- **PostgreSQL's JIT** is off for Cardume's connections (`trabalho/apps.py`): it took over 100 ms to compile a query that runs in a few.
+
 ## Gantt view
 
 The `cronograma` module shows a flow as a Gantt chart, a tab beside Board and List (the `visoes` panel). Each card the person sees, with the board's filters, is a bar from its start to its due date, grouped by the column it is in, with today marked; the bar takes the card's color signal, and a finished card's is grey.
 
 - **The due date** is the core's (`Card.prazo`). A card without one is listed under the chart until it gets one.
 - **The start** is the module's (`Inicio`, one per card). Without one, the bar starts on the day the card entered the flow (`Vinculo.entrou_no_fluxo_em`) and has a faded end, so a planned start and a guessed one look different. A start after the due date shows the due date alone.
-- **The window** is whole weeks from a Monday: 5 weeks with a mark per day, 3 months (the default, from the week before this one) or 6 months with a mark per week, with arrows to move it. Bars that go past it are cut flat at the edge; cards wholly outside it say when they ended or start.
+- **The window** is whole weeks from a Monday: 5 weeks with a mark per day, 3 months (the default, from the week before this one) or 6 months with a mark per week, with arrows to move it. Bars that go past it are cut flat at the edge; cards wholly outside it say when they ended or start. Finished cards (closed, or in a done column) that ended before the window or have no due date are only counted under the chart; going back in time brings the former into view.
 - **Changing dates:** whoever may edit cards (`cards.editar`) sets a card's start and due date in the chart. The due date goes through the core's `editar_card`, the start writes "changed planned start" in the card's timeline (`registrar_edicao`), and a start after the due date is refused.
 - The module can be turned off in a single flow; the agency and content kits list it.
 

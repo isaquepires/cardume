@@ -27,7 +27,7 @@
   function atualizarNiveis() {
     for (const lista of listas()) {
       const raia = lista.closest(".raia");
-      const total = capasDe(lista).length;
+      const total = capasDe(lista).length + (Number(lista.dataset.fora) || 0);
       const limite = Number(lista.dataset.limite) || 0;
       const contagem = raia.querySelector("[data-contagem]");
       contagem.textContent = limite ? texto("textoContagem", { total, limite }) : String(total);
@@ -36,12 +36,23 @@
     }
   }
 
+  // a lane that shows only its first cards goes on showing as many as it has on the screen, a new one included,
+  // when the page is updated or loaded again
+  function manterNaTela(lista) {
+    if (!lista.dataset.seguinte) return;
+    const endereco = new URL(window.location.href);
+    endereco.searchParams.set(`ate-${lista.dataset.coluna}`, String(capasDe(lista).length));
+    window.history.replaceState(window.history.state, "", endereco);
+  }
+
   async function salvar(capa) {
     const lista = capa.parentElement;
     const vizinha = capa.nextElementSibling;
+    manterNaTela(lista);
     const corpo = new URLSearchParams({
       coluna: lista.dataset.coluna,
-      antes_de: vizinha && vizinha.dataset.vinculo ? vizinha.dataset.vinculo : "",
+      // last on the screen is not last in the lane when some of its cards are left out
+      antes_de: (vizinha ? vizinha.dataset.vinculo : lista.dataset.seguinte) || "",
     });
     try {
       const resposta = await fetch(capa.dataset.mover, {
@@ -133,7 +144,10 @@
   });
 
   // a card created from the lane's field arrives through HTMX: recompute the levels and clear the field
-  document.body.addEventListener("htmx:afterSwap", atualizarNiveis);
+  document.body.addEventListener("htmx:afterSwap", (evento) => {
+    if (evento.detail.target.matches("[data-coluna]")) manterNaTela(evento.detail.target);
+    atualizarNiveis();
+  });
   document.body.addEventListener("htmx:afterRequest", (evento) => {
     const form = evento.detail.elt;
     if (form.matches && form.matches(".novo-card") && evento.detail.successful) form.reset();

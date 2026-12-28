@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 08:53-0300\n"
+"POT-Creation-Date: 2026-12-28 11:56-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1956,6 +1956,12 @@ msgstr "Each bar runs from the card's start to its due date. Without a set start
 
 msgid "Estes cards só entram no cronograma quando tiverem um prazo."
 msgstr "These cards join the schedule once they have a due date."
+
+#, python-format
+msgid "%(total)s card já entregue ficou de fora: terminou antes deste período ou não tem prazo."
+msgid_plural "%(total)s cards já entregues ficaram de fora: terminaram antes deste período ou não têm prazo."
+msgstr[0] "%(total)s finished card is left out: it ended before this period or has no due date."
+msgstr[1] "%(total)s finished cards are left out: they ended before this period or have no due date."
 
 msgid "Nenhum card com esses filtros."
 msgstr "No cards match these filters."
@@ -7030,6 +7036,9 @@ msgstr "Download as Excel"
 msgid "Cards de %(nome)s"
 msgstr "Cards of %(nome)s"
 
+msgid "Marcar todos os cards desta página"
+msgstr "Mark every card on this page"
+
 msgid "Marcar todos os cards"
 msgstr "Mark every card"
 
@@ -7090,6 +7099,18 @@ msgstr "Cards in the column and the WIP limit"
 
 msgid "Cards na coluna"
 msgstr "Cards in the column"
+
+#, python-format
+msgid "Mostrar mais antigos (%(total)s)"
+msgstr "Show older ones (%(total)s)"
+
+#, python-format
+msgid "Mostrar mais (%(total)s)"
+msgstr "Show more (%(total)s)"
+
+#, python-format
+msgid "em %(coluna)s"
+msgstr "in %(coluna)s"
 
 #, python-format
 msgid "Novo card em %(coluna)s"

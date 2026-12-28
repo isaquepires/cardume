@@ -32,6 +32,11 @@ from .forms import (
 )
 from .models import Card, Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
 
+# how many cards each column of the board shows at first, how many more come in at a time, and the size of a list page
+CARDS_POR_COLUNA = 50
+MAIS_CARDS = 100
+CARDS_POR_PAGINA = 100
+
 
 def _mensagem(erro):
     return " ".join(erro.messages) if isinstance(erro, ValidationError) else str(erro)
@@ -47,7 +52,7 @@ def _voltar(request, padrao):
 
 def _id(valor):
     """An id from a form; anything that is not a number becomes 0, which never exists (and gives a 404)."""
-    return int(valor) if valor and valor.isdigit() else 0
+    return int(valor) if valor and valor.isdecimal() else 0
 
 
 def _fluxo_visivel(membro, pk):
@@ -239,13 +244,19 @@ def novo_fluxo(request, organizacao, membro):
 
 @com_organizacao()
 def quadro(request, organizacao, membro, pk):
+    """The flow's board. Each column shows its first cards or, when it is a done one, which only grows, the ones that
+    got there last; the others come in with the link at its foot."""
     fluxo = _fluxo_visivel(membro, pk)
-    vinculos, filtros, filtrando = consultas.filtrar(request, consultas.vinculos_do_quadro(fluxo, membro))
+    vinculos, filtros, filtrando = consultas.filtrar(request, consultas.vinculos_visiveis(fluxo, membro))
 
-    por_coluna = {}
-    for vinculo in capas.preparar(organizacao, vinculos):
-        por_coluna.setdefault(vinculo.coluna_id, []).append(vinculo)
+    todos = {}
+    for chave, coluna_pk, entrou_em in vinculos.values_list("pk", "coluna_id", "entrou_na_coluna_em"):
+        todos.setdefault(coluna_pk, []).append((chave, entrou_em))
     colunas = list(fluxo.colunas.all())
+    na_tela = [chave for coluna in colunas for chave in _parte_da_coluna(request, coluna, todos.get(coluna.pk, []))]
+    por_coluna = {}
+    for vinculo in capas.preparar(organizacao, consultas.carregar(na_tela, membro)):
+        por_coluna.setdefault(vinculo.coluna_id, []).append(vinculo)
     for coluna in colunas:
         coluna.lista = por_coluna.get(coluna.pk, [])
     return render(
@@ -261,6 +272,27 @@ def quadro(request, organizacao, membro, pk):
             "hoje": timezone.localdate(),
         },
     )
+
+
+def _parte_da_coluna(request, coluna, todos):
+    """The ids of the column's cards the board shows, of `todos`: (id, when it entered the column) pairs in order.
+    Sets on the column what its lane needs to say about the others: `total`, `fora` (how many are left out),
+    `endereco_mais` (the board with more of them) and `seguinte` (the first one left out, when they come after)."""
+    pedido = request.GET.get(f"ate-{coluna.pk}", "")
+    quantos = max(CARDS_POR_COLUNA, int(pedido)) if pedido.isdecimal() and len(pedido) < 7 else CARDS_POR_COLUNA
+    coluna.total = len(todos)
+    coluna.fora = max(0, coluna.total - quantos)
+    coluna.seguinte = None
+    if not coluna.fora:
+        return [chave for chave, _entrou_em in todos]
+    consulta = request.GET.copy()
+    consulta[f"ate-{coluna.pk}"] = quantos + MAIS_CARDS
+    coluna.endereco_mais = "?" + consulta.urlencode()
+    if coluna.tipo == Coluna.Tipo.FINALIZADO:
+        recentes = {chave for chave, _entrou_em in sorted(todos, key=lambda item: (item[1], item[0]))[-quantos:]}
+        return [chave for chave, _entrou_em in todos if chave in recentes]
+    coluna.seguinte = todos[quantos][0]
+    return [chave for chave, _entrou_em in todos[:quantos]]
 
 
 # the list's sortable columns: their label and the fields they sort by
@@ -286,14 +318,17 @@ def _na_planilha(detalhe):
     return detalhe.texto if detalhe.planilha is None else detalhe.planilha
 
 
-def _cards_da_lista(request, organizacao, membro, fluxo):
-    """The flow's links with the board's filters, in the list's order, painted, each with `extras`: the text of the
-    modules' card face lines, one per label in `rotulos`, and `extras_na_planilha`: their values for a spreadsheet."""
-    vinculos, filtros, filtrando = consultas.filtrar(request, consultas.vinculos_do_quadro(fluxo, membro))
+def _cards_da_lista(request, organizacao, membro, fluxo, por_pagina=None):
+    """The flow's links with the board's filters, in the list's order, all of them or one page (`pagina`), painted, each
+    with `extras`: the text of the modules' card face lines, one per label in `rotulos`, and `extras_na_planilha`: their
+    values for a spreadsheet."""
+    vinculos, filtros, filtrando = consultas.filtrar(request, consultas.vinculos_visiveis(fluxo, membro))
     ordem = request.GET.get("ordem", "coluna")
     chave = ordem.removeprefix("-") if ordem.removeprefix("-") in ORDENS_DA_LISTA else "coluna"
     decrescente = ordem.startswith("-") and chave == ordem[1:]
-    vinculos = capas.preparar(organizacao, vinculos.order_by(*_ordenar(ORDENS_DA_LISTA[chave][1], decrescente)))
+    chaves = list(vinculos.order_by(*_ordenar(ORDENS_DA_LISTA[chave][1], decrescente)).values_list("pk", flat=True))
+    pagina = Paginator(chaves, por_pagina).get_page(request.GET.get("pagina")) if por_pagina else None
+    vinculos = capas.preparar(organizacao, consultas.carregar(pagina.object_list if pagina else chaves, membro))
     rotulos = list(dict.fromkeys(detalhe.rotulo for vinculo in vinculos for detalhe in vinculo.detalhes))
     for vinculo in vinculos:
         por_rotulo = {detalhe.rotulo: detalhe for detalhe in vinculo.detalhes}
@@ -301,7 +336,7 @@ def _cards_da_lista(request, organizacao, membro, fluxo):
         vinculo.extras_na_planilha = [
             _na_planilha(por_rotulo[rotulo]) if rotulo in por_rotulo else "" for rotulo in rotulos
         ]
-    return vinculos, rotulos, filtros, filtrando, ordem, chave, decrescente
+    return vinculos, rotulos, pagina, filtros, filtrando, ordem, chave, decrescente
 
 
 @com_organizacao(recurso="lista")
@@ -309,10 +344,12 @@ def lista(request, organizacao, membro, pk):
     """The flow's cards as a table, with the board's filters, sortable by column. The modules' card face lines
     (custom fields shown on the board...) become columns of their own."""
     fluxo = _fluxo_visivel(membro, pk)
-    vinculos, rotulos, filtros, filtrando, ordem, chave, decrescente = _cards_da_lista(
-        request, organizacao, membro, fluxo
+    vinculos, rotulos, pagina, filtros, filtrando, ordem, chave, decrescente = _cards_da_lista(
+        request, organizacao, membro, fluxo, por_pagina=CARDS_POR_PAGINA
     )
     consulta = request.GET.copy()
+    consulta.pop("pagina", None)  # another order, or another page, starts from the same filters
+    sem_pagina = consulta.urlencode()
     cabecalhos = []
     for nome, (rotulo, _campos) in ORDENS_DA_LISTA.items():
         consulta["ordem"] = f"-{nome}" if nome == chave and not decrescente else nome
@@ -324,10 +361,11 @@ def lista(request, organizacao, membro, pk):
         {
             "fluxo": fluxo,
             "vinculos": vinculos,
+            "pagina": pagina,
             "filtros": filtros,
             "filtrando": filtrando,
             "ordem": ordem if ordem != "coluna" else "",
-            "consulta": request.GET.urlencode(),
+            "consulta": sem_pagina,
             "cabecalhos": {cabecalho["chave"]: cabecalho for cabecalho in cabecalhos},
             "rotulos": rotulos,
             "tags": Tag.objects.filter(organizacao=organizacao),
@@ -459,8 +497,13 @@ def configurar_fluxo(request, organizacao, membro, pk):
 def novo_card(request, organizacao, membro, pk, coluna_pk):
     fluxo = _fluxo_visivel(membro, pk)
     coluna = get_object_or_404(Coluna, pk=coluna_pk, fluxo=fluxo)
+    antes_de = _id(request.POST.get("antes_de"))
     try:
-        card = servicos.criar_card(organizacao, request.POST.get("titulo", ""), request.user, coluna=coluna)
+        with transaction.atomic():
+            card = servicos.criar_card(organizacao, request.POST.get("titulo", ""), request.user, coluna=coluna)
+            if antes_de:
+                # the lane shows only its first cards: the new one goes after those, where the person can see it
+                servicos.mover_card(card.vinculos.get(), coluna, request.user, antes_de=antes_de)
     except ValidationError as erro:
         if request.htmx:
             return HttpResponse(_mensagem(erro), status=422)
@@ -478,10 +521,7 @@ def mover(request, organizacao, membro, pk):
     """Moves a card to another column or position. The board calls it from JavaScript; the card page, from a form."""
     vinculo = _vinculo_visivel(membro, pk)
     coluna = get_object_or_404(Coluna, pk=_id(request.POST.get("coluna")), fluxo_id=vinculo.fluxo_id)
-    antes_de = request.POST.get("antes_de", "")
-    mudou = servicos.mover_card(
-        vinculo, coluna, request.user, antes_de=int(antes_de) if antes_de.isdigit() else None
-    )
+    mudou = servicos.mover_card(vinculo, coluna, request.user, antes_de=_id(request.POST.get("antes_de")))
     if request.POST.get("voltar"):
         return _voltar(request, reverse("trabalho:card", args=[organizacao.slug, vinculo.card.numero]))
     return JsonResponse({"mudou_de_coluna": mudou})

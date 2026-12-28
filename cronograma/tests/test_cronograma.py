@@ -120,6 +120,23 @@ class PaginasTestes(TestCase):
         self.assertEqual(resposta.context["grafico"].dias, 91)
         self.assertContains(resposta, "Nenhum card com esses filtros.")
 
+        # finished work from before the window, or without a due date, is only counted
+        feito = trabalho.criar_card(self.organizacao, "Folheto entregue", self.ana, coluna=self.quadro.colunas.last())
+        encerrado = trabalho.criar_card(self.organizacao, "Cartaz encerrado", self.ana, coluna=self.entrada)
+        trabalho.editar_card(encerrado, self.ana, prazo=self.hoje - 60 * DIA)
+        trabalho.alterar_status(encerrado, "finalizado", self.ana)
+        atrasado = trabalho.criar_card(self.organizacao, "Convite atrasado", self.ana, coluna=self.entrada)
+        trabalho.editar_card(atrasado, self.ana, prazo=self.hoje - 60 * DIA)
+        resposta = self.client.get(self.pagina)
+        self.assertContains(resposta, "2 cards já entregues ficaram de fora")
+        self.assertContains(resposta, "Convite atrasado")
+        self.assertNotContains(resposta, "Folheto entregue")
+        self.assertNotContains(resposta, "Cartaz encerrado")
+        resposta = self.client.get(self.pagina, {"de": (self.hoje - 70 * DIA).isoformat()})
+        self.assertContains(resposta, "Cartaz encerrado")
+        self.assertContains(resposta, "1 card já entregue ficou de fora")
+        self.assertNotContains(self.client.get(self.pagina, {"q": feito.titulo}), "Nenhum card com esses filtros.")
+
         # without the list, the board still offers this view
         organizacoes.escolher_recursos(self.organizacao, [], por=self.ana)
         quadro = self.client.get(reverse("trabalho:quadro", args=[self.slug, self.quadro.pk]))

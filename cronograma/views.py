@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib import messages
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -35,13 +36,16 @@ def _dia(texto):
 
 @com_organizacao(modulo="cronograma")
 def fluxo(request, organizacao, membro, fluxo):
-    """The flow as a Gantt chart, with the board's filters, a window of a few weeks and its navigation."""
+    """The flow as a Gantt chart, with the board's filters, a window of a few weeks and its navigation. Finished work that
+    ended before the window, or never had a due date, is only counted: it piles up, and nobody plans it any more."""
     fluxo = _fluxo(membro, fluxo)
-    vinculos, filtros, filtrando = consultas.filtrar(request, consultas.vinculos_do_quadro(fluxo, membro))
+    vinculos, filtros, filtrando = consultas.filtrar(request, consultas.vinculos_visiveis(fluxo, membro))
     escala = request.GET.get("escala") if request.GET.get("escala") in grafico.ESCALAS else grafico.PADRAO
     hoje = timezone.localdate()
-    de = _dia(request.GET.get("de")) or hoje - timedelta(weeks=1)
-    dados = grafico.montar(fluxo, capas.preparar(organizacao, vinculos), de, escala)
+    de = grafico.segunda_de(_dia(request.GET.get("de")) or hoje - timedelta(weeks=1))
+    antigos = consultas.FEITO & (Q(card__prazo__isnull=True) | Q(card__prazo__lt=de))
+    chaves = list(vinculos.exclude(antigos).values_list("pk", flat=True))
+    dados = grafico.montar(fluxo, capas.preparar(organizacao, consultas.carregar(chaves, membro)), de, escala)
 
     def endereco(**mudancas):
         consulta = request.GET.copy()
@@ -56,6 +60,7 @@ def fluxo(request, organizacao, membro, fluxo):
         {
             "fluxo": fluxo,
             "grafico": dados,
+            "antigos": vinculos.filter(antigos).count(),
             "filtros": filtros,
             "filtrando": filtrando,
             "tags": Tag.objects.filter(organizacao=organizacao),

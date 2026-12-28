@@ -170,6 +170,38 @@ class MoverTestes(TestCase):
         servicos.mover_card(self.vinculo(self.a), self.entrada, self.ana)
         self.assertEqual(self.ordem(self.entrada), ["B", "C", "A"])
 
+    def test_antes_de_qualquer_vizinho_a_ordem_e_a_pedida(self):
+        # two cards added at the same time share a position: the id says which comes first
+        Vinculo.objects.filter(coluna=self.entrada).update(posicao=3)
+        ordem = ["A", "B", "C"]
+        cards = {"A": self.a, "B": self.b, "C": self.c}
+        for passo in range(60):  # enough to use up the room between two cards, more than once
+            movido = "ABC"[passo % 3]
+            vizinho = "ABC"[(passo * 2 + 1) % 3] if passo % 3 != 1 else "A"
+            servicos.mover_card(self.vinculo(cards[movido]), self.entrada, self.ana, antes_de=self.vinculo(cards[vizinho]).pk)
+            ordem.remove(movido)
+            ordem.insert(ordem.index(vizinho) if vizinho in ordem else len(ordem), movido)
+            self.assertEqual(self.ordem(self.entrada), ordem, passo)
+
+    def test_mover_nao_mexe_nos_outros_cards_da_coluna(self):
+        cards = servicos.criar_cards_em_lote(
+            self.organizacao, [servicos.CardNovo(f"Card {n}", coluna=self.fechado) for n in range(30)], self.ana, "veio."
+        )
+        primeiro, segundo = self.vinculo(cards[0]), self.vinculo(cards[1])
+        servicos.mover_card(self.vinculo(self.a), self.fechado, self.ana, antes_de=segundo.pk)  # opens the gap
+
+        def posicoes():
+            meus = [self.vinculo(card).pk for card in (self.a, self.b, self.c)]
+            return dict(Vinculo.objects.filter(coluna=self.fechado).exclude(pk__in=meus).values_list("pk", "posicao"))
+
+        antes = posicoes()
+        servicos.mover_card(self.vinculo(self.b), self.fechado, self.ana, antes_de=segundo.pk)
+        servicos.mover_card(self.vinculo(self.c), self.fechado, self.ana)
+        self.assertEqual(posicoes(), antes)
+        ordem = self.ordem(self.fechado)
+        self.assertEqual((ordem[:4], ordem[-1]), (["Card 0", "A", "B", "Card 1"], "C"))
+        self.assertLess(primeiro.posicao, self.vinculo(self.a).posicao)
+
     def test_muda_de_coluna_registra_e_avisa(self):
         recebidos = []
 

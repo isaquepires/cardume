@@ -22,7 +22,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 ## Features
 
 - **Organizations** with **access profiles**: admin, member and guest come built in, and admins create their own by ticking what each profile may do. Admins add people by email: whoever has no account yet, or never confirmed its email, gets an **invitation** by email, valid for 14 days. An **audit log** shows admins who changed people, profiles, settings and flows.
-- **Flows** as kanban boards, public or private, with intake, in-progress and done columns, **WIP limits** (the column fills up like a water level and turns yellow once it goes over the limit) and an **expected time** per column (a card gets a warning when it stays too long).
+- **Flows** as kanban boards, public or private, with intake, in-progress and done columns, **WIP limits** (the column fills up like a water level and turns yellow once it goes over the limit) and an **expected time** per column (a card gets a warning when it stays too long). A board stays quick with years of delivered cards: each column shows the ones that matter now, and the older ones are a click away.
 - **Cards** with a sequential number, description, lead, team, tags, due date, status (active, done, canceled), parent and child cards, and an option to make a card secret.
 - **One card in several flows**, moved independently in each one.
 - **A list view** of each flow: a sortable table with the board's filters, the color signals and the custom fields shown on the board as columns, where you mark cards to move them, add or remove a tag, set the lead or change the status all at once. The cards download as an Excel workbook or as CSV.

@@ -11,7 +11,7 @@ from datetime import date
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Max, Q
+from django.db.models import F, Max, Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -21,6 +21,8 @@ from organizacoes.models import Membro
 
 from . import sinais
 from .models import Card, Coluna, Evento, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
+
+ESPACO = 1024  # how far cards step forward when one moves in before them, leaving room for the next ones
 
 COLUNAS_PADRAO = [gettext_lazy("Entrada"), gettext_lazy("A fazer"), gettext_lazy("Fazendo"), gettext_lazy("Concluído")]
 
@@ -435,25 +437,30 @@ def mover_card(vinculo, coluna, autor, antes_de=None):
     or when it is not in the column, the card goes to the end. Using the neighbor rather than an index keeps the
     order right even when the board hides cards with a filter.
 
-    Reorders the cards in the target column. Returns True if the card changed columns.
+    Positions leave gaps between them, so a move seldom touches the column's other cards, which can be thousands.
+    Returns True if the card changed columns.
     """
-    vinculo = Vinculo.objects.select_for_update().select_related("coluna").get(pk=vinculo.pk)
+    # one move at a time in each flow: two at once, each opening a gap in the other's column, would wait for each other
+    Fluxo.objects.select_for_update(no_key=True).get(pk=coluna.fluxo_id)
+    vinculo = Vinculo.objects.select_for_update(of=("self",)).select_related("coluna").get(pk=vinculo.pk)
     if coluna.fluxo_id != vinculo.fluxo_id:
         raise ValidationError(_("A coluna é de outro fluxo."))
-    irmaos = list(
-        Vinculo.objects.select_for_update()
-        .filter(coluna=coluna)
-        .exclude(pk=vinculo.pk)
-        .order_by("posicao", "id")
-    )
-    indice = next((i for i, irmao in enumerate(irmaos) if irmao.pk == antes_de), len(irmaos))
     de_coluna = vinculo.coluna
     mudou = de_coluna.pk != coluna.pk
 
-    irmaos.insert(indice, vinculo)
-    for posicao, item in enumerate(irmaos):
-        item.posicao = posicao
-    Vinculo.objects.bulk_update([v for v in irmaos if v.pk != vinculo.pk], ["posicao"])
+    irmaos = Vinculo.objects.filter(coluna=coluna).exclude(pk=vinculo.pk)
+    vizinho = irmaos.filter(pk=antes_de).first() if antes_de else None
+    if vizinho is None:
+        ultima = irmaos.aggregate(ultima=Max("posicao"))["ultima"]
+        vinculo.posicao = 0 if ultima is None else ultima + 1
+    else:
+        mesma = Q(posicao=vizinho.posicao)  # two cards added at the same time share a position, and the id decides
+        anterior = irmaos.filter(Q(posicao__lt=vizinho.posicao) | mesma & Q(pk__lt=vizinho.pk)).last()
+        de, ate = anterior.posicao if anterior else -1, vizinho.posicao
+        if ate - de < 2:  # no room in between: the neighbor and whatever comes after it step forward
+            irmaos.filter(Q(posicao__gt=ate) | mesma & Q(pk__gte=vizinho.pk)).update(posicao=F("posicao") + ESPACO)
+            ate += ESPACO
+        vinculo.posicao = (de + ate) // 2
     vinculo.coluna = coluna
     if mudou:
         vinculo.entrou_na_coluna_em = timezone.now()

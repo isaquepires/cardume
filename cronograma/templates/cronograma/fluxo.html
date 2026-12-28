@@ -85,7 +85,9 @@
     </section>
   {% endif %}
 
-  {% if not grafico.grupos and not grafico.sem_prazo %}
+  {% if antigos %}
+    <p class="pequeno suave">{% blocktranslate count total=antigos %}{{ total }} card já entregue ficou de fora: terminou antes deste período ou não tem prazo.{% plural %}{{ total }} cards já entregues ficaram de fora: terminaram antes deste período ou não têm prazo.{% endblocktranslate %}</p>
+  {% elif not grafico.grupos and not grafico.sem_prazo %}
     {% if filtrando %}<p class="vazio">{% translate "Nenhum card com esses filtros." %}</p>
     {% else %}<p class="vazio">{% translate "Nenhum card neste fluxo ainda. Crie o primeiro pelo quadro." %}</p>{% endif %}
   {% endif %}

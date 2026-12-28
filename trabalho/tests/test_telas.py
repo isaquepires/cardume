@@ -1,13 +1,16 @@
 from datetime import timedelta
+from unittest import mock
 
+from django.db import connection
 from django.test import TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
 from organizacoes import servicos as servicos_de_organizacao
 from organizacoes.models import Membro
-from trabalho import servicos
-from trabalho.models import Card, Coluna, Evento, Tag, Tarefa
+from trabalho import servicos, views
+from trabalho.models import Card, Coluna, Evento, Tag, Tarefa, Vinculo
 
 from .fabrica import fluxo, membro, organizacao_com_admin
 
@@ -334,6 +337,107 @@ class ListaDoFluxoTestes(TestCase):
         vazio = fluxo(self.organizacao, self.ana, nome="Vazio")
         resposta = self.client.get(reverse("trabalho:lista", args=[self.slug, vazio.pk]))
         self.assertContains(resposta, "Nenhum card neste fluxo ainda.")
+
+
+class FluxoCheioTestes(TestCase):
+    """A flow with more cards than its pages show at once."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.organizacao, cls.ana = organizacao_com_admin()
+        cls.fluxo = fluxo(cls.organizacao, cls.ana)
+        cls.entrada, cls.proposta, cls.fechado = cls.fluxo.colunas.order_by("ordem")
+        cls.criar(cls.entrada, "Aberto", 5)
+        cls.criar(cls.fechado, "Feito", 6)
+
+    @classmethod
+    def criar(cls, coluna, titulo, quantos):
+        novos = [servicos.CardNovo(f"{titulo} {n}", coluna=coluna) for n in range(quantos)]
+        return servicos.criar_cards_em_lote(cls.organizacao, novos, cls.ana, "veio de longe.")
+
+    def setUp(self):
+        self.client.force_login(self.ana)
+        for nome, valor in (("CARDS_POR_COLUNA", 3), ("MAIS_CARDS", 2), ("CARDS_POR_PAGINA", 4)):
+            troca = mock.patch.object(views, nome, valor)
+            troca.start()
+            self.addCleanup(troca.stop)
+
+    def url(self, nome):
+        return reverse(f"trabalho:{nome}", args=[self.organizacao.slug, self.fluxo.pk])
+
+    def quadro(self, **consulta):
+        """The board's answer and what each column shows: its cards' titles, the total and how many are left out."""
+        resposta = self.client.get(self.url("quadro"), consulta)
+        colunas = resposta.context["colunas"]
+        return resposta, [([v.card.titulo for v in coluna.lista], coluna.total, coluna.fora) for coluna in colunas]
+
+    def vinculo(self, titulo):
+        return Vinculo.objects.get(card__titulo=titulo, fluxo=self.fluxo)
+
+    def test_cada_coluna_mostra_uma_parte_e_conta_todos(self):
+        self.entrada.limite_wip = 4
+        self.entrada.save()
+        resposta, (entrada, proposta, fechado) = self.quadro()
+        self.assertEqual(entrada, (["Aberto 0", "Aberto 1", "Aberto 2"], 5, 2))
+        self.assertEqual(proposta, ([], 0, 0))
+        self.assertEqual(fechado, (["Feito 3", "Feito 4", "Feito 5"], 6, 3))
+        self.assertContains(resposta, "5 de 4")
+        self.assertContains(resposta, "Mostrar mais (2)")
+        self.assertContains(resposta, "Mostrar mais antigos (3)")
+        self.assertContains(resposta, f'data-seguinte="{self.vinculo("Aberto 3").pk}"', count=1)
+        self.assertContains(resposta, f'hx-get="?ate-{self.entrada.pk}=5"')
+
+        resposta, (entrada, _proposta, fechado) = self.quadro(**{f"ate-{self.entrada.pk}": "5", "q": "e"})
+        self.assertEqual((entrada[1:], len(entrada[0])), ((5, 0), 5))
+        self.assertEqual(fechado[1:], (6, 3))
+        self.assertContains(resposta, f"?ate-{self.entrada.pk}=5&amp;q=e&amp;ate-{self.fechado.pk}=5")
+        # less than the usual, or nonsense, is the usual
+        for pedido in ("1", "-7", "muitos", "9" * 30):
+            self.assertEqual(len(self.quadro(**{f"ate-{self.entrada.pk}": pedido})[1][0][0]), 3, pedido)
+        # the filters count and cut what they find
+        self.assertEqual(self.quadro(q="Aberto 4")[1], [(["Aberto 4"], 1, 0), ([], 0, 0), ([], 0, 0)])
+
+    def test_coluna_final_mostra_os_que_chegaram_por_ultimo_onde_quer_que_estejam(self):
+        servicos.mover_card(self.vinculo("Aberto 0"), self.fechado, self.ana, antes_de=self.vinculo("Feito 0").pk)
+        fechado = self.quadro()[1][2]
+        self.assertEqual(fechado, (["Aberto 0", "Feito 4", "Feito 5"], 7, 4))
+
+    def test_card_novo_entra_antes_dos_que_ficaram_de_fora(self):
+        url = reverse("trabalho:novo_card", args=[self.organizacao.slug, self.fluxo.pk, self.entrada.pk])
+        dados = {"titulo": "Novo", "antes_de": self.vinculo("Aberto 3").pk}
+        self.assertContains(self.client.post(url, dados, HTTP_HX_REQUEST="true"), "Novo")
+        entrada = self.quadro(**{f"ate-{self.entrada.pk}": "4"})[1][0]
+        self.assertEqual(entrada, (["Aberto 0", "Aberto 1", "Aberto 2", "Novo"], 6, 2))
+        self.client.post(url, {"titulo": "Último", "antes_de": "²"})
+        self.assertEqual(self.quadro(**{f"ate-{self.entrada.pk}": "9"})[1][0][0][-1], "Último")
+
+    def test_lista_em_paginas(self):
+        resposta = self.client.get(self.url("lista"), {"ordem": "-titulo", "pagina": "2"})
+        self.assertEqual([v.card.titulo for v in resposta.context["vinculos"]], ["Feito 1", "Feito 0", "Aberto 4", "Aberto 3"])
+        self.assertContains(resposta, "11 cards.")
+        self.assertContains(resposta, "Página 2 de 3")
+        self.assertContains(resposta, "Marcar todos os cards desta página")
+        self.assertContains(resposta, 'href="?ordem=-titulo&amp;pagina=3"')
+        # another order starts from the first page, and the spreadsheet has every card
+        self.assertContains(resposta, 'href="?ordem=numero"')
+        planilha = self.client.get(self.url("planilha_da_lista"), {"ordem": "-titulo", "pagina": "2"})
+        self.assertEqual(len(planilha.content.decode().strip().splitlines()), 12)
+        self.assertNotContains(self.client.get(self.url("lista"), {"q": "Aberto 1"}), "Página")
+
+    def test_as_consultas_nao_crescem_com_os_cards(self):
+        for nome in ("quadro", "lista"):
+            self.client.get(self.url(nome))  # the first request also reads what stays in memory
+            with CaptureQueriesContext(connection) as antes:
+                self.client.get(self.url(nome))
+            self.criar(self.fechado, f"Mais {nome}", 20)
+            with CaptureQueriesContext(connection) as depois:
+                self.client.get(self.url(nome))
+            self.assertEqual(len(antes), len(depois), nome)
+
+    def test_o_postgresql_nao_compila_as_consultas(self):
+        with connection.cursor() as cursor:
+            cursor.execute("SHOW jit")
+            self.assertEqual(cursor.fetchone(), ("off",))
 
 
 class AcoesEmLoteTestes(TestCase):

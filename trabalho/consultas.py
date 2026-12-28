@@ -3,15 +3,34 @@ member sees, with what a card face shows, and the board's filters."""
 
 from django.db.models import Count, Q
 
-from .models import Card, Vinculo, privacidade_das_tarefas
+from .models import Card, Coluna, Vinculo, privacidade_das_tarefas
+
+# finished work: the card sits in a done column of the flow, or was closed
+FEITO = Q(coluna__tipo=Coluna.Tipo.FINALIZADO) | ~Q(card__status=Card.Status.ATIVO)
+
+
+def vinculos_visiveis(fluxo, membro):
+    """The flow links the member can see, in the board's order. Only the links: a flow piles up thousands of cards over
+    the years, so a page finds out here which ones it shows and then asks `carregar` for those."""
+    return Vinculo.objects.filter(fluxo=fluxo, card__in=Card.objects.visiveis_para(membro)).order_by("posicao", "id")
 
 
 def vinculos_do_quadro(fluxo, membro):
     """The flow links the member can see, with what the card face on the board shows."""
+    return _com_a_capa(vinculos_visiveis(fluxo, membro), membro)
+
+
+def carregar(chaves, membro):
+    """The links with these ids, already known to be visible to the member, in the same order and with what the card face
+    shows."""
+    achados = _com_a_capa(Vinculo.objects.all(), membro).in_bulk(chaves)
+    return [achados[chave] for chave in chaves if chave in achados]
+
+
+def _com_a_capa(vinculos, membro):
     privacidade = privacidade_das_tarefas(membro, "card__tarefas__") or Q()
     return (
-        Vinculo.objects.filter(fluxo=fluxo, card__in=Card.objects.visiveis_para(membro))
-        .select_related("card", "card__lider", "coluna")
+        vinculos.select_related("card", "card__lider", "coluna")
         .prefetch_related("card__tags")
         .annotate(
             total_de_tarefas=Count("card__tarefas", filter=privacidade, distinct=True),
@@ -20,7 +39,6 @@ def vinculos_do_quadro(fluxo, membro):
             ),
             total_de_fluxos=Count("card__vinculos", distinct=True),
         )
-        .order_by("posicao", "id")
     )
 
 

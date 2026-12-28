@@ -47,7 +47,7 @@
         <caption class="oculto">{% blocktranslate with nome=fluxo.nome %}Cards de {{ nome }}{% endblocktranslate %}</caption>
         <thead>
           <tr>
-            {% if membro.permite.cards.editar %}<td class="marcar-card"><input type="checkbox" data-marcar-todos aria-label="{% translate 'Marcar todos os cards' %}"></td>{% endif %}
+            {% if membro.permite.cards.editar %}<td class="marcar-card"><input type="checkbox" data-marcar-todos aria-label="{% if pagina.has_other_pages %}{% translate 'Marcar todos os cards desta página' %}{% else %}{% translate 'Marcar todos os cards' %}{% endif %}"></td>{% endif %}
             {% with c=cabecalhos.numero %}<th scope="col" {% if c.sentido %}aria-sort="{{ c.sentido }}"{% endif %}><a href="{{ c.url }}">#</a></th>{% endwith %}
             {% with c=cabecalhos.titulo %}<th scope="col" {% if c.sentido %}aria-sort="{{ c.sentido }}"{% endif %}><a href="{{ c.url }}">{{ c.rotulo }}</a></th>{% endwith %}
             {% with c=cabecalhos.coluna %}<th scope="col" {% if c.sentido %}aria-sort="{{ c.sentido }}"{% endif %}><a href="{{ c.url }}">{{ c.rotulo }}</a></th>{% endwith %}
@@ -82,7 +82,14 @@
         </tbody>
       </table>
     </div>
-    <p class="pequeno suave">{% blocktranslate count total=vinculos|length %}{{ total }} card.{% plural %}{{ total }} cards.{% endblocktranslate %}</p>
+    <p class="pequeno suave">{% blocktranslate count total=pagina.paginator.count %}{{ total }} card.{% plural %}{{ total }} cards.{% endblocktranslate %}</p>
+    {% if pagina.has_other_pages %}
+      <nav class="paginacao" aria-label="{% translate 'Páginas' %}">
+        {% if pagina.has_previous %}<a href="?{% if consulta %}{{ consulta }}&amp;{% endif %}pagina={{ pagina.previous_page_number }}">{% translate "Anterior" %}</a>{% endif %}
+        <span class="suave">{% blocktranslate with numero=pagina.number total=pagina.paginator.num_pages %}Página {{ numero }} de {{ total }}{% endblocktranslate %}</span>
+        {% if pagina.has_next %}<a href="?{% if consulta %}{{ consulta }}&amp;{% endif %}pagina={{ pagina.next_page_number }}">{% translate "Próxima" %}</a>{% endif %}
+      </nav>
+    {% endif %}
   {% elif filtrando %}
     <p class="vazio">{% translate "Nenhum card com esses filtros." %}</p>
   {% else %}

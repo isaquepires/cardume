@@ -286,6 +286,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
   overflow-y: auto; min-height: 3rem; flex: 1;
 }
 
+.raia-mais { padding: 0.15rem 0.8rem 0.6rem; font-size: var(--t-1); }
 .novo-card { padding: 0 0.5rem 0.6rem; }
 .capa:not([draggable]) { cursor: default; }
 .novo-card input { background: rgba(255, 255, 255, 0.6); border-style: dashed; }
