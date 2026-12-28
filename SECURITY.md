@@ -20,7 +20,7 @@ What happens next:
 
 ## Supported versions
 
-Cardume has no releases yet. Fixes go to the `main` branch, so run the latest `main` and update often (see "Day to day" in the [README](README.md#with-docker-compose)).
+Fixes go to the `main` branch and into a new [release](https://github.com/isaquepires/cardume/releases); older releases do not get them. Run the latest release or the latest `main`, and update often (see "Day to day" in the [README](README.md#with-docker-compose)).
 
 ## Scope
 

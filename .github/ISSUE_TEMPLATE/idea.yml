@@ -1,0 +1,33 @@
+name: Suggest an improvement / Sugerir uma melhoria
+description: A new feature, or a better way to do something / Uma função nova, ou um jeito melhor de fazer algo
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Portuguese. Leave out other people's data: everything here is public.
+
+        Escreva em português ou em inglês. Não inclua dados de outras pessoas: tudo aqui é público.
+  - type: textarea
+    id: need
+    attributes:
+      label: What do you need to do? / O que você precisa fazer?
+      description: The work behind the idea and how you do it today. / O trabalho por trás da ideia e como você faz hoje.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help? / O que ajudaria?
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: Who needs it? / Quem precisa disso?
+      description: What only some teams need becomes a module, which each organization turns on or off. / O que só algumas equipes precisam vira um módulo, que cada organização liga ou desliga.
+      options:
+        - Most teams / A maioria das equipes
+        - Teams with a certain kind of work / Equipes com um certo tipo de trabalho
+        - Only my team / Só a minha equipe
+        - I do not know / Não sei

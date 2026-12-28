@@ -1,0 +1,56 @@
+name: Report a problem / Relatar um problema
+description: Something does not work as it should / Algo não funciona como deveria
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Portuguese. Leave out passwords, keys, tokens and other people's data, in the text and in the screenshots: everything here is public.
+        **Security problems** go [privately](https://github.com/isaquepires/cardume/security/advisories/new), not here.
+
+        Escreva em português ou em inglês. Não inclua senhas, chaves, tokens nem dados de outras pessoas, no texto ou nas imagens: tudo aqui é público.
+        **Problemas de segurança** vão [em particular](https://github.com/isaquepires/cardume/security/advisories/new), e não aqui.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened? / O que aconteceu?
+      description: Say also what you expected. A screenshot helps. / Diga também o que você esperava. Uma imagem da tela ajuda.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen again / Como repetir
+      placeholder: |
+        1. Open a flow / Abrir um fluxo
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version / Versão
+      description: The release, or the commit if you follow main (`git log -1 --oneline`). / A versão publicada, ou o commit se você acompanha a main.
+      placeholder: v0.1.1
+  - type: dropdown
+    id: installation
+    attributes:
+      label: How is it installed? / Como está instalado?
+      options:
+        - Docker Compose
+        - Without Docker / Sem Docker
+        - Someone else runs it for me / Outra pessoa cuida da instalação
+        - I do not know / Não sei
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device / Navegador e aparelho
+      placeholder: Chrome, Android
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: If you run the installation, what `docker compose logs --tail 50 app trabalhador` shows, without personal data. / Se você cuida da instalação, o que esse comando mostra, sem dados pessoais.
+      render: text
