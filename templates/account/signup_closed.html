@@ -1,0 +1,8 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n %}
+{% block head_title %}{% translate "Cadastro fechado" %}{% endblock %}
+{% block content %}
+<h1>{% translate "Cadastro fechado" %}</h1>
+<p>{% translate "Aqui as contas são criadas por convite. Se você recebeu um, abra o link que veio no e-mail. Se não, peça um a quem administra a sua organização." %}</p>
+<p><a href="{% url 'account_login' %}">{% translate "Já tenho conta: entrar" %}</a></p>
+{% endblock %}

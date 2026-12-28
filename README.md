@@ -146,7 +146,7 @@ To explore with made-up data (an agency with two flows, cards, tasks, custom fie
 
 ### With Docker Compose
 
-The shortest way to put Cardume on a server. `compose.yaml` starts PostgreSQL, Cardume (which applies its migrations on startup), its worker (which runs the automations that wait, sends the notification emails and reads the service inbox) and, with `--profile https`, [Caddy](https://caddyserver.com), which gets and renews the HTTPS certificate on its own.
+The shortest way to put Cardume on a server; [docs/SERVER.md](docs/SERVER.md) goes step by step from an empty one, with the DNS, the firewall and the first account. `compose.yaml` starts PostgreSQL, Cardume (which applies its migrations on startup), its worker (which runs the automations that wait, sends the notification emails and reads the service inbox) and, with `--profile https`, [Caddy](https://caddyserver.com), which gets and renews the HTTPS certificate on its own.
 
 ```bash
 git clone https://github.com/isaquepires/cardume.git
@@ -154,7 +154,7 @@ cd cardume
 cp .env.example .env
 ```
 
-In `.env`:
+`sh deploy/preparar.sh cardume.example.com` (with your address, instead of the `cp`) fills in everything below but the email, with sign-up by invitation only. By hand, in `.env`:
 
 - `SECRET_KEY` and `SENHA_DO_BANCO` (the database password): generate each one with `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`.
 - `ALLOWED_HOSTS` and `DOMINIO`: your domain, which must already point to the server, with ports 80 and 443 open.
@@ -195,6 +195,7 @@ The database lives in the `cardume_banco` volume, which survives updates and `do
 - `MARCA_NOME`, `MARCA_COR` and `MARCA_LOGO` give the installation your product's name, main color and icon. Each organization's admins can set their own name, color and logo in **Settings**.
 - `CODIGO_FONTE` is the address of the source code, linked in the footer of every page. If you change the code, point it to your repository: the AGPL requires offering the source to everyone who uses your version over the network.
 - `DOMINIOS_PROPRIOS=True` lets an organization answer at its own address, with its brand from the sign-in page on. Point the domain's DNS at the server, set it on the organization in the admin (`/admin/`) and, with Caddy (`--profile https`), its HTTPS certificate comes on the first visit. Keep your own hosts in `ALLOWED_HOSTS`: the others are only accepted if an organization owns them.
+- `CADASTRO_ABERTO` (`True` by default): `False` lets only people invited to an organization create an account. Make the first one on the server, with `python manage.py createsuperuser`.
 - `MODULOS` lists the installation's modules; empty, it means the ones that come with Cardume (today, the calendar, files, the service inbox, automations, color signals, contacts, custom fields, forms, email notifications, recurring tasks, reports, time tracking, the Gantt view, metrics dashboards, the REST API, webhooks, company sign-in, the company directory, data import, WhatsApp, the client portal, the installable app, live updates, description versions and flow templates), and `nenhum` leaves only the core. Each organization's admins turn them on or off in **Settings**. See [Modules](docs/ARCHITECTURE.md#modules) to write your own.
 - **Plans:** to offer different packages, create plans in the admin, each with the modules it includes, and put organizations on them. An organization without a plan can use every installed module; the default plan, if you mark one, goes to new organizations.
 - `ARQUIVOS_COTA_MB` (1024 by default) is how much each organization may store in files, and `ARQUIVOS_TAMANHO_MAXIMO_MB` (20) the largest file. A plan can give its organizations another quota. Files live in the database, so they go into its backup.
@@ -252,7 +253,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `organizacoes/` | Organizations, members, access profiles (`permissoes.py`), access control (`acesso.py`), the audit log (`auditoria.py`) and the brand (`marca.py`) |
 | `trabalho/` | Flows, columns, cards, flow links, tasks, tags and the timeline |
 | `locale/` | The translations of the interface (the texts are written in Portuguese in the code) |
-| `deploy/` | The container entrypoint and the Caddyfile, used by the `Dockerfile` and `compose.yaml` |
+| `deploy/` | The container entrypoint and the Caddyfile, used by the `Dockerfile` and `compose.yaml`, and `preparar.sh`, which writes a new server's `.env` |
 | `docs/ARCHITECTURE.md` | Concepts, decisions, the roadmap and a glossary of the Portuguese names in the code |
 | `docs/BACKUP.md` | Backing up and restoring an installation |
 

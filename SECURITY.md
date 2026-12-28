@@ -44,6 +44,7 @@ If you run an installation, you are responsible for its security and for the per
 
 - `DEBUG=False`, a long random `SECRET_KEY` and database password, kept out of version control.
 - HTTPS (`ACESSO_POR_HTTPS=True`), and `python manage.py check --deploy --fail-level WARNING` with no warnings.
+- `CADASTRO_ABERTO=False`, unless anyone on the internet should be able to create an account and an organization.
 - Update often, and watch this repository's security advisories (Watch → Custom → Security alerts on GitHub).
 - Give `/admin/` access (staff accounts) only to the people who run the installation, with strong passwords.
 - Back up the database, encrypted and away from the server, and test the restore: see [docs/BACKUP.md](docs/BACKUP.md).

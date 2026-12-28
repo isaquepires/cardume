@@ -144,7 +144,7 @@ Para explorar com dados inventados (uma agência com dois fluxos, cards, tarefas
 
 ### Com Docker Compose
 
-O jeito mais curto de pôr o Cardume num servidor. O `compose.yaml` sobe o PostgreSQL, o Cardume (que aplica as migrações ao iniciar), o processo de fundo dele (que roda as automações com espera, envia as notificações por e-mail e lê a caixa de atendimento) e, com `--profile https`, o [Caddy](https://caddyserver.com), que obtém e renova sozinho o certificado HTTPS.
+O jeito mais curto de pôr o Cardume num servidor; [docs/SERVER.md](https://github.com/isaquepires/cardume/blob/main/docs/SERVER.md) (em inglês) vai passo a passo desde um servidor vazio, com o DNS, o firewall e a primeira conta. O `compose.yaml` sobe o PostgreSQL, o Cardume (que aplica as migrações ao iniciar), o processo de fundo dele (que roda as automações com espera, envia as notificações por e-mail e lê a caixa de atendimento) e, com `--profile https`, o [Caddy](https://caddyserver.com), que obtém e renova sozinho o certificado HTTPS.
 
 ```bash
 git clone https://github.com/isaquepires/cardume.git
@@ -152,7 +152,7 @@ cd cardume
 cp .env.example .env
 ```
 
-No `.env`:
+`sh deploy/preparar.sh cardume.exemplo.com.br` (com o seu endereço, no lugar do `cp`) preenche tudo abaixo menos o e-mail, com o cadastro só por convite. À mão, no `.env`:
 
 - `SECRET_KEY` e `SENHA_DO_BANCO`: gere cada um com `python3 -c "import secrets; print(secrets.token_urlsafe(50))"`.
 - `ALLOWED_HOSTS` e `DOMINIO`: o seu domínio, que já deve apontar para o servidor, com as portas 80 e 443 abertas.
@@ -193,6 +193,7 @@ O banco fica no volume `cardume_banco`, que sobrevive às atualizações e ao `d
 - `MARCA_NOME`, `MARCA_COR` e `MARCA_LOGO` dão à instalação o nome, a cor principal e o ícone do seu produto. Os administradores de cada organização podem definir o nome, a cor e o logo dela em **Configurações**.
 - `CODIGO_FONTE` é o endereço do código-fonte, com link no rodapé de todas as páginas. Se você mudar o código, aponte para o seu repositório: a AGPL exige oferecer o código a todos que usam a sua versão pela rede.
 - `DOMINIOS_PROPRIOS=True` deixa uma organização atender no próprio endereço, com a marca dela desde a página de entrada. Aponte o DNS do domínio para o servidor, cadastre o domínio na organização pelo admin (`/admin/`) e, com o Caddy (`--profile https`), o certificado HTTPS sai na primeira visita. Mantenha os seus próprios hosts em `ALLOWED_HOSTS`: os outros só são aceitos se uma organização for dona deles.
+- `CADASTRO_ABERTO` (padrão `True`): com `False`, só quem foi convidado para uma organização cria conta. A primeira é feita no servidor, com `python manage.py createsuperuser`.
 - `MODULOS` lista os módulos da instalação; vazio, vale os que vêm com o Cardume (hoje, a agenda, os arquivos, a caixa de atendimento, as automações, os sinais de cor, os contatos, os campos personalizados, os formulários, as notificações por e-mail, as tarefas recorrentes, os relatórios, o registro de horas, o cronograma, os painéis de indicadores, a API REST, os webhooks, a entrada com a conta da empresa, o diretório da empresa, a importação de dados, o WhatsApp, o portal do cliente, o aplicativo instalável, a atualização ao vivo, as versões da descrição e os modelos de fluxo), e `nenhum` deixa só o núcleo. Os administradores de cada organização ligam ou desligam cada módulo em **Configurações**. Veja [Modules](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#modules) (em inglês) para escrever o seu.
 - **Planos:** para oferecer pacotes diferentes, crie planos no admin, cada um com os módulos que inclui, e coloque as organizações neles. Uma organização sem plano usa todos os módulos instalados; o plano padrão, se você marcar um, vai para as organizações novas.
 - `ARQUIVOS_COTA_MB` (1024 por padrão) é quanto cada organização pode guardar em arquivos, e `ARQUIVOS_TAMANHO_MAXIMO_MB` (20), o maior arquivo. Um plano pode dar outra cota às suas organizações. Os arquivos ficam no banco, então entram no backup dele.
@@ -250,7 +251,7 @@ Os nomes no código são em português, como a interface; o [glossário](https:/
 | `organizacoes/` | Organizações, membros, perfis de acesso (`permissoes.py`), controle de acesso (`acesso.py`), o registro de auditoria (`auditoria.py`) e a marca (`marca.py`) |
 | `trabalho/` | Fluxos, colunas, cards, vínculos com fluxos, tarefas, tags e a linha do tempo |
 | `locale/` | As traduções da interface (os textos são escritos em português no código) |
-| `deploy/` | O ponto de entrada do contêiner e o Caddyfile, usados pelo `Dockerfile` e pelo `compose.yaml` |
+| `deploy/` | O ponto de entrada do contêiner e o Caddyfile, usados pelo `Dockerfile` e pelo `compose.yaml`, e o `preparar.sh`, que escreve o `.env` de um servidor novo |
 | `docs/ARCHITECTURE.md` | Conceitos, decisões, o roadmap e um glossário dos nomes em português do código (em inglês) |
 | `docs/BACKUP.md` | Backup e restauração de uma instalação (em inglês) |
 

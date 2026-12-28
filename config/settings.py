@@ -133,6 +133,10 @@ ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 ACCOUNT_USER_MODEL_USERNAME_FIELD = None
 ACCOUNT_SIGNUP_FORM_CLASS = "contas.forms.CadastroForm"
+ACCOUNT_ADAPTER = "contas.adaptador.Adaptador"
+# False: only people invited to an organization create an account, for an installation open to the internet but not to
+# everyone
+CADASTRO_ABERTO = config("CADASTRO_ABERTO", default=True, cast=bool)
 ACCOUNT_EMAIL_VERIFICATION = config("VERIFICACAO_DE_EMAIL", default="optional")
 ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = False
 ACCOUNT_SESSION_REMEMBER = None

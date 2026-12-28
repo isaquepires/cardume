@@ -88,6 +88,15 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Settings of a new server (deploy/preparar.sh)
+        run: |
+          sh deploy/preparar.sh cardume.exemplo.com.br
+          docker compose --profile https config --quiet
+          test "$(stat -c %a .env)" = 600
+          # it never writes over an existing .env, nor takes anything but an address
+          if sh deploy/preparar.sh cardume.exemplo.com.br; then exit 1; fi
+          rm .env
+          if sh deploy/preparar.sh https://cardume.exemplo.com.br || test -e .env; then exit 1; fi
       - name: .env file
         run: |
           cp .env.example .env

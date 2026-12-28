@@ -1,7 +1,16 @@
 {% extends "account/login.html" %}
-{% load i18n modulos %}
+{% load i18n allauth modulos %}
 {% block content %}
-{{ block.super }}
+{% if cadastro_aberto %}{{ block.super }}{% else %}
+  {# allauth's page, which invites everyone to sign up, without the invitation #}
+  <h1>{% translate "Entrar" %}</h1>
+  <p>{% translate "As contas são criadas por convite. Recebeu um? Abra o link que veio no e-mail." %}</p>
+  {% url 'account_login' as url_login %}
+  {% element form form=form method="post" action=url_login tags="entrance,login" %}
+    {% slot body %}{% csrf_token %}{% element fields form=form unlabeled=True %}{% endelement %}{{ redirect_field }}{% endslot %}
+    {% slot actions %}{% element button type="submit" tags="prominent,login" %}{% translate "Entrar" %}{% endelement %}{% endslot %}
+  {% endelement %}
+{% endif %}
 {% entradas as outras_entradas %}
 {% if outras_entradas %}
   <div class="outras-entradas">

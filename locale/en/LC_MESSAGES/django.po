@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 10:08-0300\n"
+"POT-Creation-Date: 2026-12-28 08:53-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1470,6 +1470,9 @@ msgstr "Dates"
 
 msgid "Seu nome"
 msgstr "Your name"
+
+msgid "Crie a conta com o e-mail que recebeu o convite."
+msgstr "Create the account with the email that got the invitation."
 
 msgid "e-mail"
 msgstr "email"
@@ -6470,8 +6473,17 @@ msgstr "It worked: the provider recognized %(nome)s, with the email %(email)s."
 msgid "Nenhuma empresa com esse domínio de e-mail entra por aqui. Use e-mail e senha."
 msgstr "No company with that email domain signs in this way. Use your email and password."
 
+msgid "As contas são criadas por convite. Recebeu um? Abra o link que veio no e-mail."
+msgstr "Accounts are created by invitation. Got one? Open the link in the email."
+
 msgid "ou"
 msgstr "or"
+
+msgid "Cadastro fechado"
+msgstr "Sign-up is closed"
+
+msgid "Aqui as contas são criadas por convite. Se você recebeu um, abra o link que veio no e-mail. Se não, peça um a quem administra a sua organização."
+msgstr "Accounts here are created by invitation. If you got one, open the link in the email. If not, ask your organization's admins for one."
 
 msgid "Pular para o conteúdo"
 msgstr "Skip to content"
