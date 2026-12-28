@@ -33,7 +33,7 @@ Then fill in the new entries in `locale/en/LC_MESSAGES/django.po`, remove any `f
 - **Personal data:** a new model that points to a person says what happens to it when the account is deleted (`SET_NULL` for work that belongs to the organization), and what it keeps about the person goes into the export in `contas/servicos.py`. See [Personal data](docs/ARCHITECTURE.md#personal-data).
 - **Interface text:** short sentences, in the active voice, saying what happens ("Criar fluxo", not "Enviar"). Error messages say what went wrong and how to fix it.
 - **Accessibility:** everything works from the keyboard, with labeled fields and a visible focus.
-- **No needless dependencies:** before adding a library, check whether Django or a few lines of code will do.
+- **No needless dependencies:** before adding a library, check whether Django or a few lines of code will do. A new one goes in `requirements.in` as well as in `requirements.txt`: the automatic updates rebuild the second from the first, and drop what is missing there.
 
 ## Writing a module
 
@@ -75,3 +75,7 @@ A feature that not every team needs is a module (see [Modules](docs/ARCHITECTURE
 5. Open the pull request explaining what changes and why.
 
 By contributing, you agree to license your contribution under AGPL-3.0-or-later, the same license as the project.
+
+## Releases
+
+Versions follow [semantic versioning](https://semver.org); until 1.0, a minor version may change the settings or the API. To publish one: set `version` in `pyproject.toml`, push to `main`, wait for a green CI and create the GitHub release on that commit, with a tag such as `v0.1.0` and notes saying what changed and what to do when updating.
