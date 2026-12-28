@@ -1,6 +1,6 @@
 [project]
 name = "cardume"
-version = "0.1.1"
+version = "0.1.2"
 description = "Work management in flows, with cards that move through several boards at once."
 readme = "README.md"
 license = "AGPL-3.0-or-later"
