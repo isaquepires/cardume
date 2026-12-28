@@ -1,9 +1,9 @@
 asgiref==3.13.0
 cffi==2.1.1
 cryptography==51.0.1
-dj-database-url==3.1.2
+dj-database-url==3.2.0
 Django==6.1.4
-django-allauth==65.23.1
+django-allauth==65.23.4
 django-htmx==1.29.0
 dnspython==2.9.2
 et_xmlfile==2.0.0
