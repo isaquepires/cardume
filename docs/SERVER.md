@@ -4,7 +4,7 @@ From an empty server to Cardume on the internet, over HTTPS, with its emails goi
 
 ## 1. What you need
 
-- **A server** you can reach over SSH, with a public address, 2 GB of memory and 20 GB of disk. The commands below are for Ubuntu 24.04 or later.
+- **A server** you can reach over SSH, with a public address, 2 GB of memory and 20 GB of disk. The commands below are for Ubuntu 24.04 or later. Before choosing where, check that it lets email out: some providers block the SMTP ports (25, 465 and 587) on new servers. Many email services also take port 2525, which gets around that.
 - **A domain**, with a subdomain only for Cardume, such as `cardume.example.com`. Browsers remember for a year that this address and everything under it answer only over HTTPS, so don't use the domain's root if other sites live under it.
 - **An account that sends email** over SMTP: a mailbox with an app password, or an email delivery service. Invitations, new passwords, notifications and the client portal depend on it.
 
