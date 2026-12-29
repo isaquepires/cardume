@@ -459,6 +459,40 @@ class EscritaTestes(Base):
         resposta = self.pedir("post", "tarefas_do_card", card.numero, dados={"titulo": "", "prioridade": 9})
         self.assertEqual(set(resposta.json()["erro"]["campos"]), {"titulo", "prioridade"})
 
+    def test_editar_e_apagar_tarefa(self):
+        card = self.card("Proposta")
+        tarefa = trabalho.criar_tarefa(self.organizacao, "Ligar", self.ana, card=card, responsavel=self.ana)
+        resposta = self.pedir(
+            "patch", "tarefa", tarefa.pk,
+            dados={"titulo": "Ligar já", "descricao": "Antes das 10h", "prazo": "2027-01-10", "responsavel": None, "concluida": True},
+        )
+        self.assertEqual(resposta.status_code, 200, resposta.content)
+        dados = resposta.json()
+        self.assertEqual(
+            (dados["titulo"], dados["descricao"], dados["prazo"], dados["responsavel"], dados["concluida"], dados["prioridade"]),
+            ("Ligar já", "Antes das 10h", "2027-01-10", None, True, 2),
+        )
+        evento = card.eventos.get(tipo=Evento.Tipo.TAREFA_EDITADA)
+        self.assertEqual(evento.dados["campos"], ["titulo", "descricao", "prazo", "responsavel"])
+        for errados in ({"titulo": ""}, {"descricao": 3}, {"concluida": None}, {"card": 2}, {"privada": True, "grupo": 99999}):
+            with self.subTest(errados=errados):
+                self.assertEqual(self.pedir("patch", "tarefa", tarefa.pk, dados=errados).status_code, 400)
+        self.assertEqual(self.pedir("delete", "tarefa", tarefa.pk).status_code, 204)
+        self.assertEqual(self.pedir("get", "tarefa", tarefa.pk).status_code, 404)
+
+    def test_quem_edita_tarefas(self):
+        da_ana = trabalho.criar_tarefa(self.organizacao, "Orçar", self.ana, card=self.card("Proposta"), responsavel=self.bia)
+        da_bia = trabalho.criar_tarefa(self.organizacao, "Minha", self.bia, responsavel=self.bia)
+        perfil = organizacoes.criar_perfil(self.organizacao, "Equipe", ["fluxos.ver_publicos", "api.usar"])
+        organizacoes.alterar_papel(membro_de(self.organizacao, self.bia), f"perfil:{perfil.pk}")
+        self.assertEqual(self.pedir("patch", "tarefa", da_ana.pk, dados={"concluida": True}).status_code, 200)
+        self.assertEqual(self.pedir("patch", "tarefa", da_ana.pk, dados={"titulo": "X"}).status_code, 403)
+        self.assertEqual(self.pedir("delete", "tarefa", da_ana.pk).status_code, 403)
+        self.assertEqual(self.pedir("patch", "tarefa", da_bia.pk, dados={"titulo": "X"}).json()["titulo"], "X")
+        # given to someone else, a loose task leaves their sight only if they did not create it
+        self.assertEqual(self.pedir("patch", "tarefa", da_bia.pk, dados={"responsavel": self.ana.pk}).status_code, 200)
+        self.assertEqual(self.pedir("delete", "tarefa", da_bia.pk).status_code, 204)
+
     def test_quem_conclui_tarefas(self):
         card = self.card("Proposta")
         da_ana = trabalho.criar_tarefa(self.organizacao, "Orçar", self.ana, card=card, responsavel=self.ana)

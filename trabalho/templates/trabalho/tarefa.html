@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load i18n modulos %}
+{% block titulo %}{{ tarefa.titulo }}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p class="pequeno"><a href="{{ destino }}">{% translate "Voltar" %}</a></p>
+<div class="cabecalho">
+  <h1>{{ tarefa.titulo }}</h1>
+  {% if tarefa.concluida %}<span class="selo selo-finalizado">{% translate "Concluída" %}</span>{% endif %}
+  {% if tarefa.privada %}<span class="selo selo-neutro">{% translate "Privada" %}</span>{% endif %}
+</div>
+<p class="suave">
+  {% if tarefa.card %}<a href="{% url 'trabalho:card' organizacao.slug tarefa.card.numero %}">#{{ tarefa.card.numero }} {{ tarefa.card.titulo }}</a>{% else %}{% translate "Tarefa solta, sem card" %}{% endif %}
+  {% paineis "tarefa" %}
+</p>
+
+{% if pode_concluir %}
+  <form method="post" action="{% url 'trabalho:alternar_tarefa' organizacao.slug tarefa.pk %}">
+    {% csrf_token %}
+    <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+    <button type="submit" class="botao-secundario">{% if tarefa.concluida %}{% translate "Reabrir a tarefa" %}{% else %}{% translate "Concluir a tarefa" %}{% endif %}</button>
+  </form>
+{% endif %}
+
+{% if form %}
+  <form method="post" class="formulario espaco-acima">
+    {% csrf_token %}
+    <input type="hidden" name="voltar" value="{{ destino }}">
+    {{ form.as_p }}
+    {% if form.privada and not tarefa.privada %}<p class="ajuda">{% translate "Ao deixar a tarefa privada, o que a linha do tempo do card já conta sobre ela continua lá." %}</p>{% endif %}
+    <button type="submit">{% translate "Salvar a tarefa" %}</button>
+  </form>
+{% else %}
+  <dl class="detalhes-do-compromisso">
+    <dt>{% translate "Responsável" %}</dt><dd>{% firstof tarefa.responsavel.nome_de_exibicao _("Ninguém") %}</dd>
+    <dt>{% translate "Prazo" %}</dt><dd>{% if tarefa.prazo %}{{ tarefa.prazo|date:"SHORT_DATE_FORMAT" }}{% else %}{% translate "Sem prazo" %}{% endif %}</dd>
+    <dt>{% translate "Prioridade" %}</dt><dd>{{ tarefa.get_prioridade_display }}</dd>
+    {% if tarefa.grupo %}<dt>{% translate "Grupo" %}</dt><dd>{{ tarefa.grupo.nome }}</dd>{% endif %}
+  </dl>
+  {% if tarefa.descricao %}<div class="descricao">{{ tarefa.descricao }}</div>{% endif %}
+{% endif %}
+
+<p class="pequeno suave espaco-acima">
+  {% if tarefa.criada_por %}{% blocktranslate with nome=tarefa.criada_por.nome_de_exibicao data=tarefa.criada_em|date:"SHORT_DATE_FORMAT" %}Criada por {{ nome }} em {{ data }}.{% endblocktranslate %}{% else %}{% blocktranslate with data=tarefa.criada_em|date:"SHORT_DATE_FORMAT" %}Criada em {{ data }}.{% endblocktranslate %}{% endif %}
+  {% if tarefa.concluida and tarefa.concluida_por %}{% blocktranslate with nome=tarefa.concluida_por.nome_de_exibicao data=tarefa.concluida_em|date:"SHORT_DATE_FORMAT" %}Concluída por {{ nome }} em {{ data }}.{% endblocktranslate %}{% endif %}
+</p>
+
+{% if form %}
+  <form method="post" onsubmit="return confirm('{% translate "Apagar esta tarefa? Não dá para desfazer." %}')">
+    {% csrf_token %}
+    <input type="hidden" name="acao" value="apagar">
+    <input type="hidden" name="voltar" value="{{ destino }}">
+    {# what the modules say goes away with the task #}
+    {% paineis "apagar_tarefa" %}
+    <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar a tarefa" %}</button>
+  </form>
+{% endif %}
+{% endblock %}

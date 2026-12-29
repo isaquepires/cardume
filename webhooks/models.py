@@ -24,7 +24,9 @@ class Evento(models.TextChoices):
     CARD_STATUS = "card.status", _("Status do card mudou")
     CARD_COMENTADO = "card.comentado", _("Comentário num card")
     TAREFA_CRIADA = "tarefa.criada", _("Tarefa criada")
+    TAREFA_EDITADA = "tarefa.editada", _("Tarefa editada")
     TAREFA_CONCLUIDA = "tarefa.concluida", _("Tarefa concluída")
+    TAREFA_APAGADA = "tarefa.apagada", _("Tarefa apagada")
 
 
 # the test delivery sent from the webhook's page

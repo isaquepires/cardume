@@ -143,8 +143,8 @@ class CardForm(forms.Form):
 class TarefaForm(forms.ModelForm):
     class Meta:
         model = Tarefa
-        fields = ["titulo", "responsavel", "prazo", "prioridade"]
-        widgets = {"prazo": CampoDeData}
+        fields = ["titulo", "descricao", "responsavel", "prazo", "prioridade"]
+        widgets = {"prazo": CampoDeData, "descricao": forms.Textarea(attrs={"rows": 3})}
 
     def __init__(self, *args, organizacao, **kwargs):
         super().__init__(*args, **kwargs)
@@ -160,6 +160,27 @@ class TarefaDoCardForm(TarefaForm):
         super().__init__(*args, **kwargs)
         self.fields["grupo"].queryset = card.grupos_de_tarefas.all() if card else GrupoDeTarefas.objects.none()
         self.fields["grupo"].empty_label = _("Sem grupo")
+
+
+class EditarTarefaForm(TarefaDoCardForm):
+    """Every field of a task. Give it no `instance`: the services compare the task with the new values, and a model
+    form would have changed it already."""
+
+    def __init__(self, *args, tarefa, **kwargs):
+        kwargs.setdefault("initial", forms.model_to_dict(tarefa, self.Meta.fields))
+        super().__init__(*args, card=tarefa.card, **kwargs)
+        self.fields["descricao"].widget.attrs["rows"] = 6
+        # an assignee who left the organization stays until someone chooses another
+        if tarefa.responsavel_id:
+            pessoas = self.fields["responsavel"].queryset
+            ids = [*pessoas.values_list("pk", flat=True), tarefa.responsavel_id]
+            self.fields["responsavel"].queryset = get_user_model().objects.filter(pk__in=ids).order_by("nome", "email")
+        # what the organization turned off, or makes no sense without a card, is left as it is
+        recursos = tarefa.organizacao.recursos
+        if tarefa.card is None or not recursos["tarefas_privadas"]:
+            del self.fields["privada"]
+        if tarefa.card is None or not recursos["grupos_de_tarefas"] or not self.fields["grupo"].queryset.exists():
+            del self.fields["grupo"]
 
 
 class TagForm(forms.ModelForm):

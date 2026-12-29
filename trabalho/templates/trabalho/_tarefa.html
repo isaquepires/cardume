@@ -8,7 +8,8 @@
             aria-label="{% if tarefa.concluida %}{% blocktranslate with titulo=tarefa.titulo %}Reabrir a tarefa {{ titulo }}{% endblocktranslate %}{% else %}{% blocktranslate with titulo=tarefa.titulo %}Concluir a tarefa {{ titulo }}{% endblocktranslate %}{% endif %}">✓</button>
   </form>
   <div>
-    <span class="tarefa-titulo">{{ tarefa.titulo }}</span>
+    <a class="tarefa-titulo" href="{% url 'trabalho:tarefa' organizacao.slug tarefa.pk %}?voltar={{ voltar|default:request.get_full_path|urlencode }}">{{ tarefa.titulo }}</a>
+    {% if tarefa.descricao %}<span class="tem-descricao" role="img" title="{% translate 'Tem descrição' %}" aria-label="{% translate 'Tem descrição' %}">≡</span>{% endif %}
     <div class="pequeno suave">
       {% if tarefa.card and not esconder_card %}<a href="{% url 'trabalho:card' organizacao.slug tarefa.card.numero %}">#{{ tarefa.card.numero }} {{ tarefa.card.titulo }}</a>{% endif %}
       {% if tarefa.responsavel and mostrar_responsavel %}{{ tarefa.responsavel.nome_de_exibicao }}{% endif %}

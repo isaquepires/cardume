@@ -141,7 +141,7 @@ def card_comentado(card, comentario, autor, **kwargs):
     _do_card(Evento.CARD_COMENTADO, card, autor, comentario=lambda: dados.comentario(comentario))
 
 
-def _da_tarefa(evento, tarefa, autor):
+def _da_tarefa(evento, tarefa, autor, **mais):
     card = tarefa.card
     if tarefa.privada or (card is not None and card.secreto):
         return
@@ -150,7 +150,7 @@ def _da_tarefa(evento, tarefa, autor):
         evento,
         autor,
         _fluxos(card) if card is not None else set(),
-        lambda: {"tarefa": dados.tarefa(tarefa), "card": _card(card) if card is not None else None},
+        lambda: {"tarefa": dados.tarefa(tarefa), "card": _card(card) if card is not None else None, **mais},
     )
 
 
@@ -164,6 +164,16 @@ def tarefa_concluida(tarefa, autor, **kwargs):
     _da_tarefa(Evento.TAREFA_CONCLUIDA, tarefa, autor)
 
 
+@_seguro
+def tarefa_editada(tarefa, campos, autor, **kwargs):
+    _da_tarefa(Evento.TAREFA_EDITADA, tarefa, autor, campos=list(campos))
+
+
+@_seguro
+def tarefa_apagada(tarefa, autor, **kwargs):
+    _da_tarefa(Evento.TAREFA_APAGADA, tarefa, autor)
+
+
 RECEPTORES = {
     "card_criado": card_criado,
     "card_editado": card_editado,
@@ -173,4 +183,6 @@ RECEPTORES = {
     "card_comentado": card_comentado,
     "tarefa_criada": tarefa_criada,
     "tarefa_concluida": tarefa_concluida,
+    "tarefa_editada": tarefa_editada,
+    "tarefa_apagada": tarefa_apagada,
 }

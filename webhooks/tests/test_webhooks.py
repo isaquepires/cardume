@@ -103,6 +103,17 @@ class EventosTestes(Base):
         self.assertEqual((concluida["tarefa"]["titulo"], concluida["card"]["numero"]), ("Ligar", card.numero))
         self.assertIsNone(self.webhook.entregas.filter(evento="tarefa.criada").order_by("pk").last().corpo["dados"]["card"])
 
+    def test_tarefa_editada_e_apagada(self):
+        tarefa = trabalho.criar_tarefa(self.organizacao, "Ligar", self.ana, card=self.card())
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.editar_tarefa(tarefa, self.ana, titulo="Ligar já")
+        pk = tarefa.pk
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.apagar_tarefa(tarefa, self.ana)
+        editada = self.webhook.entregas.get(evento="tarefa.editada").corpo["dados"]
+        self.assertEqual((editada["campos"], editada["tarefa"]["titulo"]), (["titulo"], "Ligar já"))
+        self.assertEqual(self.webhook.entregas.get(evento="tarefa.apagada").corpo["dados"]["tarefa"]["id"], pk)
+
     def test_o_que_fica_de_fora(self):
         card = self.card()
         with self.captureOnCommitCallbacks(execute=True):

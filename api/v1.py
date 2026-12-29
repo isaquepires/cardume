@@ -3,6 +3,7 @@ timeline lines, notifies the same people and sets off the same automations."""
 
 from django.db import transaction
 from django.db.models import F, Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
@@ -255,6 +256,21 @@ def _ordenar_tarefas(consulta):
     )
 
 
+def _validar_tarefa(organizacao, valores, card):
+    """The values of a task sent in the body, checked by the pages' own form."""
+    if valores.get("privada") and not organizacao.recursos["tarefas_privadas"]:
+        raise Erro(400, "recurso_desligado", _("As tarefas privadas estão desligadas na organização."))
+    if valores.get("grupo") is not None and not organizacao.recursos["grupos_de_tarefas"]:
+        raise Erro(400, "recurso_desligado", _("Os grupos de tarefas estão desligados na organização."))
+    descricao = valores.get("descricao") or ""
+    if not isinstance(descricao, str):
+        raise _nao_achou("descricao", _("Precisa ser um texto."))
+    form = TarefaDoCardForm(data=valores, organizacao=organizacao, card=card)
+    if not form.is_valid():
+        raise Erro(400, "dados_invalidos", _("Confira os campos."), erros_do_formulario(form))
+    return {**form.cleaned_data, "descricao": descricao}
+
+
 @com_chave(metodos=("GET", "POST"))
 def tarefas_do_card(request, organizacao, membro, chave, numero):
     objeto = get_object_or_404(Card.objects.visiveis_para(membro), numero=numero)
@@ -264,19 +280,7 @@ def tarefas_do_card(request, organizacao, membro, chave, numero):
     exigir(membro, "tarefas.gerenciar")
     valores = corpo(request)
     campos_aceitos(valores, CAMPOS_DA_TAREFA)
-    if valores.get("privada") and not organizacao.recursos["tarefas_privadas"]:
-        raise Erro(400, "recurso_desligado", _("As tarefas privadas estão desligadas na organização."))
-    if valores.get("grupo") is not None and not organizacao.recursos["grupos_de_tarefas"]:
-        raise Erro(400, "recurso_desligado", _("Os grupos de tarefas estão desligados na organização."))
-    descricao = valores.get("descricao") or ""
-    if not isinstance(descricao, str):
-        raise _nao_achou("descricao", _("Precisa ser um texto."))
-    form = TarefaDoCardForm(
-        data={"prioridade": Tarefa.Prioridade.NORMAL, **valores}, organizacao=organizacao, card=objeto
-    )
-    if not form.is_valid():
-        raise Erro(400, "dados_invalidos", _("Confira os campos."), erros_do_formulario(form))
-    limpos = form.cleaned_data
+    limpos = _validar_tarefa(organizacao, {"prioridade": Tarefa.Prioridade.NORMAL, **valores}, objeto)
     tarefa = servicos.criar_tarefa(
         organizacao,
         limpos["titulo"],
@@ -285,7 +289,7 @@ def tarefas_do_card(request, organizacao, membro, chave, numero):
         responsavel=limpos["responsavel"],
         prazo=limpos["prazo"],
         prioridade=limpos["prioridade"],
-        descricao=descricao,
+        descricao=limpos["descricao"],
         privada=limpos["privada"],
         grupo=limpos["grupo"],
     )
@@ -305,23 +309,42 @@ def tarefas(request, organizacao, membro, chave):
     return resposta(paginar(request, _ordenar_tarefas(consulta), dados.tarefa))
 
 
-@com_chave(metodos=("GET", "PATCH"))
+@com_chave(metodos=("GET", "PATCH", "DELETE"))
 def tarefa(request, organizacao, membro, chave, pk):
     objeto = get_object_or_404(_tarefas(membro), pk=pk)
-    if request.method == "PATCH":
-        valores = corpo(request)
-        campos_aceitos(valores, ("concluida",))
-        if not isinstance(valores.get("concluida"), bool):
+    if request.method == "GET":
+        return resposta(dados.tarefa(objeto))
+    if request.method == "DELETE":
+        _exigir_edicao_da_tarefa(membro, objeto)
+        servicos.apagar_tarefa(objeto, membro.usuario)
+        return HttpResponse(status=204)
+
+    valores = corpo(request)
+    campos_aceitos(valores, (*CAMPOS_DA_TAREFA, "concluida"))
+    muda_a_conclusao, concluida = "concluida" in valores, valores.pop("concluida", None)
+    if muda_a_conclusao:
+        if not isinstance(concluida, bool):
             raise _nao_achou("concluida", _("Precisa ser true ou false."))
         # as on the pages: without "tarefas.gerenciar", only the tasks assigned to the person
         if not membro.pode("tarefas.gerenciar") and objeto.responsavel_id != membro.usuario_id:
             raise Erro(403, "sem_permissao", _("Só quem é responsável pela tarefa, ou quem gerencia tarefas, muda isso."))
-        if valores["concluida"]:
-            servicos.concluir_tarefa(objeto, membro.usuario)
-        else:
-            servicos.reabrir_tarefa(objeto, membro.usuario)
-        objeto = _tarefas(membro).get(pk=pk)
+    with transaction.atomic():
+        if valores:
+            _exigir_edicao_da_tarefa(membro, objeto)
+            obrigatorios = {"titulo": objeto.titulo, "prioridade": objeto.prioridade}
+            limpos = _validar_tarefa(organizacao, {**obrigatorios, **valores}, objeto.card)
+            servicos.editar_tarefa(objeto, membro.usuario, **{campo: limpos[campo] for campo in valores})
+        if muda_a_conclusao:
+            mudar = servicos.concluir_tarefa if concluida else servicos.reabrir_tarefa
+            mudar(objeto, membro.usuario)
+    # answered as it is now, even when the change took it out of the person's sight (given to someone else)
+    objeto.refresh_from_db()
     return resposta(dados.tarefa(objeto))
+
+
+def _exigir_edicao_da_tarefa(membro, tarefa):
+    if not servicos.pode_editar_tarefa(membro, tarefa):
+        raise Erro(403, "sem_permissao", _("Só quem criou a tarefa, ou quem gerencia tarefas, muda isso."))
 
 
 @com_chave()

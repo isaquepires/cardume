@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 11:56-0300\n"
+"POT-Creation-Date: 2026-12-29 11:33-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -535,6 +535,9 @@ msgstr "Must be true or false."
 
 msgid "Só quem é responsável pela tarefa, ou quem gerencia tarefas, muda isso."
 msgstr "Only whoever is assigned to the task, or manages tasks, changes this."
+
+msgid "Só quem criou a tarefa, ou quem gerencia tarefas, muda isso."
+msgstr "Only whoever created the task, or manages tasks, changes this."
 
 #, python-format
 msgid "Você já tem %(n)s chaves ativas. Revogue uma antes."
@@ -5672,6 +5675,9 @@ msgid_plural "a cada %(n)s anos"
 msgstr[0] "every %(n)s year"
 msgstr[1] "every %(n)s years"
 
+msgid "Esta tarefa se repete: apagá-la também encerra a repetição. Para pular só esta vez, mude o prazo dela."
+msgstr "This task repeats: deleting it also ends the repetition. To skip just this time, change its due date."
+
 msgid "Mudar a repetição"
 msgstr "Change the repetition"
 
@@ -6672,6 +6678,12 @@ msgstr "A module's line"
 msgid "Tarefa reaberta"
 msgstr "Task reopened"
 
+msgid "Tarefa editada"
+msgstr "Task edited"
+
+msgid "Tarefa apagada"
+msgstr "Task deleted"
+
 #, python-format
 msgid "%(tipo)s em %(card)s"
 msgstr "%(tipo)s on %(card)s"
@@ -6814,6 +6826,14 @@ msgid "reabriu a tarefa %(titulo)s."
 msgstr "reopened the task %(titulo)s."
 
 #, python-format
+msgid "alterou %(campos)s na tarefa %(titulo)s."
+msgstr "changed %(campos)s in the task %(titulo)s."
+
+#, python-format
+msgid "apagou a tarefa %(titulo)s."
+msgstr "deleted the task %(titulo)s."
+
+#, python-format
 msgid "%(total)s card"
 msgid_plural "%(total)s cards"
 msgstr[0] "%(total)s card"
@@ -6826,6 +6846,9 @@ msgstr "Reopen the task %(titulo)s"
 #, python-format
 msgid "Concluir a tarefa %(titulo)s"
 msgstr "Complete the task %(titulo)s"
+
+msgid "Tem descrição"
+msgstr "Has a description"
 
 #, python-format
 msgid "prazo %(data)s"
@@ -7132,6 +7155,48 @@ msgstr "New tag"
 msgid "Criar tag"
 msgstr "Create tag"
 
+msgid "Concluída"
+msgstr "Completed"
+
+msgid "Tarefa solta, sem card"
+msgstr "On its own, without a card"
+
+msgid "Reabrir a tarefa"
+msgstr "Reopen the task"
+
+msgid "Concluir a tarefa"
+msgstr "Complete the task"
+
+msgid "Ao deixar a tarefa privada, o que a linha do tempo do card já conta sobre ela continua lá."
+msgstr "If you make the task private, what the card's timeline already says about it stays there."
+
+msgid "Salvar a tarefa"
+msgstr "Save the task"
+
+msgid "Responsável"
+msgstr "Assignee"
+
+msgid "Prioridade"
+msgstr "Priority"
+
+#, python-format
+msgid "Criada por %(nome)s em %(data)s."
+msgstr "Created by %(nome)s on %(data)s."
+
+#, python-format
+msgid "Criada em %(data)s."
+msgstr "Created on %(data)s."
+
+#, python-format
+msgid "Concluída por %(nome)s em %(data)s."
+msgstr "Completed by %(nome)s on %(data)s."
+
+msgid "Apagar esta tarefa? Não dá para desfazer."
+msgstr "Delete this task? This cannot be undone."
+
+msgid "Apagar a tarefa"
+msgstr "Delete the task"
+
 msgid "Nada pendente com você."
 msgstr "Nothing pending for you."
 
@@ -7213,6 +7278,13 @@ msgstr "Write the task's title."
 #, python-format
 msgid "Grupo %(nome)s apagado. As tarefas dele ficaram no card."
 msgstr "Group %(nome)s deleted. Its tasks stayed on the card."
+
+#, python-format
+msgid "Tarefa %(titulo)s apagada."
+msgstr "Task %(titulo)s deleted."
+
+msgid "Tarefa salva."
+msgstr "Task saved."
 
 msgid "Versões da descrição"
 msgstr "Description versions"

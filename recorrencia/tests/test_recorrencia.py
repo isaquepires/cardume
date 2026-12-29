@@ -146,6 +146,23 @@ class ProximaTestes(Base):
 
 
 class PaginasTestes(Base):
+    def test_apagar_a_tarefa_encerra_a_repeticao(self):
+        tarefa = self.tarefa()
+        url = reverse("trabalho:tarefa", args=[self.slug, tarefa.pk])
+        self.client.force_login(self.ana)
+        self.assertNotContains(self.client.get(url), "também encerra a repetição")
+        servicos.repetir(tarefa, Unidade.SEMANA, 1)
+        self.assertContains(self.client.get(url), "também encerra a repetição")
+        self.client.post(url, {"acao": "apagar"})
+        self.assertFalse(Recorrencia.objects.exists())
+
+    def test_a_proxima_fica_no_mesmo_grupo(self):
+        grupo = trabalho.criar_grupo_de_tarefas(self.card, "Relatórios")
+        tarefa = self.tarefa(grupo=grupo)
+        servicos.repetir(tarefa, Unidade.SEMANA, 1)
+        self.concluir(tarefa)
+        self.assertEqual(Tarefa.objects.latest("pk").grupo, grupo)
+
     def setUp(self):
         super().setUp()
         self.minha = self.tarefa()

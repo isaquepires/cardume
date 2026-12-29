@@ -30,7 +30,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Metrics dashboards** the team builds: numbers of cards with filters (late, due this week, with a tag, led by whoever is looking), cards by column, lead, tag, status or flow, cards finished per week, the lead time and lists of cards, side by side. A dashboard is shared with the organization or kept to oneself, and can start from the suggested metrics for a flow. Each person sees the numbers of the cards they may see.
 - **Drag and drop** on the board, and from the keyboard too (Alt + arrow keys), with filters by text, tag and lead.
 - **Live updates:** a board, list, Gantt view or card left open shows what other people change within a few seconds, without reloading the page or touching what you are writing.
-- **Tasks** with an assignee, due date and priority, inside a card (in named groups, each with its progress) or on their own and private if you want, plus a "My tasks" page (overdue, today, upcoming).
+- **Tasks** with a description, assignee, due date and priority, inside a card (in named groups, each with its progress) or on their own and private if you want, plus a "My tasks" page (overdue, today, upcoming).
 - A **timeline** on every card, with comments and an automatic record of each change: creation, moves, flow links, status, edits and tasks.
 - A personal **dashboard** and card **search** by text or number.
 - The whole interface in **Portuguese and English**, dates included, ready for more languages.

@@ -552,6 +552,58 @@ def reabrir_tarefa(tarefa, autor):
     return True
 
 
+def pode_editar_tarefa(membro, tarefa):
+    """Who may change or delete a task they see: whoever may manage tasks, and its creator."""
+    return membro.pode("tarefas.gerenciar") or (
+        tarefa.criada_por_id is not None and tarefa.criada_por_id == membro.usuario_id
+    )
+
+
+CAMPOS_DA_TAREFA = {"titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo"}
+
+
+@transaction.atomic
+def editar_tarefa(tarefa, autor, **valores):
+    """Changes the given fields and, unless the task is private, records which ones changed in the card's timeline.
+    Returns the list of changed fields."""
+    desconhecidos = set(valores) - CAMPOS_DA_TAREFA
+    if desconhecidos:
+        raise TypeError(f"Campos que não se editam por aqui: {', '.join(sorted(desconhecidos))}")
+    if "titulo" in valores:
+        valores["titulo"] = valores["titulo"].strip()[:200]
+        if not valores["titulo"]:
+            raise ValidationError(_("A tarefa precisa de um título."))
+    grupo = valores.get("grupo")
+    if grupo is not None and grupo.card_id != tarefa.card_id:
+        raise ValidationError(_("O grupo é de outro card."))
+    # an assignee who left stays on the tasks they had; only a new one has to be a member
+    if "responsavel" in valores and valores["responsavel"] != tarefa.responsavel:
+        _exigir_membros(tarefa.organizacao_id, [valores["responsavel"]])
+
+    antes = {campo: getattr(tarefa, campo) for campo, valor in valores.items() if getattr(tarefa, campo) != valor}
+    if not antes:
+        return []
+    alterados = [campo for campo in valores if campo in antes]
+    for campo in alterados:
+        setattr(tarefa, campo, valores[campo])
+    tarefa.save(update_fields=alterados)
+    if tarefa.card_id and not tarefa.privada:
+        _registrar(tarefa.card, Evento.Tipo.TAREFA_EDITADA, autor, dados={"titulo": tarefa.titulo, "campos": alterados})
+    _avisar_depois_do_commit(sinais.tarefa_editada, tarefa=tarefa, campos=alterados, antes=antes, autor=autor)
+    return alterados
+
+
+@transaction.atomic
+def apagar_tarefa(tarefa, autor):
+    """Deletes the task for good. What the modules keep about it (how it repeats...) goes with it."""
+    pk, card = tarefa.pk, tarefa.card
+    tarefa.delete()
+    if card is not None and not tarefa.privada:
+        _registrar(card, Evento.Tipo.TAREFA_APAGADA, autor, dados={"titulo": tarefa.titulo})
+    tarefa.pk = pk
+    _avisar_depois_do_commit(sinais.tarefa_apagada, tarefa=tarefa, autor=autor)
+
+
 def criar_grupo_de_tarefas(card, nome):
     nome = nome.strip()
     if not nome:

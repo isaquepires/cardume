@@ -326,6 +326,8 @@ class Evento(models.Model):
         # a module's own line (servicos.registrar_no_card): dados holds its sentence and the sentence's values
         MODULO = "modulo", _("Registro de um módulo")
         TAREFA_REABERTA = "tarefa_reaberta", _("Tarefa reaberta")
+        TAREFA_EDITADA = "tarefa_editada", _("Tarefa editada")
+        TAREFA_APAGADA = "tarefa_apagada", _("Tarefa apagada")
 
     card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="eventos")
     tipo = models.CharField(max_length=20, choices=Tipo.choices)
@@ -368,6 +370,11 @@ class Evento(models.Model):
             return gettext(self.dados["frase"]) % self.dados.get("valores", {})
         except (KeyError, ValueError, TypeError):
             return ""
+
+    @property
+    def campos_da_tarefa(self):
+        """The names of the fields changed in a task, in the current language."""
+        return [str(Tarefa._meta.get_field(campo).verbose_name) for campo in self.dados.get("campos", [])]
 
     @property
     def campos_editados(self):

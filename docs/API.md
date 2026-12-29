@@ -91,7 +91,8 @@ Errors have a stable code, for programs, and a message, for people:
 | `POST /cards/{numero}/tarefas/` | Creates a task on the card | `tarefas.gerenciar` |
 | `GET /tarefas/` | The tasks the person sees | |
 | `GET /tarefas/{id}/` | One task | |
-| `PATCH /tarefas/{id}/` | Completes or reopens it | being its assignee, or `tarefas.gerenciar` |
+| `PATCH /tarefas/{id}/` | Changes the fields sent, completes or reopens it | having created it, or `tarefas.gerenciar`; for `concluida`, being its assignee, or `tarefas.gerenciar` |
+| `DELETE /tarefas/{id}/` | Deletes the task for good; answers `204`, without a body | having created it, or `tarefas.gerenciar` |
 | `GET /tags/` | The organization's tags | |
 | `GET /pessoas/` | The organization's people | |
 
@@ -142,7 +143,7 @@ A comment has `id`, `autor`, `texto` and `quando`. To comment, send `{"texto": "
 
 A task has `id`, `titulo`, `descricao`, `card` (its number, or `null`), `grupo` (`{"id", "nome"}` or `null`), `responsavel`, `prazo`, `prioridade` (1 low, 2 normal, 3 high, 4 urgent), `privada`, `concluida`, `concluida_em`, `concluida_por`, `criada_por` and `criada_em`.
 
-`GET /tarefas/` filters: `responsavel` (an id, `eu` or `nenhum`), `concluidas` (`0` open, `1` completed) and `card` (a number). `POST /cards/{numero}/tarefas/` takes `titulo` (required), `descricao`, `responsavel`, `prazo`, `prioridade` (2 by default), `privada` and `grupo` (a group of that card). `PATCH /tarefas/{id}/` takes `{"concluida": true}` or `false`.
+`GET /tarefas/` filters: `responsavel` (an id, `eu` or `nenhum`), `concluidas` (`0` open, `1` completed) and `card` (a number). `POST /cards/{numero}/tarefas/` takes `titulo` (required), `descricao`, `responsavel`, `prazo`, `prioridade` (2 by default), `privada` and `grupo` (a group of that card). `PATCH /tarefas/{id}/` takes any of those fields and `concluida` (`true` or `false`); a task does not change cards.
 
 ### People
 
@@ -171,7 +172,9 @@ Admins manage the webhooks, and so does a custom profile with the "Create, chang
 | `card.status` | A card's status changed | `card`, `de`, `para` (`ativo`, `finalizado` or `cancelado`) |
 | `card.comentado` | Someone commented on a card | `card`, `comentario` |
 | `tarefa.criada` | A task was created | `tarefa`, `card` (or `null`) |
+| `tarefa.editada` | A task's fields changed | `tarefa`, `card` (or `null`), `campos` (the names of the fields that changed) |
 | `tarefa.concluida` | A task was completed | `tarefa`, `card` (or `null`) |
+| `tarefa.apagada` | A task was deleted | `tarefa` (as it was), `card` (or `null`) |
 
 `card`, `tarefa` and `comentario` have the same fields as in the API's answers, and `fluxo` and the columns are `{"id", "nome"}`. A card created in a column sends `card.criado` and `card.movido`. Secret cards, private tasks and the tasks of secret cards are never sent. With a flow chosen, a task is sent only when its card is in that flow.
 

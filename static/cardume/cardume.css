@@ -532,6 +532,10 @@ details.edicao > summary { cursor: pointer; color: var(--agua); font-weight: 600
 .marcar:hover { background: var(--agua-clara); border-color: var(--agua); color: var(--agua-funda); }
 .tarefa.feita .marcar { background: var(--ok); border-color: var(--ok); color: #fff; }
 .tarefa.feita .tarefa-titulo { text-decoration: line-through; color: var(--tinta-suave); }
+a.tarefa-titulo { color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+a.tarefa-titulo:hover, a.tarefa-titulo:focus-visible { text-decoration: underline; }
+.tarefa.feita a.tarefa-titulo { text-decoration: line-through; }
+.tem-descricao { color: var(--tinta-suave); cursor: help; }
 .prioridade-4 { color: var(--alerta); font-weight: 700; }
 .prioridade-3 { color: #7a5a00; font-weight: 600; }
 

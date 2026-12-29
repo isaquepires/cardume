@@ -14,7 +14,7 @@ class RecorrenciaConfig(AppConfig):
             "Tarefas que se repetem todo dia, toda semana, todo mês ou todo ano: quando uma é concluída, o Cardume "
             "cria a próxima, com o mesmo título, responsável e card, e o prazo seguinte."
         ),
-        paineis={"tarefa": "recorrencia/painel_da_tarefa.html"},
+        paineis={"tarefa": "recorrencia/painel_da_tarefa.html", "apagar_tarefa": "recorrencia/ao_apagar_a_tarefa.html"},
         urls="recorrencia.urls",
         preparar_tarefas="recorrencia.servicos.preparar_tarefas",
     )

@@ -28,7 +28,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Painéis de indicadores** montados pela equipe: números de cards com filtros (atrasados, que vencem na semana, com uma tag, liderados por quem está vendo), cards por coluna, líder, tag, status ou fluxo, cards terminados por semana, o lead time e listas de cards, lado a lado. Um painel pode ser mostrado para a organização ou ficar só para quem o montou, e pode começar pelos indicadores sugeridos para um fluxo. Cada pessoa vê os números dos cards que pode ver.
 - **Arrastar e soltar** no quadro, também pelo teclado (Alt + setas), com filtros por texto, tag e líder.
 - **Atualização ao vivo:** um quadro, uma lista, um cronograma ou um card aberto mostra em poucos segundos o que outras pessoas mudam, sem recarregar a página nem mexer no que você está escrevendo.
-- **Tarefas** com responsável, prazo e prioridade, dentro de um card (em grupos com nome, cada um com o seu progresso) ou avulsas, e privadas se você quiser, mais a página "Minhas tarefas" (atrasadas, hoje, próximas).
+- **Tarefas** com descrição, responsável, prazo e prioridade, dentro de um card (em grupos com nome, cada um com o seu progresso) ou avulsas, e privadas se você quiser, mais a página "Minhas tarefas" (atrasadas, hoje, próximas).
 - Uma **linha do tempo** em cada card, com comentários e o registro automático de cada mudança: criação, movimentações, vínculos com fluxos, status, edições e tarefas.
 - Um **painel** pessoal e **busca** de cards por texto ou número.
 - A interface inteira em **português e inglês**, datas incluídas, pronta para mais idiomas.

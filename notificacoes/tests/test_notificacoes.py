@@ -80,6 +80,18 @@ class NotificacoesTestes(TestCase):
         self.assertIn("Ana Souza mudou o status do card #1 “Site da padaria” para finalizado.", corpo)
         self.assertIn("A automação “Fechou, finalizou” mudou o status do card #1", corpo)
 
+    def test_tarefa_que_muda_de_mao(self):
+        tarefa = trabalho.criar_tarefa(self.organizacao, "Revisar", self.ana, card=self.card, responsavel=self.bia)
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.editar_tarefa(tarefa, self.ana, titulo="Revisar tudo")
+        self.assertFalse(Notificacao.objects.exists())
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.editar_tarefa(tarefa, self.ana, responsavel=self.caio)
+        self.assertEqual(Notificacao.objects.get().destinatario, self.caio)
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.apagar_tarefa(tarefa, self.ana)
+        self.assertFalse(Notificacao.objects.exists(), "nothing left to tell about")
+
     def test_preferencias_e_menu(self):
         self.client.force_login(self.bia)
         url = reverse("notificacoes:preferencias", args=[self.organizacao.slug])

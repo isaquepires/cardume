@@ -23,6 +23,7 @@ from . import capas, consultas, planilhas, servicos
 from .forms import (
     CardForm,
     ColunasFormSet,
+    EditarTarefaForm,
     FluxoForm,
     NovoFluxoForm,
     TagForm,
@@ -166,6 +167,7 @@ def tarefas(request, organizacao, membro):
                 responsavel=dados["responsavel"],
                 prazo=dados["prazo"],
                 prioridade=dados["prioridade"],
+                descricao=dados["descricao"],
             )
             messages.success(request, _("Tarefa criada."))
             return redirect("trabalho:tarefas", slug=organizacao.slug)
@@ -704,6 +706,43 @@ def grupo(request, organizacao, membro, pk):
         except ValidationError as erro:
             messages.error(request, _mensagem(erro))
     return redirect("trabalho:card", slug=organizacao.slug, numero=grupo.card.numero)
+
+
+@com_organizacao()
+def tarefa(request, organizacao, membro, pk):
+    """A task's page: what it is about and, for whoever may, the form to change it and the button to delete it."""
+    tarefa = _tarefa_visivel(membro, pk)
+    if tarefa.card_id:
+        padrao = reverse("trabalho:card", args=[organizacao.slug, tarefa.card.numero])
+    else:
+        padrao = reverse("trabalho:tarefas", args=[organizacao.slug])
+    pode_editar = servicos.pode_editar_tarefa(membro, tarefa)
+    form = None
+    if request.method == "POST":
+        if not pode_editar:
+            raise PermissionDenied
+        if request.POST.get("acao") == "apagar":
+            servicos.apagar_tarefa(tarefa, request.user)
+            messages.success(request, _("Tarefa %(titulo)s apagada.") % {"titulo": tarefa.titulo})
+            return _voltar(request, padrao)
+        form = EditarTarefaForm(request.POST, organizacao=organizacao, tarefa=tarefa)
+        if form.is_valid():
+            servicos.editar_tarefa(tarefa, request.user, **form.cleaned_data)
+            messages.success(request, _("Tarefa salva."))
+            return _voltar(request, padrao)
+    elif pode_editar:
+        form = EditarTarefaForm(organizacao=organizacao, tarefa=tarefa)
+    [tarefa] = preparar_tarefas(organizacao, [tarefa])
+    return render(
+        request,
+        "trabalho/tarefa.html",
+        {
+            "tarefa": tarefa,
+            "form": form,
+            "destino": _voltar(request, padrao).url,
+            "pode_concluir": membro.pode("tarefas.gerenciar") or tarefa.responsavel_id == request.user.pk,
+        },
+    )
 
 
 @require_POST

@@ -23,6 +23,10 @@ status_alterado = Signal()
 tarefa_criada = Signal()
 # tarefa (task)
 tarefa_concluida = Signal()
+# tarefa, campos (the names of the fields that changed), antes ({field: old value})
+tarefa_editada = Signal()
+# tarefa: the deleted task as it was, with its old pk, for whoever tells others about it
+tarefa_apagada = Signal()
 
 # fluxos (their ids): many cards created at once (servicos.criar_cards_em_lote), which send none of the signals above.
 # Only for keeping what is on the screen up to date: it must not set off automations, webhooks or emails

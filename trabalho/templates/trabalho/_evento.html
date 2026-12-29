@@ -17,6 +17,8 @@
       {% elif evento.tipo == "tarefa_criada" %}{% blocktranslate with titulo=evento.dados.titulo %}criou a tarefa {{ titulo }}.{% endblocktranslate %}
       {% elif evento.tipo == "tarefa_concluida" %}{% blocktranslate with titulo=evento.dados.titulo %}concluiu a tarefa {{ titulo }}.{% endblocktranslate %}
       {% elif evento.tipo == "tarefa_reaberta" %}{% blocktranslate with titulo=evento.dados.titulo %}reabriu a tarefa {{ titulo }}.{% endblocktranslate %}
+      {% elif evento.tipo == "tarefa_editada" %}{% blocktranslate with campos=evento.campos_da_tarefa|join:", " titulo=evento.dados.titulo %}alterou {{ campos }} na tarefa {{ titulo }}.{% endblocktranslate %}
+      {% elif evento.tipo == "tarefa_apagada" %}{% blocktranslate with titulo=evento.dados.titulo %}apagou a tarefa {{ titulo }}.{% endblocktranslate %}
       {% elif evento.tipo == "modulo" %}{{ evento.frase_do_modulo }}
       {% else %}{{ evento.get_tipo_display|lower }}.{% endif %}
     </div>

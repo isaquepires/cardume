@@ -120,6 +120,12 @@ def tarefa_criada(sender, tarefa, autor, **kwargs):
         notificar(tarefa.organizacao, [tarefa.responsavel], TAREFA, autor, tarefa=tarefa, card=tarefa.card)
 
 
+def tarefa_editada(sender, tarefa, campos, autor, **kwargs):
+    # a task that changes hands is news only to whoever gets it
+    if "responsavel" in campos and tarefa.responsavel_id and not tarefa.concluida:
+        notificar(tarefa.organizacao, [tarefa.responsavel], TAREFA, autor, tarefa=tarefa, card=tarefa.card)
+
+
 def card_editado(sender, card, campos, antes, autor, **kwargs):
     if "lider" in campos and card.lider_id:
         notificar(card.organizacao, [card.lider], LIDER, autor, card=card)

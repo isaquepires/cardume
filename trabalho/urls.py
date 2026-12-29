@@ -28,6 +28,7 @@ urlpatterns = [
     path("c/<int:numero>/novo-grupo/", views.novo_grupo, name="novo_grupo"),
     path("grupos/<int:pk>/", views.grupo, name="grupo"),
     path("tarefas/", views.tarefas, name="tarefas"),
+    path("tarefas/<int:pk>/", views.tarefa, name="tarefa"),
     path("tarefas/<int:pk>/alternar/", views.alternar_tarefa, name="alternar_tarefa"),
     path("tags/", views.tags, name="tags"),
     path("tags/<int:pk>/apagar/", views.apagar_tag, name="apagar_tag"),

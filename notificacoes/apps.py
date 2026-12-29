@@ -26,6 +26,7 @@ class NotificacoesConfig(AppConfig):
         from . import servicos
 
         sinais.tarefa_criada.connect(servicos.tarefa_criada, dispatch_uid="notificacoes.tarefa_criada")
+        sinais.tarefa_editada.connect(servicos.tarefa_editada, dispatch_uid="notificacoes.tarefa_editada")
         sinais.card_editado.connect(servicos.card_editado, dispatch_uid="notificacoes.card_editado")
         sinais.card_comentado.connect(servicos.card_comentado, dispatch_uid="notificacoes.card_comentado")
         sinais.card_entrou_na_coluna.connect(servicos.card_entrou_na_coluna, dispatch_uid="notificacoes.coluna")
