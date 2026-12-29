@@ -20,6 +20,11 @@ NUCLEO = (
         (
             Permissao("cards.criar", _("Criar cards")),
             Permissao("cards.editar", _("Editar, mover, vincular e mudar o status dos cards")),
+            Permissao(
+                "cards.apagar",
+                _("Apagar de vez qualquer card que vê (quem criou um já pode, enquanto ninguém mais mexeu nele)"),
+                membros=False,
+            ),
             Permissao("cards.comentar", _("Comentar nos cards"), convidados=True),
         ),
     ),

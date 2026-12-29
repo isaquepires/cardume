@@ -1,0 +1,1 @@
+{% load i18n %}{% with total=card.arquivos.count %}{% if total %}<li>{% blocktranslate count total=total %}{{ total }} arquivo{% plural %}{{ total }} arquivos{% endblocktranslate %}</li>{% endif %}{% endwith %}

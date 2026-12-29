@@ -87,6 +87,20 @@ def salvar_valores(card, valores, autor):
 
 
 @transaction.atomic
+def copiar_card(card, copia, membro, *, prazos=False):
+    """Copies the card's values for the fields of the flows the copy is in, which are flows the member sees. Dates come
+    along only with `prazos`, like due dates."""
+    valores = Valor.objects.filter(card=card, campo__fluxo__vinculos__card=copia).prefetch_related("opcoes")
+    if not prazos:
+        valores = valores.exclude(campo__tipo=Campo.Tipo.DATA)
+    for valor in valores:
+        opcoes = list(valor.opcoes.all())
+        valor.pk, valor._state.adding, valor.card = None, True, copia
+        valor.save()
+        valor.opcoes.set(opcoes)
+
+
+@transaction.atomic
 def criar_campo(fluxo, nome, tipo, opcoes=(), *, por=None):
     """Creates a field for something being brought in, with a name the flow does not have yet."""
     existentes = {existente.casefold() for existente in fluxo.campos.values_list("nome", flat=True)}

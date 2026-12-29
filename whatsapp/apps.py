@@ -19,6 +19,7 @@ class WhatsappConfig(AppConfig):
         requer=("atendimento", "arquivos"),
         paineis={
             "card": "whatsapp/painel_do_card.html",
+            "apagar_card": "whatsapp/ao_apagar_o_card.html",
             "contato": "whatsapp/painel_do_contato.html",
             "atendimento": "whatsapp/painel_do_atendimento.html",
             "configuracoes": "whatsapp/painel_das_configuracoes.html",

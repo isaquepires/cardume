@@ -36,7 +36,9 @@ class AgendaConfig(AppConfig):
 
     def ready(self):
         from contas.sinais import conta_retomada
+        from trabalho import sinais
 
         from . import servicos
 
+        sinais.card_sera_apagado.connect(servicos.card_sera_apagado, dispatch_uid="agenda.card_sera_apagado")
         conta_retomada.connect(servicos.apagar_assinaturas_da_conta_retomada, dispatch_uid="agenda_conta_retomada")

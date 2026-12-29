@@ -315,6 +315,8 @@ class Evento(models.Model):
     class Tipo(models.TextChoices):
         CRIADO = "criado", _("Card criado")
         COMENTARIO = "comentario", _("Comentário")
+        # who deleted it and when: the comment itself is gone
+        COMENTARIO_APAGADO = "comentario_apagado", _("Comentário apagado")
         MOVIDO = "movido", _("Movido de coluna")
         VINCULADO = "vinculado", _("Entrou num fluxo")
         DESVINCULADO = "desvinculado", _("Saiu de um fluxo")
@@ -336,6 +338,8 @@ class Evento(models.Model):
     )
     quando = models.DateTimeField(default=timezone.now)
     texto = models.TextField(blank=True)
+    # when a comment's text last changed, if it did
+    editado_em = models.DateTimeField(null=True, blank=True)
     fluxo = models.ForeignKey(Fluxo, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     de_coluna = models.ForeignKey(Coluna, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     para_coluna = models.ForeignKey(Coluna, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")

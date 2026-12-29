@@ -1,0 +1,1 @@
+{% load i18n %}{% with total=card.registros_de_horas.count %}{% if total %}<li>{% blocktranslate count total=total %}{{ total }} registro de horas{% plural %}{{ total }} registros de horas{% endblocktranslate %}</li>{% endif %}{% endwith %}

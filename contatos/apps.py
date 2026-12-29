@@ -15,8 +15,9 @@ class ContatosConfig(AppConfig):
             "contato junta o histórico de todos os cards dele, e cada card manda e-mails aos seus contatos."
         ),
         menu=(ItemDeMenu(_("Contatos"), "contatos:lista"),),
-        paineis={"card": "contatos/painel_do_card.html"},
+        paineis={"card": "contatos/painel_do_card.html", "apagar_card": "contatos/ao_apagar_o_card.html"},
         urls="contatos.urls",
+        copiar_card="contatos.servicos.copiar_card",
         permissoes=(
             Permissao("contatos.ver", _("Ver os contatos da organização")),
             Permissao("contatos.gerenciar", _("Criar, alterar e apagar contatos e grupos de contatos")),

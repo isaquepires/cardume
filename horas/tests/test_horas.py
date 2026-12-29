@@ -447,3 +447,18 @@ class HorasTestes(TestCase):
         self.assertFalse(Cronometro.objects.exists())
         self.client.force_login(self.ana)
         self.assertContains(self.client.get(self.horas_do_card), "Alguém que saiu")
+
+
+class CopiarEApagarCardTestes(TestCase):
+    def test_copia_leva_as_horas_previstas_e_apagar_avisa(self):
+        organizacao, ana = organizacao_com_admin()
+        organizacao.estado_dos_modulos = {"horas": True}
+        organizacao.save()
+        card = trabalho.criar_card(organizacao, "Site", ana, coluna=fluxo(organizacao, ana).colunas.first())
+        servicos.prever(card, 600, ana)
+        servicos.registrar(card, ana, timezone.localdate(), 90)
+        copia = trabalho.duplicar_card(card, membro_de(organizacao, ana), "Outro site")
+        self.assertEqual((copia.horas_previstas.minutos, copia.registros_de_horas.count()), (600, 0))
+        self.client.force_login(ana)
+        pagina = self.client.get(reverse("trabalho:apagar_card", args=[organizacao.slug, card.numero]))
+        self.assertContains(pagina, "1 registro de horas")

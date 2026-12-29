@@ -23,6 +23,7 @@ class Evento(models.TextChoices):
     CARD_SAIU_DO_FLUXO = "card.saiu_do_fluxo", _("Card saiu de um fluxo")
     CARD_STATUS = "card.status", _("Status do card mudou")
     CARD_COMENTADO = "card.comentado", _("Comentário num card")
+    CARD_APAGADO = "card.apagado", _("Card apagado")
     TAREFA_CRIADA = "tarefa.criada", _("Tarefa criada")
     TAREFA_EDITADA = "tarefa.editada", _("Tarefa editada")
     TAREFA_CONCLUIDA = "tarefa.concluida", _("Tarefa concluída")

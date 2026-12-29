@@ -140,6 +140,26 @@ class CardForm(forms.Form):
             del self.fields["secreto"]
 
 
+class DuplicarCardForm(forms.Form):
+    MESMO_LUGAR = ""
+    MAXIMO_DE_COPIAS = 10
+
+    titulo = forms.CharField(label=_("Título"), max_length=200)
+    coluna = forms.ChoiceField(label=_("Onde colocar"), required=False)
+    copias = forms.IntegerField(label=_("Quantas cópias"), min_value=1, max_value=MAXIMO_DE_COPIAS, initial=1)
+    pessoas = forms.BooleanField(label=_("Copiar o líder e a equipe"), required=False, initial=True)
+    tarefas = forms.BooleanField(label=_("Copiar as tarefas, todas abertas"), required=False, initial=True)
+    prazos = forms.BooleanField(label=_("Copiar os prazos"), required=False)
+
+    def __init__(self, *args, card, fluxos, **kwargs):
+        kwargs.setdefault("initial", {"titulo": card.titulo})
+        super().__init__(*args, **kwargs)
+        self.fields["coluna"].choices = [
+            (self.MESMO_LUGAR, _("Nos mesmos fluxos e colunas")),
+            *((fluxo.nome, [(coluna.pk, coluna.nome) for coluna in fluxo.colunas.all()]) for fluxo in fluxos),
+        ]
+
+
 class TarefaForm(forms.ModelForm):
     class Meta:
         model = Tarefa

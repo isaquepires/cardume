@@ -84,9 +84,14 @@ Errors have a stable code, for programs, and a message, for people:
 | `POST /cards/` | Creates a card | `cards.criar`; `cards.editar` for fields other than the title and description |
 | `GET /cards/{numero}/` | One card, by its number | |
 | `PATCH /cards/{numero}/` | Changes the fields sent | `cards.editar` |
+| `DELETE /cards/{numero}/` | Deletes the card for good, with everything in it; answers `204`, without a body | `cards.apagar`, or having created it, while nobody else has done anything in it |
+| `POST /cards/{numero}/duplicar/` | Creates a copy of the card | `cards.criar` and `cards.editar` |
 | `POST /cards/{numero}/mover/` | Moves the card in one of its flows | `cards.editar` |
 | `GET /cards/{numero}/comentarios/` | The card's comments, oldest first | |
 | `POST /cards/{numero}/comentarios/` | Comments on the card | `cards.comentar` |
+| `GET /cards/{numero}/comentarios/{id}/` | One comment | |
+| `PATCH /cards/{numero}/comentarios/{id}/` | Changes its text | being its author |
+| `DELETE /cards/{numero}/comentarios/{id}/` | Deletes it for good; answers `204`, without a body | being its author or an admin |
 | `GET /cards/{numero}/tarefas/` | The card's tasks the person sees, open ones first | |
 | `POST /cards/{numero}/tarefas/` | Creates a task on the card | `tarefas.gerenciar` |
 | `GET /tarefas/` | The tasks the person sees | |
@@ -133,11 +138,13 @@ A card has:
 
 `POST /cards/` takes `titulo` (required), `descricao`, `coluna` (the card goes in at the end of it; without it, the card is in no flow), `card_pai` (a card's number), `prazo`, `lider`, `equipe`, `tags` and `secreto`. `PATCH` takes those same fields but `coluna` and `card_pai`, plus `status`; the fields not sent stay as they are, and `equipe` and `tags` replace the whole list. `secreto` and `card_pai` answer `recurso_desligado` when the organization turned that feature off.
 
+`POST /cards/{numero}/duplicar/` takes, all optional, `titulo` (the original's by default), `coluna` (by default, the copy goes in the same columns as the original), `pessoas` (whether the lead and the team come too; `true` by default), `tarefas` (the tasks, all open; `true` by default) and `prazos` (the due dates; `false` by default). Comments and files are never copied.
+
 `POST /cards/{numero}/mover/` takes `coluna`, which must be in a flow the card is in, and optionally `antes_de`, the number of a card in that column to place it before; without it, the card goes to the end. To put a card in another flow, use the card's page.
 
 ### Comments
 
-A comment has `id`, `autor`, `texto` and `quando`. To comment, send `{"texto": "..."}`.
+A comment has `id`, `autor`, `texto`, `quando` and `editado_em` (`null` if its text never changed). To comment, or to change a comment, send `{"texto": "..."}`. Changing and deleting comments sends no webhook.
 
 ### Tasks
 
@@ -171,6 +178,7 @@ Admins manage the webhooks, and so does a custom profile with the "Create, chang
 | `card.saiu_do_fluxo` | A card left a flow | `card`, `fluxo`, `de_coluna` |
 | `card.status` | A card's status changed | `card`, `de`, `para` (`ativo`, `finalizado` or `cancelado`) |
 | `card.comentado` | Someone commented on a card | `card`, `comentario` |
+| `card.apagado` | A card is gone for good | `card` (as it was) |
 | `tarefa.criada` | A task was created | `tarefa`, `card` (or `null`) |
 | `tarefa.editada` | A task's fields changed | `tarefa`, `card` (or `null`), `campos` (the names of the fields that changed) |
 | `tarefa.concluida` | A task was completed | `tarefa`, `card` (or `null`) |

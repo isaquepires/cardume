@@ -3,7 +3,7 @@ member sees, with what a card face shows, and the board's filters."""
 
 from django.db.models import Count, Q
 
-from .models import Card, Coluna, Vinculo, privacidade_das_tarefas
+from .models import Card, Coluna, Fluxo, Vinculo, privacidade_das_tarefas
 
 # finished work: the card sits in a done column of the flow, or was closed
 FEITO = Q(coluna__tipo=Coluna.Tipo.FINALIZADO) | ~Q(card__status=Card.Status.ATIVO)
@@ -40,6 +40,12 @@ def _com_a_capa(vinculos, membro):
             total_de_fluxos=Count("card__vinculos", distinct=True),
         )
     )
+
+
+def colunas_do_card(membro, card):
+    """The columns the card is in, of the flows in use the member sees: where a copy of it goes."""
+    fluxos = Fluxo.objects.visiveis_para(membro).filter(arquivado=False)
+    return [vinculo.coluna for vinculo in card.vinculos.filter(fluxo__in=fluxos).select_related("coluna__fluxo").order_by("pk")]
 
 
 def filtrar(request, vinculos):

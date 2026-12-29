@@ -109,6 +109,13 @@ def prever(card, minutos, por):
     return previsao
 
 
+def copiar_card(card, copia, membro, *, prazos=False):
+    """The copy of a card starts with the same planned hours, and none recorded."""
+    previsao = Previsao.objects.filter(card=card).first()
+    if previsao is not None and pode_prever(membro):
+        prever(copia, previsao.minutos, membro.usuario)
+
+
 # The timer
 
 

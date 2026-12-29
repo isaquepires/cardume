@@ -1,13 +1,16 @@
 """Domain signals, fired by the services only after the transaction commits.
 
-The automations, the notifications and the webhooks of the next phases listen to these signals instead of touching
-the pages. All of them carry `autor` (who performed the action, or None when it was the system).
+The automations, the notifications, the webhooks and the other modules listen to these signals instead of touching the
+pages. All of them carry `autor` (who performed the action, or None when it was the system).
 """
 
 from django.dispatch import Signal
 
 # card
 card_criado = Signal()
+# card. Unlike the others, sent inside the transaction, right before the card goes: receivers can still read it and
+# everything about it, and what they write is undone if the deletion is
+card_sera_apagado = Signal()
 # card, campos (the names of the fields that changed), antes ({field: old value}; for the many-valued fields, such
 # as equipe and tags, the set of the old ids)
 card_editado = Signal()

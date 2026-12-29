@@ -105,6 +105,12 @@ def vincular(card, contato, autor):
         trabalho.registrar_edicao(card, autor, [CONTATOS])
 
 
+def copiar_card(card, copia, membro, *, prazos=False):
+    """The copy of a card has the same contacts, when whoever copies may see them."""
+    if membro.pode("contatos.ver"):
+        copia.contatos.add(*card.contatos.all())
+
+
 def desvincular(card, contato, autor):
     if contato.cards.filter(pk=card.pk).exists():
         contato.cards.remove(card)

@@ -44,6 +44,13 @@ def salvar(compromisso, participantes, por):
     return compromisso
 
 
+def card_sera_apagado(sender, card, **kwargs):
+    """The card's events stay on the calendar, on their own. Those of a card not everybody sees become private, or
+    everybody would start to see them."""
+    if card.secreto or not card.vinculos.exclude(fluxo__privado=True).exists():
+        Compromisso.objects.filter(card=card).update(privado=True)
+
+
 def _avisar(compromisso, pessoas, por):
     """Tells the people just added to the event, through the core's `aviso` signal (the notifications module)."""
     sinais.aviso.send(

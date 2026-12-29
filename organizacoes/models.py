@@ -305,6 +305,7 @@ class RegistroDeAuditoria(models.Model):
         VOCABULARIO_ALTERADO = "vocabulario_alterado", _("Vocabulário alterado")
         FLUXO_CRIADO = "fluxo_criado", _("Fluxo criado")
         FLUXO_CONFIGURADO = "fluxo_configurado", _("Fluxo configurado")
+        CARD_APAGADO = "card_apagado", _("Card apagado")
         TAG_APAGADA = "tag_apagada", _("Tag apagada")
         CONVITE_ENVIADO = "convite_enviado", _("Convite enviado")
         CONVITE_CANCELADO = "convite_cancelado", _("Convite cancelado")

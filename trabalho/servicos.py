@@ -16,6 +16,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
+from modulos import registro
 from organizacoes import auditoria
 from organizacoes.models import Membro
 
@@ -125,8 +126,9 @@ def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado
 
 
 @transaction.atomic
-def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pai=None):
-    """Creates the card with the organization's next number and, when a column is given, puts it in that column's flow."""
+def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pai=None, copia_de=None):
+    """Creates the card with the organization's next number and, when a column is given, puts it in that column's flow.
+    `copia_de` is the card it is a copy of, which the timeline names (see `duplicar_card`)."""
     titulo = titulo.strip()
     if not titulo:
         raise ValidationError(_("O card precisa de um título."))
@@ -139,13 +141,85 @@ def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pa
         card_pai=card_pai,
         criado_por=autor,
     )
-    _registrar(card, Evento.Tipo.CRIADO, autor)
+    _registrar(card, Evento.Tipo.CRIADO, autor, dados={"copia_de": copia_de.numero} if copia_de else {})
     if card_pai is not None:
         _registrar(card_pai, Evento.Tipo.CARD_FILHO, autor, dados={"numero": card.numero, "titulo": card.titulo})
     _avisar_depois_do_commit(sinais.card_criado, card=card, autor=autor)
     if coluna is not None:
         vincular_card(card, coluna, autor)
     return card
+
+
+@transaction.atomic
+def duplicar_card(card, membro, titulo, *, colunas=(), pessoas=True, tarefas=True, prazos=False):
+    """Creates a copy of the card in the name of the member, in the given columns (of flows they see).
+
+    The description, the tags, the privacy, the parent card and what the modules copy (custom fields, contacts...)
+    always come. `pessoas` brings the lead and the team, `tarefas` the tasks the member sees, all open, with their
+    groups, and `prazos` the due dates of both. Comments, files and what happened to the original stay with it."""
+    autor, organizacao = membro.usuario, card.organizacao
+    da_equipe = set(Membro.objects.filter(organizacao=organizacao).values_list("usuario_id", flat=True))
+    # a secret card's title must not show in its parent's timeline
+    copia = criar_card(
+        organizacao,
+        titulo,
+        autor,
+        descricao=card.descricao,
+        card_pai=None if card.secreto else card.card_pai,
+        copia_de=card,
+    )
+    copia.card_pai = card.card_pai
+    valores = {"tags": list(card.tags.all()), "secreto": card.secreto}
+    if pessoas:
+        valores["lider"] = card.lider if card.lider_id in da_equipe else None
+        valores["equipe"] = [pessoa for pessoa in card.equipe.all() if pessoa.pk in da_equipe]
+    if prazos:
+        valores["prazo"] = card.prazo
+    editar_card(copia, autor, **valores)
+    for coluna in colunas:
+        vincular_card(copia, coluna, autor)
+    if tarefas:
+        grupos = {grupo.pk: criar_grupo_de_tarefas(copia, grupo.nome) for grupo in card.grupos_de_tarefas.all()}
+        for tarefa in Tarefa.objects.visiveis_para(membro).filter(card=card).select_related("responsavel").order_by("pk"):
+            nova = Tarefa.objects.create(
+                organizacao=organizacao,
+                card=copia,
+                grupo=grupos.get(tarefa.grupo_id),
+                titulo=tarefa.titulo,
+                descricao=tarefa.descricao,
+                responsavel=tarefa.responsavel if pessoas and tarefa.responsavel_id in da_equipe else None,
+                prazo=tarefa.prazo if prazos else None,
+                prioridade=tarefa.prioridade,
+                privada=tarefa.privada,
+                criada_por=autor,
+            )
+            # no timeline line for each: the card's first one already says it is a copy
+            _avisar_depois_do_commit(sinais.tarefa_criada, tarefa=nova, autor=autor)
+    registro.copiar_card(card, copia, membro, prazos=prazos)
+    return copia
+
+
+def pode_apagar_card(membro, card):
+    """Who may delete a card they see: whoever has the permission for it and, since it is so easy to create one by
+    mistake, its creator, for as long as nobody else has done anything in it."""
+    if membro.pode("cards.apagar"):
+        return True
+    eu = membro.usuario_id
+    if card.criado_por_id != eu or not membro.pode("cards.editar"):
+        return False
+    por_automacao = Q(autor__isnull=True, dados__has_key="automacao")
+    de_outros = card.eventos.filter(~Q(autor_id=eu) | Q(autor__isnull=True)).exclude(por_automacao)
+    tarefas_de_outros = card.tarefas.filter(criada_por__isnull=False).exclude(criada_por_id=eu)
+    return not de_outros.exists() and not tarefas_de_outros.exists()
+
+
+@transaction.atomic
+def apagar_card(card, autor):
+    """Deletes the card for good, with its tasks, its timeline and what the modules keep about it. Its child cards
+    stay, on their own, and the organization's audit log says who did it."""
+    sinais.card_sera_apagado.send(sender=Card, card=card, autor=autor)
+    auditoria.registrar(card.organizacao, auditoria.Acao.CARD_APAGADO, autor, numero=card.numero, titulo=card.titulo)
+    card.delete()
 
 
 @dataclass
@@ -402,6 +476,41 @@ def comentar(card, autor, texto):
     comentario = _registrar(card, Evento.Tipo.COMENTARIO, autor, texto=texto)
     _avisar_depois_do_commit(sinais.card_comentado, card=card, comentario=comentario, autor=autor)
     return comentario
+
+
+def pode_editar_comentario(membro, comentario):
+    """Only its author, while they may still comment: nobody puts words in someone else's mouth."""
+    return (
+        comentario.autor_id is not None
+        and comentario.autor_id == membro.usuario_id
+        and membro.pode("cards.comentar")
+    )
+
+
+def pode_apagar_comentario(membro, comentario):
+    """Its author, and the organization's admins, who answer for what stays written there."""
+    return membro.e_admin or pode_editar_comentario(membro, comentario)
+
+
+@transaction.atomic
+def editar_comentario(comentario, texto):
+    """Changes the text of a comment, which then says it was edited. Returns whether it changed."""
+    texto = texto.strip()
+    if not texto:
+        raise ValidationError(_("O comentário está vazio."))
+    if texto == comentario.texto:
+        return False
+    comentario.texto, comentario.editado_em = texto, timezone.now()
+    comentario.save(update_fields=["texto", "editado_em"])
+    return True
+
+
+@transaction.atomic
+def apagar_comentario(comentario, autor):
+    """Deletes the comment for good. The timeline keeps a line saying who did it, without the text."""
+    card = comentario.card
+    comentario.delete()
+    return _registrar(card, Evento.Tipo.COMENTARIO_APAGADO, autor)
 
 
 # Flow links

@@ -1,0 +1,1 @@
+{% load i18n %}{% with total=card.mensagens.count %}{% if total %}<li>{% blocktranslate count total=total %}{{ total }} e-mail com os contatos{% plural %}{{ total }} e-mails com os contatos{% endblocktranslate %}</li>{% endif %}{% endwith %}

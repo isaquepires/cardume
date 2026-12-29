@@ -7,6 +7,7 @@ import logging
 import uuid
 from functools import wraps
 
+from django.db import transaction
 from django.utils import timezone
 
 from api import dados
@@ -141,6 +142,13 @@ def card_comentado(card, comentario, autor, **kwargs):
     _do_card(Evento.CARD_COMENTADO, card, autor, comentario=lambda: dados.comentario(comentario))
 
 
+@_seguro
+def card_sera_apagado(card, autor, **kwargs):
+    # still inside the deletion's transaction: a savepoint, so a failure here does not undo it
+    with transaction.atomic():
+        _do_card(Evento.CARD_APAGADO, card, autor)
+
+
 def _da_tarefa(evento, tarefa, autor, **mais):
     card = tarefa.card
     if tarefa.privada or (card is not None and card.secreto):
@@ -181,6 +189,7 @@ RECEPTORES = {
     "card_saiu_do_fluxo": card_saiu_do_fluxo,
     "status_alterado": status_alterado,
     "card_comentado": card_comentado,
+    "card_sera_apagado": card_sera_apagado,
     "tarefa_criada": tarefa_criada,
     "tarefa_concluida": tarefa_concluida,
     "tarefa_editada": tarefa_editada,

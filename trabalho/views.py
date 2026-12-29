@@ -23,6 +23,7 @@ from . import capas, consultas, planilhas, servicos
 from .forms import (
     CardForm,
     ColunasFormSet,
+    DuplicarCardForm,
     EditarTarefaForm,
     FluxoForm,
     NovoFluxoForm,
@@ -31,7 +32,7 @@ from .forms import (
     TarefaForm,
     pessoas_da_organizacao,
 )
-from .models import Card, Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
+from .models import Card, Coluna, Evento, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
 
 # how many cards each column of the board shows at first, how many more come in at a time, and the size of a list page
 CARDS_POR_COLUNA = 50
@@ -548,8 +549,13 @@ def card(request, organizacao, membro, numero):
     vinculos = (
         card.vinculos.filter(fluxo__in=fluxos_visiveis).select_related("fluxo", "coluna").prefetch_related("fluxo__colunas")
     )
+    pode_duplicar = membro.pode("cards.criar") and membro.pode("cards.editar")
     para_vincular = fluxos_visiveis.filter(arquivado=False).exclude(vinculos__card=card)
     filhos = Card.objects.visiveis_para(membro).filter(card_pai=card).order_by("numero")
+    # what happened in a private flow the person does not see would tell its name and its columns
+    eventos = card.eventos.filter(Q(fluxo=None) | Q(fluxo__in=fluxos_visiveis)).select_related(
+        "autor", "fluxo", "de_coluna", "para_coluna"
+    )
     tarefas = preparar_tarefas(
         organizacao,
         Tarefa.objects.visiveis_para(membro)
@@ -577,11 +583,83 @@ def card(request, organizacao, membro, numero):
             "grupos": [
                 (grupo, lista, sum(1 for tarefa in lista if tarefa.concluida)) for grupo, lista in grupos
             ],
-            "eventos": card.eventos.select_related("autor", "fluxo", "de_coluna", "para_coluna")[:200],
+            "eventos": eventos[:200],
             "form": CardForm(organizacao=organizacao, card=card),
             "form_tarefa": TarefaDoCardForm(organizacao=organizacao, card=card, prefix="tarefa"),
+            "form_duplicar": _form_de_duplicar(membro, card) if pode_duplicar else None,
+            "pode_apagar": servicos.pode_apagar_card(membro, card),
             "status_opcoes": Card.Status.choices,
             "hoje": timezone.localdate(),
+        },
+    )
+
+
+def _form_de_duplicar(membro, card, dados=None):
+    fluxos = Fluxo.objects.visiveis_para(membro).filter(arquivado=False).prefetch_related("colunas")
+    return DuplicarCardForm(dados, card=card, fluxos=fluxos, prefix="copia")
+
+
+@require_POST
+@com_organizacao(permissao="cards.criar")
+def duplicar_card(request, organizacao, membro, numero):
+    if not membro.pode("cards.editar"):
+        raise PermissionDenied
+    card = _card_visivel(membro, numero)
+    form = _form_de_duplicar(membro, card, request.POST)
+    if not form.is_valid():
+        erros = [f"{form.fields[campo].label or campo}: {' '.join(lista)}" for campo, lista in form.errors.items()]
+        messages.error(request, _("Não deu para duplicar. %(erros)s") % {"erros": " ".join(erros)})
+        return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+    dados = form.cleaned_data
+    if dados["coluna"]:
+        colunas = [Coluna.objects.select_related("fluxo").get(pk=dados["coluna"])]
+    else:
+        colunas = consultas.colunas_do_card(membro, card)
+    with transaction.atomic():
+        copias = [
+            servicos.duplicar_card(
+                card,
+                membro,
+                dados["titulo"],
+                colunas=colunas,
+                pessoas=dados["pessoas"],
+                tarefas=dados["tarefas"],
+                prazos=dados["prazos"],
+            )
+            for _copia in range(dados["copias"])
+        ]
+    if len(copias) == 1:
+        messages.success(
+            request,
+            _("Card #%(numero)s criado, uma cópia do #%(original)s.") % {"numero": copias[0].numero, "original": card.numero},
+        )
+        return redirect("trabalho:card", slug=organizacao.slug, numero=copias[0].numero)
+    numeros = ", ".join(f"#{copia.numero}" for copia in copias)
+    messages.success(request, _("%(total)s cópias criadas: %(numeros)s.") % {"total": len(copias), "numeros": numeros})
+    return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+
+
+@com_organizacao()
+def apagar_card(request, organizacao, membro, numero):
+    """Asks before deleting a card, showing what goes with it, and deletes it."""
+    card = _card_visivel(membro, numero)
+    if not servicos.pode_apagar_card(membro, card):
+        raise PermissionDenied
+    if request.method == "POST":
+        fluxo = card.vinculos.filter(fluxo__in=Fluxo.objects.visiveis_para(membro)).values_list("fluxo_id", flat=True).first()
+        servicos.apagar_card(card, request.user)
+        messages.success(request, _("Card #%(numero)s apagado.") % {"numero": numero})
+        if fluxo is not None:
+            return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo)
+        return redirect("trabalho:cards", slug=organizacao.slug)
+    return render(
+        request,
+        "trabalho/apagar_card.html",
+        {
+            "card": card,
+            "tarefas": Tarefa.objects.visiveis_para(membro).filter(card=card).count(),
+            "comentarios": card.eventos.filter(tipo=Evento.Tipo.COMENTARIO).count(),
+            "filhos": Card.objects.visiveis_para(membro).filter(card_pai=card).count(),
         },
     )
 
@@ -623,8 +701,38 @@ def comentar(request, organizacao, membro, numero):
         messages.error(request, _mensagem(erro))
         return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
     if request.htmx:
-        return render(request, "trabalho/_evento.html", {"evento": evento})
+        return render(request, "trabalho/_evento.html", {"evento": evento, "na_pagina_do_card": True})
     return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+
+
+@require_POST
+@com_organizacao()
+def comentario(request, organizacao, membro, pk):
+    """Changes a comment, or deletes it."""
+    evento = get_object_or_404(
+        Evento.objects.select_related("card", "autor"),
+        pk=pk,
+        tipo=Evento.Tipo.COMENTARIO,
+        card__in=Card.objects.visiveis_para(membro),
+    )
+    numero = evento.card.numero
+    apagar = request.POST.get("acao") == "apagar"
+    pode = servicos.pode_apagar_comentario if apagar else servicos.pode_editar_comentario
+    if not pode(membro, evento):
+        raise PermissionDenied
+    try:
+        if apagar:
+            evento = servicos.apagar_comentario(evento, request.user)
+        else:
+            servicos.editar_comentario(evento, request.POST.get("texto", ""))
+    except ValidationError as erro:
+        if request.htmx:
+            return HttpResponse(_mensagem(erro), status=422)
+        messages.error(request, _mensagem(erro))
+        return redirect("trabalho:card", slug=organizacao.slug, numero=numero)
+    if request.htmx:
+        return render(request, "trabalho/_evento.html", {"evento": evento, "na_pagina_do_card": True})
+    return redirect("trabalho:card", slug=organizacao.slug, numero=numero)
 
 
 @require_POST

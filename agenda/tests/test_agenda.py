@@ -47,6 +47,16 @@ class Base(TestCase):
 
 
 class FormularioTestes(Base):
+    def test_card_apagado_nao_mostra_o_que_escondia(self):
+        aberto, secreto = self.compromisso("Entrega", card=self.card), trabalho.criar_card(self.organizacao, "Demissão", self.ana)
+        trabalho.editar_card(secreto, self.ana, secreto=True)
+        escondido = self.compromisso("Conversa", card=secreto)
+        for card in (self.card, secreto):
+            trabalho.apagar_card(card, self.ana)
+        aberto.refresh_from_db()
+        escondido.refresh_from_db()
+        self.assertEqual((aberto.card, aberto.privado, escondido.card, escondido.privado), (None, False, None, True))
+
     def test_horarios(self):
         form = self.form()
         self.assertTrue(form.is_valid(), form.errors)

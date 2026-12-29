@@ -29,6 +29,14 @@ class Base(TestCase):
 
 
 class ServicosTestes(Base):
+    def test_apagar_o_card_leva_os_arquivos(self):
+        servicos.enviar(self.organizacao, envio(), self.ana, card=self.card)
+        self.client.force_login(self.ana)
+        url = reverse("trabalho:apagar_card", args=[self.slug, self.card.numero])
+        self.assertContains(self.client.get(url), "1 arquivo")
+        self.client.post(url)
+        self.assertFalse(Arquivo.objects.filter(organizacao=self.organizacao).exists())
+
     def test_cota_e_tamanho(self):
         self.assertEqual(servicos.cota(self.organizacao), 1024 * servicos.MB)
         plano = Plano.objects.create(nome="Pequeno", modulos=["arquivos"], cota_de_arquivos_mb=1)

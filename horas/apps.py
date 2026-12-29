@@ -16,11 +16,13 @@ class HorasConfig(AppConfig):
         ),
         paineis={
             "card": "horas/painel_do_card.html",
+            "apagar_card": "horas/ao_apagar_o_card.html",
             "painel_colunas": "horas/painel_do_painel.html",
             "quadro": "horas/link_do_quadro.html",
             "menu_da_conta": "horas/menu.html",
         },
         urls="horas.urls",
+        copiar_card="horas.servicos.copiar_card",
         permissoes=(
             Permissao("horas.ver", _("Ver as horas registradas nos cards")),
             Permissao("horas.registrar", _("Registrar as próprias horas")),

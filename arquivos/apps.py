@@ -15,7 +15,7 @@ class ArquivosConfig(AppConfig):
             "uma cota de espaço por organização."
         ),
         menu=(ItemDeMenu(_("Arquivos"), "arquivos:lista"),),
-        paineis={"card": "arquivos/painel_do_card.html"},
+        paineis={"card": "arquivos/painel_do_card.html", "apagar_card": "arquivos/ao_apagar_o_card.html"},
         urls="arquivos.urls",
         permissoes=(
             Permissao("arquivos.ver", _("Ver os arquivos da organização (os dos cards seguem quem vê o card)")),

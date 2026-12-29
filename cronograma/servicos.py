@@ -28,3 +28,10 @@ def mudar_datas(card, autor, inicio, prazo):
         trabalho.registrar_edicao(card, autor, [INICIO])
         mudou = True
     return mudou
+
+
+def copiar_card(card, copia, membro, *, prazos=False):
+    """The planned start goes to the card's copy together with the due date."""
+    inicio = Inicio.objects.filter(card=card).first() if prazos else None
+    if inicio is not None:
+        Inicio.objects.create(card=copia, data=inicio.data)

@@ -459,6 +459,37 @@ class EscritaTestes(Base):
         resposta = self.pedir("post", "tarefas_do_card", card.numero, dados={"titulo": "", "prioridade": 9})
         self.assertEqual(set(resposta.json()["erro"]["campos"]), {"titulo", "prioridade"})
 
+    def test_duplicar_e_apagar_card(self):
+        card = self.card("Proposta")
+        trabalho.criar_tarefa(self.organizacao, "Ligar", self.ana, card=card)
+        resposta = self.pedir("post", "duplicar", card.numero, dados={"titulo": "Outra", "tarefas": False})
+        self.assertEqual(resposta.status_code, 201, resposta.content)
+        copia = Card.objects.get(numero=resposta.json()["numero"])
+        self.assertEqual((copia.titulo, copia.tarefas.count(), copia.vinculos.count()), ("Outra", 0, card.vinculos.count()))
+        noutra = self.pedir("post", "duplicar", card.numero, dados={"coluna": self.entrada.pk}).json()
+        self.assertEqual((noutra["titulo"], noutra["fluxos"][0]["coluna"]), ("Proposta", self.entrada.pk))
+        for errados in ({"titulo": 3}, {"titulo": " "}, {"tarefas": "sim"}, {"coluna": 99999}, {"copias": 2}):
+            with self.subTest(errados=errados):
+                self.assertEqual(self.pedir("post", "duplicar", card.numero, dados=errados).status_code, 400)
+        # Bia deletes the copy she made, not the card with other people's work
+        self.assertEqual(self.pedir("delete", "card", copia.numero).status_code, 204)
+        self.assertFalse(Card.objects.filter(pk=copia.pk).exists())
+        self.assertEqual(self.pedir("delete", "card", card.numero).status_code, 403)
+
+    def test_editar_e_apagar_comentario(self):
+        card = self.card("Proposta")
+        da_ana, da_bia = trabalho.comentar(card, self.ana, "Da Ana"), trabalho.comentar(card, self.bia, "Da Bia")
+        self.assertIsNone(self.pedir("get", "comentario", card.numero, da_bia.pk).json()["editado_em"])
+        resposta = self.pedir("patch", "comentario", card.numero, da_bia.pk, dados={"texto": "Da Bia, corrigido"})
+        self.assertEqual(resposta.json()["texto"], "Da Bia, corrigido")
+        self.assertIsNotNone(resposta.json()["editado_em"])
+        self.assertEqual(self.pedir("patch", "comentario", card.numero, da_bia.pk, dados={"texto": 3}).status_code, 400)
+        self.assertEqual(self.pedir("patch", "comentario", card.numero, da_ana.pk, dados={"texto": "X"}).status_code, 403)
+        self.assertEqual(self.pedir("delete", "comentario", card.numero, da_ana.pk).status_code, 403)
+        self.assertEqual(self.pedir("delete", "comentario", card.numero, da_bia.pk).status_code, 204)
+        self.assertEqual(self.pedir("get", "comentario", card.numero, da_bia.pk).status_code, 404)
+        self.assertEqual(self.pedir("get", "comentario", card.numero + 1, da_ana.pk).status_code, 404)
+
     def test_editar_e_apagar_tarefa(self):
         card = self.card("Proposta")
         tarefa = trabalho.criar_tarefa(self.organizacao, "Ligar", self.ana, card=card, responsavel=self.ana)

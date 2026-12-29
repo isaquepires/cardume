@@ -14,6 +14,7 @@ from django.utils import timezone
 
 from organizacoes.models import RegistroDeAuditoria
 from trabalho import servicos as trabalho
+from trabalho.models import Card
 from trabalho.tests.fabrica import fluxo, membro, organizacao_com_admin
 from webhooks import entrega, eventos, servicos
 from webhooks.models import Entrega, Evento, Webhook
@@ -102,6 +103,18 @@ class EventosTestes(Base):
         concluida = self.webhook.entregas.get(evento="tarefa.concluida").corpo["dados"]
         self.assertEqual((concluida["tarefa"]["titulo"], concluida["card"]["numero"]), ("Ligar", card.numero))
         self.assertIsNone(self.webhook.entregas.filter(evento="tarefa.criada").order_by("pk").last().corpo["dados"]["card"])
+
+    def test_card_apagado(self):
+        card = self.card()
+        numero = card.numero
+        trabalho.apagar_card(card, self.ana)
+        entrega = self.webhook.entregas.get(evento="card.apagado").corpo
+        self.assertEqual((entrega["dados"]["card"]["numero"], entrega["autor"]["id"]), (numero, self.ana.pk))
+        # a failure in the module does not get in the way of the deletion
+        outro = self.card()
+        with mock.patch("webhooks.eventos._card", side_effect=RuntimeError), self.assertLogs("webhooks.eventos", "ERROR"):
+            trabalho.apagar_card(outro, self.ana)
+        self.assertFalse(Card.objects.filter(pk=outro.pk).exists())
 
     def test_tarefa_editada_e_apagada(self):
         tarefa = trabalho.criar_tarefa(self.organizacao, "Ligar", self.ana, card=self.card())

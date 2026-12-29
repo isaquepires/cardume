@@ -113,7 +113,7 @@
         </form>
       {% endif %}
       <ol class="linha-do-tempo" id="linha-do-tempo">
-        {% for evento in eventos %}{% include "trabalho/_evento.html" %}{% endfor %}
+        {% for evento in eventos %}{% include "trabalho/_evento.html" with na_pagina_do_card=True %}{% endfor %}
       </ol>
     </section>
   </div>
@@ -214,6 +214,24 @@
 
     {# the modules turned on in the organization add their own panels here #}
     {% paineis "card" %}
+
+    {% if form_duplicar or pode_apagar %}
+      <section class="bloco">
+        <h2>{% translate "Mais ações" %}</h2>
+        {% if form_duplicar %}
+          <details class="edicao">
+            <summary>{% translate "Duplicar o card" %}</summary>
+            <form method="post" action="{% url 'trabalho:duplicar_card' organizacao.slug card.numero %}" class="formulario">
+              {% csrf_token %}
+              {{ form_duplicar.as_p }}
+              <p class="ajuda">{% translate "A descrição e as tags sempre vão. Comentários e arquivos ficam só no original." %}</p>
+              <button type="submit" class="botao-secundario">{% translate "Duplicar" %}</button>
+            </form>
+          </details>
+        {% endif %}
+        {% if pode_apagar %}<p><a class="perigo" href="{% url 'trabalho:apagar_card' organizacao.slug card.numero %}">{% translate "Apagar o card" %}</a></p>{% endif %}
+      </section>
+    {% endif %}
 
     {# a card nobody created (a public form, the service inbox) or whose creator's account is gone shows only the date #}
     <p class="pequeno suave">{% if card.criado_por %}{% blocktranslate with nome=card.criado_por.nome_de_exibicao data=card.criado_em|date:"SHORT_DATE_FORMAT" %}Criado por {{ nome }} em {{ data }}.{% endblocktranslate %}{% else %}{% blocktranslate with data=card.criado_em|date:"SHORT_DATE_FORMAT" %}Criado em {{ data }}.{% endblocktranslate %}{% endif %}</p>

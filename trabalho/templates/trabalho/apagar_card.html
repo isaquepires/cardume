@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n modulos %}
+{% block titulo %}{% blocktranslate with numero=card.numero %}Apagar o card #{{ numero }}{% endblocktranslate %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+{% url 'trabalho:card' organizacao.slug card.numero as url_do_card %}
+<p class="pequeno"><a href="{{ url_do_card }}">{% translate "Voltar ao card" %}</a></p>
+<h1>{% blocktranslate with numero=card.numero titulo=card.titulo %}Apagar o card #{{ numero }} {{ titulo }}?{% endblocktranslate %}</h1>
+<p>{% translate "Apagar é para sempre: o card não vai para uma lixeira. Junto com ele somem a descrição, a linha do tempo e:" %}</p>
+<ul>
+  <li>{% blocktranslate count total=tarefas %}{{ total }} tarefa{% plural %}{{ total }} tarefas{% endblocktranslate %}</li>
+  <li>{% blocktranslate count total=comentarios %}{{ total }} comentário{% plural %}{{ total }} comentários{% endblocktranslate %}</li>
+  {% paineis "apagar_card" %}
+</ul>
+{% if filhos %}<p>{% blocktranslate count total=filhos %}{{ total }} card filho continua, sem o card pai.{% plural %}{{ total }} cards filhos continuam, sem o card pai.{% endblocktranslate %}</p>{% endif %}
+<p class="suave">{% translate "Se o trabalho só não vai mais acontecer, mude o status para Cancelado: o card sai do quadro e a história dele fica guardada." %}</p>
+<form method="post" class="botoes">
+  {% csrf_token %}
+  <button type="submit" class="botao-apagar">{% translate "Apagar para sempre" %}</button>
+  <a href="{{ url_do_card }}">{% translate "Cancelar" %}</a>
+</form>
+{% endblock %}

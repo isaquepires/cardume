@@ -80,10 +80,10 @@ class Modulo:
     """What a module tells the core about itself. Set it as the `modulo` attribute of the app's AppConfig.
 
     - `codigo`: short and unique, also the start of its URLs (`/o/<slug>/<codigo>/`) and their namespace;
-    - `paineis`: places in the core's pages (`card`, `quadro`, `visoes`, `configurar_fluxo`, `tarefa`, `apagar_tarefa`, `novo_fluxo`,
-      `painel`, `painel_colunas`, `configuracoes`, `menu_da_conta`, `cabeca`) and the template the module renders in each one;
+    - `paineis`: places in the core's pages (`card`, `quadro`, `visoes`, `configurar_fluxo`, `tarefa`, `apagar_tarefa`, `apagar_card`,
+      `novo_fluxo`, `painel`, `painel_colunas`, `configuracoes`, `menu_da_conta`, `cabeca`) and the template the module renders in each one;
       `visoes` adds a way to see a flow next to its board and list, a link marked `aria-current` when `visao` is the
-      module's; `apagar_tarefa`, beside the button that deletes a task, says what of the module's goes with it; `cabeca` is inside the `<head>` of every page of the organization, public ones included. A
+      module's; `apagar_tarefa`, beside the button that deletes a task, says what of the module's goes with it, and `apagar_card` does the same for a card, as `<li>`s; `cabeca` is inside the `<head>` of every page of the organization, public ones included. A
       module may have places in its own pages for the ones that build on it: the contact's page (`contato`), the
       service inbox (`atendimento`);
     - `urls`: path of the module's URL module, if it has pages;
@@ -112,6 +112,9 @@ class Modulo:
     - `destinos_de_importacao`: dotted path of a function that receives a flow (None for one still to be created) and
       the `Membro` importing cards, and returns what the module can take from the columns of their file, as
       `modulos.importacao.Destino` objects that know how to save it (custom fields);
+    - `copiar_card`: dotted path of a function that receives a card, the copy just made of it, the `Membro` copying and
+      `prazos=` (whether dates are copied too), and copies what the module keeps about the card that makes sense in
+      another one (custom fields, contacts), leaving out what the member may not see;
     - `avisos`: what the module tells people about (`Aviso`); it sends the core's `aviso` signal, and the
       notifications module, when on, emails the people who want it;
     - `urls_gerais`: path of a URL module for pages outside any organization, mounted at `/<codigo>/` with the
@@ -143,6 +146,7 @@ class Modulo:
     exportar_fluxo: str | None = None
     importar_fluxo: str | None = None
     destinos_de_importacao: str | None = None
+    copiar_card: str | None = None
     avisos: tuple[Aviso, ...] = ()
     urls_gerais: str | None = None
     entradas: str | None = None
@@ -286,6 +290,13 @@ def destinos_de_importacao(organizacao, fluxo, membro):
     for modulo in ligados_no_fluxo(fluxo) if fluxo is not None else ligados(organizacao):
         if modulo.destinos_de_importacao:
             yield modulo, list(import_string(modulo.destinos_de_importacao)(fluxo, membro))
+
+
+def copiar_card(card, copia, membro, *, prazos=False):
+    """Lets the organization's modules copy what they keep about the card to its copy."""
+    for modulo in ligados(membro.organizacao):
+        if modulo.copiar_card:
+            import_string(modulo.copiar_card)(card, copia, membro, prazos=prazos)
 
 
 def entradas(request):

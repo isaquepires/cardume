@@ -17,4 +17,5 @@ class CronogramaConfig(AppConfig):
         urls="cronograma.urls",
         paineis={"visoes": "cronograma/visao.html"},
         por_fluxo=True,
+        copiar_card="cronograma.servicos.copiar_card",
     )

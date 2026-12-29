@@ -206,3 +206,14 @@ class PaginasTestes(TestCase):
         self.quadro.modulos_desligados = ["cronograma"]
         self.quadro.save()
         self.assertEqual(self.client.post(self.datas, {"prazo": f"{self.hoje}"}).status_code, 404)
+
+
+class CopiarCardTestes(TestCase):
+    def test_o_inicio_vai_com_os_prazos(self):
+        organizacao, ana = organizacao_com_admin()
+        card = trabalho.criar_card(organizacao, "Site", ana)
+        Inicio.objects.create(card=card, data=date(2027, 1, 4))
+        dona = membro_de(organizacao, ana)
+        self.assertFalse(Inicio.objects.filter(card=trabalho.duplicar_card(card, dona, "Sem prazos")).exists())
+        copia = trabalho.duplicar_card(card, dona, "Com prazos", prazos=True)
+        self.assertEqual(copia.inicio_previsto.data, date(2027, 1, 4))

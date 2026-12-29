@@ -35,6 +35,15 @@ class Base(TestCase):
 
 
 class ServicosTestes(Base):
+    def test_copia_do_card_leva_os_contatos(self):
+        servicos.vincular(self.card, self.marta, self.ana)
+        copia = trabalho.duplicar_card(self.card, membro_de(self.organizacao, self.ana), "Outro site")
+        self.assertEqual(list(copia.contatos.all()), [self.marta])
+        perfil = organizacoes.criar_perfil(self.organizacao, "Produção", ["fluxos.ver_publicos", "cards.criar", "cards.editar"])
+        organizacoes.alterar_papel(membro_de(self.organizacao, self.bia), f"perfil:{perfil.pk}")
+        copia = trabalho.duplicar_card(self.card, membro_de(self.organizacao, self.bia), "Outro site")
+        self.assertFalse(copia.contatos.exists(), "who does not see the contacts does not copy them")
+
     def test_validacao(self):
         outra, _admin = organizacao_com_admin("Outra", "zeca@example.com")
         alheia = servicos.criar_contato(outra, {"tipo": Tipo.EMPRESA, "nome": "Alheia"})

@@ -11,7 +11,7 @@ from django.utils.dateparse import parse_datetime
 from django.utils.translation import gettext as _
 
 from organizacoes.models import Membro
-from trabalho import servicos
+from trabalho import consultas, servicos
 from trabalho.forms import CardForm, TarefaDoCardForm
 from trabalho.models import Card, Coluna, Evento, Fluxo, Tag, Tarefa, Vinculo
 
@@ -189,11 +189,20 @@ def cards(request, organizacao, membro, chave):
     return resposta(_card_em_json(request, membro, card.pk), status=201)
 
 
-@com_chave(metodos=("GET", "PATCH"))
+@com_chave(metodos=("GET", "PATCH", "DELETE"))
 def card(request, organizacao, membro, chave, numero):
     objeto = get_object_or_404(dados.com_relacoes(Card.objects.visiveis_para(membro)), numero=numero)
     if request.method == "GET":
         return resposta(dados.card(objeto, request.build_absolute_uri, _ids_dos_fluxos(membro)))
+    if request.method == "DELETE":
+        if not servicos.pode_apagar_card(membro, objeto):
+            raise Erro(
+                403,
+                "sem_permissao",
+                _("Só quem tem permissão para apagar cards, ou quem criou o card enquanto ninguém mais mexeu nele, faz isso."),
+            )
+        servicos.apagar_card(objeto, membro.usuario)
+        return HttpResponse(status=204)
 
     exigir(membro, "cards.editar")
     valores = corpo(request)
@@ -208,6 +217,29 @@ def card(request, organizacao, membro, chave, numero):
         if status is not None:
             servicos.alterar_status(objeto, status, membro.usuario)
     return resposta(_card_em_json(request, membro, objeto.pk))
+
+
+@com_chave(metodos=("POST",))
+def duplicar(request, organizacao, membro, chave, numero):
+    """Creates a copy of the card, in the same columns or, with "coluna", in that one."""
+    exigir(membro, "cards.criar")
+    exigir(membro, "cards.editar")
+    objeto = get_object_or_404(Card.objects.visiveis_para(membro), numero=numero)
+    valores = corpo(request)
+    campos_aceitos(valores, ("titulo", "coluna", "pessoas", "tarefas", "prazos"))
+    titulo = valores.get("titulo", objeto.titulo)
+    if not isinstance(titulo, str):
+        raise _nao_achou("titulo", _("Precisa ser um texto."))
+    opcoes = {nome: valores[nome] for nome in ("pessoas", "tarefas", "prazos") if nome in valores}
+    for nome, valor in opcoes.items():
+        if not isinstance(valor, bool):
+            raise _nao_achou(nome, _("Precisa ser true ou false."))
+    if valores.get("coluna") is not None:
+        colunas = [_coluna_visivel(membro, valores["coluna"])]
+    else:
+        colunas = consultas.colunas_do_card(membro, objeto)
+    copia = servicos.duplicar_card(objeto, membro, titulo, colunas=colunas, **opcoes)
+    return resposta(_card_em_json(request, membro, copia.pk), status=201)
 
 
 @com_chave(metodos=("POST",))
@@ -248,6 +280,31 @@ def comentarios(request, organizacao, membro, chave, numero):
     if not isinstance(valores.get("texto"), str):
         raise _nao_achou("texto", _("O comentário precisa de um texto."))
     return resposta(dados.comentario(servicos.comentar(objeto, membro.usuario, valores["texto"])), status=201)
+
+
+@com_chave(metodos=("GET", "PATCH", "DELETE"))
+def comentario(request, organizacao, membro, chave, numero, pk):
+    objeto = get_object_or_404(
+        Evento.objects.select_related("autor", "card"),
+        pk=pk,
+        tipo=Evento.Tipo.COMENTARIO,
+        card__numero=numero,
+        card__in=Card.objects.visiveis_para(membro),
+    )
+    if request.method == "DELETE":
+        if not servicos.pode_apagar_comentario(membro, objeto):
+            raise Erro(403, "sem_permissao", _("Só quem comentou, ou um administrador, apaga o comentário."))
+        servicos.apagar_comentario(objeto, membro.usuario)
+        return HttpResponse(status=204)
+    if request.method == "PATCH":
+        if not servicos.pode_editar_comentario(membro, objeto):
+            raise Erro(403, "sem_permissao", _("Só quem comentou muda o comentário."))
+        valores = corpo(request)
+        campos_aceitos(valores, ("texto",))
+        if not isinstance(valores.get("texto"), str):
+            raise _nao_achou("texto", _("O comentário precisa de um texto."))
+        servicos.editar_comentario(objeto, valores["texto"])
+    return resposta(dados.comentario(objeto))
 
 
 def _ordenar_tarefas(consulta):

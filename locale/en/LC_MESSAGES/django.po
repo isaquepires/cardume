@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:33-0300\n"
+"POT-Creation-Date: 2026-12-29 11:42-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -508,9 +508,18 @@ msgstr "Child cards are turned off in the organization."
 msgid "Card não encontrado."
 msgstr "Card not found."
 
+msgid "Só quem tem permissão para apagar cards, ou quem criou o card enquanto ninguém mais mexeu nele, faz isso."
+msgstr "Only people with permission to delete cards, or whoever created the card while nobody else has worked on it, can do this."
+
 #, python-format
 msgid "Precisa ser um de: %(valores)s."
 msgstr "Must be one of: %(valores)s."
+
+msgid "Precisa ser um texto."
+msgstr "Must be a text."
+
+msgid "Precisa ser true ou false."
+msgstr "Must be true or false."
 
 msgid "O card não está no fluxo desta coluna."
 msgstr "The card is not in this column's flow."
@@ -521,17 +530,17 @@ msgstr "That card is not in this column."
 msgid "O comentário precisa de um texto."
 msgstr "The comment needs a text."
 
+msgid "Só quem comentou, ou um administrador, apaga o comentário."
+msgstr "Only the author or an administrator can delete the comment."
+
+msgid "Só quem comentou muda o comentário."
+msgstr "Only the author can change the comment."
+
 msgid "As tarefas privadas estão desligadas na organização."
 msgstr "Private tasks are turned off in the organization."
 
 msgid "Os grupos de tarefas estão desligados na organização."
 msgstr "Task groups are turned off in the organization."
-
-msgid "Precisa ser um texto."
-msgstr "Must be a text."
-
-msgid "Precisa ser true ou false."
-msgstr "Must be true or false."
 
 msgid "Só quem é responsável pela tarefa, ou quem gerencia tarefas, muda isso."
 msgstr "Only whoever is assigned to the task, or manages tasks, changes this."
@@ -716,6 +725,12 @@ msgstr "Delete %(nome)s"
 
 msgid "Apagar"
 msgstr "Delete"
+
+#, python-format
+msgid "%(total)s arquivo"
+msgid_plural "%(total)s arquivos"
+msgstr[0] "%(total)s file"
+msgstr[1] "%(total)s files"
 
 msgid "Os arquivos da organização, para todos que podem vê-los. Os arquivos de cada card ficam na página do card, para quem vê o card."
 msgstr "The organization's files, for everyone who may see them. Each card's files are on the card's page, for whoever sees the card."
@@ -1703,6 +1718,12 @@ msgstr "The email did not go out: the mail server did not accept it. Try again i
 msgid "Salvar contato"
 msgstr "Save contact"
 
+#, python-format
+msgid "%(total)s e-mail com os contatos"
+msgid_plural "%(total)s e-mails com os contatos"
+msgstr[0] "%(total)s email with the contacts"
+msgstr[1] "%(total)s emails with the contacts"
+
 msgid "Novo contato"
 msgstr "New contact"
 
@@ -1854,12 +1875,6 @@ msgstr "Remove"
 
 msgid "Nenhum contato ligado."
 msgstr "No contacts linked."
-
-#, python-format
-msgid "%(total)s e-mail com os contatos"
-msgid_plural "%(total)s e-mails com os contatos"
-msgstr[0] "%(total)s email with the contacts"
-msgstr[1] "%(total)s emails with the contacts"
 
 msgid "Escrever um e-mail aos contatos"
 msgstr "Email the contacts"
@@ -2573,6 +2588,12 @@ msgstr "Corrected by %(nome)s"
 
 msgid "Corrigir"
 msgstr "Correct"
+
+#, python-format
+msgid "%(total)s registro de horas"
+msgid_plural "%(total)s registros de horas"
+msgstr[0] "%(total)s time entry"
+msgstr[1] "%(total)s time entries"
 
 #, python-format
 msgid "Horas do card #%(numero)s"
@@ -4312,6 +4333,10 @@ msgid "configurou o fluxo %(fluxo)s"
 msgstr "configured the flow %(fluxo)s"
 
 #, python-format
+msgid "apagou o card #%(numero)s %(titulo)s"
+msgstr "deleted card #%(numero)s %(titulo)s"
+
+#, python-format
 msgid "apagou a tag %(tag)s"
 msgstr "deleted the tag %(tag)s"
 
@@ -4529,6 +4554,9 @@ msgstr "Flow created"
 msgid "Fluxo configurado"
 msgstr "Flow configured"
 
+msgid "Card apagado"
+msgstr "Card deleted"
+
 msgid "Tag apagada"
 msgstr "Tag deleted"
 
@@ -4567,6 +4595,9 @@ msgstr "Create cards"
 
 msgid "Editar, mover, vincular e mudar o status dos cards"
 msgstr "Edit, move, link and change the status of cards"
+
+msgid "Apagar de vez qualquer card que vê (quem criou um já pode, enquanto ninguém mais mexeu nele)"
+msgstr "Delete any card they see for good (whoever created a card already can, while nobody else has worked on it)"
 
 msgid "Comentar nos cards"
 msgstr "Comment on cards"
@@ -5261,6 +5292,9 @@ msgstr "Stage: <strong>%(etapa)s</strong>"
 
 msgid "Começou a aparecer aqui"
 msgstr "Started showing here"
+
+msgid "O que o cliente vê dele no portal e a conversa de lá"
+msgstr "What the client sees of it on the portal, and the conversation there"
 
 msgctxt "página"
 msgid "Início"
@@ -6554,6 +6588,24 @@ msgstr "Secret"
 msgid "Só administradores e quem participa do card (líder, equipe, quem criou) vão vê-lo."
 msgstr "Only admins and the people on the card (lead, team, whoever created it) will see it."
 
+msgid "Onde colocar"
+msgstr "Where to put it"
+
+msgid "Quantas cópias"
+msgstr "How many copies"
+
+msgid "Copiar o líder e a equipe"
+msgstr "Copy the lead and the team"
+
+msgid "Copiar as tarefas, todas abertas"
+msgstr "Copy the tasks, all open"
+
+msgid "Copiar os prazos"
+msgstr "Copy the due dates"
+
+msgid "Nos mesmos fluxos e colunas"
+msgstr "In the same flows and columns"
+
 msgid "Sem grupo"
 msgstr "No group"
 
@@ -6647,6 +6699,9 @@ msgstr "Card created"
 
 msgid "Comentário"
 msgstr "Comment"
+
+msgid "Comentário apagado"
+msgstr "Comment deleted"
 
 msgid "Movido de coluna"
 msgstr "Moved to another column"
@@ -6786,8 +6841,27 @@ msgstr "The automation %(nome)s"
 msgid "comentou"
 msgstr "commented"
 
+msgid "(editado)"
+msgstr "(edited)"
+
+msgid "Editar"
+msgstr "Edit"
+
+msgid "Salvar o comentário"
+msgstr "Save the comment"
+
+msgid "Apagar este comentário? Não dá para desfazer."
+msgstr "Delete this comment? This cannot be undone."
+
+#, python-format
+msgid "criou o card, uma cópia do #%(numero)s."
+msgstr "created the card, a copy of #%(numero)s."
+
 msgid "criou o card."
 msgstr "created the card."
+
+msgid "apagou um comentário."
+msgstr "deleted a comment."
 
 #, python-format
 msgid "moveu de %(de)s para %(para)s em %(fluxo)s."
@@ -6856,6 +6930,44 @@ msgstr "due %(data)s"
 
 msgid "Privada"
 msgstr "Private"
+
+#, python-format
+msgid "Apagar o card #%(numero)s"
+msgstr "Delete card #%(numero)s"
+
+msgid "Voltar ao card"
+msgstr "Back to the card"
+
+#, python-format
+msgid "Apagar o card #%(numero)s %(titulo)s?"
+msgstr "Delete card #%(numero)s %(titulo)s?"
+
+msgid "Apagar é para sempre: o card não vai para uma lixeira. Junto com ele somem a descrição, a linha do tempo e:"
+msgstr "Deleting is permanent: the card does not go to a trash bin. Its description and timeline go with it, and so do:"
+
+#, python-format
+msgid "%(total)s tarefa"
+msgid_plural "%(total)s tarefas"
+msgstr[0] "%(total)s task"
+msgstr[1] "%(total)s tasks"
+
+#, python-format
+msgid "%(total)s comentário"
+msgid_plural "%(total)s comentários"
+msgstr[0] "%(total)s comment"
+msgstr[1] "%(total)s comments"
+
+#, python-format
+msgid "%(total)s card filho continua, sem o card pai."
+msgid_plural "%(total)s cards filhos continuam, sem o card pai."
+msgstr[0] "%(total)s child card stays, without the parent card."
+msgstr[1] "%(total)s child cards stay, without the parent card."
+
+msgid "Se o trabalho só não vai mais acontecer, mude o status para Cancelado: o card sai do quadro e a história dele fica guardada."
+msgstr "If the work is just not going to happen anymore, change the status to Canceled: the card leaves the board and its history is kept."
+
+msgid "Apagar para sempre"
+msgstr "Delete for good"
 
 msgid "ninguém"
 msgstr "no one"
@@ -6969,6 +7081,21 @@ msgstr "No child cards."
 
 msgid "Novo card filho"
 msgstr "New child card"
+
+msgid "Mais ações"
+msgstr "More actions"
+
+msgid "Duplicar o card"
+msgstr "Duplicate the card"
+
+msgid "A descrição e as tags sempre vão. Comentários e arquivos ficam só no original."
+msgstr "The description and the tags always come along. Comments and files stay only in the original."
+
+msgid "Duplicar"
+msgstr "Duplicate"
+
+msgid "Apagar o card"
+msgstr "Delete the card"
 
 #, python-format
 msgid "Criado por %(nome)s em %(data)s."
@@ -7252,6 +7379,22 @@ msgstr "Flow saved."
 #, python-format
 msgid "O card saiu do fluxo %(fluxo)s."
 msgstr "The card was removed from the flow %(fluxo)s."
+
+#, python-format
+msgid "Não deu para duplicar. %(erros)s"
+msgstr "Could not duplicate. %(erros)s"
+
+#, python-format
+msgid "Card #%(numero)s criado, uma cópia do #%(original)s."
+msgstr "Card #%(numero)s created, a copy of #%(original)s."
+
+#, python-format
+msgid "%(total)s cópias criadas: %(numeros)s."
+msgstr "%(total)s copies created: %(numeros)s."
+
+#, python-format
+msgid "Card #%(numero)s apagado."
+msgstr "Card #%(numero)s deleted."
 
 msgid "Card salvo."
 msgstr "Card saved."
@@ -7875,6 +8018,12 @@ msgstr "The person wrote, and now you can answer in your own words."
 
 msgid "Atualizar a página"
 msgstr "Refresh the page"
+
+#, python-format
+msgid "%(total)s mensagem do WhatsApp"
+msgid_plural "%(total)s mensagens do WhatsApp"
+msgstr[0] "%(total)s WhatsApp message"
+msgstr[1] "%(total)s WhatsApp messages"
 
 #, python-format
 msgid "O %(produto)s usa a plataforma oficial da Meta (WhatsApp Business Platform), com um app da própria empresa. A Meta cobra dela pelas mensagens, e o número não pode estar em uso no aplicativo comum do WhatsApp."

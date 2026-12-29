@@ -1,0 +1,1 @@
+{% load i18n %}{% with total=card.mensagens_do_whatsapp.count %}{% if total %}<li>{% blocktranslate count total=total %}{{ total }} mensagem do WhatsApp{% plural %}{{ total }} mensagens do WhatsApp{% endblocktranslate %}</li>{% endif %}{% endwith %}

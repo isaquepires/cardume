@@ -105,4 +105,10 @@ def tarefa(objeto):
 
 
 def comentario(evento):
-    return {"id": evento.pk, "autor": pessoa(evento.autor), "texto": evento.texto, "quando": evento.quando}
+    return {
+        "id": evento.pk,
+        "autor": pessoa(evento.autor),
+        "texto": evento.texto,
+        "quando": evento.quando,
+        "editado_em": evento.editado_em,
+    }

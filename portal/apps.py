@@ -20,6 +20,7 @@ class PortalConfig(AppConfig):
         requer=("contatos", "arquivos"),
         paineis={
             "card": "portal/painel_do_card.html",
+            "apagar_card": "portal/ao_apagar_o_card.html",
             "contato": "portal/painel_do_contato.html",
             "configuracoes": "portal/painel_das_configuracoes.html",
         },

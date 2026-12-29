@@ -195,8 +195,8 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .botao-apagar:hover { background: #912018; border-color: #912018; }
 .botao-texto { background: none; border: 0; padding: 0.25rem 0.4rem; color: var(--agua); font-weight: 600; }
 .botao-texto:hover { background: none; color: var(--agua-funda); text-decoration: underline; }
-.botao-perigo { color: var(--alerta); }
-.botao-perigo:hover { color: #912018; }
+.botao-perigo, a.perigo { color: var(--alerta); }
+.botao-perigo:hover, a.perigo:hover { color: #912018; }
 
 /* Sign-in (allauth's login and sign-up pages) */
 
@@ -550,6 +550,11 @@ a.tarefa-titulo:hover, a.tarefa-titulo:focus-visible { text-decoration: underlin
 .evento-comentario::before { background: var(--agua); }
 .evento-movido::before, .evento-vinculado::before { background: var(--boia); }
 .evento-comentario .texto { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.6rem 0.8rem; margin-top: 0.3rem; white-space: pre-wrap; }
+.acoes-do-comentario { display: flex; flex-wrap: wrap; gap: .15rem 1rem; align-items: baseline; font-size: var(--t-1); }
+.acoes-do-comentario details[open] { flex: 1 0 100%; }
+.acoes-do-comentario summary { cursor: pointer; color: var(--agua); }
+.acoes-do-comentario form { margin: 0; }
+.acoes-do-comentario textarea { margin-top: .4rem; }
 .evento time { font-size: var(--t-1); color: var(--tinta-suave); }
 
 /* Tables */

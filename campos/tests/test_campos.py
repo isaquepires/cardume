@@ -171,6 +171,20 @@ class PaginasDosCamposTestes(Base):
         dados.update(mais)
         return dados
 
+    def test_copia_do_card(self):
+        origem, tags, dia = self.campo("Origem"), self.campo("Peças", Tipo.VARIAS, ["Logo", "Site"]), self.campo("Dia", Tipo.DATA)
+        salvos = {origem: "Indicação", tags: list(tags.opcoes.all()), dia: date(2027, 1, 5)}
+        servicos.salvar_valores(self.card, salvos, self.ana)
+        ana = membro_de(self.organizacao, self.ana)
+        copia = trabalho.duplicar_card(self.card, ana, "Cópia", colunas=[self.entrada])
+        valores = {valor.campo: valor.mostrar() for valor in Valor.objects.filter(card=copia)}
+        self.assertEqual(valores, {origem: "Indicação", tags: "Logo, Site"})
+        com_prazos = trabalho.duplicar_card(self.card, ana, "Cópia", colunas=[self.entrada], prazos=True)
+        self.assertEqual(Valor.objects.filter(card=com_prazos).count(), 3)
+        # the fields belong to the flow: out of it, there is nothing to copy
+        self.assertFalse(Valor.objects.filter(card=trabalho.duplicar_card(self.card, ana, "Solta")).exists())
+        self.assertEqual(Valor.objects.filter(card=self.card).count(), 3)
+
     def test_criar_alterar_e_apagar(self):
         self.assertContains(self.client.get(self.url), "Nenhum campo ainda.")
         self.assertEqual(self.client.get(self.novo).context["form"].initial["ordem"], 1)
