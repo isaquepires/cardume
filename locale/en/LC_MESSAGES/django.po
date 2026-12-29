@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:42-0300\n"
+"POT-Creation-Date: 2026-12-29 11:55-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -4173,11 +4173,11 @@ msgstr "Invalid address."
 msgid "O endereço precisa começar com https://."
 msgstr "The address must start with https://."
 
-msgid "Notificações por e-mail"
-msgstr "Email notifications"
+msgid "Notificações"
+msgstr "Notifications"
 
-msgid "Avisa por e-mail quando alguém dá uma tarefa para a pessoa, a inclui num card ou comenta nos cards de que ela participa. O que acontece perto vem junto num e-mail só, e cada pessoa escolhe o que recebe."
-msgstr "Tells people by email when someone gives them a task, adds them to a card or comments on the cards they take part in. What happens close together comes in a single email, and each person chooses what they get."
+msgid "Avisa, no sino do topo e por e-mail, quando alguém dá uma tarefa para a pessoa, a inclui num card, a chama com @ ou comenta nos cards de que ela participa. O que acontece perto vem junto num e-mail só, e cada pessoa escolhe o que recebe em cada lugar."
+msgstr "Tells people, under the bell at the top and by email, when someone gives them a task, adds them to a card, calls them with an @ or comments on the cards they take part in. What happens close together comes in a single email, and each person chooses what they get in each place."
 
 msgid "notificação"
 msgstr "notification"
@@ -4212,6 +4212,13 @@ msgstr "When someone adds me to a card's team"
 msgid "%(autor)s incluiu você na equipe do card #%(numero)s “%(card)s”."
 msgstr "%(autor)s added you to the team of card #%(numero)s “%(card)s”."
 
+msgid "Quando alguém me chama com @ num comentário"
+msgstr "When someone calls me with an @ in a comment"
+
+#, python-format
+msgid "%(autor)s mencionou você no card #%(numero)s “%(card)s”:"
+msgstr "%(autor)s mentioned you on card #%(numero)s “%(card)s”:"
+
 msgid "Comentários nos cards de que participo (como líder, na equipe ou porque criei)"
 msgstr "Comments on the cards I take part in (as lead, on the team or because I created them)"
 
@@ -4240,6 +4247,19 @@ msgid_plural "%(total)s novidades em %(organizacao)s"
 msgstr[0] "%(total)s update in %(organizacao)s"
 msgstr[1] "%(total)s updates in %(organizacao)s"
 
+msgid "Marcar todas como lidas"
+msgstr "Mark all as read"
+
+msgid "Por ler"
+msgstr "Unread"
+
+msgid "Nada por aqui ainda. Quando alguém der uma tarefa para você, chamar você com @ num comentário ou comentar nos seus cards, aparece aqui."
+msgstr "Nothing here yet. When someone gives you a task, calls you with an @ in a comment or comments on your cards, it shows up here."
+
+#, python-format
+msgid "As notificações ficam aqui por %(dias)s dias. <a href=\"%(url)s\">Escolher o que recebo</a>"
+msgstr "Notifications stay here for %(dias)s days. <a href=\"%(url)s\">Choose what I get</a>"
+
 #, python-format
 msgid "Olá, %(nome)s."
 msgstr "Hi, %(nome)s."
@@ -4248,15 +4268,27 @@ msgstr "Hi, %(nome)s."
 msgid "Para escolher os avisos que você recebe de %(organizacao)s:"
 msgstr "To choose the notifications you get from %(organizacao)s:"
 
-msgid "Notificações"
-msgstr "Notifications"
+msgid "Escolher notificações"
+msgstr "Choose notifications"
 
 #, python-format
-msgid "Os avisos de %(organizacao)s chegam por e-mail para <strong>%(email)s</strong>. O que acontece perto vem junto num e-mail só, poucos minutos depois, e você não recebe aviso do que você mesmo fez."
-msgstr "Notifications from %(organizacao)s come by email to <strong>%(email)s</strong>. What happens close together comes in a single email, a few minutes later, and you are never told about what you did yourself."
+msgid "Os avisos de %(organizacao)s aparecem no sino, no topo da página, e chegam por e-mail para <strong>%(email)s</strong>. No e-mail, o que acontece perto vem junto, poucos minutos depois, sem o que você já viu no sino. Você não recebe aviso do que você mesmo fez."
+msgstr "Notifications from %(organizacao)s show under the bell, at the top of the page, and go by email to <strong>%(email)s</strong>. In the email, what happens close together comes at once, a few minutes later, without what you have already seen under the bell. You do not hear about what you did yourself."
 
-msgid "Quero receber um e-mail"
-msgstr "Email me"
+msgid "O que aconteceu"
+msgstr "What happened"
+
+msgid "No sino"
+msgstr "Under the bell"
+
+msgid "Por e-mail"
+msgstr "By email"
+
+msgid "Notificações por ler"
+msgstr "Unread notifications"
+
+msgid "Isso não existe mais, ou você não vê mais."
+msgstr "This no longer exists, or you can no longer see it."
 
 msgid "Notificações salvas."
 msgstr "Notifications saved."
@@ -6582,6 +6614,9 @@ msgstr "The column %(nome)s has cards. Move them before deleting it."
 msgid "O fluxo precisa de pelo menos uma coluna."
 msgstr "The flow needs at least one column."
 
+msgid "Dá para usar *negrito*, _itálico_, ~riscado~ e listas (linhas que começam com - ou 1.). Os links ficam clicáveis."
+msgstr "You can use *bold*, _italics_, ~strikethrough~ and lists (lines starting with - or 1.). Links become clickable."
+
 msgid "Secreto"
 msgstr "Secret"
 
@@ -6844,6 +6879,10 @@ msgstr "commented"
 msgid "(editado)"
 msgstr "(edited)"
 
+#, python-format
+msgid "%(nome)s não vê este card e não fica sabendo da menção."
+msgstr "%(nome)s cannot see this card and will not hear about the mention."
+
 msgid "Editar"
 msgstr "Edit"
 
@@ -7034,6 +7073,9 @@ msgstr "Timeline"
 
 msgid "Escreva uma atualização, uma dúvida ou uma decisão"
 msgstr "Write an update, a question or a decision"
+
+msgid "Escreva @ e o nome para chamar alguém."
+msgstr "Type @ and a name to call someone."
 
 msgid "Comentar"
 msgstr "Comment"

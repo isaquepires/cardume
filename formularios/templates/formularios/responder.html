@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n textos %}
 {% block titulo %}{{ formulario.nome }}{% endblock %}
 {% block classe_main %}pagina pagina-estreita formulario-publico{% endblock %}
 {% block conteudo %}
@@ -9,7 +9,7 @@
 {% elif fechado %}
   <p class="vazio">{% translate "Este formulário não está recebendo respostas agora." %}</p>
 {% else %}
-  {% if formulario.descricao %}<div class="descricao">{{ formulario.descricao|linebreaks }}</div>{% endif %}
+  {% if formulario.descricao %}<div class="descricao">{{ formulario.descricao|formatar }}</div>{% endif %}
   <form method="post" class="formulario" novalidate>
     {% csrf_token %}
     {{ form.non_field_errors }}

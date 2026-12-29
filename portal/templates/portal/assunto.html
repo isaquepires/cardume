@@ -1,5 +1,5 @@
 {% extends "portal/base.html" %}
-{% load i18n %}
+{% load i18n textos %}
 {% block titulo %}{{ assunto.titulo }}{% endblock %}
 {% block classe_main %}pagina pagina-estreita{% endblock %}
 {% block conteudo %}
@@ -7,7 +7,7 @@
 <h1>{{ assunto.titulo }}</h1>
 <p><span class="selo {% if assunto.em_andamento %}selo-ativo{% else %}selo-{{ assunto.card.status }}{% endif %}">{% firstof assunto.etapa assunto.situacao %}</span>
   <span class="pequeno suave">#{{ assunto.numero }}{% if assunto.prazo %}, {% blocktranslate with prazo=assunto.prazo|date:"SHORT_DATE_FORMAT" %}previsto para {{ prazo }}{% endblocktranslate %}{% endif %}</span></p>
-{% if assunto.texto %}<div class="descricao">{{ assunto.texto|urlize }}</div>{% endif %}
+{% if assunto.texto %}<div class="descricao">{{ assunto.texto|formatar }}</div>{% endif %}
 {% if novidades %}<ol class="conversa conversa-curta">{% for novidade in novidades %}{% include "portal/_novidade.html" %}{% endfor %}</ol>{% endif %}
 <section class="secao" aria-labelledby="titulo-escrever">
   <h2 id="titulo-escrever">{% blocktranslate with nome=da_casa.nome %}Escrever para {{ nome }}{% endblocktranslate %}</h2>

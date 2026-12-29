@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n modulos %}
+{% load i18n modulos textos %}
 {% block titulo %}#{{ card.numero }} {{ card.titulo }}{% endblock %}
 {% block conteudo %}
 {% translate "ninguém" as ninguem %}
@@ -21,7 +21,7 @@
 
     <section class="secao">
       {% if card.descricao %}
-        <div class="descricao">{{ card.descricao }}</div>
+        <div class="descricao">{{ card.descricao|formatar }}</div>
       {% else %}
         <p class="vazio">{% translate "Sem descrição." %}{% if membro.permite.cards.editar %} {% translate 'Use "Editar card" para contar do que se trata.' %}{% endif %}</p>
       {% endif %}
@@ -104,11 +104,13 @@
       <h2>{% translate "Linha do tempo" %}</h2>
       {% if membro.permite.cards.comentar %}
         {% url 'trabalho:comentar' organizacao.slug card.numero as url_comentar %}
+        {{ nomes_para_mencionar|json_script:"nomes-para-mencionar" }}
         <form method="post" action="{{ url_comentar }}" hx-post="{{ url_comentar }}" hx-target="#linha-do-tempo" hx-swap="afterbegin"
               hx-on::after-request="if (event.detail.successful) this.reset()">
           {% csrf_token %}
           <label for="comentario">{% translate "Comentário" %}</label>
-          <textarea id="comentario" name="texto" rows="3" required placeholder="{% translate 'Escreva uma atualização, uma dúvida ou uma decisão' %}"></textarea>
+          <textarea id="comentario" name="texto" rows="3" required data-mencoes placeholder="{% translate 'Escreva uma atualização, uma dúvida ou uma decisão' %}"></textarea>
+          <p class="ajuda">{% translate "Escreva @ e o nome para chamar alguém." %} {% dica_do_texto %}</p>
           <p><button type="submit">{% translate "Comentar" %}</button></p>
         </form>
       {% endif %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n modulos %}
+{% load i18n modulos textos %}
 {% block titulo %}{% if contato %}{{ contato.nome }}{% else %}{% translate "Novo contato" %}{% endif %}{% endblock %}
 {% block conteudo %}
 <p><a href="{% url 'contatos:lista' organizacao.slug %}">{% translate "Contatos" %}</a></p>
@@ -22,7 +22,7 @@
       {% if contato.telefone %}<div><dt>{% translate "Telefone" %}</dt><dd>{{ contato.telefone }}</dd></div>{% endif %}
       {% if contato.site %}<div><dt>{% translate "Site" %}</dt><dd><a href="{{ contato.site }}" rel="noopener noreferrer" target="_blank">{{ contato.site }}</a></dd></div>{% endif %}
     </dl>
-    {% if contato.observacoes %}<div class="descricao">{{ contato.observacoes|linebreaks }}</div>{% endif %}
+    {% if contato.observacoes %}<div class="descricao">{{ contato.observacoes|formatar }}</div>{% endif %}
 
     <section class="secao" aria-labelledby="titulo-cards-do-contato">
       <h2 id="titulo-cards-do-contato">{% translate "Cards" %}</h2>

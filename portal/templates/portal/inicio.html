@@ -1,12 +1,12 @@
 {% extends "portal/base.html" %}
-{% load i18n %}
+{% load i18n textos %}
 {% block titulo %}{% translate "Início" context "página" %}{% endblock %}
 {% block conteudo %}
 <div class="cabecalho">
   <h1>{% blocktranslate with nome=contato.nome %}Olá, {{ nome }}{% endblocktranslate %}</h1>
   {% if recebe_pedidos %}<div class="acoes"><a class="botao" href="{% url 'portal-geral:pedido' da_casa.slug %}">{% translate "Fazer um pedido" %}</a></div>{% endif %}
 </div>
-{% if boas_vindas %}<p class="boas-vindas">{{ boas_vindas|urlize|linebreaksbr }}</p>{% endif %}
+{% if boas_vindas %}<div class="boas-vindas">{{ boas_vindas|formatar }}</div>{% endif %}
 <div class="colunas-do-portal">
   <div>
     <section class="secao" aria-labelledby="titulo-em-andamento">

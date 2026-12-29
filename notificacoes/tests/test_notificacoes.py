@@ -1,4 +1,5 @@
-"""Email notifications: what queues them, who gets them, the single email per person and what it leaves out."""
+"""Notifications: what creates them, who gets them, the list in the app, the single email per person and what they
+leave out."""
 
 from datetime import timedelta
 from unittest import mock
@@ -17,6 +18,10 @@ from organizacoes.models import Membro
 from trabalho import servicos as trabalho
 from trabalho.models import Card
 from trabalho.tests.fabrica import fluxo, membro, organizacao_com_admin
+
+
+def por_enviar():
+    return Notificacao.objects.filter(por_email=True)
 
 
 def passar_a_janela():
@@ -47,7 +52,8 @@ class NotificacoesTestes(TestCase):
         self.assertEqual(servicos.enviar_pendentes(), 0, "they wait for the window")
         passar_a_janela()
         call_command("trabalhador", "--uma-vez")
-        self.assertFalse(Notificacao.objects.exists())
+        self.assertFalse(por_enviar().exists())
+        self.assertEqual(Notificacao.objects.filter(destinatario=self.bia, no_app=True).count(), 3, "still in the app")
         por_pessoa = {email.to[0]: email for email in mail.outbox}
         self.assertEqual(set(por_pessoa), {"bia@example.com", "caio@example.com", "ana@example.com"})
 
@@ -98,19 +104,28 @@ class NotificacoesTestes(TestCase):
         pagina = self.client.get(url)
         self.assertContains(pagina, f'href="{url}" aria-current="page"')
         self.assertContains(pagina, "Quando alguém me dá uma tarefa")
-        resposta = self.client.post(url, {"avisos": ["lider", "equipe", "comentario", "meus_cards"]}, follow=True)
+        escolhas = {"por_email": ["lider", "equipe", "comentario", "meus_cards"], "no_app": ["tarefa", "lider"]}
+        resposta = self.client.post(url, escolhas, follow=True)
         self.assertContains(resposta, "Notificações salvas.")
         desligados = Preferencia.objects.get().desligados
         self.assertIn("tarefa", desligados)
         self.assertNotIn("lider", desligados)
+        self.assertLessEqual({"equipe", "mencao", "comentario"}, set(Preferencia.objects.get().fora_do_app))
         with self.captureOnCommitCallbacks(execute=True):
             trabalho.criar_tarefa(self.organizacao, "Revisar", self.ana, responsavel=self.bia)
-        self.assertFalse(Notificacao.objects.exists())
+        self.assertFalse(por_enviar().exists())
+        self.assertEqual(Notificacao.objects.get().tipo, "tarefa", "turned off only by email")
 
         Notificacao.objects.create(organizacao=self.organizacao, destinatario=self.bia, tipo="comentario", card=self.card)
         Preferencia.objects.update(desligados=["tarefa", "comentario"])
         passar_a_janela()
         self.assertEqual(servicos.enviar_pendentes(), 0, "turned off while it waited")
+        self.assertFalse(por_enviar().exists())
+        # neither here nor there: nothing is kept
+        self.client.post(url, {"por_email": ["lider"], "no_app": ["lider"]})
+        Notificacao.objects.all().delete()
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.criar_tarefa(self.organizacao, "Revisar", self.ana, responsavel=self.bia)
         self.assertFalse(Notificacao.objects.exists())
 
     def test_deixa_de_fora_o_que_nao_ve_mais(self):
@@ -138,9 +153,10 @@ class NotificacoesTestes(TestCase):
         organizacoes.escolher_modulos(self.organizacao, [], por=self.ana)
         passar_a_janela()
         self.assertEqual(servicos.enviar_pendentes(), 0)
-        self.assertFalse(Notificacao.objects.exists())
+        self.assertFalse(por_enviar().exists())
+        antes = Notificacao.objects.count()
         self.editar(lider=self.caio)
-        self.assertFalse(Notificacao.objects.exists(), "nothing queues while the module is off")
+        self.assertEqual(Notificacao.objects.count(), antes, "nothing comes while the module is off")
 
         organizacoes.escolher_modulos(self.organizacao, ["notificacoes"], por=self.ana)
         self.editar(lider=self.bia)
@@ -148,9 +164,9 @@ class NotificacoesTestes(TestCase):
         with mock.patch("notificacoes.servicos.send_mail", side_effect=OSError), self.assertLogs("cardume.notificacoes"):
             for _vez in range(servicos.TENTATIVAS - 1):
                 servicos.enviar_pendentes()
-            self.assertEqual(Notificacao.objects.get().tentativas, servicos.TENTATIVAS - 1)
+            self.assertEqual(por_enviar().get().tentativas, servicos.TENTATIVAS - 1)
             servicos.enviar_pendentes()
-        self.assertFalse(Notificacao.objects.exists())
+        self.assertFalse(por_enviar().exists())
 
     @override_settings(DOMINIOS_PROPRIOS=True)
     def test_idioma_vocabulario_e_dominio(self):
@@ -172,11 +188,115 @@ class NotificacoesTestes(TestCase):
         self.client.get(reverse("trabalho:painel", args=[self.organizacao.slug]), headers={"accept-language": "en"})
         self.bia.refresh_from_db()
         self.assertEqual(self.bia.idioma, "en")
-        servicos.escolher(Membro.objects.get(usuario=self.bia), ["lider"])
+        servicos.escolher(Membro.objects.get(usuario=self.bia), por_email=["lider"], no_app=[])
         self.editar(lider=self.bia)
         dados = servicos.dados_pessoais(self.bia, [self.organizacao.pk])
-        self.assertEqual(dados["esperando_envio"], 1)
+        self.assertEqual((dados["esperando_envio"], dados["no_app"]), (1, 0))
+        self.assertIn("lider", dados["desligados"][0]["avisos_no_app"])
         self.assertIn("tarefa", dados["desligados"][0]["avisos"])
+
+
+    # In the app
+
+    def url(self, nome, *args):
+        return reverse(f"notificacoes:{nome}", args=[self.organizacao.slug, *args])
+
+    def comentar(self, texto, autor=None):
+        with self.captureOnCommitCallbacks(execute=True):
+            return trabalho.comentar(self.card, autor or self.ana, texto)
+
+    def test_sino_lista_e_lidas(self):
+        self.editar(lider=self.bia)
+        comentario = self.comentar("Pode ver as *fotos*?", self.caio)
+        self.client.force_login(self.bia)
+        painel = self.client.get(reverse("trabalho:painel", args=[self.organizacao.slug]))
+        self.assertContains(painel, '<span class="sino-total">2</span>', html=True)
+        self.assertEqual(self.client.get(self.url("nao_lidas")).json(), {"total": 2})
+        pagina = self.client.get(self.url("central"))
+        self.assertContains(pagina, "Caio comentou no card #1 “Site da padaria”:")
+        self.assertContains(pagina, "Pode ver as fotos?")
+        self.assertContains(pagina, 'class="por-ler"', count=2)
+        self.assertLess(pagina.content.index(b"Caio comentou"), pagina.content.index("fez de você líder".encode()))
+
+        do_comentario = Notificacao.objects.get(comentario=comentario, destinatario=self.bia)
+        card = reverse("trabalho:card", args=[self.organizacao.slug, self.card.numero])
+        resposta = self.client.get(self.url("abrir", do_comentario.pk))
+        self.assertRedirects(resposta, f"{card}#evento-{comentario.pk}", fetch_redirect_response=False)
+        self.assertEqual(self.client.get(self.url("nao_lidas")).json(), {"total": 1})
+        # what was seen in the app does not go by email
+        passar_a_janela()
+        servicos.enviar_pendentes()
+        dela = next(email for email in mail.outbox if email.to == ["bia@example.com"])
+        self.assertEqual(dela.subject, "Ana Souza fez de você líder do card #1 “Site da padaria”.")
+        self.assertNotIn("comentou", dela.body)
+
+        self.assertEqual(self.client.get(self.url("marcar_como_lidas")).status_code, 405)
+        self.assertRedirects(self.client.post(self.url("marcar_como_lidas")), self.url("central"))
+        self.assertNotContains(self.client.get(self.url("central")), "Marcar todas como lidas")
+        self.assertContains(self.client.get(self.url("central")), '<span class="sino-total" data-zero>0</span>', html=True)
+
+    def test_so_as_suas_e_as_que_ve(self):
+        self.editar(equipe=[self.bia])
+        da_bia = Notificacao.objects.get()
+        self.client.force_login(self.caio)
+        self.assertEqual(self.client.get(self.url("abrir", da_bia.pk)).status_code, 404)
+        self.assertContains(self.client.get(self.url("central")), "Nada por aqui ainda.")
+        self.editar(equipe=[], secreto=True)
+        self.client.force_login(self.bia)
+        self.assertNotContains(self.client.get(self.url("central")), "Site da padaria")
+        self.assertEqual(self.client.get(self.url("nao_lidas")).json(), {"total": 0})
+        self.assertRedirects(self.client.get(self.url("abrir", da_bia.pk)), self.url("central"))
+
+    def test_tarefa_feita_continua_na_lista(self):
+        with self.captureOnCommitCallbacks(execute=True):
+            tarefa = trabalho.criar_tarefa(self.organizacao, "Ligar", self.ana, responsavel=self.bia)
+        trabalho.concluir_tarefa(tarefa, self.bia)
+        linhas = servicos.lista(Membro.objects.get(usuario=self.bia))
+        self.assertIn("“Ligar”", linhas[0][1]["texto"])
+
+    def test_as_antigas_vao_embora(self):
+        self.editar(lider=self.bia)
+        Notificacao.objects.update(criada_em=timezone.now() - servicos.GUARDAR - timedelta(days=1))
+        self.assertEqual(servicos.limpar_antigas(), 0, "its email has not gone yet")
+        servicos.enviar_pendentes()
+        self.assertEqual(servicos.limpar_antigas(), 1)
+
+    def test_modulo_desligado_sem_sino(self):
+        organizacoes.escolher_modulos(self.organizacao, [], por=self.ana)
+        self.client.force_login(self.bia)
+        self.assertNotContains(self.client.get(reverse("trabalho:painel", args=[self.organizacao.slug])), "sino")
+        self.assertEqual(self.client.get(self.url("central")).status_code, 404)
+
+    # Mentions
+
+    def test_mencao(self):
+        self.editar(equipe=[self.bia])
+        Notificacao.objects.all().delete()
+        comentario = self.comentar("@Bia e @Caio, vejam")
+        self.assertEqual(
+            {(aviso.destinatario, aviso.tipo) for aviso in Notificacao.objects.all()},
+            {(self.bia, "mencao"), (self.caio, "mencao")},
+            "Bia, in the team, hears once",
+        )
+        passar_a_janela()
+        servicos.enviar_pendentes()
+        self.assertIn("Ana Souza mencionou você no card #1", mail.outbox[0].subject)
+        Notificacao.objects.all().delete()
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.editar_comentario(comentario, "@Bia, @Caio e @Ana, vejam")
+        self.assertFalse(Notificacao.objects.exists(), "they already knew, and nobody calls themselves")
+        outro = self.comentar("Vejam")
+        Notificacao.objects.all().delete()
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.editar_comentario(outro, "Vejam, @caio")
+        self.assertEqual(Notificacao.objects.get().destinatario, self.caio)
+
+    def test_mencao_a_quem_nao_ve(self):
+        self.editar(secreto=True)
+        self.comentar("@Bia, veja")
+        self.assertEqual(servicos.nao_lidas(Membro.objects.get(usuario=self.bia)), 0)
+        passar_a_janela()
+        self.assertEqual(servicos.enviar_pendentes(), 0)
 
 
 class AvisoDeModuloTestes(TestCase):

@@ -368,6 +368,15 @@ class Evento(models.Model):
         return self._rotulo_de_status(self.dados.get("para"))
 
     @property
+    def mencoes(self):
+        """The names a comment calls with an @, as they were written in it."""
+        return list(self.dados.get("mencoes", ()))
+
+    @property
+    def ids_mencionados(self):
+        return sorted({pk for ids in self.dados.get("mencoes", {}).values() for pk in ids})
+
+    @property
     def frase_do_modulo(self):
         """A module's line, in the reader's language; empty when its values no longer fit the sentence."""
         try:

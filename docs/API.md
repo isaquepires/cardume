@@ -144,7 +144,7 @@ A card has:
 
 ### Comments
 
-A comment has `id`, `autor`, `texto`, `quando` and `editado_em` (`null` if its text never changed). To comment, or to change a comment, send `{"texto": "..."}`. Changing and deleting comments sends no webhook.
+A comment has `id`, `autor`, `texto`, `mencoes` (the ids of the people its text calls with an @), `quando` and `editado_em` (`null` if its text never changed). Texts come as they were typed, with the marks the pages show as formatting (`*bold*`, `_italics_`). To comment, or to change a comment, send `{"texto": "..."}`. Changing and deleting comments sends no webhook.
 
 ### Tasks
 

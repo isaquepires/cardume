@@ -96,7 +96,7 @@ Some parts only show how they do with real services, which the project's own tes
 - **The app on a phone:** open the address on an Android phone (Chrome) and an iPhone (Safari), sign in and follow **Install the app**, in the account menu. Check the name and the icon, and what shows with the phone in airplane mode.
 - **Live updates:** the same board open on the phone and on the computer; move a card on one and watch the other.
 - **The client portal:** turn it on, publish a card to a contact with an email address of yours and come in through the link. Check that it does not land in spam.
-- **Email notifications:** have someone else comment on a card of yours; the email comes about two minutes later.
+- **Notifications:** have someone else comment on a card of yours; the bell shows it when you load a page, or within a minute, and the email comes about two minutes later if you have not opened it by then.
 - **Company sign-in and directory:** [SSO.md](SSO.md) and [SCIM.md](SCIM.md), first with a test account.
 - **WhatsApp:** [WHATSAPP.md](WHATSAPP.md), with Meta's free test number.
 

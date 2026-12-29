@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n textos %}
 {% block titulo %}{% blocktranslate with numero=card.numero %}Card #{{ numero }} no portal do cliente{% endblocktranslate %}{% endblock %}
 {% block conteudo %}
 <p><a href="{% url 'trabalho:card' organizacao.slug card.numero %}">#{{ card.numero }} {{ card.titulo }}</a></p>
@@ -14,7 +14,7 @@
             {% for recado in recados %}
               <li id="recado-{{ recado.pk }}" class="mensagem {% if recado.da_equipe %}mensagem-enviada{% else %}mensagem-recebida{% endif %}">
                 <p class="pequeno suave"><strong>{% if recado.da_equipe %}{% firstof recado.autor.nome_de_exibicao _("Alguém") %}{% else %}{% firstof recado.contato.nome _("Um contato apagado") %}{% endif %}</strong></p>
-                {% if recado.texto %}<div class="texto">{{ recado.texto|urlize|linebreaksbr }}</div>{% endif %}
+                {% if recado.texto %}<div class="texto">{{ recado.texto|formatar }}</div>{% endif %}
                 {% for arquivo in recado.arquivos.all %}<p><a href="{% url 'arquivos:baixar' organizacao.slug arquivo.pk %}">{{ arquivo.nome }}</a> <span class="pequeno suave">{{ arquivo.tamanho|filesizeformat }}</span></p>{% endfor %}
                 <div class="linha-de-acoes pequeno suave"><time datetime="{{ recado.criado_em|date:'c' }}">{{ recado.criado_em|date:"SHORT_DATETIME_FORMAT" }}</time>{% if pode_publicar %}{% if membro.e_admin or recado.autor_id == user.pk %} <form method="post" action="{% url 'portal:apagar_recado' organizacao.slug recado.pk %}">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo pequeno">{% translate "Apagar" %}</button></form>{% endif %}{% endif %}</div>
               </li>
@@ -47,7 +47,7 @@
         {% if no_ar %}<form method="post" action="{% url 'portal:tirar' organizacao.slug card.numero %}">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo">{% translate "Tirar do portal" %}</button></form>{% endif %}
       {% elif no_ar %}
         <p><strong>{{ publicacao.titulo }}</strong></p>
-        {% if publicacao.texto %}<div class="descricao">{{ publicacao.texto|urlize }}</div>{% endif %}
+        {% if publicacao.texto %}<div class="descricao">{{ publicacao.texto|formatar }}</div>{% endif %}
       {% else %}
         <p class="vazio">{% translate "O card não está no portal." %}</p>
       {% endif %}

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n textos %}
 {% block titulo %}{% blocktranslate with numero=card.numero %}WhatsApp do card #{{ numero }}{% endblocktranslate %}{% endblock %}
 {% block classe_main %}pagina pagina-estreita{% endblock %}
 {% block conteudo %}
@@ -56,7 +56,7 @@
           <form method="post" action="{% url 'whatsapp:conversa' organizacao.slug card.numero %}" class="formulario modelo-do-whatsapp">
             {% csrf_token %}<input type="hidden" name="acao" value="modelo"><input type="hidden" name="para" value="{{ pessoa.contato.pk }}"><input type="hidden" name="modelo" value="{{ chave }}">
             <h3 id="titulo-modelo">{{ modelo.nome }}</h3>
-            <blockquote>{% if modelo.cabecalho %}<strong>{{ modelo.cabecalho }}</strong><br>{% endif %}{{ modelo.corpo|linebreaksbr }}{% if modelo.rodape %}<br><span class="pequeno suave">{{ modelo.rodape }}</span>{% endif %}{% for botao in modelo.botoes %}<br><span class="selo selo-neutro">{{ botao }}</span>{% endfor %}</blockquote>
+            <blockquote>{% if modelo.cabecalho %}<strong>{{ modelo.cabecalho }}</strong><br>{% endif %}{{ modelo.corpo|formatar }}{% if modelo.rodape %}<br><span class="pequeno suave">{{ modelo.rodape }}</span>{% endif %}{% for botao in modelo.botoes %}<br><span class="selo selo-neutro">{{ botao }}</span>{% endfor %}</blockquote>
             {{ form_do_modelo.as_p }}
             <button type="submit">{% translate "Enviar o modelo" %}</button>
           </form>

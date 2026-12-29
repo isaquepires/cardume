@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n modulos %}
+{% load i18n modulos textos %}
 {% block titulo %}{{ tarefa.titulo }}{% endblock %}
 {% block classe_main %}pagina pagina-estreita{% endblock %}
 {% block conteudo %}
@@ -37,7 +37,7 @@
     <dt>{% translate "Prioridade" %}</dt><dd>{{ tarefa.get_prioridade_display }}</dd>
     {% if tarefa.grupo %}<dt>{% translate "Grupo" %}</dt><dd>{{ tarefa.grupo.nome }}</dd>{% endif %}
   </dl>
-  {% if tarefa.descricao %}<div class="descricao">{{ tarefa.descricao }}</div>{% endif %}
+  {% if tarefa.descricao %}<div class="descricao">{{ tarefa.descricao|formatar }}</div>{% endif %}
 {% endif %}
 
 <p class="pequeno suave espaco-acima">

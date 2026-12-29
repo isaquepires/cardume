@@ -1,10 +1,11 @@
-{% load i18n %}{% translate "O sistema" as o_sistema %}{% translate "uma coluna apagada" as coluna_apagada %}{% translate "um fluxo apagado" as fluxo_apagado %}
+{% load i18n textos %}{% translate "O sistema" as o_sistema %}{% translate "uma coluna apagada" as coluna_apagada %}{% translate "um fluxo apagado" as fluxo_apagado %}
 {% if evento.dados.automacao %}{% blocktranslate with nome=evento.dados.automacao asvar autor %}A automação {{ nome }}{% endblocktranslate %}{% else %}{% firstof evento.autor.nome_de_exibicao o_sistema as autor %}{% endif %}
 <li class="evento evento-{{ evento.tipo }}" id="evento-{{ evento.pk }}">
   {% if evento.tipo == "comentario" %}
     <strong>{{ autor }}</strong> {% translate "comentou" %} <time datetime="{{ evento.quando|date:'c' }}">{{ evento.quando|date:"SHORT_DATETIME_FORMAT" }}</time>
     {% if evento.editado_em %}<span class="pequeno suave" title="{{ evento.editado_em|date:'SHORT_DATETIME_FORMAT' }}">{% translate "(editado)" %}</span>{% endif %}
-    <div class="texto">{{ evento.texto }}</div>
+    <div class="texto">{{ evento.texto|formatar:evento.mencoes }}</div>
+    {% for nome in nao_veem %}<p class="aviso-na-linha">{% blocktranslate %}{{ nome }} não vê este card e não fica sabendo da menção.{% endblocktranslate %}</p>{% endfor %}
     {% if na_pagina_do_card and evento.autor_id == request.user.pk and membro.permite.cards.comentar %}{% firstof "1" as edita %}{% endif %}
     {% if edita or na_pagina_do_card and membro.e_admin %}
       {% url 'trabalho:comentario' organizacao.slug evento.pk as url_comentario %}
@@ -15,7 +16,7 @@
             <form method="post" action="{{ url_comentario }}" hx-post="{{ url_comentario }}" hx-target="#evento-{{ evento.pk }}" hx-swap="outerHTML">
               {% csrf_token %}
               <label class="oculto" for="comentario-{{ evento.pk }}">{% translate "Comentário" %}</label>
-              <textarea id="comentario-{{ evento.pk }}" name="texto" rows="3" required>{{ evento.texto }}</textarea>
+              <textarea id="comentario-{{ evento.pk }}" name="texto" rows="3" required data-mencoes>{{ evento.texto }}</textarea>
               <p><button type="submit" class="botao-secundario">{% translate "Salvar o comentário" %}</button></p>
             </form>
           </details>

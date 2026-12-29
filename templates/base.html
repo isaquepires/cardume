@@ -57,6 +57,7 @@
       {% endif %}
     </form>
     {% if user.is_authenticated %}
+      {% paineis "topo" %}
       {# the organization's people and settings, and the account: out of the main menu, which the modules fill #}
       <details class="menu-da-conta">
         <summary class="avatar" title="{{ user.nome_de_exibicao }}"><span class="oculto">{% translate "Menu da conta" %}: </span>{{ user.iniciais }}</summary>

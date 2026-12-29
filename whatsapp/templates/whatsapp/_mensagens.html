@@ -1,4 +1,4 @@
-{% load i18n %}<div id="mensagens" hx-get="{% url 'whatsapp:conversa' organizacao.slug card.numero %}?versao={{ versao }}{% if fechada %}&amp;fechada=1{% endif %}" hx-trigger="every 15s [!document.hidden]" hx-swap="outerHTML">
+{% load i18n textos %}<div id="mensagens" hx-get="{% url 'whatsapp:conversa' organizacao.slug card.numero %}?versao={{ versao }}{% if fechada %}&amp;fechada=1{% endif %}" hx-trigger="every 15s [!document.hidden]" hx-swap="outerHTML">
 {% if mensagens %}
   <ol class="conversa conversa-curta">
     {% for mensagem in mensagens %}
@@ -10,7 +10,7 @@
         {% if mensagem.midia_situacao %}
           <p>{{ mensagem.get_tipo_display }}: {% if mensagem.arquivo %}<a href="{% url 'arquivos:baixar' organizacao.slug mensagem.arquivo.pk %}">{{ mensagem.arquivo.nome }}</a>{% elif mensagem.midia_situacao == "pendente" %}<span class="suave">{% if mensagem.midia_erro %}{% blocktranslate with erro=mensagem.midia_erro %}não baixou ainda ({{ erro }}). O sistema tenta de novo.{% endblocktranslate %}{% else %}{% translate "chega em instantes aos arquivos do card." %}{% endif %}</span>{% elif mensagem.midia_situacao == "falhou" %}<span class="suave">{{ mensagem.midia_erro }}</span>{% else %}<span class="suave">{% translate "o arquivo foi apagado." %}</span>{% endif %}</p>
         {% elif mensagem.tipo == "outro" %}<p class="suave">{% translate "O WhatsApp não entrega este tipo de mensagem à empresa. Ela só aparece no celular de quem mandou." %}</p>{% endif %}
-        {% if mensagem.texto %}<div class="texto">{{ mensagem.texto|urlize|linebreaksbr }}</div>{% endif %}
+        {% if mensagem.texto %}<div class="texto">{{ mensagem.texto|formatar }}</div>{% endif %}
         <p class="pequeno suave">
           <time datetime="{{ mensagem.enviada_em|date:'c' }}">{{ mensagem.enviada_em|date:"SHORT_DATETIME_FORMAT" }}</time>{% if mensagem.situacao and mensagem.situacao != "falhou" %}, {{ mensagem.get_situacao_display }}{% endif %}{% if mensagem.reacao %} <span class="reacao" title="{% translate 'Reação da pessoa' %}">{{ mensagem.reacao }}</span>{% endif %}
         </p>

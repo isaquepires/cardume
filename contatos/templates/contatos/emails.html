@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n textos %}
 {% block titulo %}{% blocktranslate with numero=card.numero %}E-mails do card #{{ numero }}{% endblocktranslate %}{% endblock %}
 {% block classe_main %}pagina pagina-estreita{% endblock %}
 {% block conteudo %}
@@ -20,7 +20,7 @@
           · <time datetime="{{ mensagem.enviada_em|date:'c' }}">{{ mensagem.enviada_em|date:"SHORT_DATETIME_FORMAT" }}</time>
         </p>
         <h2>{{ mensagem.assunto }}</h2>
-        <div class="texto">{{ mensagem.corpo|linebreaks }}</div>
+        <div class="texto">{{ mensagem.corpo|formatar }}</div>
       </li>
     {% endfor %}
   </ol>

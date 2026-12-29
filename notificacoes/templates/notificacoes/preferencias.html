@@ -1,18 +1,26 @@
 {% extends "base.html" %}
 {% load i18n %}
-{% block titulo %}{% translate "Notificações" %}{% endblock %}
+{% block titulo %}{% translate "Escolher notificações" %}{% endblock %}
 {% block classe_main %}pagina pagina-estreita{% endblock %}
 {% block conteudo %}
-<div class="cabecalho"><h1>{% translate "Notificações" %}</h1></div>
-<p>{% blocktranslate with email=user.email organizacao=organizacao.nome %}Os avisos de {{ organizacao }} chegam por e-mail para <strong>{{ email }}</strong>. O que acontece perto vem junto num e-mail só, poucos minutos depois, e você não recebe aviso do que você mesmo fez.{% endblocktranslate %}</p>
+<div class="cabecalho"><h1>{% translate "Escolher notificações" %}</h1></div>
+<p>{% blocktranslate with email=user.email organizacao=organizacao.nome %}Os avisos de {{ organizacao }} aparecem no sino, no topo da página, e chegam por e-mail para <strong>{{ email }}</strong>. No e-mail, o que acontece perto vem junto, poucos minutos depois, sem o que você já viu no sino. Você não recebe aviso do que você mesmo fez.{% endblocktranslate %}</p>
 <form method="post" class="formulario">
   {% csrf_token %}
-  <h2>{% translate "Quero receber um e-mail" %}</h2>
-  <ul class="lista-de-modulos">
-    {% for aviso, ligado in avisos %}
-      <li><label><input type="checkbox" name="avisos" value="{{ aviso.codigo }}"{% if ligado %} checked{% endif %}> {{ aviso.titulo }}</label></li>
-    {% endfor %}
-  </ul>
+  <div class="rolagem">
+    <table class="tabela-de-perfis">
+      <thead><tr><th scope="col">{% translate "O que aconteceu" %}</th><th scope="col">{% translate "No sino" %}</th><th scope="col">{% translate "Por e-mail" %}</th></tr></thead>
+      <tbody>
+        {% for aviso, no_app, por_email in avisos %}
+          <tr>
+            <th scope="row">{{ aviso.titulo }}</th>
+            <td><input type="checkbox" name="no_app" value="{{ aviso.codigo }}" aria-label="{% translate 'No sino' %}: {{ aviso.titulo }}"{% if no_app %} checked{% endif %}></td>
+            <td><input type="checkbox" name="por_email" value="{{ aviso.codigo }}" aria-label="{% translate 'Por e-mail' %}: {{ aviso.titulo }}"{% if por_email %} checked{% endif %}></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
   <button type="submit">{% translate "Salvar" %}</button>
 </form>
 {% endblock %}

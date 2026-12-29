@@ -89,6 +89,14 @@ p { margin: 0 0 0.75em; }
   border: 1px solid var(--linha); background: var(--fundo); color: var(--tinta);
 }
 .busca-rapida input::placeholder { color: #667085; }
+.sino { position: relative; display: inline-flex; padding: .3rem; border-radius: var(--raio); }
+.topo .sino { color: var(--tinta-suave); }
+.topo .sino:hover, .topo .sino[aria-current="page"] { color: var(--agua-funda); background: var(--agua-clara); }
+.sino-total {
+  position: absolute; top: -.15rem; right: -.25rem; min-width: 1.15rem; padding: 0 .25rem; border-radius: 999px;
+  background: var(--alerta); color: #fff; font-size: .68rem; font-weight: 700; line-height: 1.15rem; text-align: center;
+}
+.sino-total[data-zero] { display: none; }
 .menu-da-conta { position: relative; }
 .menu-da-conta summary { list-style: none; cursor: pointer; }
 .menu-da-conta summary::-webkit-details-marker { display: none; }
@@ -384,7 +392,6 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .mensagem { padding: .75rem 1rem; border: 1px solid var(--linha); border-radius: var(--raio); background: var(--papel); }
 .mensagem p { margin: 0; }
 .mensagem h2 { font-size: var(--t1); margin: .35rem 0 .5rem; }
-.mensagem .texto p { margin: 0 0 .6rem; }
 .mensagem-recebida { border-left: 3px solid var(--agua); }
 .conversa-curta { gap: .5rem; }
 .conversa-curta .mensagem { justify-self: start; max-width: min(34rem, 88%); padding: .5rem .75rem; overflow-wrap: anywhere; }
@@ -509,7 +516,7 @@ a.repeticao:hover { text-decoration: underline; }
 .selo-cancelado, .selo-neutro { background: var(--fundo); color: var(--tinta-suave); }
 .selo-secreto { background: var(--agua-funda); color: #fff; }
 
-.descricao { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.1rem; white-space: pre-wrap; }
+.descricao { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.1rem; }
 .lateral { display: flex; flex-direction: column; gap: 1.5rem; }
 .lateral h2 { font-size: var(--t0); margin-bottom: 0.5rem; }
 .bloco { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.9rem 1rem; }
@@ -539,6 +546,16 @@ a.tarefa-titulo:hover, a.tarefa-titulo:focus-visible { text-decoration: underlin
 .prioridade-4 { color: var(--alerta); font-weight: 700; }
 .prioridade-3 { color: #7a5a00; font-weight: 600; }
 
+/* Notifications */
+
+.notificacoes { list-style: none; margin: 1rem 0; padding: 0; }
+.notificacoes li { padding: .7rem .9rem; border-bottom: 1px solid var(--linha); }
+.notificacoes a { display: block; color: var(--tinta); text-decoration: none; overflow-wrap: anywhere; }
+.notificacoes a:hover { color: var(--agua-funda); text-decoration: underline; }
+.notificacoes .por-ler { background: var(--agua-bebe); box-shadow: inset 3px 0 0 var(--agua); }
+.notificacoes .por-ler a { font-weight: 600; }
+.notificacoes .trecho { display: block; margin-top: .15rem; color: var(--tinta-suave); font-weight: 400; }
+
 /* Timeline */
 
 .linha-do-tempo { list-style: none; margin: 1rem 0 0; padding: 0 0 0 1rem; border-left: 2px solid var(--linha); }
@@ -549,7 +566,23 @@ a.tarefa-titulo:hover, a.tarefa-titulo:focus-visible { text-decoration: underlin
 }
 .evento-comentario::before { background: var(--agua); }
 .evento-movido::before, .evento-vinculado::before { background: var(--boia); }
-.evento-comentario .texto { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.6rem 0.8rem; margin-top: 0.3rem; white-space: pre-wrap; }
+.evento-comentario .texto { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.6rem 0.8rem; margin-top: 0.3rem; }
+
+/* What people write, with links and simple formatting (trabalho/textos.py) */
+.descricao, .texto, .texto-do-compromisso, .boas-vindas { overflow-wrap: anywhere; }
+:is(.descricao, .texto, .texto-do-compromisso, .boas-vindas, .mensagem .texto) > :is(p, ul, ol) { margin: 0 0 .6rem; }
+:is(.descricao, .texto, .texto-do-compromisso, .boas-vindas, .mensagem .texto) > :last-child { margin-bottom: 0; }
+:is(.descricao, .texto, .texto-do-compromisso, .boas-vindas) > :is(ul, ol) { padding-left: 1.4rem; }
+:is(.descricao, .texto, .texto-do-compromisso, .boas-vindas) li { margin: .1rem 0; }
+:is(.descricao, .texto, .texto-do-compromisso, .boas-vindas) > ul { list-style: disc; }
+.mencao { color: var(--agua-funda); background: var(--agua-clara); border-radius: 4px; padding: 0 .2rem; }
+.aviso-na-linha { margin: .3rem 0 0; font-size: var(--t-1); color: #7a5a00; }
+.nomes-sugeridos {
+  position: absolute; z-index: 30; margin: 2px 0 0; padding: .25rem; list-style: none; min-width: 12rem; max-width: 22rem;
+  background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); box-shadow: 0 6px 20px rgb(0 0 0 / .14);
+}
+.nomes-sugeridos li { padding: .4rem .6rem; border-radius: 4px; cursor: pointer; overflow-wrap: anywhere; }
+.nomes-sugeridos li[aria-selected="true"], .nomes-sugeridos li:hover { background: var(--agua-clara); color: var(--agua-funda); }
 .acoes-do-comentario { display: flex; flex-wrap: wrap; gap: .15rem 1rem; align-items: baseline; font-size: var(--t-1); }
 .acoes-do-comentario details[open] { flex: 1 0 100%; }
 .acoes-do-comentario summary { cursor: pointer; color: var(--agua); }

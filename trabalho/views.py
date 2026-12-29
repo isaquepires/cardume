@@ -18,6 +18,7 @@ from django.views.decorators.http import require_POST
 
 from modulos.registro import ligados, preparar_tarefas
 from organizacoes.acesso import com_organizacao
+from organizacoes.models import Membro
 
 from . import capas, consultas, planilhas, servicos
 from .forms import (
@@ -590,6 +591,16 @@ def card(request, organizacao, membro, numero):
             "pode_apagar": servicos.pode_apagar_card(membro, card),
             "status_opcoes": Card.Status.choices,
             "hoje": timezone.localdate(),
+            # who can be called with an @ in a comment
+            "nomes_para_mencionar": sorted(
+                {
+                    outro.usuario.nome_de_exibicao
+                    for outro in Membro.objects.filter(organizacao=organizacao, usuario__is_active=True)
+                    .exclude(pk=membro.pk)
+                    .select_related("usuario")
+                },
+                key=str.lower,
+            ),
         },
     )
 
@@ -701,8 +712,22 @@ def comentar(request, organizacao, membro, numero):
         messages.error(request, _mensagem(erro))
         return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
     if request.htmx:
-        return render(request, "trabalho/_evento.html", {"evento": evento, "na_pagina_do_card": True})
+        return _linha_do_comentario(request, evento)
+    _dizer_quem_nao_ve(request, evento)
     return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
+
+
+def _linha_do_comentario(request, evento):
+    nao_veem = [pessoa.nome_de_exibicao for pessoa in servicos.mencionados_que_nao_veem(evento)]
+    contexto = {"evento": evento, "na_pagina_do_card": True, "nao_veem": nao_veem}
+    return render(request, "trabalho/_evento.html", contexto)
+
+
+def _dizer_quem_nao_ve(request, evento):
+    """Whoever comments must know when a person they called will not come."""
+    for pessoa in servicos.mencionados_que_nao_veem(evento):
+        nome = pessoa.nome_de_exibicao
+        messages.warning(request, _("%(nome)s não vê este card e não fica sabendo da menção.") % {"nome": nome})
 
 
 @require_POST
@@ -731,7 +756,8 @@ def comentario(request, organizacao, membro, pk):
         messages.error(request, _mensagem(erro))
         return redirect("trabalho:card", slug=organizacao.slug, numero=numero)
     if request.htmx:
-        return render(request, "trabalho/_evento.html", {"evento": evento, "na_pagina_do_card": True})
+        return _linha_do_comentario(request, evento)
+    _dizer_quem_nao_ve(request, evento)
     return redirect("trabalho:card", slug=organizacao.slug, numero=numero)
 
 

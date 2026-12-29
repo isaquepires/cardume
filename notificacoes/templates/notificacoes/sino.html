@@ -1,0 +1,5 @@
+{% load i18n static notificacoes %}{% if membro %}{% por_ler membro as total %}{% url 'notificacoes:central' organizacao.slug as url_central %}<a class="sino" href="{{ url_central }}"{% if request.path == url_central %} aria-current="page"{% endif %} title="{% translate 'Notificações' %}" data-endereco="{% url 'notificacoes:nao_lidas' organizacao.slug %}">
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+  <span class="oculto">{% translate "Notificações por ler" %}: </span><span class="sino-total"{% if not total %} data-zero{% endif %}>{{ total }}</span>
+</a>
+<script src="{% static 'notificacoes/sino.js' %}" defer></script>{% endif %}

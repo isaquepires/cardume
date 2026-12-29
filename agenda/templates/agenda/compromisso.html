@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n agenda %}
+{% load i18n agenda textos %}
 {% block titulo %}{% if compromisso %}{{ compromisso.titulo }}{% else %}{% translate "Novo compromisso" %}{% endif %}{% endblock %}
 {% block classe_main %}pagina pagina-estreita{% endblock %}
 {% block conteudo %}
@@ -20,7 +20,7 @@
     <dd>{% for pessoa in participantes %}{{ pessoa.nome_de_exibicao }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Ninguém marcado" %}{% endfor %}</dd>
     <dt>{% translate "Marcado por" %}</dt><dd>{% firstof compromisso.criado_por.nome_de_exibicao _("alguém que saiu") %}</dd>
   </dl>
-  {% if compromisso.descricao %}<div class="texto-do-compromisso">{{ compromisso.descricao|linebreaks }}</div>{% endif %}
+  {% if compromisso.descricao %}<div class="texto-do-compromisso">{{ compromisso.descricao|formatar }}</div>{% endif %}
 {% else %}
   <h1>{% translate "Novo compromisso" %}</h1>
 {% endif %}

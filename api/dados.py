@@ -109,6 +109,7 @@ def comentario(evento):
         "id": evento.pk,
         "autor": pessoa(evento.autor),
         "texto": evento.texto,
+        "mencoes": evento.ids_mencionados,
         "quando": evento.quando,
         "editado_em": evento.editado_em,
     }

@@ -20,7 +20,7 @@ from modulos import registro
 from organizacoes import auditoria
 from organizacoes.models import Membro
 
-from . import sinais
+from . import mencoes, sinais
 from .models import Card, Coluna, Evento, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
 
 ESPACO = 1024  # how far cards step forward when one moves in before them, leaving room for the next ones
@@ -473,9 +473,34 @@ def comentar(card, autor, texto):
     texto = texto.strip()
     if not texto:
         raise ValidationError(_("O comentário está vazio."))
-    comentario = _registrar(card, Evento.Tipo.COMENTARIO, autor, texto=texto)
-    _avisar_depois_do_commit(sinais.card_comentado, card=card, comentario=comentario, autor=autor)
+    achados = mencoes.achar(card.organizacao, texto)
+    comentario = _registrar(card, Evento.Tipo.COMENTARIO, autor, texto=texto, dados=_dados_das_mencoes(achados))
+    comentario.mencionados = _pessoas(achados)
+    _avisar_depois_do_commit(
+        sinais.card_comentado, card=card, comentario=comentario, mencionados=comentario.mencionados, autor=autor
+    )
     return comentario
+
+
+def _dados_das_mencoes(achados):
+    """What the comment keeps about who it names: each name as it was written, and the ids."""
+    return {"mencoes": {escrito: [pessoa.pk for pessoa in pessoas] for escrito, pessoas in achados.items()}} if achados else {}
+
+
+def _pessoas(achados):
+    return list({pessoa.pk: pessoa for pessoas in achados.values() for pessoa in pessoas}.values())
+
+
+def mencionados_que_nao_veem(comentario):
+    """Who the comment just saved names but cannot see its card, and so will not hear about it."""
+    membros = Membro.objects.filter(
+        organizacao=comentario.card.organizacao_id, usuario__in=getattr(comentario, "mencionados", ())
+    ).select_related("usuario", "perfil", "organizacao")
+    return [
+        membro.usuario
+        for membro in membros
+        if not Card.objects.visiveis_para(membro).filter(pk=comentario.card_id).exists()
+    ]
 
 
 def pode_editar_comentario(membro, comentario):
@@ -500,8 +525,17 @@ def editar_comentario(comentario, texto):
         raise ValidationError(_("O comentário está vazio."))
     if texto == comentario.texto:
         return False
-    comentario.texto, comentario.editado_em = texto, timezone.now()
-    comentario.save(update_fields=["texto", "editado_em"])
+    achados, ja_sabiam = mencoes.achar(comentario.card.organizacao, texto), set(comentario.ids_mencionados)
+    comentario.texto, comentario.editado_em, comentario.dados = texto, timezone.now(), _dados_das_mencoes(achados)
+    comentario.save(update_fields=["texto", "editado_em", "dados"])
+    comentario.mencionados = [pessoa for pessoa in _pessoas(achados) if pessoa.pk not in ja_sabiam]
+    _avisar_depois_do_commit(
+        sinais.comentario_editado,
+        card=comentario.card,
+        comentario=comentario,
+        mencionados=comentario.mencionados,
+        autor=comentario.autor,
+    )
     return True
 
 

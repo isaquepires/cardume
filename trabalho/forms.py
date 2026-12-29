@@ -102,9 +102,16 @@ ColunasFormSet = forms.inlineformset_factory(
 )
 
 
+DICA_DO_TEXTO = _(
+    "Dá para usar *negrito*, _itálico_, ~riscado~ e listas (linhas que começam com - ou 1.). Os links ficam clicáveis."
+)
+
+
 class CardForm(forms.Form):
     titulo = forms.CharField(label=_("Título"), max_length=200)
-    descricao = forms.CharField(label=_("Descrição"), required=False, widget=forms.Textarea(attrs={"rows": 6}))
+    descricao = forms.CharField(
+        label=_("Descrição"), required=False, widget=forms.Textarea(attrs={"rows": 6}), help_text=DICA_DO_TEXTO
+    )
     lider = forms.ModelChoiceField(label=_("Líder"), queryset=None, required=False, empty_label=_("Sem líder"))
     equipe = forms.ModelMultipleChoiceField(
         label=_("Equipe"), queryset=None, required=False, widget=forms.CheckboxSelectMultiple
@@ -190,6 +197,7 @@ class EditarTarefaForm(TarefaDoCardForm):
         kwargs.setdefault("initial", forms.model_to_dict(tarefa, self.Meta.fields))
         super().__init__(*args, card=tarefa.card, **kwargs)
         self.fields["descricao"].widget.attrs["rows"] = 6
+        self.fields["descricao"].help_text = DICA_DO_TEXTO
         # an assignee who left the organization stays until someone chooses another
         if tarefa.responsavel_id:
             pessoas = self.fields["responsavel"].queryset

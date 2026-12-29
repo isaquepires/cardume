@@ -15,7 +15,10 @@ card_sera_apagado = Signal()
 # as equipe and tags, the set of the old ids)
 card_editado = Signal()
 # card, comentario (the timeline Evento holding the comment)
+# also mencionados, the users named in it with an @
 card_comentado = Signal()
+# card, comentario, mencionados (the users its new text names and the old one did not), autor
+comentario_editado = Signal()
 # card, vinculo, de_coluna (None when the card has just entered the flow)
 card_entrou_na_coluna = Signal()
 # card, fluxo, de_coluna
