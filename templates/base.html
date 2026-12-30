@@ -14,9 +14,14 @@
   {% paineis "cabeca" %}
   {% block extra_head %}{% endblock %}
 </head>
-<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'{% if organizacao and menu_recolhido %} class="fluxos-recolhidos"{% endif %}>
   <a class="pular" href="#conteudo">{% translate "Pular para o conteúdo" %}</a>
   {% block topo %}<header class="topo">
+    {% if organizacao %}
+      {# the same button for the same menu: on a computer it closes the list of flows, on a phone it opens the whole menu #}
+      <button type="button" class="botao-icone so-em-tela-larga" id="alternar-fluxos" aria-controls="menu-fluxos" aria-expanded="{% if menu_recolhido %}false{% else %}true{% endif %}" title="{% translate 'Mostrar ou esconder a lista de fluxos' %}">{% icone "lista-de-fluxos" %}<span class="oculto">{% translate "Lista de fluxos" %}</span></button>
+      <button type="button" class="botao-icone so-em-tela-estreita" popovertarget="menu-lateral">{% icone "menu" %}<span class="oculto">{% translate "Menu" %}</span></button>
+    {% endif %}
     <a class="marca" href="{% url 'inicio' %}">
       {% if marca.logo %}
         <img class="logo" src="{{ marca.logo }}" alt="{% if organizacao %}{{ organizacao.nome }}{% else %}{{ marca.titulo }}{% endif %}">
@@ -26,71 +31,51 @@
       {% endif %}
     </a>
     {% if organizacao %}
-      {% url 'trabalho:painel' organizacao.slug as url_painel %}
-      {% url 'trabalho:fluxos' organizacao.slug as url_fluxos %}
-      {% url 'trabalho:cards' organizacao.slug as url_cards %}
-      {% url 'trabalho:tarefas' organizacao.slug as url_tarefas %}
-      {% url 'membros' organizacao.slug as url_membros %}
-      {% url 'configuracoes' organizacao.slug as url_configuracoes %}
-      <nav class="navegacao" aria-label="{% translate 'Seções' %}">
-        <a href="{{ url_painel }}" {% if request.path == url_painel %}aria-current="page"{% endif %}>{% translate "Painel" %}</a>
-        <a href="{{ url_fluxos }}" {% if request.path == url_fluxos %}aria-current="page"{% endif %}>{% translate "Fluxos" %}</a>
-        <a href="{{ url_cards }}" {% if request.path == url_cards %}aria-current="page"{% endif %}>{% translate "Cards" %}</a>
-        <a href="{{ url_tarefas }}" {% if request.path == url_tarefas %}aria-current="page"{% endif %}>{% translate "Minhas tarefas" %}</a>
-        {% for item in menu_dos_modulos %}
-          <a href="{{ item.url }}" {% if item.atual %}aria-current="page"{% endif %}>{{ item.titulo }}</a>
-        {% endfor %}
-      </nav>
-      <form class="busca-rapida" action="{{ url_cards }}" method="get" role="search">
+      <form class="busca-rapida" action="{% url 'trabalho:cards' organizacao.slug %}" method="get" role="search">
         <label class="oculto" for="busca-topo">{% translate "Buscar cards" %}</label>
         <input id="busca-topo" type="search" name="q" placeholder="{% translate 'Buscar card ou #número' %}">
       </form>
     {% endif %}
-    {# the other language, named in itself, so anyone can find their own #}
-    <form class="idioma" action="{% url 'set_language' %}" method="post">
-      {% csrf_token %}
-      <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      {% if idioma == "en" %}
-        <button type="submit" name="language" value="pt-br" lang="pt-BR" class="botao-texto">Português</button>
+    <div class="topo-lado">
+      {% if user.is_authenticated %}
+        {% paineis "topo" %}
+        <details class="suspenso menu-da-conta">
+          <summary class="avatar cor-{{ user.cor }}" title="{{ user.nome_de_exibicao }}"><span class="oculto">{% translate "Menu da conta" %}: </span>{{ user.iniciais }}</summary>
+          <div class="menu-suspenso">
+            <p class="quem"><strong>{{ user.nome_de_exibicao }}</strong><span class="pequeno suave">{{ user.email }}</span></p>
+            {% paineis "menu_da_conta" %}
+            <a href="{% url 'contas:conta' %}">{% translate "Minha conta" %}</a>
+            {% include "_idioma.html" %}
+            <form action="{% url 'account_logout' %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="botao-texto">{% translate "Sair" %}</button>
+            </form>
+          </div>
+        </details>
       {% else %}
-        <button type="submit" name="language" value="en" lang="en" class="botao-texto">English</button>
+        {% include "_idioma.html" %}
       {% endif %}
-    </form>
-    {% if user.is_authenticated %}
-      {% paineis "topo" %}
-      {# the organization's people and settings, and the account: out of the main menu, which the modules fill #}
-      <details class="menu-da-conta">
-        <summary class="avatar" title="{{ user.nome_de_exibicao }}"><span class="oculto">{% translate "Menu da conta" %}: </span>{{ user.iniciais }}</summary>
-        <div class="menu-suspenso">
-          <p class="quem"><strong>{{ user.nome_de_exibicao }}</strong><span class="pequeno suave">{{ user.email }}</span></p>
-          {% if organizacao %}
-            <a href="{{ url_membros }}" {% if request.path == url_membros %}aria-current="page"{% endif %}>{% translate "Pessoas" %}</a>
-            {% if membro.e_admin %}<a href="{{ url_configuracoes }}" {% if request.path == url_configuracoes %}aria-current="page"{% endif %}>{% translate "Configurações" %}</a>{% endif %}
-          {% endif %}
-          {% paineis "menu_da_conta" %}
-          <a href="{% url 'contas:conta' %}">{% translate "Minha conta" %}</a>
-          <form action="{% url 'account_logout' %}" method="post">
-            {% csrf_token %}
-            <button type="submit" class="botao-texto">{% translate "Sair" %}</button>
-          </form>
-        </div>
-      </details>
-    {% endif %}
+    </div>
   </header>{% endblock %}
 
-  {% if messages %}
-    <div class="avisos" role="status">
-      {% for message in messages %}<p class="aviso aviso-{{ message.tags }}">{{ message }}</p>{% endfor %}
-    </div>
-  {% endif %}
+  <div class="moldura">
+    {% block menu %}{% if organizacao %}{% include "_menu.html" %}{% endif %}{% endblock %}
+    <div class="corpo">
+      {% if messages %}
+        <div class="avisos" role="status">
+          {% for message in messages %}<p class="aviso aviso-{{ message.tags }}">{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
 
-  <main id="conteudo" class="{% block classe_main %}pagina{% endblock %}">
-    {% block conteudo %}{% block content %}{% endblock %}{% endblock %}
-  </main>
-  {# the AGPL: whoever uses the system over the network can get its source code, whatever the brand #}
-  <footer class="rodape">
-    <p>{% blocktranslate with url=marca.codigo_fonte %}Software livre (AGPL): <a href="{{ url }}">código-fonte</a>.{% endblocktranslate %}</p>
-  </footer>
+      <main id="conteudo" class="{% block classe_main %}pagina{% endblock %}">
+        {% block conteudo %}{% block content %}{% endblock %}{% endblock %}
+      </main>
+      {# the AGPL: whoever uses the system over the network can get its source code, whatever the brand #}
+      <footer class="rodape">
+        <p>{% blocktranslate with url=marca.codigo_fonte %}Software livre (AGPL): <a href="{{ url }}">código-fonte</a>.{% endblocktranslate %}</p>
+      </footer>
+    </div>
+  </div>
   <script src="{% static 'cardume/cardume.js' %}" defer></script>
   {% block scripts %}{% endblock %}
   {% block extra_body %}{% endblock %}

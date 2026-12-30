@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from organizacoes.models import Membro, Organizacao
 from trabalho import servicos
-from trabalho.models import Card, Evento, Fluxo, Tag, Tarefa
+from trabalho.models import Card, Cor, Evento, Fluxo, Tag, Tarefa
 
 SENHA_DE_EXEMPLO = "cardume-exemplo-2026"
 EMAIL_DE_EXEMPLO = "ana@exemplo.cardume.test"
@@ -42,6 +42,30 @@ CARDS = [
     ("Floricultura Ipê: fotos de produto", 2, None, "Bia Lima", [], 1),
     ("Café Grão: relatório mensal", 3, 3, "Caio Prado", ["Recorrente"], None),
     ("Mercado Bom Preço: encarte", 3, 0, "Ana Souza", ["Urgente"], 6),
+]
+
+# who else is on the team of a card, besides its lead
+EQUIPES = {
+    "Padaria Pão Quente: site novo": ["Ana Souza", "Caio Prado"],
+    "Ótica Visão: redes sociais": ["Bia Lima"],
+    "Pet Shop Patas: loja virtual": ["Bia Lima"],
+    "Clínica Sorriso: campanha de verão": ["Bia Lima", "Caio Prado"],
+}
+
+# the agency's own work, in flows only part of it sees: name, color, columns and cards (title, column, due date in days)
+INTERNOS = [
+    (
+        "Financeiro",
+        Cor.LARANJA,
+        ["A pagar", "Aprovado", "Pago"],
+        [("Aluguel do estúdio", 0, 6), ("Assinatura do banco de imagens", 1, 3), ("Contador, dezembro", 2, None)],
+    ),
+    (
+        "Contratações",
+        Cor.ROXO,
+        ["Inscritos", "Entrevista", "Contratado"],
+        [("Redação: Renata Dias", 0, None), ("Redação: Paulo Nery", 1, 4), ("Atendimento: Lia Moura", 1, 7)],
+    ),
 ]
 
 # finished work of the last three months, for the reports: title, whether it went through Comercial first, lead, tags
@@ -75,6 +99,21 @@ NO_COMERCIAL = [(3, 4, 6), (4, 2, 3), (2, 3, 12), (5, 4, 4), (2, 2, 4), (2, 5, 9
 # --idioma en: the same agency, for an interface in English (the README's screenshots use it)
 EM_INGLES = {
     "Agência Maré (exemplo)": "Tide Agency (example)",
+    "Interno": "Internal",
+    "Financeiro": "Finance",
+    "A pagar": "To pay",
+    "Aprovado": "Approved",
+    "Pago": "Paid",
+    "Aluguel do estúdio": "Studio rent",
+    "Assinatura do banco de imagens": "Stock photo subscription",
+    "Contador, dezembro": "Accountant, December",
+    "Contratações": "Hiring",
+    "Inscritos": "Applicants",
+    "Entrevista": "Interview",
+    "Contratado": "Hired",
+    "Redação: Renata Dias": "Copywriter: Renata Dias",
+    "Redação: Paulo Nery": "Copywriter: Paulo Nery",
+    "Atendimento: Lia Moura": "Client service: Lia Moura",
     "Cliente novo": "New client",
     "Urgente": "Urgent",
     "Recorrente": "Recurring",
@@ -240,6 +279,7 @@ class Command(BaseCommand):
         self._horas(criado[0], criado[1])
         self._cronograma(criado[0])
         self._indicadores(criado[0], criado[1])
+        self._internos(criado[0], criado[1])
         if apps.is_installed("notificacoes"):
             from notificacoes.models import Notificacao
 
@@ -247,6 +287,19 @@ class Command(BaseCommand):
             Notificacao.objects.filter(organizacao=criado[0]).delete()
         self.stdout.write(self.style.SUCCESS(f"Organização de exemplo criada. Entre com {EMAIL_DE_EXEMPLO}."))
         self.stdout.write("A senha de todas as contas de exemplo está em SENHA_DE_EXEMPLO, neste comando.")
+
+    def _internos(self, organizacao, ana):
+        """The flows of the agency's own work, last so that the clients' cards keep the first numbers."""
+        t, hoje = self.t, timezone.localdate()
+        for nome, cor, colunas, cards in INTERNOS:
+            fluxo = servicos.criar_fluxo(
+                organizacao, t(nome), ana, colunas=[t(coluna) for coluna in colunas], categoria=t("Interno"), cor=cor, privado=True
+            )
+            etapas = list(fluxo.colunas.all())
+            for titulo, etapa, prazo in cards:
+                card = servicos.criar_card(organizacao, t(titulo), ana, coluna=etapas[etapa])
+                if prazo is not None:
+                    servicos.editar_card(card, ana, prazo=hoje + timedelta(days=prazo))
 
     def _criar(self):
         Organizacao.objects.filter(slug="exemplo").delete()
@@ -268,12 +321,14 @@ class Command(BaseCommand):
             t("Comercial"),
             ana,
             colunas=[t(nome) for nome in ("Contatos", "Reunião marcada", "Proposta enviada", "Fechado")],
+            categoria=t("Clientes"),
         )
         producao = servicos.criar_fluxo(
             organizacao,
             t("Produção"),
             ana,
             colunas=[t(nome) for nome in ("Briefing", "Criação", "Revisão do cliente", "Entregue")],
+            categoria=t("Clientes"),
         )
         producao.membros.add(pessoas["Dora Ramos"])
         colunas_comercial = list(comercial.colunas.all())
@@ -300,7 +355,7 @@ class Command(BaseCommand):
                 card,
                 ana,
                 lider=pessoas.get(lider),
-                equipe=[pessoas[lider]] if lider else [],
+                equipe=[pessoas[nome] for nome in (lider, *EQUIPES.get(titulo, [])) if nome],
                 tags=[tags[nome] for nome in nomes_de_tags],
                 prazo=hoje + timedelta(days=prazo) if prazo is not None else None,
                 descricao=f"{t('Cliente de exemplo.')} {t(titulo).split(':')[1].strip().capitalize()}.",

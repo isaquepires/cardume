@@ -69,6 +69,7 @@ class AuditoriaTestes(TestCase):
         formulario = self.client.get(url).context
         dados = {
             "fluxo-nome": "Vendas",
+            "fluxo-cor": comercial.cor,
             "fluxo-descricao": "",
             "fluxo-privado": "on",
             "fluxo-membros": [self.ana.pk],

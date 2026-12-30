@@ -14,6 +14,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
+from modulos import Detalhe
 from organizacoes import auditoria
 from trabalho import servicos as trabalho
 
@@ -25,6 +26,18 @@ CONTATOS = gettext_noop("Contatos")
 ENVIOU = gettext_noop("enviou um e-mail aos contatos: “%(assunto)s”.")
 # how many emails an organization may send from its cards in an hour, so an account taken over cannot spam
 LIMITE_POR_HORA = 60
+
+
+def detalhes_da_capa(vinculos):
+    """The names of each card's contacts, on its face, for the members who may see the contacts."""
+    cards = {vinculo.card_id for vinculo in vinculos}
+    ligacoes = Contato.cards.through.objects.filter(card__in=cards).order_by("contato__nome", "contato__pk")
+    nomes = {}
+    for card, nome in ligacoes.values_list("card_id", "contato__nome"):
+        nomes.setdefault(card, []).append(nome)
+    for vinculo in vinculos:
+        if vinculo.card_id in nomes:
+            yield vinculo, Detalhe(_("Contatos"), ", ".join(nomes[vinculo.card_id]), permissao="contatos.ver")
 
 
 def _validar(organizacao, campos, grupos):

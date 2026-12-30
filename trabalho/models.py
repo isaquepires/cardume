@@ -9,6 +9,19 @@ from django.utils.translation import gettext_lazy as _
 from organizacoes.models import Organizacao
 
 
+class Cor(models.TextChoices):
+    """The colors people pick from, for tags and for flows."""
+
+    CINZA = "cinza", _("Cinza")
+    AZUL = "azul", _("Azul")
+    VERDE = "verde", _("Verde")
+    AMARELO = "amarelo", _("Amarelo")
+    LARANJA = "laranja", _("Laranja")
+    VERMELHO = "vermelho", _("Vermelho")
+    ROXO = "roxo", _("Roxo")
+    ROSA = "rosa", _("Rosa")
+
+
 class FluxoQuerySet(models.QuerySet):
     def visiveis_para(self, membro):
         """Flows the member can see: all of them with "organizacao.ver_tudo" (admins); the public ones and their own
@@ -23,6 +36,11 @@ class FluxoQuerySet(models.QuerySet):
             return fluxos.filter(participa)
         return fluxos.filter(Q(privado=False) | participa)
 
+    def com_favorito(self, membro):
+        """Sets `favorito` on each flow: whether it is among the member's favorites."""
+        favoritos = Fluxo.favoritado_por.through.objects.filter(fluxo_id=OuterRef("pk"), usuario_id=membro.usuario_id)
+        return self.annotate(favorito=Exists(favoritos))
+
 
 class Fluxo(models.Model):
     """A board of columns. Cards join it through a Vinculo (flow link), and a card can be in several flows."""
@@ -30,6 +48,17 @@ class Fluxo(models.Model):
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="fluxos")
     nome = models.CharField(_("nome"), max_length=120)
     descricao = models.TextField(_("descrição"), blank=True)
+    # free text: the flows with the same one stand together in the side menu, and there is nothing else to set up
+    categoria = models.CharField(
+        _("categoria"),
+        max_length=60,
+        blank=True,
+        help_text=_("Junta os fluxos no menu. Escreva uma nova ou escolha uma que já existe, como Comercial ou RH."),
+    )
+    cor = models.CharField(
+        _("cor"), max_length=10, choices=Cor.choices, default=Cor.CINZA, help_text=_("A cor do fluxo no menu.")
+    )
+    favoritado_por = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="fluxos_favoritos")
     privado = models.BooleanField(
         _("privado"), default=False, help_text=_("Só administradores e os membros do fluxo veem um fluxo privado.")
     )
@@ -81,15 +110,7 @@ class Coluna(models.Model):
 
 
 class Tag(models.Model):
-    class Cor(models.TextChoices):
-        CINZA = "cinza", _("Cinza")
-        AZUL = "azul", _("Azul")
-        VERDE = "verde", _("Verde")
-        AMARELO = "amarelo", _("Amarelo")
-        LARANJA = "laranja", _("Laranja")
-        VERMELHO = "vermelho", _("Vermelho")
-        ROXO = "roxo", _("Roxo")
-        ROSA = "rosa", _("Rosa")
+    Cor = Cor
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="tags")
     nome = models.CharField(_("nome"), max_length=40)

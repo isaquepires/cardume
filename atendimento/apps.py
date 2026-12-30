@@ -16,7 +16,13 @@ class AtendimentoConfig(AppConfig):
             "remetente como contato, e as respostas voltam para o card certo."
         ),
         requer=("contatos",),
-        menu=(ItemDeMenu(_("Atendimento"), "atendimento:caixa"),),
+        menu=(
+            ItemDeMenu(
+                _("Atendimento"),
+                "atendimento:caixa",
+                icone="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4.5 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z",
+            ),
+        ),
         urls="atendimento.urls",
         permissoes=(
             Permissao("atendimento.ver", _("Ver a caixa de atendimento")),

@@ -1,8 +1,10 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.utils import formats
+from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 
+from .menu import categorias
 from .models import Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa
 from .servicos import colunas_padrao
 
@@ -31,9 +33,44 @@ class CampoDeNumero(forms.DecimalField):
         return super().to_python(value)
 
 
-class NovoFluxoForm(forms.Form):
+class CampoComSugestoes(forms.TextInput):
+    """A text box that offers values already in use, without keeping people from writing another one."""
+
+    def __init__(self, attrs=None, sugestoes=()):
+        super().__init__(attrs)
+        self.sugestoes = sugestoes
+
+    def render(self, name, value, attrs=None, renderer=None):
+        attrs = {**(attrs or {})}
+        attrs["list"] = f"{attrs.get('id') or name}-sugestoes"
+        opcoes = format_html_join("", '<option value="{}"></option>', ((sugestao,) for sugestao in self.sugestoes))
+        campo = super().render(name, value, attrs, renderer)
+        return format_html('{}<datalist id="{}">{}</datalist>', campo, attrs["list"], opcoes)
+
+
+class ComCategoria:
+    """For the forms with a flow's `categoria`: suggests the ones the member sees, and keeps one written another way
+    ("comercial", "Comercial ") from becoming a second one."""
+
+    def sugerir_categorias(self, membro):
+        self.categorias = categorias(membro)
+        self.fields["categoria"].widget.sugestoes = self.categorias
+
+    def clean_categoria(self):
+        categoria = " ".join(self.cleaned_data["categoria"].split())
+        return next((usada for usada in self.categorias if usada.casefold() == categoria.casefold()), categoria)
+
+
+class NovoFluxoForm(ComCategoria, forms.Form):
     nome = forms.CharField(label=_("Nome"), max_length=120)
     descricao = forms.CharField(label=_("Descrição"), required=False, widget=forms.Textarea(attrs={"rows": 2}))
+    categoria = forms.CharField(
+        label=_("Categoria"),
+        required=False,
+        max_length=60,
+        widget=CampoComSugestoes,
+        help_text=Fluxo._meta.get_field("categoria").help_text,
+    )
     privado = forms.BooleanField(
         label=_("Privado"),
         required=False,
@@ -45,8 +82,9 @@ class NovoFluxoForm(forms.Form):
         help_text=_("Uma coluna por linha. A primeira recebe os cards novos e a última junta os finalizados."),
     )
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, membro, **kwargs):
         super().__init__(*args, **kwargs)
+        self.sugerir_categorias(membro)
         # the suggested columns follow the language of whoever opens the form
         self.fields["colunas"].initial = "\n".join(colunas_padrao())
 
@@ -57,19 +95,21 @@ class NovoFluxoForm(forms.Form):
         return nomes
 
 
-class FluxoForm(forms.ModelForm):
+class FluxoForm(ComCategoria, forms.ModelForm):
     class Meta:
         model = Fluxo
-        fields = ["nome", "descricao", "privado", "membros", "arquivado"]
+        fields = ["nome", "descricao", "categoria", "cor", "privado", "membros", "arquivado"]
         widgets = {
             "descricao": forms.Textarea(attrs={"rows": 2}),
+            "categoria": CampoComSugestoes,
             "membros": forms.CheckboxSelectMultiple,
         }
         help_texts = {"arquivado": _("Um fluxo arquivado some da lista, mas os cards continuam nele.")}
 
-    def __init__(self, *args, organizacao, **kwargs):
+    def __init__(self, *args, membro, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["membros"].queryset = pessoas_da_organizacao(organizacao)
+        self.sugerir_categorias(membro)
+        self.fields["membros"].queryset = pessoas_da_organizacao(membro.organizacao)
 
 
 class ColunaForm(forms.ModelForm):

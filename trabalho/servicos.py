@@ -4,6 +4,7 @@ Each function runs in a transaction, writes the Evento to the card's timeline an
 matching domain signal (see sinais.py). The pages, the future API and the automations all call these same functions.
 """
 
+from collections import Counter
 from contextlib import contextmanager
 from contextvars import ContextVar, copy_context
 from dataclasses import dataclass, field
@@ -21,9 +22,12 @@ from organizacoes import auditoria
 from organizacoes.models import Membro
 
 from . import mencoes, sinais
-from .models import Card, Coluna, Evento, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
+from .models import Card, Coluna, Cor, Evento, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
 
 ESPACO = 1024  # how far cards step forward when one moves in before them, leaving room for the next ones
+
+# the colors new flows take turns with; gray stays for whoever picks it
+CORES_DE_FLUXO = [Cor.AZUL, Cor.VERDE, Cor.LARANJA, Cor.ROXO, Cor.ROSA, Cor.AMARELO, Cor.VERMELHO]
 
 COLUNAS_PADRAO = [gettext_lazy("Entrada"), gettext_lazy("A fazer"), gettext_lazy("Fazendo"), gettext_lazy("Concluído")]
 
@@ -85,11 +89,18 @@ def _exigir_membros(organizacao_id, usuarios):
 # Flows
 
 
+def proxima_cor(organizacao):
+    """A color for a new flow: the one the organization's flows use least, so the menu tells them apart."""
+    usadas = Counter(Fluxo.objects.filter(organizacao=organizacao).values_list("cor", flat=True))
+    return min(CORES_DE_FLUXO, key=lambda cor: usadas[cor])
+
+
 @transaction.atomic
-def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado=False):
+def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado=False, categoria="", cor=""):
     """Creates the flow with the columns in the given order. `colunas` are names, or dicts with `nome` and optionally
     `tipo`, `limite_wip` and `tempo_estimado_horas` (as flow templates give them); a column without a type is the
-    intake one when it comes first, the done one when it comes last and an in-progress one otherwise."""
+    intake one when it comes first, the done one when it comes last and an in-progress one otherwise. Without a
+    `cor`, the flow gets the next one (see `proxima_cor`)."""
     colunas = [coluna if isinstance(coluna, dict) else {"nome": coluna} for coluna in (colunas or colunas_padrao())]
     colunas = [{**coluna, "nome": str(coluna["nome"]).strip()} for coluna in colunas if str(coluna["nome"]).strip()]
     if not colunas:
@@ -97,7 +108,13 @@ def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado
     if any(coluna.get("tipo") not in (None, *Coluna.Tipo.values) for coluna in colunas):
         raise ValidationError(_("Tipo de coluna inválido."))
     fluxo = Fluxo.objects.create(
-        organizacao=organizacao, nome=nome.strip(), descricao=descricao, privado=privado, criado_por=autor
+        organizacao=organizacao,
+        nome=nome.strip(),
+        descricao=descricao,
+        categoria=categoria,
+        cor=cor or proxima_cor(organizacao),
+        privado=privado,
+        criado_por=autor,
     )
     for ordem, coluna in enumerate(colunas):
         tipo = coluna.get("tipo")
@@ -790,6 +807,16 @@ def configurar_fluxo(form, colunas, *, por=None):
             campos=campos,
         )
     return fluxo
+
+
+def favoritar_fluxo(fluxo, usuario):
+    """Puts the flow among the person's favorites, at the top of their side menu, or takes it out. Returns whether it
+    is one now. It is the person's own arrangement: nobody else sees it, and it is not logged."""
+    if fluxo.favoritado_por.filter(pk=usuario.pk).exists():
+        fluxo.favoritado_por.remove(usuario)
+        return False
+    fluxo.favoritado_por.add(usuario)
+    return True
 
 
 def escolher_modulos_do_fluxo(fluxo, desligados, *, por=None):

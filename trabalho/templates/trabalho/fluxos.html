@@ -9,11 +9,14 @@
     {% if membro.permite.fluxos.criar %}<a class="botao" href="{% url 'trabalho:novo_fluxo' organizacao.slug %}">{% translate "Criar fluxo" %}</a>{% endif %}
   </div>
 </div>
-{% if ativos %}
-  {% include "trabalho/_fluxos.html" with lista=ativos %}
-{% else %}
+{% for grupo in grupos %}
+  <section class="secao">
+    {% if grupo.titulo %}<h2>{{ grupo.titulo }}</h2>{% endif %}
+    {% include "trabalho/_fluxos.html" with lista=grupo.fluxos favoritos=True %}
+  </section>
+{% empty %}
   <p class="vazio">{% translate "Nenhum fluxo ativo." %}</p>
-{% endif %}
+{% endfor %}
 {% if arquivados %}
   <section class="secao espaco-acima">
     <h2>{% translate "Arquivados" %}</h2>

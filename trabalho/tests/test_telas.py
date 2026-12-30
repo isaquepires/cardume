@@ -201,6 +201,7 @@ class TelasTestes(TestCase):
         dados = {
             "fluxo-nome": "Comercial B2B",
             "fluxo-descricao": "",
+            "fluxo-cor": self.quadro.cor,
             "colunas-TOTAL_FORMS": "4",
             "colunas-INITIAL_FORMS": "3",
             "colunas-MIN_NUM_FORMS": "0",
@@ -402,14 +403,17 @@ class FluxoCheioTestes(TestCase):
         fechado = self.quadro()[1][2]
         self.assertEqual(fechado, (["Aberto 0", "Feito 4", "Feito 5"], 7, 4))
 
-    def test_card_novo_entra_antes_dos_que_ficaram_de_fora(self):
-        url = reverse("trabalho:novo_card", args=[self.organizacao.slug, self.fluxo.pk, self.entrada.pk])
-        dados = {"titulo": "Novo", "antes_de": self.vinculo("Aberto 3").pk}
-        self.assertContains(self.client.post(url, dados, HTTP_HX_REQUEST="true"), "Novo")
+    def test_card_novo_entra_no_alto_da_coluna_onde_esta_o_campo(self):
+        def criar(titulo, coluna, **extra):
+            url = reverse("trabalho:novo_card", args=[self.organizacao.slug, self.fluxo.pk, coluna.pk])
+            return self.client.post(url, {"titulo": titulo}, **extra)
+
+        self.assertContains(criar("Novo", self.entrada, HTTP_HX_REQUEST="true"), "Novo")
+        self.assertRedirects(criar("Mais novo", self.entrada), self.url("quadro"))
         entrada = self.quadro(**{f"ate-{self.entrada.pk}": "4"})[1][0]
-        self.assertEqual(entrada, (["Aberto 0", "Aberto 1", "Aberto 2", "Novo"], 6, 2))
-        self.client.post(url, {"titulo": "Último", "antes_de": "²"})
-        self.assertEqual(self.quadro(**{f"ate-{self.entrada.pk}": "9"})[1][0][0][-1], "Último")
+        self.assertEqual(entrada, (["Mais novo", "Novo", "Aberto 0", "Aberto 1"], 7, 3))
+        criar("Primeiro", self.proposta)
+        self.assertEqual(self.quadro()[1][1], (["Primeiro"], 1, 0))
 
     def test_lista_em_paginas(self):
         resposta = self.client.get(self.url("lista"), {"ordem": "-titulo", "pagina": "2"})

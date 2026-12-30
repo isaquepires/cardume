@@ -1,9 +1,10 @@
 from django import template
 from django.template.loader import render_to_string
-from django.utils.html import format_html_join
+from django.utils.html import format_html, format_html_join
 from django.utils.safestring import mark_safe
 
 from modulos import registro
+from modulos.icones import ICONES
 from modulos.registro import ligados, ligados_no_fluxo
 
 register = template.Library()
@@ -26,6 +27,17 @@ def paineis(context, lugar, fluxo=None):
         if lugar in modulo.paineis
     ]
     return format_html_join("\n", "{}", ((parte,) for parte in partes if parte))
+
+
+@register.simple_tag
+def icone(desenho, classe=""):
+    """An icon (see modulos/icones.py), by its name or by the drawing itself, as modules give theirs. It says nothing
+    to screen readers: the text beside it, or the button's label, does."""
+    return format_html(
+        '<svg class="icone {}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="{}"/></svg>',
+        classe,
+        ICONES.get(desenho, desenho),
+    )
 
 
 @register.simple_tag(takes_context=True)

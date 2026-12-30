@@ -1,7 +1,8 @@
-// Every page: the account menu (a <details>) closes on a click outside it or on Escape, as menus do.
+// Every page: the menus that drop from a button (<details class="suspenso">) close on a click outside them or on
+// Escape, as menus do.
 (function () {
   "use strict";
-  const menus = () => document.querySelectorAll("details.menu-da-conta[open]");
+  const menus = () => document.querySelectorAll("details.suspenso[open]");
   document.addEventListener("click", (evento) => {
     menus().forEach((menu) => { if (!menu.contains(evento.target)) menu.open = false; });
   });
@@ -9,6 +10,43 @@
     if (evento.key !== "Escape") return;
     menus().forEach((menu) => { menu.open = false; menu.querySelector("summary").focus(); });
   });
+})();
+
+// The side menu: the button that closes the list of flows, and the groups of flows closed one by one. Both stay as the
+// person left them: the list in a cookie, for the server to draw the page already without it, and the groups here.
+(function () {
+  "use strict";
+  const botao = document.getElementById("alternar-fluxos");
+  botao?.addEventListener("click", () => {
+    const fechada = document.body.classList.toggle("fluxos-recolhidos");
+    botao.setAttribute("aria-expanded", String(!fechada));
+    document.cookie = `menu=${fechada ? "recolhido" : "aberto"}; path=/; max-age=31536000; samesite=lax`;
+  });
+
+  const grupos = document.querySelectorAll("[data-grupo]");
+  if (!grupos.length) return;
+  const CHAVE = "cardume:grupos-fechados";
+  let fechados = [];
+  try {
+    fechados = JSON.parse(localStorage.getItem(CHAVE)) || [];
+  } catch {
+    // storage blocked by the browser: the groups just open again on the next page
+  }
+  for (const grupo of grupos) {
+    const { grupo: chave } = grupo.dataset;
+    // the group with the flow on the screen opens anyway
+    if (fechados.includes(chave) && !grupo.querySelector("[aria-current]")) grupo.open = false;
+    grupo.querySelector("summary").addEventListener("click", () => {
+      // before the browser opens or closes it
+      fechados = fechados.filter((outra) => outra !== chave);
+      if (grupo.open) fechados.push(chave);
+      try {
+        localStorage.setItem(CHAVE, JSON.stringify(fechados));
+      } catch {
+        // see above
+      }
+    });
+  }
 })();
 
 // Comment boxes (data-mencoes): typing @ suggests the people to call, from the page's list of names.

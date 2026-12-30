@@ -15,7 +15,7 @@
 
 In Cardume, every project, client, ticket or request is a **card**, and the same card can live in **several flows at once**: a client's project moves through the sales flow, the production flow and the billing flow, each at its own stage, with no copies. Everything that happens to a card is kept in its timeline.
 
-The interface is in Brazilian Portuguese and English. It follows the browser's language, and a button in the top bar switches it.
+The interface is in Brazilian Portuguese and English. It follows the browser's language, and each person can switch it in the account menu.
 
 > Status: **phases 1 to 6 done, native apps left for later**: a core with access profiles, an audit log and data subject requests, and on top of it automations, color signals, custom fields, recurring tasks, description versions, flow templates, a list view and bulk actions. Phase 3 added contacts, forms, files, the calendar, email invitations, email notifications, emails to a card's contacts and a service inbox. Phase 4 brought a report for each flow, time tracking on cards, Excel downloads, a Gantt view and dashboards of metrics. Phase 5, integrations, added a REST API, signed webhooks, sign-in with company accounts, people coming and going with the company's directory, data import from spreadsheets and Trello, and WhatsApp. Phase 6 added a portal for your clients, an app each person can install and pages that update by themselves. It is already usable by a small team (see the [roadmap](docs/ARCHITECTURE.md#roadmap)).
 
@@ -34,6 +34,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Tasks** with a description, assignee, due date and priority, inside a card (in named groups, each with its progress) or on their own and private if you want, plus a "My tasks" page (overdue, today, upcoming).
 - A **timeline** on every card, with comments and an automatic record of each change: creation, moves, flow links, status, edits and tasks. In a comment, an @ calls people by name, with suggestions while you type; a comment can be edited or deleted.
 - **Links and simple formatting** in descriptions, comments and messages: links are clickable, and `*bold*`, `_italics_`, `~strikethrough~` and lists work as in chat apps.
+- A **side menu** with the flows by category, each with its color, and your favorites on top.
 - A personal **dashboard** and card **search** by text or number.
 - The whole interface in **Portuguese and English**, dates included, ready for more languages.
 - **White-label:** your product name, color and logo for the whole installation, and each organization's own color, logo and domain, with automatic HTTPS.

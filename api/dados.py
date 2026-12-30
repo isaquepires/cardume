@@ -43,6 +43,8 @@ def fluxo(objeto, absoluto):
         "id": objeto.pk,
         "nome": objeto.nome,
         "descricao": objeto.descricao,
+        "categoria": objeto.categoria,
+        "cor": objeto.cor,
         "privado": objeto.privado,
         "arquivado": objeto.arquivado,
         "colunas": [coluna(item) for item in objeto.colunas.all()],

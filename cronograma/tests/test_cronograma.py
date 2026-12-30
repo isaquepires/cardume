@@ -37,7 +37,7 @@ class GraficoTestes(TestCase):
 
     def montar(self, de, escala="trimestre"):
         membro = membro_de(self.organizacao, self.ana)
-        vinculos = capas.preparar(self.organizacao, consultas.vinculos_do_quadro(self.quadro, membro))
+        vinculos = capas.preparar(self.organizacao, consultas.vinculos_do_quadro(self.quadro, membro), membro)
         return grafico.montar(self.quadro, vinculos, de, escala)
 
     def test_barras(self):
@@ -111,6 +111,11 @@ class PaginasTestes(TestCase):
         # the board shows the tab, and the scale, the window and the board's filters change what is drawn
         quadro = self.client.get(reverse("trabalho:quadro", args=[self.slug, self.quadro.pk]))
         self.assertContains(quadro, f'<a href="{self.pagina}">Cronograma</a>', html=True)
+        # the menu and the star know this page is the flow's too
+        trabalho.favoritar_fluxo(self.quadro, self.ana)
+        resposta = self.client.get(self.pagina)
+        self.assertContains(resposta, "Tirar dos favoritos")
+        self.assertContains(resposta, f'<a href="{reverse("trabalho:fluxos", args=[self.slug])}" aria-current="true">')
         resposta = self.client.get(self.pagina, {"escala": "mes", "de": "2026-12-16", "q": "banner"})
         self.assertEqual((resposta.context["grafico"].dias, resposta.context["grafico"].de), (35, date(2026, 12, 14)))
         self.assertEqual(resposta.context["grafico"].grupos, [])

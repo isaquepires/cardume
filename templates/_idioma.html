@@ -1,0 +1,10 @@
+{% load i18n %}{% get_current_language as idioma %}{# the other language, named in itself, so anyone can find their own #}
+<form class="idioma" action="{% url 'set_language' %}" method="post">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  {% if idioma == "en" %}
+    <button type="submit" name="language" value="pt-br" lang="pt-BR" class="botao-texto">Português</button>
+  {% else %}
+    <button type="submit" name="language" value="en" lang="en" class="botao-texto">English</button>
+  {% endif %}
+</form>

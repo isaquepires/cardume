@@ -29,6 +29,9 @@ class GerenteDeUsuarios(BaseUserManager):
 class Usuario(AbstractBaseUser, PermissionsMixin):
     """A person who signs in to Cardume. Sign-in is by email, and the name is a single field."""
 
+    # the colors of static/cardume/cardume.css (.cor-azul...) the people take turns with
+    CORES = ("azul", "verde", "laranja", "roxo", "rosa", "vermelho", "cinza")
+
     email = models.EmailField(_("e-mail"), unique=True)
     nome = models.CharField(_("nome"), max_length=150, blank=True)
     is_staff = models.BooleanField(_("acessa o admin"), default=False)
@@ -65,6 +68,11 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
     @property
     def nome_de_exibicao(self):
         return self.nome or self.email.split("@")[0]
+
+    @property
+    def cor(self):
+        """The color behind the initials: always the same one for the person, so faces on a board are told apart."""
+        return self.CORES[(self.pk or 0) % len(self.CORES)]
 
     @property
     def iniciais(self):

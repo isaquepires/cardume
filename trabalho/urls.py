@@ -13,6 +13,7 @@ urlpatterns = [
     path("fluxos/<int:pk>/lista/cards.csv", views.planilha_da_lista, name="planilha_da_lista"),
     path("fluxos/<int:pk>/lista/cards.xlsx", views.planilha_da_lista, {"formato": "xlsx"}, name="planilha_da_lista_excel"),
     path("fluxos/<int:pk>/lote/", views.lote, name="lote"),
+    path("fluxos/<int:pk>/favorito/", views.favoritar_fluxo, name="favoritar_fluxo"),
     path("fluxos/<int:pk>/configurar/", views.configurar_fluxo, name="configurar_fluxo"),
     path("fluxos/<int:pk>/colunas/<int:coluna_pk>/novo-card/", views.novo_card, name="novo_card"),
     path("vinculos/<int:pk>/mover/", views.mover, name="mover"),

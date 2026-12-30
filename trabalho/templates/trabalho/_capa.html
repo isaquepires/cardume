@@ -1,25 +1,36 @@
-{% load i18n %}{% with card=vinculo.card %}
+{% load i18n modulos %}{% with card=vinculo.card %}
 <li class="capa {{ card.status }}{% if vinculo.cor %} sinal-{{ vinculo.cor }}{% endif %}"
     id="capa-{{ vinculo.pk }}" data-vinculo="{{ vinculo.pk }}"
     {% if pode_arrastar %}draggable="true" tabindex="0" aria-describedby="como-mover"
     data-titulo="#{{ card.numero }} {{ card.titulo }}"
     data-mover="{% url 'trabalho:mover' organizacao.slug vinculo.pk %}"{% endif %}>
-  <span class="capa-numero">#{{ card.numero }}</span>
+  {% if vinculo.pessoas or card.secreto or card.prazo %}
+    <div class="capa-topo">
+      {% if vinculo.pessoas %}
+        <span class="pessoas">
+          {% for pessoa in vinculo.pessoas %}{% if pessoa.pk == card.lider_id %}{% blocktranslate with nome=pessoa.nome_de_exibicao asvar quem %}Líder: {{ nome }}{% endblocktranslate %}{% else %}{% firstof pessoa.nome_de_exibicao as quem %}{% endif %}<span class="avatar cor-{{ pessoa.cor }}" role="img" aria-label="{{ quem }}" title="{{ quem }}">{{ pessoa.iniciais }}</span>{% endfor %}
+          {% if vinculo.outras_pessoas %}<span class="pequeno suave" title="{% blocktranslate count total=vinculo.outras_pessoas %}Mais {{ total }} pessoa na equipe{% plural %}Mais {{ total }} pessoas na equipe{% endblocktranslate %}">+{{ vinculo.outras_pessoas }}</span>{% endif %}
+        </span>
+      {% endif %}
+      {% if card.secreto %}<span title="{% translate 'Card secreto' %}">{% icone "cadeado" %}<span class="oculto">{% translate "Card secreto" %}</span></span>{% endif %}
+      {% with sinal=vinculo.sinal_do_prazo %}
+        {% if sinal %}
+          <span class="capa-prazo sinal-texto-{{ sinal.cor }}" title="{{ sinal.explicacao }} ({{ card.prazo|date:'SHORT_DATE_FORMAT' }})">{{ sinal.texto }}</span>
+        {% elif card.prazo %}
+          {% now "Y" as este_ano %}<span class="capa-prazo" title="{% translate 'Prazo' %}">{% if card.prazo|date:"Y" == este_ano %}{{ card.prazo|date:"MONTH_DAY_FORMAT" }}{% else %}{{ card.prazo|date:"SHORT_DATE_FORMAT" }}{% endif %}</span>
+        {% endif %}
+      {% endwith %}
+    </div>
+  {% endif %}
   <a class="capa-titulo" draggable="false" href="{% url 'trabalho:card' organizacao.slug card.numero %}">{{ card.titulo }}</a>
+  {% if vinculo.detalhes %}
+    <dl class="capa-detalhes">{% for detalhe in vinculo.detalhes %}<div><dt>{{ detalhe.rotulo }}</dt><dd title="{{ detalhe.texto }}">{{ detalhe.texto }}</dd></div>{% endfor %}</dl>
+  {% endif %}
   {% if card.tags.all %}
     <ul class="tags">{% for tag in card.tags.all %}<li class="tag tag-{{ tag.cor }}">{{ tag.nome }}</li>{% endfor %}</ul>
   {% endif %}
-  {% if vinculo.detalhes %}
-    <dl class="capa-detalhes">{% for detalhe in vinculo.detalhes %}<div><dt>{{ detalhe.rotulo }}</dt><dd>{{ detalhe.texto }}</dd></div>{% endfor %}</dl>
-  {% endif %}
   <div class="capa-rodape">
-    {% with sinal=vinculo.sinal_do_prazo %}
-      {% if sinal %}
-        <span class="sinal-texto-{{ sinal.cor }}" title="{{ sinal.explicacao }} ({{ card.prazo|date:'SHORT_DATE_FORMAT' }})">{{ sinal.texto }}</span>
-      {% elif card.prazo %}
-        {% now "Y" as este_ano %}<span title="{% translate 'Prazo' %}">{% if card.prazo|date:"Y" == este_ano %}{{ card.prazo|date:"MONTH_DAY_FORMAT" }}{% else %}{{ card.prazo|date:"SHORT_DATE_FORMAT" }}{% endif %}</span>
-      {% endif %}
-    {% endwith %}
+    <span class="capa-numero">#{{ card.numero }}</span>
     {% if vinculo.total_de_tarefas %}
       <span title="{% translate 'Tarefas concluídas' %}">{% blocktranslate with feitas=vinculo.tarefas_feitas total=vinculo.total_de_tarefas %}{{ feitas }}/{{ total }} tarefas{% endblocktranslate %}</span>
     {% endif %}
@@ -27,7 +38,6 @@
       <span title="{% translate 'O card também está em outros fluxos' %}">{% blocktranslate with total=vinculo.total_de_fluxos %}em {{ total }} fluxos{% endblocktranslate %}</span>
     {% endif %}
     {% for sinal in vinculo.sinais_de_cor %}<span class="sinal-texto-{{ sinal.cor }}" title="{{ sinal.explicacao }}">{{ sinal.texto }}</span>{% endfor %}
-    {% if card.lider %}<span class="avatar" title="{% blocktranslate with nome=card.lider.nome_de_exibicao %}Líder: {{ nome }}{% endblocktranslate %}">{{ card.lider.iniciais }}</span>{% endif %}
   </div>
 </li>
 {% endwith %}

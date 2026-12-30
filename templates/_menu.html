@@ -1,0 +1,37 @@
+{% load i18n modulos %}{# the side menu: the sections, and beside them the flows. On a phone it is a drawer (popover) the top bar's button opens #}
+{% url 'trabalho:painel' organizacao.slug as url_painel %}
+{% url 'trabalho:fluxos' organizacao.slug as url_fluxos %}
+{% url 'trabalho:novo_fluxo' organizacao.slug as url_novo_fluxo %}
+{% url 'trabalho:cards' organizacao.slug as url_cards %}
+{% url 'trabalho:tarefas' organizacao.slug as url_tarefas %}
+{% url 'membros' organizacao.slug as url_membros %}
+{% url 'configuracoes' organizacao.slug as url_configuracoes %}
+<div class="menu-lateral" id="menu-lateral" popover>
+  <nav class="secoes" aria-label="{% translate 'Seções' %}">
+    <a href="{{ url_painel }}"{% if request.path == url_painel %} aria-current="page"{% endif %}>{% icone "painel" %}<span>{% translate "Painel" %}</span></a>
+    <a href="{{ url_fluxos }}"{% if url_fluxos in request.path or fluxo.pk %} aria-current="{% if request.path == url_fluxos %}page{% else %}true{% endif %}"{% endif %}>{% icone "fluxos" %}<span>{% translate "Fluxos" %}</span></a>
+    <a href="{{ url_cards }}"{% if request.path == url_cards %} aria-current="page"{% endif %}>{% icone "cards" %}<span>{% translate "Cards" %}</span></a>
+    <a href="{{ url_tarefas }}"{% if request.path == url_tarefas %} aria-current="page"{% endif %}>{% icone "tarefas" %}<span>{% translate "Minhas tarefas" %}</span></a>
+    {% for item in menu_dos_modulos %}
+      <a href="{{ item.url }}"{% if item.atual %} aria-current="page"{% endif %}>{% icone item.icone %}<span>{{ item.titulo }}</span></a>
+    {% endfor %}
+    <a class="no-fim" href="{{ url_membros }}"{% if request.path == url_membros %} aria-current="page"{% endif %}>{% icone "pessoas" %}<span>{% translate "Pessoas" %}</span></a>
+    {% if membro.e_admin %}<a href="{{ url_configuracoes }}"{% if request.path == url_configuracoes %} aria-current="page"{% endif %}>{% icone "configuracoes" %}<span>{% translate "Configurações" %}</span></a>{% endif %}
+  </nav>
+  <nav class="menu-fluxos" id="menu-fluxos" aria-labelledby="titulo-menu-fluxos">
+    <h2 id="titulo-menu-fluxos">{% translate "Fluxos" %}</h2>
+    {% if membro.permite.fluxos.criar %}<a class="botao" href="{{ url_novo_fluxo }}">{% icone "mais" %}{% translate "Criar fluxo" %}</a>{% endif %}
+    {% for grupo in menu_de_fluxos %}
+      {% if grupo.titulo %}
+        <details class="grupo-de-fluxos" data-grupo="{{ grupo.chave }}" open>
+          <summary>{{ grupo.titulo }}</summary>
+          {% include "_fluxos_do_menu.html" %}
+        </details>
+      {% else %}
+        {% include "_fluxos_do_menu.html" %}
+      {% endif %}
+    {% empty %}
+      <p class="suave pequeno">{% translate "Nenhum fluxo ativo." %}</p>
+    {% endfor %}
+  </nav>
+</div>

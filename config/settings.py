@@ -100,6 +100,7 @@ TEMPLATES = [
                 "organizacoes.context_processors.organizacao",
                 "organizacoes.context_processors.marca",
                 "modulos.context_processors.modulos",
+                "trabalho.context_processors.menu",
             ],
         },
     },

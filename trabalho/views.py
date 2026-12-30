@@ -20,7 +20,7 @@ from modulos.registro import ligados, preparar_tarefas
 from organizacoes.acesso import com_organizacao
 from organizacoes.models import Membro
 
-from . import capas, consultas, planilhas, servicos
+from . import capas, consultas, menu, planilhas, servicos
 from .forms import (
     CardForm,
     ColunasFormSet,
@@ -59,7 +59,7 @@ def _id(valor):
 
 
 def _fluxo_visivel(membro, pk):
-    return get_object_or_404(Fluxo.objects.visiveis_para(membro), pk=pk)
+    return get_object_or_404(Fluxo.objects.visiveis_para(membro).com_favorito(membro), pk=pk)
 
 
 def _card_visivel(membro, numero):
@@ -119,13 +119,14 @@ def painel(request, organizacao, membro):
 @com_organizacao()
 def fluxos(request, organizacao, membro):
     todos = (
-        Fluxo.objects.visiveis_para(membro).annotate(total_de_cards=Count("vinculos")).prefetch_related("colunas")
+        Fluxo.objects.visiveis_para(membro)
+        .com_favorito(membro)
+        .annotate(total_de_cards=Count("vinculos"))
+        .prefetch_related("colunas")
     )
-    return render(
-        request,
-        "trabalho/fluxos.html",
-        {"ativos": [f for f in todos if not f.arquivado], "arquivados": [f for f in todos if f.arquivado]},
-    )
+    # by category, as in the side menu, but with the favorites in their own places
+    ativos = menu.por_categoria([fluxo for fluxo in todos if not fluxo.arquivado])
+    return render(request, "trabalho/fluxos.html", {"grupos": ativos, "arquivados": [f for f in todos if f.arquivado]})
 
 
 @com_organizacao()
@@ -231,7 +232,7 @@ def apagar_tag(request, organizacao, membro, pk):
 
 @com_organizacao(permissao="fluxos.criar")
 def novo_fluxo(request, organizacao, membro):
-    form = NovoFluxoForm(request.POST or None)
+    form = NovoFluxoForm(request.POST or None, membro=membro)
     if form.is_valid():
         dados = form.cleaned_data
         fluxo = servicos.criar_fluxo(
@@ -240,6 +241,7 @@ def novo_fluxo(request, organizacao, membro):
             request.user,
             colunas=dados["colunas"],
             descricao=dados["descricao"],
+            categoria=dados["categoria"],
             privado=dados["privado"],
         )
         return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
@@ -259,7 +261,7 @@ def quadro(request, organizacao, membro, pk):
     colunas = list(fluxo.colunas.all())
     na_tela = [chave for coluna in colunas for chave in _parte_da_coluna(request, coluna, todos.get(coluna.pk, []))]
     por_coluna = {}
-    for vinculo in capas.preparar(organizacao, consultas.carregar(na_tela, membro)):
+    for vinculo in capas.preparar(organizacao, consultas.carregar(na_tela, membro), membro):
         por_coluna.setdefault(vinculo.coluna_id, []).append(vinculo)
     for coluna in colunas:
         coluna.lista = por_coluna.get(coluna.pk, [])
@@ -332,7 +334,7 @@ def _cards_da_lista(request, organizacao, membro, fluxo, por_pagina=None):
     decrescente = ordem.startswith("-") and chave == ordem[1:]
     chaves = list(vinculos.order_by(*_ordenar(ORDENS_DA_LISTA[chave][1], decrescente)).values_list("pk", flat=True))
     pagina = Paginator(chaves, por_pagina).get_page(request.GET.get("pagina")) if por_pagina else None
-    vinculos = capas.preparar(organizacao, consultas.carregar(pagina.object_list if pagina else chaves, membro))
+    vinculos = capas.preparar(organizacao, consultas.carregar(pagina.object_list if pagina else chaves, membro), membro)
     rotulos = list(dict.fromkeys(detalhe.rotulo for vinculo in vinculos for detalhe in vinculo.detalhes))
     for vinculo in vinculos:
         por_rotulo = {detalhe.rotulo: detalhe for detalhe in vinculo.detalhes}
@@ -385,9 +387,6 @@ def planilha_da_lista(request, organizacao, membro, pk, formato="csv"):
     """The cards of the flow's list, with its filters and order, for a spreadsheet: CSV or Excel."""
     fluxo = _fluxo_visivel(membro, pk)
     vinculos, rotulos, *_resto = _cards_da_lista(request, organizacao, membro, fluxo)
-    equipes = {}
-    for card in Card.objects.filter(pk__in=[vinculo.card_id for vinculo in vinculos]).prefetch_related("equipe"):
-        equipes[card.pk] = ", ".join(pessoa.nome_de_exibicao for pessoa in card.equipe.all())
     tabela = planilhas.Planilha(
         nome=f"{fluxo.nome}-{timezone.localdate().isoformat()}",
         titulo=fluxo.nome,
@@ -407,7 +406,7 @@ def planilha_da_lista(request, organizacao, membro, pk, formato="csv"):
                 vinculo.coluna.nome,
                 card.get_status_display(),
                 card.lider.nome_de_exibicao if card.lider else "",
-                equipes.get(card.pk, ""),
+                ", ".join(pessoa.nome_de_exibicao for pessoa in card.equipe.all()),
                 ", ".join(tag.nome for tag in card.tags.all()),
                 card.prazo,
                 vinculo.tarefas_feitas,
@@ -469,6 +468,15 @@ def lote(request, organizacao, membro, pk):
     return voltar
 
 
+@require_POST
+@com_organizacao()
+def favoritar_fluxo(request, organizacao, membro, pk):
+    """Puts the flow among the member's favorites in the side menu, or takes it out."""
+    fluxo = _fluxo_visivel(membro, pk)
+    servicos.favoritar_fluxo(fluxo, request.user)
+    return _voltar(request, reverse("trabalho:quadro", args=[organizacao.slug, fluxo.pk]))
+
+
 @com_organizacao(permissao="fluxos.configurar")
 def configurar_fluxo(request, organizacao, membro, pk):
     fluxo = _fluxo_visivel(membro, pk)
@@ -482,7 +490,7 @@ def configurar_fluxo(request, organizacao, membro, pk):
         servicos.escolher_modulos_do_fluxo(fluxo, desligados + outros, por=request.user)
         messages.success(request, _("Módulos do fluxo salvos."))
         return redirect("trabalho:configurar_fluxo", slug=organizacao.slug, pk=fluxo.pk)
-    form = FluxoForm(request.POST or None, instance=fluxo, organizacao=organizacao, prefix="fluxo")
+    form = FluxoForm(request.POST or None, instance=fluxo, membro=membro, prefix="fluxo")
     colunas = ColunasFormSet(request.POST or None, instance=fluxo, prefix="colunas")
     if request.method == "POST" and form.is_valid() and colunas.is_valid():
         servicos.configurar_fluxo(form, colunas, por=request.user)
@@ -499,22 +507,22 @@ def configurar_fluxo(request, organizacao, membro, pk):
 @require_POST
 @com_organizacao(permissao="cards.criar")
 def novo_card(request, organizacao, membro, pk, coluna_pk):
+    """The field at the top of a lane: the new card goes to the top of it too, where the person can see it."""
     fluxo = _fluxo_visivel(membro, pk)
     coluna = get_object_or_404(Coluna, pk=coluna_pk, fluxo=fluxo)
-    antes_de = _id(request.POST.get("antes_de"))
     try:
         with transaction.atomic():
             card = servicos.criar_card(organizacao, request.POST.get("titulo", ""), request.user, coluna=coluna)
-            if antes_de:
-                # the lane shows only its first cards: the new one goes after those, where the person can see it
-                servicos.mover_card(card.vinculos.get(), coluna, request.user, antes_de=antes_de)
+            primeiro = coluna.vinculos.exclude(card=card).order_by("posicao", "pk").first()
+            if primeiro is not None:
+                servicos.mover_card(card.vinculos.get(), coluna, request.user, antes_de=primeiro.pk)
     except ValidationError as erro:
         if request.htmx:
             return HttpResponse(_mensagem(erro), status=422)
         messages.error(request, _mensagem(erro))
         return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
     if request.htmx:
-        [vinculo] = capas.preparar(organizacao, [consultas.vinculos_do_quadro(fluxo, membro).get(card=card)])
+        [vinculo] = capas.preparar(organizacao, [consultas.vinculos_do_quadro(fluxo, membro).get(card=card)], membro)
         return render(request, "trabalho/_capa.html", {"vinculo": vinculo, "pode_arrastar": True})
     return redirect("trabalho:quadro", slug=organizacao.slug, pk=fluxo.pk)
 

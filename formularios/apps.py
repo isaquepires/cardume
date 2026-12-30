@@ -14,7 +14,13 @@ class FormulariosConfig(AppConfig):
             "Páginas com perguntas, públicas ou só para a equipe, cujas respostas viram cards numa coluna de um "
             "fluxo: pedidos de orçamento, solicitações internas, inscrições."
         ),
-        menu=(ItemDeMenu(_("Formulários"), "formularios:lista"),),
+        menu=(
+            ItemDeMenu(
+                _("Formulários"),
+                "formularios:lista",
+                icone="M6 4h12v16H6zM9 9h6M9 12.5h6M9 16h3.5",
+            ),
+        ),
         paineis={"configurar_fluxo": "formularios/painel_do_fluxo.html"},
         urls="formularios.urls",
         exportar_fluxo="formularios.servicos.exportar_fluxo",

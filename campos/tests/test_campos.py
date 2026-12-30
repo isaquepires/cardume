@@ -283,7 +283,7 @@ class CardTestes(Base):
         self.assertContains(resposta, "1.234,50")
         self.assertContains(resposta, "alterou Origem, Proposta.")
         quadro = self.client.get(reverse("trabalho:quadro", args=[self.slug, self.comercial.pk]))
-        self.assertContains(quadro, "<dt>Origem</dt><dd>Site</dd>", html=True)
+        self.assertContains(quadro, '<dt>Origem</dt><dd title="Site">Site</dd>', html=True)
         self.assertNotContains(quadro, "<dt>Proposta</dt>", html=True)
 
         self.client.cookies["django_language"] = "en"

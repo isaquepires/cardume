@@ -53,7 +53,7 @@ class NasPaginasTests(ComAplicativo):
         pagina = self.painel()
         self.assertContains(pagina, 'rel="manifest"')
         self.assertContains(pagina, 'rel="apple-touch-icon"')
-        self.assertContains(pagina, 'name="theme-color" content="#1961da"')
+        self.assertContains(pagina, 'name="theme-color" content="#0a6aa6"')
         self.assertContains(pagina, "/aplicativo/trabalhador.js?idioma=pt-br")
         self.assertContains(pagina, self.url("instalar"))
 
@@ -166,7 +166,7 @@ class IconesTests(ComAplicativo):
             self.organizacao.save(update_fields=["versao_do_logo"])
             return ler(servicos.icone(self.organizacao, 192))[1]
 
-        azul = (25, 97, 218)
+        azul = (10, 106, 166)
         self.assertEqual(com_logo(figura(300, 260)).getpixel((96, 96)), (200, 30, 30))
         self.assertEqual(com_logo(figura(600, 100)).getpixel((3, 3)), azul)
         self.assertEqual(com_logo(b"<svg xmlns='http://www.w3.org/2000/svg'/>", "image/svg+xml").getpixel((3, 3)), azul)
@@ -176,7 +176,7 @@ class IconesTests(ComAplicativo):
         self.assertEqual(ler(icones.desenhar(lado=192, icone=conteudo))[1].getpixel((3, 3)), (255, 255, 255))
 
     def test_nome_sem_letras_que_a_fonte_tenha(self):
-        imagem = ler(icones.desenhar(lado=192, nome="東京", cor="#1961da"))[1]
+        imagem = ler(icones.desenhar(lado=192, nome="東京", cor="#0a6aa6"))[1]
         self.assertIn((255, 255, 255), {cor for _total, cor in imagem.getcolors(100000)})
 
 

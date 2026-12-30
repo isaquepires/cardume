@@ -12,10 +12,13 @@ CODIGO_VALIDO = re.compile(r"^[a-z][a-z0-9-]{1,30}$")
 
 @dataclass(frozen=True)
 class ItemDeMenu:
-    """A link in the top bar. `url` is the name of a module route that takes only the organization's slug."""
+    """A link in the side menu. `url` is the name of a module route that takes only the organization's slug; `icone`
+    is its drawing, the `d` of an SVG path made of lines in a 24 by 24 box (see modulos/icones.py), or the name of
+    one of the core's."""
 
     titulo: str
     url: str
+    icone: str = "modulo"
 
 
 @dataclass(frozen=True)
@@ -68,11 +71,13 @@ class Aviso:
 class Detalhe:
     """A line a module adds to a card's face on the board, under its tags: `rotulo` names it, `texto` is the value.
     `planilha`, when given, is the value in a downloaded spreadsheet instead of the text: a number or a date, or
-    the whole text of a value the face shortens."""
+    the whole text of a value the face shortens. With `permissao`, a permission's code, only the members who have it
+    get the line."""
 
     rotulo: str
     texto: str
     planilha: object = None
+    permissao: str = ""
 
 
 @dataclass(frozen=True)

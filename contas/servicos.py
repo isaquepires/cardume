@@ -88,6 +88,13 @@ def exportar_dados(usuario):
             for convite in Convite.objects.filter(email=usuario.email.lower()).select_related("organizacao", "perfil")
             if usuario.email_confirmado
         ],
+        # the flows at the top of their side menu
+        "fluxos_favoritos": [
+            {"organizacao": fluxo.organizacao.slug, "fluxo": fluxo.nome}
+            for fluxo in usuario.fluxos_favoritos.filter(organizacao_id__in=organizacoes)
+            .select_related("organizacao")
+            .order_by("organizacao__slug", "nome")
+        ],
         "cards": [
             {
                 "organizacao": card.organizacao.slug,

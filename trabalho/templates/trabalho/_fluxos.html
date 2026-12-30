@@ -1,7 +1,11 @@
 {% load i18n %}<ul class="fluxos">
   {% for fluxo in lista %}
     <li class="fluxo">
-      <a href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}">{{ fluxo.nome }}</a>
+      <div class="fluxo-topo">
+        <span class="cor-do-fluxo cor-{{ fluxo.cor }}"></span>
+        <a href="{% url 'trabalho:quadro' organizacao.slug fluxo.pk %}">{{ fluxo.nome }}</a>
+        {% if favoritos %}{% include "trabalho/_favorito.html" with item=fluxo %}{% endif %}
+      </div>
       <div class="suave pequeno">
         {% blocktranslate count total=fluxo.total_de_cards %}{{ total }} card{% plural %}{{ total }} cards{% endblocktranslate %}{% if fluxo.privado %}, {% translate "privado" %}{% endif %}
       </div>

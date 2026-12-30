@@ -16,7 +16,7 @@ from organizacoes.models import Logo, Organizacao
 from . import icones
 from .models import Aplicativo
 
-FUNDO = "#f2f4f7"  # the pages' background (--fundo), shown while the app opens
+FUNDO = "#f1f5f8"  # the pages' background (--fundo), shown while the app opens
 _assinatura = signing.Signer(salt="aplicativo")
 
 

@@ -15,7 +15,13 @@ class IndicadoresConfig(AppConfig):
             "coluna, líder, tag, status ou fluxo, os terminados por semana, o lead time e listas de cards. Cada "
             "pessoa vê os números dos cards que pode ver."
         ),
-        menu=(ItemDeMenu(_("Indicadores"), "indicadores:inicio"),),
+        menu=(
+            ItemDeMenu(
+                _("Indicadores"),
+                "indicadores:inicio",
+                icone="M4 20h16M7 16v-4M12 16V6M17 16v-7",
+            ),
+        ),
         urls="indicadores.urls",
         # the throughput and lead time come from the reports' metrics
         requer=("relatorios",),

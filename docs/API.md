@@ -78,7 +78,7 @@ Errors have a stable code, for programs, and a message, for people:
 | Method and address | What it does | Needs |
 |---|---|---|
 | `GET /` | The organization, the key's person, the key and the person's permissions | |
-| `GET /fluxos/` | The flows the person sees, with their columns; `?arquivados=1` includes archived ones | |
+| `GET /fluxos/` | The flows the person sees, with their category (`categoria`), color (`cor`) and columns; `?arquivados=1` includes archived ones | |
 | `GET /fluxos/{id}/` | One flow | |
 | `GET /cards/` | The cards the person sees, most recently changed first | |
 | `POST /cards/` | Creates a card | `cards.criar`; `cards.editar` for fields other than the title and description |

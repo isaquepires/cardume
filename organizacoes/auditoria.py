@@ -37,6 +37,8 @@ FRASES = {
 CAMPOS_DO_FLUXO = {
     "nome": gettext_lazy("nome"),
     "descricao": gettext_lazy("descrição"),
+    "categoria": gettext_lazy("categoria"),
+    "cor": gettext_lazy("cor"),
     "privado": gettext_lazy("privacidade"),
     "membros": gettext_lazy("membros do fluxo"),
     "arquivado": gettext_lazy("arquivamento"),

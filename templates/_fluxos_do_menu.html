@@ -1,0 +1,5 @@
+{% load i18n modulos %}<ul>
+  {% for item in grupo.fluxos %}
+    <li><a href="{% url 'trabalho:quadro' organizacao.slug item.pk %}"{% if fluxo.pk == item.pk %} aria-current="page"{% endif %}><span class="cor-do-fluxo cor-{{ item.cor }}"></span><span class="nome">{{ item.nome }}</span>{% if item.privado %}{% icone "cadeado" %}<span class="oculto">{% translate "(privado)" %}</span>{% endif %}</a></li>
+  {% endfor %}
+</ul>

@@ -8,10 +8,11 @@ from django.urls import reverse
 from django.utils import timezone
 
 from modulos import AMARELO, VERMELHO, Detalhe, SinalDeCor
+from organizacoes.models import Membro
 from trabalho import capas, cores, servicos
 from trabalho.models import Card, Vinculo
 
-from .fabrica import fluxo, organizacao_com_admin
+from .fabrica import fluxo, membro, membro_de, organizacao_com_admin
 
 
 class CoresTestes(TestCase):
@@ -69,7 +70,7 @@ class CoresTestes(TestCase):
         self.client.force_login(self.ana)
         quadro = self.client.get(reverse("trabalho:quadro", args=[self.organizacao.slug, self.quadro.pk]))
         self.assertContains(quadro, "capa ativo sinal-vermelho")
-        self.assertContains(quadro, 'class="sinal-texto-vermelho" title="Passou do prazo')
+        self.assertContains(quadro, 'class="capa-prazo sinal-texto-vermelho" title="Passou do prazo')
 
 
 class DetalhesDaCapaTestes(TestCase):
@@ -81,10 +82,15 @@ class DetalhesDaCapaTestes(TestCase):
         def dos_modulos(organizacao, vinculos):
             for vinculo in vinculos:
                 yield vinculo, Detalhe("Origem", "Indicação")
+                yield vinculo, Detalhe("Saldo", "10", permissao="fluxos.configurar")
 
+        dora = membro(organizacao, "dora@example.com", Membro.Papel.CONVIDADO)
+        links = Vinculo.objects.select_related("card", "coluna").filter(card=card)
         with mock.patch("trabalho.capas.detalhes_da_capa", dos_modulos):
-            [vinculo] = capas.preparar(organizacao, Vinculo.objects.select_related("card", "coluna").filter(card=card))
-        self.assertEqual(vinculo.detalhes, [Detalhe("Origem", "Indicação")])
+            [vinculo] = capas.preparar(organizacao, links.all(), membro_de(organizacao, ana))
+            [de_dora] = capas.preparar(organizacao, links.all(), membro_de(organizacao, dora))
+        self.assertEqual([detalhe.rotulo for detalhe in vinculo.detalhes], ["Origem", "Saldo"])
+        self.assertEqual(de_dora.detalhes, [Detalhe("Origem", "Indicação")])
         self.assertEqual(vinculo.cor, "")
         servicos.registrar_edicao(card, ana, [])
         self.assertFalse(card.eventos.filter(tipo="editado").exists())

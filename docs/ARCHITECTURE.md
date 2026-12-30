@@ -2,7 +2,7 @@
 
 Cardume is an open-source (AGPL-3.0) platform for managing a team's work in **flows**. The unit of work is the **card**, which can be in **several flows at once**: the same project can move through the sales, production and billing flows, each in its own column, with no copies.
 
-This document describes the concepts, the architecture decisions and the roadmap. The features and the color palette (blue, green, yellow and red over neutral grays) are inspired by what already exists in the workflow management market; the code, the texts, the names, the logo and the screen design are the project's own.
+This document describes the concepts, the architecture decisions and the roadmap. The features and the way the screens are arranged (a side menu with the flows, a board of columns, people and dates on the card faces) are inspired by what already exists in the workflow management market; the code, the texts, the names, the logo, the icons and the color palette are the project's own.
 
 ## Principles
 
@@ -47,6 +47,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `motor` | engine (what runs the automations) | `automacoes/motor.py` |
 | `SinalDeCor`, `amarelo`, `vermelho`, `pintar` | color signal, yellow, red, paint (give card faces their colors) | `modulos/registro.py`, `trabalho/cores.py` |
 | `sinalizacao`, `Configuracao`, `parado` | color signals (the module), settings, idle | `sinalizacao/` |
+| `menu`, `grupos_de_fluxos`, `categoria`, `favoritar` | menu, groups of flows, category, add to the favorites | `trabalho/menu.py`, `templates/_menu.html` |
 | `Detalhe`, `capas` | detail (a line a module adds to a card face), card faces | `modulos/registro.py`, `trabalho/capas.py` |
 | `campos`, `Campo`, `Opcao`, `Valor`, `no_quadro` | custom fields, field, choice, value, show on the board | `campos/` |
 | `agenda`, `Compromisso`, `Assinatura`, `participantes`, `dia_inteiro` | calendar, event, subscription (the secret address), participants, all day | `agenda/` |
@@ -95,7 +96,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | Organization | The workspace of a company or team. All data belongs to an organization. |
 | Member | A person in an organization, with an access profile: admin, member, guest or a custom one. |
 | Plan | A set of modules that whoever runs the installation offers organizations. An organization on a plan can only turn on its modules; one without a plan can use them all. |
-| Flow | A board of columns (kanban). It can be public within the organization or private (only the flow's members see it). It can also be seen as a list: a table sortable by column, with the board's filters, where marked cards can be moved, tagged, given a lead or a status at once (each through the same service as one card, so every change reaches the timeline and the automations). |
+| Flow | A board of columns (kanban). It can be public within the organization or private (only the flow's members see it), and has a color and, if wanted, a category, which place it in the [side menu](#side-menu). It can also be seen as a list: a table sortable by column, with the board's filters, where marked cards can be moved, tagged, given a lead or a status at once (each through the same service as one card, so every change reaches the timeline and the automations). |
 | Column | A stage of the flow. It has a type (intake, in progress or done), a WIP limit and an expected time for a card to stay. |
 | Card | The work item: a project, client, ticket, request. It has a sequential number within the organization, description, lead, team, tags, due date, status (active, done, canceled), privacy (secret) and can have a parent card. It can be copied (`duplicar_card`), and deleted for good (`apagar_card`) by whoever has the permission or by its creator, while nobody else has done anything in it. |
 | Flow link | A card's presence in a flow: which column it is in, at what position and since when. A card has at most one link per flow, and as many links as it likes in different flows. |
@@ -151,12 +152,12 @@ The **core** is what every installation has: organizations and people, flows, ca
 - **Permissions:** a module declares what members may do in it (`permissoes`), and they show up in the access profiles beside the core's.
 - **Plugging in:**
   - *routes:* the module's URLs are mounted under `/o/<slug>/<code>/`, and its views use `@com_organizacao(modulo="<code>")`, which answers 404 unless the module is in the plan and on;
-  - *menu:* each menu item appears in the top bar for the organizations that have the module on, after the core's own (dashboard, flows, cards, my tasks); the organization's people and settings, the account and signing out sit in the menu under the person's initials, so the top bar stays on one line as modules come;
+  - *menu:* each menu item (`ItemDeMenu`) appears in the [side menu](#side-menu) for the organizations that have the module on, after the core's own (dashboard, flows, cards, my tasks), with the line drawing in its `icone`: the name of one in `modulos/icones.py`, or an SVG path of the module's own;
   - *panels:* templates the module renders in known places of the core's pages, through `{% paineis "<place>" %}`: `card` (the side column of the card page), `quadro` (the board's header), `visoes` (a way to see the flow, a tab beside Board and List: the Gantt view is one), `configurar_fluxo` (under the flow settings form), `novo_fluxo` (above the new flow form), `painel` (the dashboard's flows section), `painel_colunas` (a section of its own beside the dashboard's tasks and cards), `configuracoes` (the settings' modules section), `topo` (beside the avatar, at the top of every page: the bell), `menu_da_conta` (links in the avatar menu), `tarefa` (each task in a list, on the card page, the dashboard and My tasks, and on its own page), `apagar_tarefa` and `apagar_card` (where a task or a card is deleted, to say what of the module's goes with it) and `cabeca` (inside the `<head>` of every page of the organization, public ones included). A module's own pages may have places too, for the modules built on it: `contato` (the contact's page) and `atendimento` (the service inbox);
   - *signals:* the module listens to the domain signals (`trabalho/sinais.py`) and checks `modulos.ligado(organizacao, "<code>")` before acting. Receivers run in the context of the change that fired the signal, so `servicos.por_automacao` and similar context reach them;
   - *notices:* a module that has something to tell people (a calendar event they were added to) declares it in `Modulo.avisos` (`Aviso`: a code, a title for the person's settings and its sentence, untranslated) and sends the core's `aviso` signal; the notifications module, when on, tells whoever wants it. Neither module knows the other;
   - *color signals:* `Modulo.sinais_de_cor` is the path of a function that receives flow links and yields `(link, SinalDeCor)` pairs; the core asks it for the board and the card page (see [Color signals](#color-signals));
-  - *card faces:* `Modulo.detalhes_da_capa`, like `sinais_de_cor`, yields `(link, Detalhe)` pairs: short lines ("Source: Referral") the card faces on the board show under their tags;
+  - *card faces:* `Modulo.detalhes_da_capa`, like `sinais_de_cor`, yields `(link, Detalhe)` pairs: short lines ("Source: Referral") the card faces on the board show under the title. With `Detalhe.permissao`, only whoever has that permission sees the line (the names of a card's contacts, for one);
   - *the board's query:* a module's own view of a flow starts from the board's links and filters (`trabalho/consultas.py`: `vinculos_visiveis` and `filtrar`), loads the ones it shows with `carregar` and paints them with `capas.preparar`, so it shows the same cards with the same signals (see [Flows with many cards](#flows-with-many-cards));
   - *tasks:* `Modulo.preparar_tarefas` loads in one go, for a list of tasks, what the module's `tarefa` panel shows; the views that list tasks call it through `modulos.registro.preparar_tarefas`;
   - *a card's copy:* `Modulo.copiar_card` copies to a card's copy what the module keeps that makes sense in another card (custom fields, contacts, planned hours), leaving out what the person copying may not see;
@@ -184,6 +185,18 @@ The first module, `automacoes`, comes with Cardume and can be left out (`MODULOS
 - **Limits:** automations that trigger each other stop after 5 in a row, and a rule runs at most 20 times a day on the same card.
 - **What a rule may point to:** the columns of other flows, tags and people are chosen among what the person setting it up sees; the rule then acts as the system. A step whose column, tag or person no longer exists is skipped and noted in the run.
 - **Audit:** creating, changing and deleting automations goes to the organization's audit log.
+
+## Side menu
+
+Inside an organization, every page has a menu on the left, in two parts: a rail with the pages (the core's, the modules' and, at the bottom, the organization's people and settings) and, beside it, the flows.
+
+- **The flows' order** (`trabalho/menu.py`): the person's favorites first, then the others by category, in alphabetical order, and the ones without a category at the end. A favorite leaves its category, so each flow shows once. Archived flows stay out, and so do the private ones the person does not see, together with the categories only those have.
+- **Category** (`Fluxo.categoria`) is a plain text with suggestions, not a table: a category exists while a flow uses it. The forms keep the spelling of one that already exists ("finance" typed where there is "Finance").
+- **Color** (`Fluxo.cor`): one of the tags' colors. A new flow gets the least used one, so neighbors tend to differ; it can be changed in the flow's settings.
+- **Favorites** (`Fluxo.favoritado_por`) belong to each person, who marks a flow with the star on its board or on the flows page. They are part of the data a person can download.
+- **Closing it:** a button beside the logo hides the list of flows, and each group closes on its own. The first is remembered in a cookie (`menu`), so the page already comes without the list; the closed groups, in the browser's storage.
+- **On a phone** the whole menu is a drawer, opened by the button at the top (the browser's own `popover`, so Esc and a tap outside close it).
+- Pages outside an organization, the public ones and the client portal have no side menu: they leave the `menu` block of `templates/base.html` empty.
 
 ## Color signals
 
@@ -364,7 +377,7 @@ Notifications in the app and by email, from the `notificacoes` module, which com
 
 ## Brand and white-label
 
-- **Installation:** `MARCA_NOME` (the product's name, `Cardume` by default), `MARCA_COR` (the main color) and `MARCA_LOGO` (the address of a small logo, shown in the top bar and as the tab icon). With these, a company can run Cardume under its own name.
+- **Installation:** `MARCA_NOME` (the product's name, `Cardume` by default), `MARCA_COR` (the main color) and `MARCA_LOGO` (the address of a small logo, shown at the top of every page and as the tab icon). With these, a company can run Cardume under its own name.
 - **Organization:** in the settings page, admins set the organization's name, main color and logo (PNG, JPEG, WebP or SVG, up to 256 KB, stored in the database). Inside the organization, its brand replaces the installation's.
 - **Colors stay readable:** a main color is only accepted with enough contrast (WCAG AA, 4.5:1) for white text on buttons and for links on the page background; the lighter and darker shades are derived from it.
 - **Source code link:** the AGPL requires offering the source code to everyone who uses a modified version over the network. The footer of every page links to `CODIGO_FONTE` (this repository by default); whoever changes the code points it to their own repository. Rebranding is allowed; the license notices and this link stay.
@@ -421,7 +434,7 @@ Cardume follows the LGPD and the GDPR for the people who use it. Each organizati
 | Sign-in | django-allauth (email and password) | Sign-up, password reset and email verification out of the box; company accounts come from a module of ours, `sso`, because each organization brings its own provider and the rules for whose account it may open are the hard part. |
 | Configuration | Environment variables (`python-decouple`, `DATABASE_URL`) | The twelve-factor pattern, easy on any host. |
 | Static files | whitenoise | No separate web server needed to get started. |
-| Translations | Django's i18n: `{% translate %}` and `gettext` in the code, catalogs in `locale/`, date formats in `config/formatos/` | The language comes from the switch in the top bar (a cookie) or from the browser. Stored data is never translated: events keep field names and statuses as codes, and the screen shows them in the reader's language. |
+| Translations | Django's i18n: `{% translate %}` and `gettext` in the code, catalogs in `locale/`, date formats in `config/formatos/` | The language comes from the switch in the account menu, or at the top of the pages for whoever is not signed in (a cookie) or from the browser. Stored data is never translated: events keep field names and statuses as codes, and the screen shows them in the reader's language. |
 | Deployment | `Dockerfile` and `compose.yaml` (PostgreSQL, the app, and Caddy for HTTPS) | Self-hosting in a few commands, and CI boots the same setup a server would. |
 | Queue and scheduling | Each module keeps its scheduled work in its own table (automations: `Execucao`, with the time to run it), and one worker process (`manage.py trabalhador`) picks it up every 30 seconds with `SELECT ... FOR UPDATE SKIP LOCKED` | No Redis and no extra dependency: PostgreSQL already does it, and several workers can run side by side. Django 6.1's tasks API ships no database backend yet; moving to it later only changes how the work is queued. |
 | Real time *(phase 6)* | First, periodic refresh through HTMX; later, Server-Sent Events | Starts simple and needs no extra infrastructure. |

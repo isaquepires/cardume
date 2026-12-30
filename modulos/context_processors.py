@@ -12,5 +12,6 @@ def modulos(request):
     for modulo in ligados(organizacao):
         for item in modulo.menu:
             url = reverse(item.url, args=[organizacao.slug])
-            itens.append({"titulo": item.titulo, "url": url, "atual": request.path.startswith(url)})
+            atual = request.path.startswith(url)
+            itens.append({"titulo": item.titulo, "url": url, "icone": item.icone, "atual": atual})
     return {"menu_dos_modulos": itens}

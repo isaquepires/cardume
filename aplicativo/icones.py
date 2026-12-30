@@ -50,7 +50,7 @@ def preparar(arquivo):
     return _png(imagem.resize((LADO_GUARDADO, LADO_GUARDADO), Image.Resampling.LANCZOS))
 
 
-def desenhar(*, lado, mascara=False, icone=None, logo=None, nome="", cor="#1961da"):
+def desenhar(*, lado, mascara=False, icone=None, logo=None, nome="", cor="#0a6aa6"):
     """The PNG of an icon. `icone` is what `preparar` gave, `logo` the organization's logo file."""
     if icone and (imagem := abrir(bytes(icone))) is not None:
         return _png(_em_quadrado(imagem, lado, MIOLO if mascara else 1))

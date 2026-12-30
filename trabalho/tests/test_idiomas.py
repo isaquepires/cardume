@@ -15,7 +15,7 @@ from trabalho import servicos
 from trabalho.forms import NovoFluxoForm
 from trabalho.models import Evento
 
-from .fabrica import fluxo, membro, organizacao_com_admin
+from .fabrica import fluxo, membro, membro_de, organizacao_com_admin
 
 CATALOGO = Path(settings.BASE_DIR) / "locale" / "en" / "LC_MESSAGES"
 MARCADOR = re.compile(r"%\(\w+\)s")
@@ -200,7 +200,8 @@ class TextosGuardadosTestes(TestCase):
 
     def test_colunas_padrao_no_idioma_de_quem_cria(self):
         with translation.override("en"):
-            self.assertEqual(NovoFluxoForm().fields["colunas"].initial, "Intake\nTo do\nDoing\nDone")
+            form = NovoFluxoForm(membro=membro_de(self.organizacao, self.ana))
+            self.assertEqual(form.fields["colunas"].initial, "Intake\nTo do\nDoing\nDone")
             novo = servicos.criar_fluxo(self.organizacao, "Sales", self.ana)
         self.assertEqual(list(novo.colunas.values_list("nome", flat=True)), ["Intake", "To do", "Doing", "Done"])
         self.assertEqual(servicos.colunas_padrao(), ["Entrada", "A fazer", "Fazendo", "Concluído"])

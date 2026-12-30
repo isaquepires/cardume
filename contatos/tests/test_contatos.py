@@ -44,6 +44,20 @@ class ServicosTestes(Base):
         copia = trabalho.duplicar_card(self.card, membro_de(self.organizacao, self.bia), "Outro site")
         self.assertFalse(copia.contatos.exists(), "who does not see the contacts does not copy them")
 
+    def test_nomes_na_capa_do_card_para_quem_ve_os_contatos(self):
+        servicos.vincular(self.card, self.padaria, self.ana)
+        servicos.vincular(self.card, self.marta, self.ana)
+        quadro = reverse("trabalho:quadro", args=[self.slug, self.quadro.pk])
+        self.client.force_login(self.ana)
+        self.assertContains(self.client.get(quadro), "Marta Lopes, Padaria Pão Quente")
+        self.assertContains(self.client.get(reverse("trabalho:lista", args=[self.slug, self.quadro.pk])), "Marta Lopes, Padaria")
+        perfil = organizacoes.criar_perfil(self.organizacao, "Produção", ["fluxos.ver_publicos"])
+        organizacoes.alterar_papel(membro_de(self.organizacao, self.bia), f"perfil:{perfil.pk}")
+        self.client.force_login(self.bia)
+        resposta = self.client.get(quadro)
+        self.assertContains(resposta, "Site da padaria")
+        self.assertNotContains(resposta, "Marta")
+
     def test_validacao(self):
         outra, _admin = organizacao_com_admin("Outra", "zeca@example.com")
         alheia = servicos.criar_contato(outra, {"tipo": Tipo.EMPRESA, "nome": "Alheia"})

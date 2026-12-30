@@ -12,7 +12,8 @@ class ExemploTestes(TestCase):
         call_command("criar_exemplo", stdout=StringIO())
         call_command("criar_exemplo", stdout=StringIO())
         organizacao = Organizacao.objects.get(slug="exemplo")
-        self.assertEqual(organizacao.fluxos.count(), 2)
+        self.assertEqual(organizacao.fluxos.count(), 4)
+        self.assertEqual(set(organizacao.fluxos.values_list("categoria", flat=True)), {"Clientes", "Interno"})
         self.assertGreater(organizacao.cards.count(), 10)
         self.assertEqual(organizacao.membros.count(), 4)
 
@@ -21,7 +22,7 @@ class ExemploTestes(TestCase):
         call_command("criar_exemplo", idioma="en", stdout=StringIO())
         organizacao = Organizacao.objects.get(slug="exemplo")
         self.assertEqual(organizacao.nome, "Tide Agency (example)")
-        self.assertEqual(sorted(organizacao.fluxos.values_list("nome", flat=True)), ["Production", "Sales"])
+        self.assertEqual(sorted(organizacao.fluxos.values_list("nome", flat=True)), ["Finance", "Hiring", "Production", "Sales"])
         site = organizacao.cards.get(titulo="Warm Loaf Bakery: new website")
         self.assertEqual(site.descricao, "Example client. New website, with the menu and online orders.")
         self.assertTrue(site.filhos.filter(titulo="Contact page").exists())

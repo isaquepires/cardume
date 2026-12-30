@@ -14,7 +14,13 @@ class ArquivosConfig(AppConfig):
             "Arquivos nos cards e da organização, guardados no próprio banco do Cardume, com um limite por arquivo e "
             "uma cota de espaço por organização."
         ),
-        menu=(ItemDeMenu(_("Arquivos"), "arquivos:lista"),),
+        menu=(
+            ItemDeMenu(
+                _("Arquivos"),
+                "arquivos:lista",
+                icone="M4 7a1 1 0 0 1 1-1h4.5l2 2.5H19a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z",
+            ),
+        ),
         paineis={"card": "arquivos/painel_do_card.html", "apagar_card": "arquivos/ao_apagar_o_card.html"},
         urls="arquivos.urls",
         permissoes=(

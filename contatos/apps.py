@@ -14,10 +14,17 @@ class ContatosConfig(AppConfig):
             "Clientes, fornecedores e parceiros, pessoas e empresas, em grupos e ligados aos cards: a página de cada "
             "contato junta o histórico de todos os cards dele, e cada card manda e-mails aos seus contatos."
         ),
-        menu=(ItemDeMenu(_("Contatos"), "contatos:lista"),),
+        menu=(
+            ItemDeMenu(
+                _("Contatos"),
+                "contatos:lista",
+                icone="M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c.6-3.6 3.3-5.5 7-5.5s6.4 1.9 7 5.5",
+            ),
+        ),
         paineis={"card": "contatos/painel_do_card.html", "apagar_card": "contatos/ao_apagar_o_card.html"},
         urls="contatos.urls",
         copiar_card="contatos.servicos.copiar_card",
+        detalhes_da_capa="contatos.servicos.detalhes_da_capa",
         permissoes=(
             Permissao("contatos.ver", _("Ver os contatos da organização")),
             Permissao("contatos.gerenciar", _("Criar, alterar e apagar contatos e grupos de contatos")),

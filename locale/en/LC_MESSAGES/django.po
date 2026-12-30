@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 11:55-0300\n"
+"POT-Creation-Date: 2026-12-30 08:35-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -4383,6 +4383,12 @@ msgstr "canceled the invitation for %(email)s"
 msgid "apagou a própria conta e saiu da organização"
 msgstr "deleted their account and left the organization"
 
+msgid "categoria"
+msgstr "category"
+
+msgid "cor"
+msgstr "color"
+
 msgid "privacidade"
 msgstr "privacy"
 
@@ -4444,8 +4450,8 @@ msgstr "New logo"
 msgid "Logo removido"
 msgstr "Logo removed"
 
-msgid "Use uma cor no formato #rrggbb, como #1961da."
-msgstr "Use a color in the #rrggbb format, like #1961da."
+msgid "Use uma cor no formato #rrggbb, como #0a6aa6."
+msgstr "Use a color in the #rrggbb format, like #0a6aa6."
 
 msgid "Essa cor é clara demais: o texto branco dos botões e os links ficariam difíceis de ler. Escolha um tom mais escuro."
 msgstr "This color is too light: the white text on buttons and the links would be hard to read. Choose a darker shade."
@@ -6551,6 +6557,18 @@ msgstr "It worked: the provider recognized %(nome)s, with the email %(email)s."
 msgid "Nenhuma empresa com esse domínio de e-mail entra por aqui. Use e-mail e senha."
 msgstr "No company with that email domain signs in this way. Use your email and password."
 
+msgid "(privado)"
+msgstr "(private)"
+
+msgid "Painel"
+msgstr "Dashboard"
+
+msgid "Criar fluxo"
+msgstr "Create flow"
+
+msgid "Nenhum fluxo ativo."
+msgstr "No active flows."
+
 msgid "As contas são criadas por convite. Recebeu um? Abra o link que veio no e-mail."
 msgstr "Accounts are created by invitation. Got one? Open the link in the email."
 
@@ -6566,8 +6584,14 @@ msgstr "Accounts here are created by invitation. If you got one, open the link i
 msgid "Pular para o conteúdo"
 msgstr "Skip to content"
 
-msgid "Painel"
-msgstr "Dashboard"
+msgid "Mostrar ou esconder a lista de fluxos"
+msgstr "Show or hide the list of flows"
+
+msgid "Lista de fluxos"
+msgstr "List of flows"
+
+msgid "Menu"
+msgstr "Menu"
 
 msgid "Buscar cards"
 msgstr "Search cards"
@@ -6594,6 +6618,9 @@ msgstr "Over time"
 
 msgid "Passou do tempo previsto para a coluna"
 msgstr "Past the column's expected time"
+
+msgid "Categoria"
+msgstr "Category"
 
 msgid "Uma coluna por linha. A primeira recebe os cards novos e a última junta os finalizados."
 msgstr "One column per line. The first one gets new cards and the last one gathers the finished ones."
@@ -6644,6 +6671,21 @@ msgstr "In the same flows and columns"
 msgid "Sem grupo"
 msgstr "No group"
 
+msgid "Outros fluxos"
+msgstr "Other flows"
+
+msgid "Favoritos"
+msgstr "Favorites"
+
+msgid "Cinza"
+msgstr "Gray"
+
+msgid "Junta os fluxos no menu. Escreva uma nova ou escolha uma que já existe, como Comercial ou RH."
+msgstr "Groups the flows in the menu. Type a new one or choose one that exists, like Sales or HR."
+
+msgid "A cor do fluxo no menu."
+msgstr "The flow's color in the menu."
+
 msgid "Só administradores e os membros do fluxo veem um fluxo privado."
 msgstr "Only admins and the flow's members see a private flow."
 
@@ -6670,12 +6712,6 @@ msgstr "expected time (hours)"
 
 msgid "Quanto tempo um card deve ficar na coluna."
 msgstr "How long a card should stay in the column."
-
-msgid "Cinza"
-msgstr "Gray"
-
-msgid "cor"
-msgstr "color"
 
 msgid "Ativo"
 msgstr "Active"
@@ -6815,9 +6851,6 @@ msgstr "The tag needs a name."
 msgid "Arquivado"
 msgstr "Archived"
 
-msgid "Configurar fluxo"
-msgstr "Set up flow"
-
 msgid "Como ver o fluxo"
 msgstr "How to see the flow"
 
@@ -6833,6 +6866,12 @@ msgstr "Search the flow"
 msgid "Buscar neste fluxo"
 msgstr "Search this flow"
 
+msgid "Filtros"
+msgstr "Filters"
+
+msgid "(em uso)"
+msgstr "(in use)"
+
 msgid "Todas as tags"
 msgstr "All tags"
 
@@ -6841,6 +6880,22 @@ msgstr "Led by me"
 
 msgid "Mostrar cancelados"
 msgstr "Show canceled"
+
+msgid "Configurar fluxo"
+msgstr "Set up flow"
+
+#, python-format
+msgid "Líder: %(nome)s"
+msgstr "Lead: %(nome)s"
+
+#, python-format
+msgid "Mais %(total)s pessoa na equipe"
+msgid_plural "Mais %(total)s pessoas na equipe"
+msgstr[0] "%(total)s more person on the team"
+msgstr[1] "%(total)s more people on the team"
+
+msgid "Card secreto"
+msgstr "Secret card"
 
 msgid "Tarefas concluídas"
 msgstr "Completed tasks"
@@ -6855,10 +6910,6 @@ msgstr "The card is in other flows too"
 #, python-format
 msgid "em %(total)s fluxos"
 msgstr "in %(total)s flows"
-
-#, python-format
-msgid "Líder: %(nome)s"
-msgstr "Lead: %(nome)s"
 
 msgid "O sistema"
 msgstr "The system"
@@ -6945,6 +6996,16 @@ msgstr "changed %(campos)s in the task %(titulo)s."
 #, python-format
 msgid "apagou a tarefa %(titulo)s."
 msgstr "deleted the task %(titulo)s."
+
+msgid "Tirar dos favoritos"
+msgstr "Remove from favorites"
+
+msgid "Pôr nos favoritos"
+msgstr "Add to favorites"
+
+#, python-format
+msgid "%(nome)s nos favoritos"
+msgstr "%(nome)s in favorites"
 
 #, python-format
 msgid "%(total)s card"
@@ -7194,12 +7255,6 @@ msgstr "Unmark a module to turn it off in this flow only: it stays on in the oth
 msgid "Salvar os módulos do fluxo"
 msgstr "Save the flow's modules"
 
-msgid "Criar fluxo"
-msgstr "Create flow"
-
-msgid "Nenhum fluxo ativo."
-msgstr "No active flows."
-
 msgid "Arquivados"
 msgstr "Archived"
 
@@ -7293,6 +7348,13 @@ msgid "Cards na coluna"
 msgstr "Cards in the column"
 
 #, python-format
+msgid "Novo card em %(coluna)s"
+msgstr "New card in %(coluna)s"
+
+msgid "Novo card"
+msgstr "New card"
+
+#, python-format
 msgid "Mostrar mais antigos (%(total)s)"
 msgstr "Show older ones (%(total)s)"
 
@@ -7303,13 +7365,6 @@ msgstr "Show more (%(total)s)"
 #, python-format
 msgid "em %(coluna)s"
 msgstr "in %(coluna)s"
-
-#, python-format
-msgid "Novo card em %(coluna)s"
-msgstr "New card in %(coluna)s"
-
-msgid "Novo card"
-msgstr "New card"
 
 #, python-format
 msgid "Apagar a tag %(nome)s"

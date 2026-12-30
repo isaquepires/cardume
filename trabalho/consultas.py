@@ -31,7 +31,7 @@ def _com_a_capa(vinculos, membro):
     privacidade = privacidade_das_tarefas(membro, "card__tarefas__") or Q()
     return (
         vinculos.select_related("card", "card__lider", "coluna")
-        .prefetch_related("card__tags")
+        .prefetch_related("card__tags", "card__equipe")
         .annotate(
             total_de_tarefas=Count("card__tarefas", filter=privacidade, distinct=True),
             tarefas_feitas=Count(

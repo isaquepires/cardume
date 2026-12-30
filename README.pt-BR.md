@@ -13,7 +13,7 @@
 
 No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo card pode estar em **vários fluxos ao mesmo tempo**: o projeto de um cliente passa pelo fluxo de vendas, pelo de produção e pelo de cobrança, cada um na sua etapa, sem cópias. Tudo o que acontece com um card fica na linha do tempo dele.
 
-A interface está em português do Brasil e em inglês. Ela segue o idioma do navegador, e um botão na barra de cima troca.
+A interface está em português do Brasil e em inglês. Ela segue o idioma do navegador, e cada pessoa pode trocar no menu da conta.
 
 > Situação: **fases 1 a 6 prontas; os aplicativos nativos ficam para depois**: um núcleo com perfis de acesso, registro de auditoria e atendimento aos pedidos de titulares de dados e, sobre ele, automações, sinais de cor, campos personalizados, tarefas recorrentes, versões da descrição, modelos de fluxo, visão em lista e ações em lote. A fase 3 trouxe os contatos, os formulários, os arquivos, a agenda, os convites, as notificações por e-mail, os e-mails para os contatos de um card e a caixa de atendimento. A fase 4 trouxe um relatório para cada fluxo, o registro de horas nos cards, os downloads em Excel, uma visão Gantt e os painéis de indicadores. A fase 5, de integrações, trouxe uma API REST, webhooks assinados, a entrada com contas da empresa, as pessoas entrando e saindo com o diretório da empresa, a importação de dados de planilhas e do Trello e o WhatsApp. A fase 6 trouxe um portal para os seus clientes, um aplicativo que cada pessoa pode instalar e páginas que se atualizam sozinhas. Uma equipe pequena já consegue usar (veja o [roadmap](https://github.com/isaquepires/cardume/blob/main/docs/ARCHITECTURE.md#roadmap), em inglês).
 
@@ -32,6 +32,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Tarefas** com descrição, responsável, prazo e prioridade, dentro de um card (em grupos com nome, cada um com o seu progresso) ou avulsas, e privadas se você quiser, mais a página "Minhas tarefas" (atrasadas, hoje, próximas).
 - Uma **linha do tempo** em cada card, com comentários e o registro automático de cada mudança: criação, movimentações, vínculos com fluxos, status, edições e tarefas. Num comentário, o @ chama pessoas pelo nome, com sugestões enquanto você digita; um comentário pode ser editado ou apagado.
 - **Links e formatação simples** nas descrições, nos comentários e nas mensagens: os links são clicáveis, e `*negrito*`, `_itálico_`, `~riscado~` e listas funcionam como nos aplicativos de conversa.
+- Um **menu lateral** com os fluxos por categoria, cada um com a sua cor, e os seus favoritos no alto.
 - Um **painel** pessoal e **busca** de cards por texto ou número.
 - A interface inteira em **português e inglês**, datas incluídas, pronta para mais idiomas.
 - **Marca branca:** o nome, a cor e o logo do seu produto em toda a instalação, e a cor, o logo e o domínio próprios de cada organização, com HTTPS automático.

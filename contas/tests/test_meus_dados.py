@@ -27,6 +27,7 @@ class MeusDadosTestes(TestCase):
         self.url = reverse("contas:conta")
 
     def test_exportar(self):
+        trabalho.favoritar_fluxo(self.fluxo, self.bia)
         self.client.force_login(self.bia)
         resposta = self.client.get(reverse("contas:exportar"))
         self.assertIn("attachment;", resposta["Content-Disposition"])
@@ -38,6 +39,7 @@ class MeusDadosTestes(TestCase):
         self.assertEqual(dados["tarefas"][0]["seus_papeis"], ["responsavel"])
         self.assertEqual(dados["comentarios"][0]["texto"], "Mandei o orçamento.")
         self.assertEqual(dados["registro_de_auditoria"], [])
+        self.assertEqual(dados["fluxos_favoritos"], [{"organizacao": self.organizacao.slug, "fluxo": "Comercial"}])
 
     def test_exportar_nao_traz_o_que_e_de_outras_pessoas(self):
         outra, beto = organizacao_com_admin("Outra", "beto@example.com")

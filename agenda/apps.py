@@ -15,7 +15,13 @@ class AgendaConfig(AppConfig):
             "Compromissos com dia e hora, de um card ou da equipe, que podem ser privados; um calendário do mês com "
             "os prazos de cards e tarefas, e um link para acompanhar tudo no Google Agenda, no Outlook ou no celular."
         ),
-        menu=(ItemDeMenu(_("Agenda"), "agenda:mes"),),
+        menu=(
+            ItemDeMenu(
+                _("Agenda"),
+                "agenda:mes",
+                icone="M5 6h14v13H5zM5 10h14M9 4v3M15 4v3",
+            ),
+        ),
         paineis={"card": "agenda/painel_do_card.html", "painel_colunas": "agenda/painel_do_painel.html"},
         urls="agenda.urls",
         permissoes=(

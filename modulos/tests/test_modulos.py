@@ -107,7 +107,7 @@ class ModuloNaOrganizacaoTestes(TestCase):
     def test_desligado_nao_aparece(self):
         self.assertFalse(ligado(self.organizacao, "exemplo"))
         self.assertEqual(self.client.get(reverse("exemplo:inicio", args=[self.slug])).status_code, 404)
-        self.assertNotContains(self.client.get(reverse("trabalho:painel", args=[self.slug])), ">Exemplo</a>")
+        self.assertNotContains(self.client.get(reverse("trabalho:painel", args=[self.slug])), "<span>Exemplo</span></a>")
         self.assertNotContains(
             self.client.get(reverse("trabalho:card", args=[self.slug, self.card.numero])), "painel-de-exemplo"
         )
@@ -118,7 +118,8 @@ class ModuloNaOrganizacaoTestes(TestCase):
         url = reverse("exemplo:inicio", args=[self.slug])
         self.assertContains(self.client.get(url), "Página do exemplo em Agência Maré")
         painel = self.client.get(reverse("trabalho:painel", args=[self.slug]))
-        self.assertContains(painel, f'<a href="{url}" >Exemplo</a>', html=False)
+        self.assertContains(painel, f'<a href="{url}"><svg class="icone')
+        self.assertContains(painel, "<span>Exemplo</span></a>")
         card = self.client.get(reverse("trabalho:card", args=[self.slug, self.card.numero]))
         self.assertContains(card, f"Painel do card #{self.card.numero}")
         self.assertContains(card, '<section class="bloco" id="painel-de-exemplo">', html=False)
@@ -178,7 +179,7 @@ class PlanosTestes(TestCase):
         self.assertEqual(disponiveis(self.organizacao), [])
         self.assertFalse(ligado(self.organizacao, "exemplo"))
         self.assertEqual(self.client.get(reverse("exemplo:inicio", args=[self.slug])).status_code, 404)
-        self.assertNotContains(self.client.get(reverse("trabalho:painel", args=[self.slug])), ">Exemplo</a>")
+        self.assertNotContains(self.client.get(reverse("trabalho:painel", args=[self.slug])), "<span>Exemplo</span></a>")
         self.assertNotContains(
             self.client.get(reverse("trabalho:card", args=[self.slug, self.card.numero])), "painel-de-exemplo"
         )

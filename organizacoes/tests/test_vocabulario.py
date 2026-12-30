@@ -50,7 +50,7 @@ class VocabularioTestes(TestCase):
     def test_as_telas_dizem_as_palavras_da_organizacao(self):
         servicos.alterar_vocabulario(self.organizacao, CHAMADOS)
         quadro = self.client.get(reverse("trabalho:quadro", args=[self.slug, self.quadro.pk]))
-        self.assertContains(quadro, "Chamados</a>")
+        self.assertContains(quadro, "<span>Chamados</span></a>")
         self.assertContains(quadro, "Configurar funil")
         self.assertContains(quadro, "Novo chamado")
         self.assertContains(quadro, "Card de visita", msg_prefix="the people's own content is not touched")
@@ -76,7 +76,7 @@ class VocabularioTestes(TestCase):
         outra, zeca = organizacao_com_admin("Outra", "zeca@example.com")
         fluxo(outra, zeca)
         self.client.force_login(zeca)
-        self.assertContains(self.client.get(reverse("trabalho:painel", args=[outra.slug])), "Cards</a>")
+        self.assertContains(self.client.get(reverse("trabalho:painel", args=[outra.slug])), "<span>Cards</span></a>")
 
     def test_configuracoes_e_auditoria(self):
         pagina = self.client.get(self.configuracoes)

@@ -21,8 +21,6 @@ from .marca import COR_PADRAO, validar_cor, validar_logo
 from .models import Convite, Logo, Membro, Perfil
 from .recursos import RECURSOS
 
-# the color of Cardume's own palette (--agua in cardume.css), suggested when nothing else is set
-
 
 class OrganizacaoForm(forms.Form):
     nome = forms.CharField(label=gettext_lazy("Nome da organização"), max_length=120)

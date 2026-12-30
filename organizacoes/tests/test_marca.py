@@ -27,10 +27,10 @@ class CorTestes(SimpleTestCase):
 
     def test_aceita_cores_legiveis(self):
         self.assertEqual(validar_cor(" #0B6E4F "), "#0b6e4f")
-        self.assertEqual(validar_cor("#1961da"), "#1961da")
+        self.assertEqual(validar_cor("#0a6aa6"), "#0a6aa6")
 
     def test_recusa_cores_ilegiveis_ou_mal_escritas(self):
-        for cor in ("azul", "#fff", "#1961dz", "#fabb05", "#777777"):
+        for cor in ("azul", "#fff", "#1961dz", "#f4b42a", "#777777"):
             with self.subTest(cor=cor), self.assertRaises(ValidationError):
                 validar_cor(cor)
 
@@ -60,7 +60,7 @@ class ConferenciasTestes(SimpleTestCase):
     def test_configuracao_padrao_passa(self):
         self.assertEqual(conferir_marca(None), [])
 
-    @override_settings(MARCA_COR="#fabb05", CODIGO_FONTE=" ")
+    @override_settings(MARCA_COR="#f4b42a", CODIGO_FONTE=" ")
     def test_cor_clara_e_codigo_fonte_vazio(self):
         erros = conferir_marca(None)
         self.assertEqual([erro.id for erro in erros], ["organizacoes.E001", "organizacoes.E002"])
@@ -75,7 +75,7 @@ class MarcaDaOrganizacaoTestes(TestCase):
         self.client.force_login(self.ana)
 
     def salvar(self, **dados):
-        dados = {"secao": "marca", "nome": self.organizacao.nome, "cor": "#1961da", **dados}
+        dados = {"secao": "marca", "nome": self.organizacao.nome, "cor": "#0a6aa6", **dados}
         resposta = self.client.post(self.url, dados)
         self.organizacao.refresh_from_db()
         return resposta
@@ -88,7 +88,7 @@ class MarcaDaOrganizacaoTestes(TestCase):
         self.assertContains(resposta, "Maré Comunicação")
 
     def test_cor_ilegivel_explica_o_que_mudar(self):
-        resposta = self.salvar(cor="#fabb05")
+        resposta = self.salvar(cor="#f4b42a")
         self.assertContains(resposta, "Escolha um tom mais escuro")
         self.assertEqual(self.organizacao.cor, "")
 
