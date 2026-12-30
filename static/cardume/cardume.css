@@ -874,6 +874,16 @@ tr:last-child td { border-bottom: 0; }
 .etapa { border: 0; border-top: 1px solid var(--linha); padding: 1rem 0 0; margin: 1.25rem 0 0; }
 .etapa legend { font-weight: 700; font-size: var(--t1); padding: 0 .5rem 0 0; }
 .linha-form.espera > * { flex: 0 0 auto; }
+/* what an automation does, in groups that open: a rule fills in one or two of them */
+.grupo-de-acoes { border: 1px solid var(--linha); border-radius: var(--raio); margin-bottom: .5rem; padding: 0 .9rem; }
+.grupo-de-acoes > summary { cursor: pointer; padding: .7rem 0; }
+.grupo-de-acoes > summary:hover strong { color: var(--agua-funda); }
+.grupo-de-acoes[open] { padding-bottom: .9rem; }
+.grupo-de-acoes[open] > summary { margin-bottom: .25rem; }
+.grupo-de-acoes > p, .grupo-de-acoes > .linha-form { margin: 0 0 .75rem; }
+.grupo-de-acoes > .linha-form { align-items: flex-start; }
+.escolhas { border: 0; padding: 0; margin: 0 0 .75rem; }
+.escolhas legend { padding: 0; margin-bottom: .25rem; font-weight: 600; font-size: var(--t-1); }
 .colunas-das-automacoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; margin-top: 1rem; }
 .colunas-das-automacoes .secao { margin: 0; }
 .colunas-das-automacoes h2 { font-size: var(--t1); }

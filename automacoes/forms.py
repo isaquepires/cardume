@@ -10,6 +10,37 @@ from .models import Automacao
 
 UNIDADES = {"minutos": 1, "horas": 60, "dias": 60 * 24}
 STATUS = [("", _("Não mudar")), *Card.Status.choices]
+PRAZOS = [
+    ("", _("Não mudar")),
+    ("hoje", _("Contar os dias a partir de hoje")),
+    ("atual", _("Contar os dias a partir do prazo atual")),
+    ("tirar", _("Tirar o prazo")),
+]
+SIGILOS = [("", _("Não mudar")), ("secreto", _("Deixar secreto")), ("aberto", _("Tirar o sigilo"))]
+# the actions as the page shows them: each group's title, what it is about, and its lines of fields
+GRUPOS = [
+    (
+        _("Onde o card fica"),
+        _("mover, pôr em outro fluxo, tirar deste"),
+        [["mover_para"], ["vincular_a"], ["tirar_do_fluxo"]],
+    ),
+    (
+        _("Status, prazo e tags"),
+        _("finalizar, adiar, marcar"),
+        [["status"], ["prazo_de", "prazo_dias"], ["adicionar_tag", "remover_tag"]],
+    ),
+    (_("Pessoas e sigilo"), _("líder, equipe, card secreto"), [["lider"], ["equipe_por"], ["equipe_tirar"], ["sigilo"]]),
+    (
+        _("Tarefas e cards filhos"),
+        _("criar uma tarefa, criar um card"),
+        [["tarefa_titulo"], ["tarefa_responsavel", "tarefa_prazo_em_dias"], ["filho_titulo"]],
+    ),
+]
+# what makes the rule do something: the other fields only complete one of these
+ACOES = [
+    "mover_para", "vincular_a", "tirar_do_fluxo", "status", "prazo_de", "adicionar_tag", "remover_tag", "lider", "equipe_por",
+    "equipe_tirar", "sigilo", "tarefa_titulo", "filho_titulo",
+]
 
 
 class ColunaDeOutroFluxo(forms.ModelChoiceField):
@@ -45,10 +76,31 @@ class AutomacaoForm(forms.Form):
     # actions
     mover_para = forms.ModelChoiceField(label=_("Mover para a coluna"), queryset=Coluna.objects.none())
     vincular_a = ColunaDeOutroFluxo(label=_("Colocar também no fluxo"), queryset=Coluna.objects.none())
+    tirar_do_fluxo = forms.BooleanField(
+        label=_("Tirar o card deste fluxo"), required=False,
+        help_text=_("Depois de todas as outras ações. O card continua existindo, com o que tem dentro."),
+    )
     status = forms.ChoiceField(label=_("Mudar o status para"), choices=STATUS, required=False)
+    prazo_de = forms.ChoiceField(label=_("Prazo do card"), choices=PRAZOS, required=False)
+    prazo_dias = forms.IntegerField(
+        label=_("Dias"), min_value=0, max_value=3650, required=False,
+        help_text=_("Hoje é o dia em que a automação roda. Um card sem prazo também conta a partir de hoje."),
+    )
     adicionar_tag = forms.ModelChoiceField(label=_("Pôr a tag"), queryset=Tag.objects.none())
     remover_tag = forms.ModelChoiceField(label=_("Tirar a tag"), queryset=Tag.objects.none())
     lider = forms.ModelChoiceField(label=_("Pôr como líder"), queryset=get_user_model().objects.none())
+    equipe_por = forms.ModelMultipleChoiceField(
+        label=_("Pôr na equipe"), queryset=get_user_model().objects.none(), required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+    equipe_tirar = forms.ModelMultipleChoiceField(
+        label=_("Tirar da equipe"), queryset=get_user_model().objects.none(), required=False,
+        widget=forms.CheckboxSelectMultiple,
+    )
+    sigilo = forms.ChoiceField(
+        label=_("Sigilo do card"), choices=SIGILOS, required=False,
+        help_text=_("Só administradores e quem participa do card veem um card secreto."),
+    )
     tarefa_titulo = forms.CharField(label=_("Criar a tarefa"), max_length=200, required=False)
     tarefa_responsavel = forms.ChoiceField(label=_("Responsável pela tarefa"), required=False)
     tarefa_prazo_em_dias = forms.IntegerField(
@@ -75,7 +127,8 @@ class AutomacaoForm(forms.Form):
         )
         for nome in ("se_com_tag", "se_sem_tag", "adicionar_tag", "remover_tag"):
             self.fields[nome].queryset = tags
-        self.fields["lider"].queryset = pessoas
+        for nome in ("lider", "equipe_por", "equipe_tirar"):
+            self.fields[nome].queryset = pessoas
         for nome in ("se_com_tag", "se_sem_tag", "mover_para", "vincular_a", "adicionar_tag", "remover_tag", "lider"):
             _opcional(self.fields[nome])
         self.fields["tarefa_responsavel"].choices = [
@@ -88,16 +141,38 @@ class AutomacaoForm(forms.Form):
             del self.fields["vincular_a"]
         if not organizacao.recursos["cards_filhos"]:
             del self.fields["filho_titulo"]
+        if not organizacao.recursos["cards_secretos"]:
+            del self.fields["sigilo"]
+
+    def grupos(self):
+        """The groups of actions for the page, each open when something in it is filled in or has an error."""
+        for titulo, resumo, linhas in GRUPOS:
+            linhas = [[self[nome] for nome in linha if nome in self.fields] for linha in linhas]
+            campos = [campo for linha in linhas for campo in linha]
+            if campos:
+                yield {
+                    "titulo": titulo,
+                    "resumo": resumo,
+                    "linhas": [linha for linha in linhas if linha],
+                    "aberto": any(campo.value() or campo.errors for campo in campos),
+                }
 
     def clean(self):
         dados = super().clean()
-        acoes = ("mover_para", "vincular_a", "status", "adicionar_tag", "remover_tag", "lider", "tarefa_titulo", "filho_titulo")
-        if not any(dados.get(nome) for nome in acoes):
+        if not any(dados.get(nome) for nome in ACOES) and not any(nome in self.errors for nome in ACOES):
             raise ValidationError(_("Escolha pelo menos uma ação em Então."))
         if dados.get("gatilho") == Automacao.Gatilho.ENTROU and dados.get("mover_para") and dados.get("mover_para") == dados.get("coluna"):
             self.add_error("mover_para", _("O card já está nesta coluna quando a automação roda."))
         if dados.get("adicionar_tag") and dados.get("adicionar_tag") == dados.get("remover_tag"):
             self.add_error("remover_tag", _("Não dá para pôr e tirar a mesma tag."))
+        if dados.get("mover_para") and dados.get("tirar_do_fluxo"):
+            self.add_error("tirar_do_fluxo", _("Escolha entre mover o card e tirá-lo do fluxo."))
+        if dados.get("prazo_de") in ("hoje", "atual") and dados.get("prazo_dias") is None and "prazo_dias" not in self.errors:
+            self.add_error("prazo_dias", _("Diga quantos dias."))
+        if dados.get("prazo_dias") is not None and not dados.get("prazo_de"):
+            self.add_error("prazo_de", _("Escolha a partir de quando contar os dias."))
+        if set(dados.get("equipe_por") or []) & set(dados.get("equipe_tirar") or []):
+            self.add_error("equipe_tirar", _("Não dá para pôr e tirar a mesma pessoa."))
         if dados.get("se_com_tag") and dados.get("se_com_tag") == dados.get("se_sem_tag"):
             self.add_error("se_sem_tag", _("Esta condição contradiz a anterior."))
         if dados.get("tarefa_prazo_em_dias") is not None and not dados.get("tarefa_titulo"):
@@ -111,7 +186,14 @@ class AutomacaoForm(forms.Form):
         def pk(nome):
             return dados[nome].pk if dados.get(nome) else None
 
-        responsavel = dados.get("tarefa_responsavel") or ""
+        def pks(nome):
+            return [objeto.pk for objeto in dados.get(nome) or []]
+
+        responsavel, prazo = dados.get("tarefa_responsavel") or "", {}
+        if dados.get("prazo_de"):
+            prazo = {"de": dados["prazo_de"]}
+            if prazo["de"] != "tirar":
+                prazo["dias"] = dados["prazo_dias"]
         condicoes = {
             "status": dados.get("se_status") or "",
             "com_tag": pk("se_com_tag"),
@@ -124,7 +206,12 @@ class AutomacaoForm(forms.Form):
             "status": dados.get("status") or "",
             "adicionar_tag": pk("adicionar_tag"),
             "remover_tag": pk("remover_tag"),
+            "prazo": prazo,
             "lider": pk("lider"),
+            "equipe_por": pks("equipe_por"),
+            "equipe_tirar": pks("equipe_tirar"),
+            "sigilo": dados.get("sigilo") or "",
+            "tirar_do_fluxo": dados.get("tirar_do_fluxo", False),
             "tarefa": {
                 "titulo": dados.get("tarefa_titulo", "").strip(),
                 "responsavel": responsavel if responsavel in ("", "lider") else int(responsavel),
@@ -148,7 +235,7 @@ class AutomacaoForm(forms.Form):
         minutos = regra.atraso_em_minutos
         unidade = next((nome for nome in ("dias", "horas") if minutos and minutos % UNIDADES[nome] == 0), "minutos")
         condicoes, acoes = regra.condicoes, regra.acoes
-        tarefa, filho = acoes.get("tarefa") or {}, acoes.get("card_filho") or {}
+        tarefa, filho, prazo = (acoes.get(chave) or {} for chave in ("tarefa", "card_filho", "prazo"))
         return {
             "nome": regra.nome,
             "coluna": regra.coluna_id,
@@ -164,7 +251,13 @@ class AutomacaoForm(forms.Form):
             "status": acoes.get("status", ""),
             "adicionar_tag": acoes.get("adicionar_tag"),
             "remover_tag": acoes.get("remover_tag"),
+            "prazo_de": prazo.get("de", ""),
+            "prazo_dias": prazo.get("dias"),
             "lider": acoes.get("lider"),
+            "equipe_por": acoes.get("equipe_por"),
+            "equipe_tirar": acoes.get("equipe_tirar"),
+            "sigilo": acoes.get("sigilo", ""),
+            "tirar_do_fluxo": acoes.get("tirar_do_fluxo", False),
             "tarefa_titulo": tarefa.get("titulo", ""),
             "tarefa_responsavel": str(tarefa.get("responsavel") or ""),
             "tarefa_prazo_em_dias": tarefa.get("prazo_em_dias"),

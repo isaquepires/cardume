@@ -34,7 +34,7 @@ def apagar_automacao(regra, *, por=None):
     _registrar(regra, "automacao_apagada", por)
 
 
-ACOES_QUE_FAZEM_ALGO = ("mover_para", "vincular_a", "status", "adicionar_tag", "remover_tag", "lider")
+ACOES_QUE_FAZEM_ALGO = ("mover_para", "status", "adicionar_tag", "remover_tag", "prazo", "sigilo", "tirar_do_fluxo")
 
 
 def exportar_fluxo(fluxo):
@@ -52,6 +52,8 @@ def exportar_fluxo(fluxo):
         acoes["mover_para"] = colunas.get(acoes.get("mover_para"))
         acoes["vincular_a"] = None
         acoes["lider"] = None
+        acoes.pop("equipe_por", None)
+        acoes.pop("equipe_tirar", None)
         for chave in ("adicionar_tag", "remover_tag"):
             acoes[chave] = tags.get(acoes.get(chave))
         tarefa = acoes.get("tarefa") or {}
@@ -69,6 +71,16 @@ def exportar_fluxo(fluxo):
             }
         )
     return {"regras": regras} if regras else None
+
+
+def _prazo(dados):
+    """The due date action as a template gives it, or {} when it makes no sense."""
+    de, dias = (dados or {}).get("de"), (dados or {}).get("dias")
+    if de == "tirar":
+        return {"de": de}
+    if de in ("hoje", "atual") and type(dias) is int and 0 <= dias <= 3650:
+        return {"de": de, "dias": dias}
+    return {}
 
 
 def _tag(organizacao, nome):
@@ -106,6 +118,9 @@ def importar_fluxo(fluxo, dados, por=None):
             "adicionar_tag": getattr(_tag(organizacao, acoes_dadas.get("adicionar_tag")), "pk", None),
             "remover_tag": getattr(_tag(organizacao, acoes_dadas.get("remover_tag")), "pk", None),
             "lider": None,
+            "prazo": _prazo(acoes_dadas.get("prazo")),
+            "sigilo": acoes_dadas.get("sigilo") if acoes_dadas.get("sigilo") in ("secreto", "aberto") else "",
+            "tirar_do_fluxo": acoes_dadas.get("tirar_do_fluxo") is True,
             "tarefa": {
                 "titulo": str(tarefa.get("titulo") or "").strip()[:200],
                 "responsavel": tarefa.get("responsavel") if tarefa.get("responsavel") == "lider" else "",

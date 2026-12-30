@@ -10,12 +10,13 @@ row, and a rule runs at most LIMITE_POR_DIA times a day for the same card.
 import logging
 from contextlib import contextmanager
 from contextvars import ContextVar
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.utils.translation import gettext_lazy as _
 
 from modulos.registro import ligado
@@ -40,6 +41,7 @@ NOTAS = {
     "desligada_no_fluxo": _("As automações foram desligadas neste fluxo antes da hora."),
     "sem_varios_fluxos": _("Pulei um passo: pôr um card em outro fluxo está desligado na organização."),
     "sem_cards_filhos": _("Pulei um passo: criar cards filhos está desligado na organização."),
+    "sem_cards_secretos": _("Pulei um passo: os cards secretos estão desligados na organização."),
     "fora_da_coluna": _("O card já não estava na coluna."),
     "sem_status": _("O card não estava com o status pedido."),
     "sem_a_tag": _("O card não tinha a tag pedida."),
@@ -52,8 +54,15 @@ NOTAS = {
     "pos_tag": _("Pôs a tag %(tag)s."),
     "tirou_tag": _("Tirou a tag %(tag)s."),
     "lider": _("Pôs %(pessoa)s como líder."),
+    "prazo": _("Mudou o prazo para %(data)s."),
+    "sem_prazo": _("Tirou o prazo."),
+    "na_equipe": _("Pôs na equipe: %(pessoas)s."),
+    "fora_da_equipe": _("Tirou da equipe: %(pessoas)s."),
+    "secreto": _("Deixou o card secreto."),
+    "aberto": _("Deixou o card visível para quem vê o fluxo."),
     "tarefa": _("Criou a tarefa %(tarefa)s."),
     "filho": _("Criou o card filho #%(numero)s."),
+    "saiu_do_fluxo": _("Tirou o card de %(fluxo)s."),
     "nada": _("Nada precisou mudar."),
     "erro": _("Não deu: %(texto)s"),
     "erro_inesperado": _("Erro inesperado. Os detalhes estão no log do servidor."),
@@ -63,6 +72,7 @@ PASSOS = {
     "vincular_a": _("a coluna do outro fluxo"),
     "adicionar_tag": _("a tag para pôr"),
     "lider": _("a pessoa para liderar o card"),
+    "equipe_por": _("alguém para pôr na equipe"),
 }
 
 
@@ -79,6 +89,8 @@ def textos(execucao):
             dados["passo"] = PASSOS.get(dados["passo"], dados["passo"])
         if "status" in dados:
             dados["status"] = dict(Card.Status.choices).get(dados["status"], dados["status"])
+        if "data" in dados:
+            dados["data"] = date_format(date.fromisoformat(dados["data"]), "SHORT_DATE_FORMAT")
         modelo = NOTAS.get(nota.get("nota"))
         linhas.append(str(modelo) % dados if modelo else "")
     return [linha for linha in linhas if linha]
@@ -231,6 +243,18 @@ def _membro(organizacao, usuario_id):
     return get_user_model().objects.filter(pk=usuario_id, participacoes__organizacao=organizacao).first()
 
 
+def _nomes(pessoas):
+    return ", ".join(pessoa.nome_de_exibicao for pessoa in pessoas)
+
+
+def _novo_prazo(prazo, card):
+    """The due date the action gives the card: so many days from today, or from the one it has, or none."""
+    if prazo["de"] == "tirar":
+        return None
+    comeco = card.prazo if prazo["de"] == "atual" and card.prazo else timezone.localdate()
+    return comeco + timedelta(days=prazo.get("dias") or 0)
+
+
 def _acoes(regra, card):
     """Runs the rule's actions in a fixed order and returns notes on what was done."""
     acoes, organizacao, feito = regra.acoes, regra.organizacao, []
@@ -257,6 +281,8 @@ def _acoes(regra, card):
     if acoes.get("status") and servicos.alterar_status(card, acoes["status"], None):
         feito.append(_nota("status", status=acoes["status"]))
 
+    # what changes in the card itself goes in one edit, and so in one line of its timeline
+    valores = {}
     tags_antes = list(card.tags.all())
     tags = set(tags_antes)
     if acoes.get("adicionar_tag"):
@@ -272,15 +298,44 @@ def _acoes(regra, card):
             tags.discard(tag)
             feito.append(_nota("tirou_tag", tag=tag.nome))
     if tags != set(tags_antes):
-        servicos.editar_card(card, None, tags=list(tags))
+        valores["tags"] = list(tags)
+
+    if (acoes.get("prazo") or {}).get("de"):
+        prazo = _novo_prazo(acoes["prazo"], card)
+        if prazo != card.prazo:
+            valores["prazo"] = prazo
+            feito.append(_nota("prazo", data=prazo.isoformat()) if prazo else _nota("sem_prazo"))
 
     if acoes.get("lider"):
         lider = _membro(organizacao, acoes["lider"])
         if lider is None:
             feito.append(_nota("apagado", passo="lider"))
         elif card.lider_id != lider.pk:
-            servicos.editar_card(card, None, lider=lider)
+            valores["lider"] = lider
             feito.append(_nota("lider", pessoa=lider.nome_de_exibicao))
+
+    if acoes.get("equipe_por") or acoes.get("equipe_tirar"):
+        equipe = {pessoa.pk: pessoa for pessoa in card.equipe.all()}
+        entram = [_membro(organizacao, pessoa) for pessoa in acoes.get("equipe_por") or []]
+        if None in entram:
+            feito.append(_nota("apagado", passo="equipe_por"))
+        entram = [pessoa for pessoa in entram if pessoa is not None and pessoa.pk not in equipe]
+        saem = [equipe[pessoa] for pessoa in acoes.get("equipe_tirar") or [] if pessoa in equipe]
+        if entram:
+            feito.append(_nota("na_equipe", pessoas=_nomes(entram)))
+        if saem:
+            feito.append(_nota("fora_da_equipe", pessoas=_nomes(saem)))
+        if entram or saem:
+            valores["equipe"] = [pessoa for pessoa in (*equipe.values(), *entram) if pessoa not in saem]
+
+    if acoes.get("sigilo") and not organizacao.recursos["cards_secretos"]:
+        feito.append(_nota("sem_cards_secretos"))
+    elif acoes.get("sigilo") and card.secreto != (acoes["sigilo"] == "secreto"):
+        valores["secreto"] = not card.secreto
+        feito.append(_nota(acoes["sigilo"]))
+
+    if valores:
+        servicos.editar_card(card, None, **valores)
 
     tarefa = acoes.get("tarefa") or {}
     if tarefa.get("titulo"):
@@ -303,5 +358,12 @@ def _acoes(regra, card):
         if card.lider_id:
             servicos.editar_card(novo, None, lider=card.lider)
         feito.append(_nota("filho", numero=novo.numero))
+
+    # last, so everything above still finds the card in the flow
+    if acoes.get("tirar_do_fluxo"):
+        vinculo = Vinculo.objects.filter(card=card, fluxo=regra.coluna.fluxo).select_related("fluxo", "coluna").first()
+        if vinculo is not None:
+            servicos.desvincular_card(vinculo, None)
+            feito.append(_nota("saiu_do_fluxo", fluxo=vinculo.fluxo.nome))
 
     return feito

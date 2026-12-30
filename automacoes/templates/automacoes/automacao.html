@@ -32,23 +32,8 @@
 
   <fieldset class="etapa">
     <legend>{% translate "Então" %}</legend>
-    <p class="ajuda">{% translate "Preencha só o que a automação deve fazer. Ela faz na ordem abaixo." %}</p>
-    <p>{{ form.mover_para.errors }}{{ form.mover_para.label_tag }} {{ form.mover_para }}</p>
-    {% if form.vincular_a %}<p>{{ form.vincular_a.label_tag }} {{ form.vincular_a }}</p>{% endif %}
-    <p>{{ form.status.label_tag }} {{ form.status }}</p>
-    <p>{{ form.adicionar_tag.label_tag }} {{ form.adicionar_tag }}</p>
-    <p>{{ form.remover_tag.errors }}{{ form.remover_tag.label_tag }} {{ form.remover_tag }}</p>
-    <p>{{ form.lider.label_tag }} {{ form.lider }}</p>
-    <p>{{ form.tarefa_titulo.errors }}{{ form.tarefa_titulo.label_tag }} {{ form.tarefa_titulo }}</p>
-    <div class="linha-form">
-      <div>{{ form.tarefa_responsavel.label_tag }} {{ form.tarefa_responsavel }}</div>
-      <div>{{ form.tarefa_prazo_em_dias.errors }}{{ form.tarefa_prazo_em_dias.label_tag }} {{ form.tarefa_prazo_em_dias }}</div>
-    </div>
-    <p class="ajuda">{{ form.tarefa_prazo_em_dias.help_text }}</p>
-    {% if form.filho_titulo %}
-      <p>{{ form.filho_titulo.label_tag }} {{ form.filho_titulo }}</p>
-      <p class="ajuda">{{ form.filho_titulo.help_text }}</p>
-    {% endif %}
+    <p class="ajuda">{% translate "Abra um grupo e preencha só o que a automação deve fazer. Ela faz na ordem abaixo." %}</p>
+    {% for grupo in form.grupos %}{% include "automacoes/_grupo_de_acoes.html" %}{% endfor %}
   </fieldset>
 
   <p class="campo-marcar">{{ form.ativa }}{{ form.ativa.label_tag }}</p>

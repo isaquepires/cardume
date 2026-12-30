@@ -58,6 +58,17 @@ def condicoes(regra, nomes):
     return partes
 
 
+def prazo(dados):
+    if dados["de"] == "tirar":
+        return _("tirar o prazo")
+    dias = dados.get("dias") or 0
+    if dados["de"] == "atual":
+        return ngettext("adiar o prazo em %(n)s dia", "adiar o prazo em %(n)s dias", dias) % {"n": dias}
+    if not dias:
+        return _("pôr o prazo para o mesmo dia")
+    return ngettext("pôr o prazo para %(n)s dia depois", "pôr o prazo para %(n)s dias depois", dias) % {"n": dias}
+
+
 def acoes(regra, nomes):
     dados, partes = regra.acoes, []
     if dados.get("mover_para"):
@@ -70,10 +81,20 @@ def acoes(regra, nomes):
         partes.append(_("pôr a tag %(tag)s") % {"tag": nomes.tag(dados["adicionar_tag"])})
     if dados.get("remover_tag"):
         partes.append(_("tirar a tag %(tag)s") % {"tag": nomes.tag(dados["remover_tag"])})
+    if (dados.get("prazo") or {}).get("de"):
+        partes.append(prazo(dados["prazo"]))
     if dados.get("lider"):
         partes.append(_("pôr %(pessoa)s como líder") % {"pessoa": nomes.pessoa(dados["lider"])})
+    if dados.get("equipe_por"):
+        partes.append(_("pôr na equipe: %(pessoas)s") % {"pessoas": ", ".join(map(nomes.pessoa, dados["equipe_por"]))})
+    if dados.get("equipe_tirar"):
+        partes.append(_("tirar da equipe: %(pessoas)s") % {"pessoas": ", ".join(map(nomes.pessoa, dados["equipe_tirar"]))})
+    if dados.get("sigilo"):
+        partes.append(_("deixar o card secreto") if dados["sigilo"] == "secreto" else _("tirar o sigilo do card"))
     if (dados.get("tarefa") or {}).get("titulo"):
         partes.append(_("criar a tarefa %(tarefa)s") % {"tarefa": dados["tarefa"]["titulo"]})
     if (dados.get("card_filho") or {}).get("titulo"):
         partes.append(_("criar o card filho %(titulo)s") % {"titulo": dados["card_filho"]["titulo"]})
+    if dados.get("tirar_do_fluxo"):
+        partes.append(_("tirar o card deste fluxo"))
     return partes

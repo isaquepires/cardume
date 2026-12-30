@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 12:12-0300\n"
+"POT-Creation-Date: 2026-12-30 13:15-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -956,6 +956,45 @@ msgstr "deleted the automation %(automacao)s in %(fluxo)s"
 msgid "Não mudar"
 msgstr "Don't change"
 
+msgid "Contar os dias a partir de hoje"
+msgstr "Count the days from today"
+
+msgid "Contar os dias a partir do prazo atual"
+msgstr "Count the days from the current due date"
+
+msgid "Tirar o prazo"
+msgstr "Remove the due date"
+
+msgid "Deixar secreto"
+msgstr "Make it secret"
+
+msgid "Tirar o sigilo"
+msgstr "Make it visible again"
+
+msgid "Onde o card fica"
+msgstr "Where the card goes"
+
+msgid "mover, pôr em outro fluxo, tirar deste"
+msgstr "move it, add it to another flow, take it out of this one"
+
+msgid "Status, prazo e tags"
+msgstr "Status, due date and tags"
+
+msgid "finalizar, adiar, marcar"
+msgstr "complete, postpone, tag"
+
+msgid "Pessoas e sigilo"
+msgstr "People and secrecy"
+
+msgid "líder, equipe, card secreto"
+msgstr "lead, team, secret card"
+
+msgid "Tarefas e cards filhos"
+msgstr "Tasks and child cards"
+
+msgid "criar uma tarefa, criar um card"
+msgstr "create a task, create a card"
+
 msgid "Nome da automação"
 msgstr "Automation name"
 
@@ -998,8 +1037,20 @@ msgstr "Move to the column"
 msgid "Colocar também no fluxo"
 msgstr "Also put in the flow"
 
+msgid "Tirar o card deste fluxo"
+msgstr "Take the card out of this flow"
+
+msgid "Depois de todas as outras ações. O card continua existindo, com o que tem dentro."
+msgstr "After all the other actions. The card still exists, with everything in it."
+
 msgid "Mudar o status para"
 msgstr "Change the status to"
+
+msgid "Dias"
+msgstr "Days"
+
+msgid "Hoje é o dia em que a automação roda. Um card sem prazo também conta a partir de hoje."
+msgstr "Today is the day the automation runs. A card without a due date counts from today too."
 
 msgid "Pôr a tag"
 msgstr "Add the tag"
@@ -1009,6 +1060,18 @@ msgstr "Remove the tag"
 
 msgid "Pôr como líder"
 msgstr "Make the lead"
+
+msgid "Pôr na equipe"
+msgstr "Add to the team"
+
+msgid "Tirar da equipe"
+msgstr "Remove from the team"
+
+msgid "Sigilo do card"
+msgstr "Card secrecy"
+
+msgid "Só administradores e quem participa do card veem um card secreto."
+msgstr "Only admins and the people taking part in the card see a secret card."
 
 msgid "Criar a tarefa"
 msgstr "Create the task"
@@ -1042,6 +1105,18 @@ msgstr "The card is already in this column when the automation runs."
 
 msgid "Não dá para pôr e tirar a mesma tag."
 msgstr "You can't add and remove the same tag."
+
+msgid "Escolha entre mover o card e tirá-lo do fluxo."
+msgstr "Choose between moving the card and taking it out of the flow."
+
+msgid "Diga quantos dias."
+msgstr "Say how many days."
+
+msgid "Escolha a partir de quando contar os dias."
+msgstr "Choose when to count the days from."
+
+msgid "Não dá para pôr e tirar a mesma pessoa."
+msgstr "The same person can't be added and removed."
 
 msgid "Esta condição contradiz a anterior."
 msgstr "This condition contradicts the one before."
@@ -1104,6 +1179,9 @@ msgstr "Skipped a step: putting a card in another flow is turned off in the orga
 msgid "Pulei um passo: criar cards filhos está desligado na organização."
 msgstr "Skipped a step: creating child cards is turned off in the organization."
 
+msgid "Pulei um passo: os cards secretos estão desligados na organização."
+msgstr "Skipped a step: secret cards are turned off in the organization."
+
 msgid "O card já não estava na coluna."
 msgstr "The card was no longer in the column."
 
@@ -1148,12 +1226,37 @@ msgid "Pôs %(pessoa)s como líder."
 msgstr "Made %(pessoa)s the lead."
 
 #, python-format
+msgid "Mudou o prazo para %(data)s."
+msgstr "Changed the due date to %(data)s."
+
+msgid "Tirou o prazo."
+msgstr "Removed the due date."
+
+#, python-format
+msgid "Pôs na equipe: %(pessoas)s."
+msgstr "Added to the team: %(pessoas)s."
+
+#, python-format
+msgid "Tirou da equipe: %(pessoas)s."
+msgstr "Removed from the team: %(pessoas)s."
+
+msgid "Deixou o card secreto."
+msgstr "Made the card secret."
+
+msgid "Deixou o card visível para quem vê o fluxo."
+msgstr "Made the card visible to everyone who sees the flow."
+
+#, python-format
 msgid "Criou a tarefa %(tarefa)s."
 msgstr "Created the task %(tarefa)s."
 
 #, python-format
 msgid "Criou o card filho #%(numero)s."
 msgstr "Created the child card #%(numero)s."
+
+#, python-format
+msgid "Tirou o card de %(fluxo)s."
+msgstr "Took the card out of %(fluxo)s."
 
 msgid "Nada precisou mudar."
 msgstr "Nothing needed to change."
@@ -1176,6 +1279,9 @@ msgstr "the tag to add"
 
 msgid "a pessoa para liderar o card"
 msgstr "the person to lead the card"
+
+msgid "alguém para pôr na equipe"
+msgstr "someone to add to the team"
 
 msgid "na hora"
 msgstr "right away"
@@ -1222,6 +1328,24 @@ msgstr "it doesn't have the tag %(tag)s"
 msgid "estiver sem líder"
 msgstr "it has no lead"
 
+msgid "tirar o prazo"
+msgstr "remove the due date"
+
+#, python-format
+msgid "adiar o prazo em %(n)s dia"
+msgid_plural "adiar o prazo em %(n)s dias"
+msgstr[0] "postpone the due date by %(n)s day"
+msgstr[1] "postpone the due date by %(n)s days"
+
+msgid "pôr o prazo para o mesmo dia"
+msgstr "set the due date to the same day"
+
+#, python-format
+msgid "pôr o prazo para %(n)s dia depois"
+msgid_plural "pôr o prazo para %(n)s dias depois"
+msgstr[0] "set the due date to %(n)s day later"
+msgstr[1] "set the due date to %(n)s days later"
+
 #, python-format
 msgid "mover para %(coluna)s"
 msgstr "move to %(coluna)s"
@@ -1247,12 +1371,29 @@ msgid "pôr %(pessoa)s como líder"
 msgstr "make %(pessoa)s the lead"
 
 #, python-format
+msgid "pôr na equipe: %(pessoas)s"
+msgstr "add to the team: %(pessoas)s"
+
+#, python-format
+msgid "tirar da equipe: %(pessoas)s"
+msgstr "remove from the team: %(pessoas)s"
+
+msgid "deixar o card secreto"
+msgstr "make the card secret"
+
+msgid "tirar o sigilo do card"
+msgstr "make the card visible again"
+
+#, python-format
 msgid "criar a tarefa %(tarefa)s"
 msgstr "create the task %(tarefa)s"
 
 #, python-format
 msgid "criar o card filho %(titulo)s"
 msgstr "create the child card %(titulo)s"
+
+msgid "tirar o card deste fluxo"
+msgstr "take the card out of this flow"
 
 msgid "Nova automação"
 msgstr "New automation"
@@ -1273,8 +1414,8 @@ msgstr "(optional)"
 msgid "Então"
 msgstr "Then"
 
-msgid "Preencha só o que a automação deve fazer. Ela faz na ordem abaixo."
-msgstr "Fill in only what the automation should do. It does it in the order below."
+msgid "Abra um grupo e preencha só o que a automação deve fazer. Ela faz na ordem abaixo."
+msgstr "Open a group and fill in only what the automation should do. It does it in the order below."
 
 msgid "Salvar automação"
 msgstr "Save automation"
