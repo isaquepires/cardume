@@ -2,6 +2,7 @@
 {% if evento.dados.automacao %}{% blocktranslate with nome=evento.dados.automacao asvar autor %}A automação {{ nome }}{% endblocktranslate %}{% else %}{% firstof evento.autor.nome_de_exibicao o_sistema as autor %}{% endif %}
 <li class="evento evento-{{ evento.tipo }}" id="evento-{{ evento.pk }}">
   {% if evento.tipo == "comentario" %}
+    {% if evento.autor and not evento.dados.automacao %}<span class="avatar cor-{{ evento.autor.cor }}" aria-hidden="true">{{ evento.autor.iniciais }}</span>{% endif %}
     <strong>{{ autor }}</strong> {% translate "comentou" %} <time datetime="{{ evento.quando|date:'c' }}">{{ evento.quando|date:"SHORT_DATETIME_FORMAT" }}</time>
     {% if evento.editado_em %}<span class="pequeno suave" title="{{ evento.editado_em|date:'SHORT_DATETIME_FORMAT' }}">{% translate "(editado)" %}</span>{% endif %}
     <div class="texto">{{ evento.texto|formatar:evento.mencoes }}</div>

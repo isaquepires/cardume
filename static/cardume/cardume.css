@@ -109,7 +109,7 @@ p { margin: 0 0 0.75em; }
 .menu-lateral::backdrop { background: rgba(15, 34, 49, .35); }
 .menu-lateral a { text-decoration: none; }
 
-.secoes { display: flex; flex-direction: column; gap: .15rem; width: 5.75rem; padding: .5rem .25rem; overflow-y: auto; border-right: 1px solid var(--raia); }
+.secoes { display: flex; flex-direction: column; gap: .15rem; width: 5.75rem; padding: .5rem .25rem; overflow-y: auto; scrollbar-width: none; border-right: 1px solid var(--raia); }
 .secoes a {
   display: grid; justify-items: center; gap: .2rem; flex: none; padding: .45rem .15rem; border-radius: var(--raio);
   color: var(--tinta-suave); font-size: .7rem; font-weight: 500; line-height: 1.2; text-align: center;
@@ -471,7 +471,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .dados-do-contato { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .75rem 1.5rem; margin: 1rem 0; }
 .dados-do-contato dt { color: var(--tinta-suave); font-size: var(--t-1); font-weight: 600; }
 .dados-do-contato dd { margin: 0; overflow-wrap: anywhere; }
-.evento-do-contato { list-style: none; margin: 1rem 0 -.25rem; }
+.evento-do-contato { list-style: none; margin: 1rem 0 -.25rem; padding-left: .55rem; }
 
 /* Forms */
 .pergunta { border: 1px solid var(--linha); border-radius: var(--raio); padding: .75rem; margin-bottom: .75rem; background: var(--papel); }
@@ -605,6 +605,55 @@ a.repeticao:hover { text-decoration: underline; }
 
 /* Card page */
 
+/* the card and its tasks on the left, with the modules' panels under them, and the conversation in a column of its
+   own on the right, always in view, that scrolls by itself */
+.card-tela {
+  display: grid; grid-template-columns: minmax(0, 1fr) clamp(20rem, 30%, 30rem); grid-template-rows: auto 1fr; min-height: 100%;
+}
+.card-principal, .card-detalhes { padding-inline: 1.5rem; width: 100%; max-width: 62rem; margin-inline: auto; }
+.card-principal { padding-top: 1.5rem; }
+.card-principal > .secao { margin-bottom: 1.25rem; }
+.card-principal > .secao > .vazio { padding: 0; }
+.card-detalhes { padding-bottom: 3rem; display: flex; flex-wrap: wrap; gap: 1rem; align-content: flex-start; align-items: flex-start; }
+.card-detalhes > div { flex: 1 1 17rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.card-detalhes > p { flex: 1 0 100%; margin: 0; }
+.card-detalhes h2, .card-resumo h2 { font-size: var(--t0); margin-bottom: .5rem; }
+.card-selos { margin: .5rem 0 1rem; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+
+.card-resumo { margin-bottom: 1.25rem; }
+.card-resumo dl { display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin: 0 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--raia); }
+.card-resumo dt { font-size: var(--t-1); color: var(--tinta-suave); margin-bottom: .25rem; }
+.card-resumo dd { margin: 0; display: flex; flex-wrap: wrap; gap: .3rem .75rem; align-items: center; min-height: 1.75rem; }
+.card-resumo form { display: flex; gap: .4rem; align-items: center; margin: 0; }
+.card-resumo select { width: auto; max-width: 13rem; padding-block: .3rem; }
+.card-resumo form button:not(.botao-texto) { padding: .3rem .7rem; font-size: var(--t-1); }
+.pessoa { display: inline-flex; align-items: center; gap: .4rem; }
+.pessoa .avatar { width: 1.6rem; height: 1.6rem; font-size: .62rem; }
+.fluxos-do-card .botao-perigo { font-size: var(--t-1); font-weight: 400; }
+.outro-fluxo { flex-wrap: wrap; padding-top: .75rem; }
+.outro-fluxo label { margin: 0; font-weight: 400; color: var(--tinta-suave); }
+
+.conversa {
+  grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: var(--altura-topo);
+  height: calc(100dvh - var(--altura-topo)); display: flex; flex-direction: column;
+  background: var(--papel); border-left: 1px solid var(--raia);
+}
+.conversa-topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.1rem .6rem; }
+.conversa-topo h2 { font-size: var(--t1); margin: 0; }
+.so-comentarios { display: flex; align-items: center; gap: .4rem; margin: 0; font-weight: 400; color: var(--tinta-suave); cursor: pointer; }
+.so-comentarios input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--agua); }
+.conversa:has(#so-comentarios:checked) .evento:not(.evento-comentario) { display: none; }
+.conversa:has(#so-comentarios:checked) .evento::after { display: none; }
+.sem-comentarios { display: none; margin: 1rem 1.1rem 0; }
+.conversa:has(#so-comentarios:checked):not(:has(.evento-comentario)) .sem-comentarios { display: block; }
+.conversa > form { margin: 0; padding: 0 1.1rem .9rem; border-bottom: 1px solid var(--raia); }
+.conversa-enviar { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-top: .5rem; }
+.conversa-enviar .ajuda { flex: 1; margin: .35rem 0 0; }
+.conversa-enviar summary { cursor: pointer; color: var(--agua); }
+.conversa-enviar .ajuda p { margin: .35rem 0 0; }
+.conversa .linha-do-tempo { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; margin: 0; padding: 1rem 1.1rem 1rem 2.95rem; }
+
+/* the page of something with a column of details beside it: a contact, a card in the portal, a card's hours */
 .card-pagina { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2.5rem; }
 .card-titulo { display: flex; gap: 0.75rem; align-items: baseline; flex-wrap: wrap; }
 .card-titulo .capa-numero { font-size: var(--t1); }
@@ -622,9 +671,11 @@ a.repeticao:hover { text-decoration: underline; }
 .lateral h2 { font-size: var(--t0); margin-bottom: 0.5rem; }
 .bloco { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.9rem 1rem; }
 
-.fluxos-do-card { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
-.fluxos-do-card form { display: flex; gap: 0.4rem; align-items: center; margin-top: 0.25rem; }
-.fluxos-do-card select { flex: 1; }
+.fluxos-do-card { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.fluxos-do-card li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.fluxos-do-card a { font-weight: 600; color: var(--tinta); text-decoration: none; }
+.fluxos-do-card a:hover { text-decoration: underline; }
+.fluxos-do-card form:first-of-type { margin-left: auto; }
 .linha-form { display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap; }
 .linha-form > * { flex: 1 1 8rem; }
 .linha-form > button { flex: 0 0 auto; }
@@ -659,15 +710,21 @@ a.tarefa-titulo:hover, a.tarefa-titulo:focus-visible { text-decoration: underlin
 
 /* Timeline */
 
-.linha-do-tempo { list-style: none; margin: 1rem 0 0; padding: 0 0 0 1rem; border-left: 2px solid var(--linha); }
-.evento { position: relative; padding: 0 0 1rem 0.75rem; }
+.linha-do-tempo { list-style: none; margin: 1rem 0 0; padding: 0 0 0 1.85rem; }
+.evento { position: relative; padding: 0 0 1rem 0.55rem; }
+.evento:not(.evento-comentario) { font-size: var(--t-1); color: var(--tinta-suave); }
+.evento:not(.evento-comentario) strong { color: var(--tinta); font-weight: 600; }
+/* the line that joins each event to the next one */
+.evento:not(:last-child)::after { content: ""; position: absolute; left: -.95rem; top: 1rem; bottom: -.3rem; width: 2px; background: var(--linha); }
 .evento::before {
-  content: ""; position: absolute; left: -1.4rem; top: 0.45rem;
-  width: 0.6rem; height: 0.6rem; border-radius: 50%; background: var(--linha);
+  content: ""; position: absolute; left: -1.2rem; top: 0.35rem; z-index: 1;
+  width: 0.6rem; height: 0.6rem; border-radius: 50%; background: #aebbc6;
 }
+.evento > .avatar { position: absolute; z-index: 1; left: -1.75rem; top: 0; width: 1.7rem; height: 1.7rem; font-size: .64rem; box-shadow: 0 0 0 3px var(--papel); }
+.evento:has(> .avatar)::before { display: none; }
 .evento-comentario::before { background: var(--agua); }
 .evento-movido::before, .evento-vinculado::before { background: var(--boia); }
-.evento-comentario .texto { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.6rem 0.8rem; margin-top: 0.3rem; }
+.evento-comentario .texto { background: var(--agua-bebe); border: 1px solid var(--agua-clara); border-radius: var(--raio); padding: 0.6rem 0.8rem; margin-top: 0.3rem; }
 
 /* What people write, with links and simple formatting (trabalho/textos.py) */
 .descricao, .texto, .texto-do-compromisso, .boas-vindas { overflow-wrap: anywhere; }
@@ -724,6 +781,13 @@ tr:last-child td { border-bottom: 0; }
 
 .paginacao { display: flex; gap: 1rem; margin-top: 1rem; align-items: center; }
 
+@media (max-width: 68rem) {
+  /* one column: the card, its conversation and then the rest */
+  .card-tela { display: block; }
+  .conversa { position: static; height: auto; margin-bottom: 1.5rem; border: solid var(--raia); border-width: 1px 0; }
+  .conversa .linha-do-tempo { max-height: 70dvh; }
+}
+
 @media (max-width: 52rem) {
   :root { --altura-topo: 0rem; }
   .topo { position: static; height: auto; flex-wrap: wrap; gap: 0.5rem 0.75rem; padding: .6rem 1rem; }
@@ -731,6 +795,7 @@ tr:last-child td { border-bottom: 0; }
   .busca-rapida { order: 3; width: 100%; margin-left: 0; }
   .busca-rapida input { width: 100%; }
   .card-pagina { grid-template-columns: 1fr; }
+  .card-principal, .card-detalhes { padding-inline: 1.25rem; }
   :root { --largura-raia: 80vw; }
   .corpo:has(> main > .quadro) { height: auto; }
   .raia { max-height: 80dvh; }

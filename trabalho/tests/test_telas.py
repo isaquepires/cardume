@@ -143,6 +143,21 @@ class TelasTestes(TestCase):
         self.assertRedirects(resposta, self.url("card", self.card.numero))
         self.assertEqual(self.card.eventos.filter(tipo=Evento.Tipo.COMENTARIO).count(), 2)
 
+    def test_pagina_do_card_tem_a_conversa_ao_lado(self):
+        bia = membro(self.organizacao, "bia@example.com", nome="Bia Lima")
+        servicos.editar_card(self.card, self.ana, lider=bia)
+        servicos.comentar(self.card, bia, "Cliente mandou as fotos.")
+        resposta = self.client.get(self.url("card", self.card.numero))
+        self.assertContains(resposta, '<section class="conversa" id="conversa"')
+        self.assertContains(resposta, 'id="so-comentarios"')
+        # the lead's name comes with the initials, in the summary and beside the comment
+        self.assertContains(resposta, 'aria-hidden="true">BL</span>Bia Lima</span>')
+        self.assertContains(resposta, 'aria-hidden="true">BL</span>', count=2)
+        # in the document: the tasks, then the conversation, then the details
+        html = resposta.content.decode()
+        partes = [html.index(trecho) for trecho in ("card-principal", ">Tarefas</h2>", 'id="conversa"', "card-detalhes")]
+        self.assertEqual(partes, sorted(partes))
+
     def test_vincular_desvincular_e_filho(self):
         financeiro = fluxo(self.organizacao, self.ana, nome="Financeiro")
         self.client.post(self.url("vincular", self.card.numero), {"fluxo": financeiro.pk})

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 08:45-0300\n"
+"POT-Creation-Date: 2026-12-30 09:28-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -7100,12 +7100,42 @@ msgstr "If the work is just not going to happen anymore, change the status to Ca
 msgid "Apagar para sempre"
 msgstr "Delete for good"
 
-msgid "ninguém"
-msgstr "no one"
-
 #, python-format
 msgid "Card filho de <a href=\"%(url)s\">#%(numero)s %(titulo)s</a>"
 msgstr "Child card of <a href=\"%(url)s\">#%(numero)s %(titulo)s</a>"
+
+msgid "Resumo do card"
+msgstr "Card summary"
+
+msgid "ninguém"
+msgstr "no one"
+
+msgid "Mudar"
+msgstr "Change"
+
+#, python-format
+msgid "desde %(data)s em %(coluna)s"
+msgstr "in %(coluna)s since %(data)s"
+
+#, python-format
+msgid "Coluna em %(fluxo)s"
+msgstr "Column in %(fluxo)s"
+
+msgid "Mover"
+msgstr "Move"
+
+#, python-format
+msgid "Tirar o card de %(fluxo)s"
+msgstr "Remove the card from %(fluxo)s"
+
+msgid "O card não está em nenhum fluxo."
+msgstr "The card is not in any flow."
+
+msgid "Colocar também em"
+msgstr "Also add to"
+
+msgid "Colocar"
+msgstr "Add"
 
 msgid "Sem descrição."
 msgstr "No description."
@@ -7163,8 +7193,14 @@ msgstr "Create group"
 msgid "Linha do tempo"
 msgstr "Timeline"
 
+msgid "Só comentários"
+msgstr "Comments only"
+
 msgid "Escreva uma atualização, uma dúvida ou uma decisão"
 msgstr "Write an update, a question or a decision"
+
+msgid "Dicas de escrita"
+msgstr "Writing tips"
 
 msgid "Escreva @ e o nome para chamar alguém."
 msgstr "Type @ and a name to call someone."
@@ -7172,49 +7208,11 @@ msgstr "Type @ and a name to call someone."
 msgid "Comentar"
 msgstr "Comment"
 
+msgid "Nenhum comentário ainda."
+msgstr "No comments yet."
+
 msgid "Detalhes do card"
 msgstr "Card details"
-
-msgid "Mudar"
-msgstr "Change"
-
-msgid "Líder:"
-msgstr "Lead:"
-
-msgid "Equipe:"
-msgstr "Team:"
-
-msgid "Prazo:"
-msgstr "Due date:"
-
-#, python-format
-msgid "desde %(data)s em %(coluna)s"
-msgstr "in %(coluna)s since %(data)s"
-
-#, python-format
-msgid "Coluna em %(fluxo)s"
-msgstr "Column in %(fluxo)s"
-
-msgid "Mover"
-msgstr "Move"
-
-msgid "Tirar deste fluxo"
-msgstr "Remove from this flow"
-
-msgid "O card não está em nenhum fluxo."
-msgstr "The card is not in any flow."
-
-msgid "Colocar também em"
-msgstr "Also add to"
-
-msgid "Colocar"
-msgstr "Add"
-
-msgid "Nenhum card filho."
-msgstr "No child cards."
-
-msgid "Novo card filho"
-msgstr "New child card"
 
 msgid "Mais ações"
 msgstr "More actions"
@@ -7230,6 +7228,12 @@ msgstr "Duplicate"
 
 msgid "Apagar o card"
 msgstr "Delete the card"
+
+msgid "Nenhum card filho."
+msgstr "No child cards."
+
+msgid "Novo card filho"
+msgstr "New child card"
 
 #, python-format
 msgid "Criado por %(nome)s em %(data)s."

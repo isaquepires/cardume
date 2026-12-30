@@ -1,10 +1,11 @@
 {% extends "base.html" %}
 {% load i18n modulos textos %}
 {% block titulo %}#{{ card.numero }} {{ card.titulo }}{% endblock %}
+{% block classe_main %}pagina-card{% endblock %}
 {% block conteudo %}
-{% translate "ninguém" as ninguem %}
-<div class="card-pagina" id="card-pagina" data-ao-vivo="card-{{ card.pk }}">
-  <div>
+{# three parts: the card and its tasks, the conversation (beside them on a large screen, under them on a small one) and the rest #}
+<div class="card-tela" id="card-pagina" data-ao-vivo="card-{{ card.pk }}">
+  <div class="card-principal">
     {% if card.card_pai %}
       {% url 'trabalho:card' organizacao.slug card.card_pai.numero as url_pai %}
       <p class="pequeno suave">{% blocktranslate with url=url_pai numero=card.card_pai.numero titulo=card.card_pai.titulo %}Card filho de <a href="{{ url }}">#{{ numero }} {{ titulo }}</a>{% endblocktranslate %}</p>
@@ -13,11 +14,74 @@
       <span class="capa-numero">#{{ card.numero }}</span>
       <h1>{{ card.titulo }}</h1>
     </div>
-    <p>
+    <p class="card-selos">
       <span class="selo selo-{{ card.status }}">{{ card.get_status_display }}</span>
       {% if card.secreto %}<span class="selo selo-secreto">{% translate "Secreto" %}</span>{% endif %}
       {% for tag in card.tags.all %}<span class="tag tag-{{ tag.cor }}">{{ tag.nome }}</span> {% endfor %}
     </p>
+
+    <section class="bloco card-resumo" aria-label="{% translate 'Resumo do card' %}">
+      <dl>
+        <div><dt>{% translate "Líder" %}</dt><dd>{% if card.lider %}{% include "trabalho/_pessoa.html" with pessoa=card.lider %}{% else %}<span class="suave">{% translate "ninguém" %}</span>{% endif %}</dd></div>
+        <div><dt>{% translate "Equipe" %}</dt><dd>{% for pessoa in card.equipe.all %}{% include "trabalho/_pessoa.html" %}{% empty %}<span class="suave">{% translate "ninguém" %}</span>{% endfor %}</dd></div>
+        <div><dt>{% translate "Prazo" %}</dt><dd>{% if card.prazo %}<span {% if card.atrasado %}class="atrasado"{% endif %}>{{ card.prazo|date:"SHORT_DATE_FORMAT" }}</span>{% else %}<span class="suave">{% translate "sem prazo" %}</span>{% endif %}</dd></div>
+        <div>
+          <dt>{% translate "Status" %}</dt>
+          <dd>
+            {% if membro.permite.cards.editar %}
+              <form method="post" action="{% url 'trabalho:alterar_status' organizacao.slug card.numero %}">
+                {% csrf_token %}
+                <label class="oculto" for="status">{% translate "Status" %}</label>
+                <select id="status" name="status">
+                  {% for valor, rotulo in status_opcoes %}<option value="{{ valor }}" {% if valor == card.status %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+                </select>
+                <button type="submit" class="botao-secundario">{% translate "Mudar" %}</button>
+              </form>
+            {% else %}{{ card.get_status_display }}{% endif %}
+          </dd>
+        </div>
+      </dl>
+
+      <h2>{% translate "Fluxos" %}</h2>
+      {% if vinculos %}
+        <ul class="fluxos-do-card">
+          {% for vinculo in vinculos %}
+            <li>
+              <span class="cor-do-fluxo cor-{{ vinculo.fluxo.cor }}"></span>
+              <a href="{% url 'trabalho:quadro' organizacao.slug vinculo.fluxo.pk %}">{{ vinculo.fluxo.nome }}</a>
+              <span class="pequeno suave">{% blocktranslate with data=vinculo.entrou_na_coluna_em|date:"MONTH_DAY_FORMAT" coluna=vinculo.coluna.nome %}desde {{ data }} em {{ coluna }}{% endblocktranslate %}</span>
+              {% if membro.permite.cards.editar %}
+                <form method="post" action="{% url 'trabalho:mover' organizacao.slug vinculo.pk %}">
+                  {% csrf_token %}
+                  <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+                  <label class="oculto" for="coluna-{{ vinculo.pk }}">{% blocktranslate with fluxo=vinculo.fluxo.nome %}Coluna em {{ fluxo }}{% endblocktranslate %}</label>
+                  <select id="coluna-{{ vinculo.pk }}" name="coluna">
+                    {% for coluna in vinculo.fluxo.colunas.all %}<option value="{{ coluna.pk }}" {% if coluna.pk == vinculo.coluna_id %}selected{% endif %}>{{ coluna.nome }}</option>{% endfor %}
+                  </select>
+                  <button type="submit" class="botao-secundario">{% translate "Mover" %}</button>
+                </form>
+                <form method="post" action="{% url 'trabalho:desvincular' organizacao.slug vinculo.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="botao-texto botao-perigo" aria-label="{% blocktranslate with fluxo=vinculo.fluxo.nome %}Tirar o card de {{ fluxo }}{% endblocktranslate %}">{% translate "Tirar" %}</button>
+                </form>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="vazio">{% translate "O card não está em nenhum fluxo." %}</p>
+      {% endif %}
+      {% if membro.permite.cards.editar and para_vincular and organizacao.recursos.varios_fluxos %}
+        <form method="post" action="{% url 'trabalho:vincular' organizacao.slug card.numero %}" class="outro-fluxo">
+          {% csrf_token %}
+          <label for="fluxo-novo">{% translate "Colocar também em" %}</label>
+          <select id="fluxo-novo" name="fluxo">
+            {% for fluxo in para_vincular %}<option value="{{ fluxo.pk }}">{{ fluxo.nome }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="botao-secundario">{% translate "Colocar" %}</button>
+        </form>
+      {% endif %}
+    </section>
 
     <section class="secao">
       {% if card.descricao %}
@@ -99,142 +163,86 @@
         </details>{% endif %}
       {% endif %}
     </section>
-
-    <section class="secao">
-      <h2>{% translate "Linha do tempo" %}</h2>
-      {% if membro.permite.cards.comentar %}
-        {% url 'trabalho:comentar' organizacao.slug card.numero as url_comentar %}
-        {{ nomes_para_mencionar|json_script:"nomes-para-mencionar" }}
-        <form method="post" action="{{ url_comentar }}" hx-post="{{ url_comentar }}" hx-target="#linha-do-tempo" hx-swap="afterbegin"
-              hx-on::after-request="if (event.detail.successful) this.reset()">
-          {% csrf_token %}
-          <label for="comentario">{% translate "Comentário" %}</label>
-          <textarea id="comentario" name="texto" rows="3" required data-mencoes placeholder="{% translate 'Escreva uma atualização, uma dúvida ou uma decisão' %}"></textarea>
-          <p class="ajuda">{% translate "Escreva @ e o nome para chamar alguém." %} {% dica_do_texto %}</p>
-          <p><button type="submit">{% translate "Comentar" %}</button></p>
-        </form>
-      {% endif %}
-      <ol class="linha-do-tempo" id="linha-do-tempo">
-        {% for evento in eventos %}{% include "trabalho/_evento.html" with na_pagina_do_card=True %}{% endfor %}
-      </ol>
-    </section>
   </div>
 
-  <aside class="lateral" aria-label="{% translate 'Detalhes do card' %}">
-    <section class="bloco">
-      <h2>{% translate "Status" %}</h2>
-      {% if membro.permite.cards.editar %}
-        <form method="post" action="{% url 'trabalho:alterar_status' organizacao.slug card.numero %}" class="linha-form">
-          {% csrf_token %}
-          <label class="oculto" for="status">{% translate "Status" %}</label>
-          <select id="status" name="status">
-            {% for valor, rotulo in status_opcoes %}<option value="{{ valor }}" {% if valor == card.status %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
-          </select>
-          <button type="submit" class="botao-secundario">{% translate "Mudar" %}</button>
-        </form>
-      {% else %}
-        <p>{{ card.get_status_display }}</p>
-      {% endif %}
-    </section>
-
-    <section class="bloco">
-      <h2>{% translate "Pessoas" %}</h2>
-      <p class="pequeno"><strong>{% translate "Líder:" %}</strong> {{ card.lider.nome_de_exibicao|default:ninguem }}</p>
-      <p class="pequeno"><strong>{% translate "Equipe:" %}</strong>
-        {% for pessoa in card.equipe.all %}{{ pessoa.nome_de_exibicao }}{% if not forloop.last %}, {% endif %}{% empty %}{{ ninguem }}{% endfor %}
-      </p>
-      {% if card.prazo %}<p class="pequeno"><strong>{% translate "Prazo:" %}</strong> <span {% if card.atrasado %}class="atrasado"{% endif %}>{{ card.prazo|date:"SHORT_DATE_FORMAT" }}</span></p>{% endif %}
-    </section>
-
-    <section class="bloco">
-      <h2>{% translate "Fluxos" %}</h2>
-      {% if vinculos %}
-        <ul class="fluxos-do-card">
-          {% for vinculo in vinculos %}
-            <li>
-              <a href="{% url 'trabalho:quadro' organizacao.slug vinculo.fluxo.pk %}">{{ vinculo.fluxo.nome }}</a>
-              <span class="pequeno suave">{% blocktranslate with data=vinculo.entrou_na_coluna_em|date:"MONTH_DAY_FORMAT" coluna=vinculo.coluna.nome %}desde {{ data }} em {{ coluna }}{% endblocktranslate %}</span>
-              {% if membro.permite.cards.editar %}
-                <form method="post" action="{% url 'trabalho:mover' organizacao.slug vinculo.pk %}">
-                  {% csrf_token %}
-                  <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
-                  <label class="oculto" for="coluna-{{ vinculo.pk }}">{% blocktranslate with fluxo=vinculo.fluxo.nome %}Coluna em {{ fluxo }}{% endblocktranslate %}</label>
-                  <select id="coluna-{{ vinculo.pk }}" name="coluna">
-                    {% for coluna in vinculo.fluxo.colunas.all %}<option value="{{ coluna.pk }}" {% if coluna.pk == vinculo.coluna_id %}selected{% endif %}>{{ coluna.nome }}</option>{% endfor %}
-                  </select>
-                  <button type="submit" class="botao-secundario">{% translate "Mover" %}</button>
-                </form>
-                <form method="post" action="{% url 'trabalho:desvincular' organizacao.slug vinculo.pk %}">
-                  {% csrf_token %}
-                  <button type="submit" class="botao-texto botao-perigo">{% translate "Tirar deste fluxo" %}</button>
-                </form>
-              {% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="vazio">{% translate "O card não está em nenhum fluxo." %}</p>
-      {% endif %}
-      {% if membro.permite.cards.editar and para_vincular and organizacao.recursos.varios_fluxos %}
-        <form method="post" action="{% url 'trabalho:vincular' organizacao.slug card.numero %}" class="linha-form espaco-acima">
-          {% csrf_token %}
-          <div>
-            <label for="fluxo-novo">{% translate "Colocar também em" %}</label>
-            <select id="fluxo-novo" name="fluxo">
-              {% for fluxo in para_vincular %}<option value="{{ fluxo.pk }}">{{ fluxo.nome }}</option>{% endfor %}
-            </select>
-          </div>
-          <button type="submit" class="botao-secundario">{% translate "Colocar" %}</button>
-        </form>
-      {% endif %}
-    </section>
-
-    {% if organizacao.recursos.cards_filhos or filhos %}
-    <section class="bloco">
-      <h2>{% translate "Cards filhos" %}</h2>
-      {% if filhos %}
-        <ul class="lista">
-          {% for filho in filhos %}
-            <li id="filho-{{ filho.pk }}"><span class="capa-numero">#{{ filho.numero }}</span> <a href="{% url 'trabalho:card' organizacao.slug filho.numero %}">{{ filho.titulo }}</a></li>
-          {% endfor %}
-        </ul>
-      {% else %}
-        <p class="vazio">{% translate "Nenhum card filho." %}</p>
-      {% endif %}
-      {% if membro.permite.cards.criar and organizacao.recursos.cards_filhos %}
-        <form method="post" action="{% url 'trabalho:novo_filho' organizacao.slug card.numero %}" class="linha-form">
-          {% csrf_token %}
-          <div>
-            <label for="filho-titulo">{% translate "Novo card filho" %}</label>
-            <input id="filho-titulo" type="text" name="titulo" required maxlength="200">
-          </div>
-          <button type="submit" class="botao-secundario">{% translate "Criar" %}</button>
-        </form>
-      {% endif %}
-    </section>
-    {% endif %}
-
-    {# the modules turned on in the organization add their own panels here #}
-    {% paineis "card" %}
-
-    {% if form_duplicar or pode_apagar %}
-      <section class="bloco">
-        <h2>{% translate "Mais ações" %}</h2>
-        {% if form_duplicar %}
-          <details class="edicao">
-            <summary>{% translate "Duplicar o card" %}</summary>
-            <form method="post" action="{% url 'trabalho:duplicar_card' organizacao.slug card.numero %}" class="formulario">
-              {% csrf_token %}
-              {{ form_duplicar.as_p }}
-              <p class="ajuda">{% translate "A descrição e as tags sempre vão. Comentários e arquivos ficam só no original." %}</p>
-              <button type="submit" class="botao-secundario">{% translate "Duplicar" %}</button>
-            </form>
+  <section class="conversa" id="conversa" aria-labelledby="titulo-da-conversa">
+    <div class="conversa-topo">
+      <h2 id="titulo-da-conversa">{% translate "Linha do tempo" %}</h2>
+      <label class="so-comentarios"><input type="checkbox" id="so-comentarios" autocomplete="off"> {% translate "Só comentários" %}</label>
+    </div>
+    {% if membro.permite.cards.comentar %}
+      {% url 'trabalho:comentar' organizacao.slug card.numero as url_comentar %}
+      {{ nomes_para_mencionar|json_script:"nomes-para-mencionar" }}
+      <form method="post" action="{{ url_comentar }}" hx-post="{{ url_comentar }}" hx-target="#linha-do-tempo" hx-swap="afterbegin"
+            hx-on::after-request="if (event.detail.successful) this.reset()">
+        {% csrf_token %}
+        <label class="oculto" for="comentario">{% translate "Comentário" %}</label>
+        <textarea id="comentario" name="texto" rows="3" required data-mencoes placeholder="{% translate 'Escreva uma atualização, uma dúvida ou uma decisão' %}"></textarea>
+        <div class="conversa-enviar">
+          <details class="ajuda">
+            <summary>{% translate "Dicas de escrita" %}</summary>
+            <p>{% translate "Escreva @ e o nome para chamar alguém." %} {% dica_do_texto %}</p>
           </details>
-        {% endif %}
-        {% if pode_apagar %}<p><a class="perigo" href="{% url 'trabalho:apagar_card' organizacao.slug card.numero %}">{% translate "Apagar o card" %}</a></p>{% endif %}
-      </section>
+          <button type="submit">{% translate "Comentar" %}</button>
+        </div>
+      </form>
     {% endif %}
+    <p class="vazio sem-comentarios">{% translate "Nenhum comentário ainda." %}</p>
+    <ol class="linha-do-tempo" id="linha-do-tempo">
+      {% for evento in eventos %}{% include "trabalho/_evento.html" with na_pagina_do_card=True %}{% endfor %}
+    </ol>
+  </section>
 
+  {# the modules turned on in the organization add their own panels here, one to each column in turn #}
+  {% lista_de_paineis "card" as paineis_do_card %}
+  <aside class="card-detalhes" aria-label="{% translate 'Detalhes do card' %}">
+    <div>
+      {% for painel in paineis_do_card|slice:"::2" %}{{ painel }}{% endfor %}
+      {% if form_duplicar or pode_apagar %}
+        <section class="bloco">
+          <h2>{% translate "Mais ações" %}</h2>
+          {% if form_duplicar %}
+            <details class="edicao">
+              <summary>{% translate "Duplicar o card" %}</summary>
+              <form method="post" action="{% url 'trabalho:duplicar_card' organizacao.slug card.numero %}" class="formulario">
+                {% csrf_token %}
+                {{ form_duplicar.as_p }}
+                <p class="ajuda">{% translate "A descrição e as tags sempre vão. Comentários e arquivos ficam só no original." %}</p>
+                <button type="submit" class="botao-secundario">{% translate "Duplicar" %}</button>
+              </form>
+            </details>
+          {% endif %}
+          {% if pode_apagar %}<p><a class="perigo" href="{% url 'trabalho:apagar_card' organizacao.slug card.numero %}">{% translate "Apagar o card" %}</a></p>{% endif %}
+        </section>
+      {% endif %}
+    </div>
+    <div>
+      {% if organizacao.recursos.cards_filhos or filhos %}
+      <section class="bloco">
+        <h2>{% translate "Cards filhos" %}</h2>
+        {% if filhos %}
+          <ul class="lista">
+            {% for filho in filhos %}
+              <li id="filho-{{ filho.pk }}"><span class="capa-numero">#{{ filho.numero }}</span> <a href="{% url 'trabalho:card' organizacao.slug filho.numero %}">{{ filho.titulo }}</a></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="vazio">{% translate "Nenhum card filho." %}</p>
+        {% endif %}
+        {% if membro.permite.cards.criar and organizacao.recursos.cards_filhos %}
+          <form method="post" action="{% url 'trabalho:novo_filho' organizacao.slug card.numero %}" class="linha-form">
+            {% csrf_token %}
+            <div>
+              <label for="filho-titulo">{% translate "Novo card filho" %}</label>
+              <input id="filho-titulo" type="text" name="titulo" required maxlength="200">
+            </div>
+            <button type="submit" class="botao-secundario">{% translate "Criar" %}</button>
+          </form>
+        {% endif %}
+      </section>
+      {% endif %}
+      {% for painel in paineis_do_card|slice:"1::2" %}{{ painel }}{% endfor %}
+    </div>
     {# a card nobody created (a public form, the service inbox) or whose creator's account is gone shows only the date #}
     <p class="pequeno suave">{% if card.criado_por %}{% blocktranslate with nome=card.criado_por.nome_de_exibicao data=card.criado_em|date:"SHORT_DATE_FORMAT" %}Criado por {{ nome }} em {{ data }}.{% endblocktranslate %}{% else %}{% blocktranslate with data=card.criado_em|date:"SHORT_DATE_FORMAT" %}Criado em {{ data }}.{% endblocktranslate %}{% endif %}</p>
   </aside>
