@@ -76,9 +76,9 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ![O fluxo Comercial em lista: uma tabela de cards com coluna, status, líder, prazo, tarefas, tags, valor da proposta e sinais, abaixo de uma barra de ações em lote e dos links para baixar](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/list.png)
 
-**A página do card.** As pessoas, o prazo, o status e os fluxos no alto, e as tarefas em grupos abaixo. A conversa fica ao lado: os comentários e cada mudança registrada, inclusive os e-mails com o cliente, ou só os comentários.
+**A página do card.** As pessoas, o prazo, o status, os marcos de entrega e os fluxos no alto, e as tarefas em grupos abaixo. A conversa fica ao lado: os comentários e cada mudança registrada, inclusive os e-mails com o cliente, ou só os comentários.
 
-![A página do card #1: o líder, a equipe, o prazo e o status, os dois fluxos em que ele está, as tarefas em dois grupos e, ao lado, a linha do tempo, com a caixa para um comentário novo e um comentário da Bia Lima](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
+![A página do card #1: o líder, a equipe, o prazo e o status, um marco de entrega, os dois fluxos em que ele está, as tarefas em dois grupos e, ao lado, a linha do tempo, com a caixa para um comentário novo e um comentário da Bia Lima](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
 
 Embaixo das tarefas ficam os detalhes, cada um de um módulo que pode ser desligado: os compromissos e arquivos do card, os campos personalizados de cada fluxo, os cards filhos, os contatos, as horas e o portal do cliente.
 
@@ -100,9 +100,9 @@ Embaixo das tarefas ficam os detalhes, cada um de um módulo que pode ser deslig
 
 ![Painel com uma tarefa atrasada e duas de hoje no alto e, depois, as próximas tarefas, os cards da pessoa, a agenda e as horas dela, com um cronômetro ligado](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/dashboard.png)
 
-**A agenda.** Os compromissos do mês, de cards ou da equipe (o dentista é um compromisso privado), com os prazos dos cards e das tarefas. Cada pessoa acompanha os seus no Google Agenda, no Outlook ou no celular.
+**A agenda.** Os compromissos do mês, de cards ou da equipe (o dentista é um compromisso privado), com os prazos dos cards e das tarefas e os marcos de entrega. Cada pessoa acompanha os seus no Google Agenda, no Outlook ou no celular.
 
-![A agenda de dezembro: compromissos como a reunião de equipe e o briefing com a padaria, os prazos de cards e tarefas e o dia de hoje marcado](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/calendar.png)
+![A agenda de dezembro: compromissos como a reunião de equipe e o briefing com a padaria, os prazos de cards e tarefas, um marco de entrega no dia 31 e o dia de hoje marcado](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/calendar.png)
 
 **Automações.** As regras de cada coluna, em palavras, e o que elas fizeram. Aqui a regra da coluna Fechado colocou dois cards no fluxo Produção e deu uma tarefa aos líderes deles.
 
@@ -116,9 +116,9 @@ Embaixo das tarefas ficam os detalhes, cada um de um módulo que pode ser deslig
 
 ![A folha de horas de Bia Lima na semana: 11 horas no card #1 em três dias e 1 hora no card #9, 12 horas ao todo, com cada registro listado abaixo](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/timesheet.png)
 
-**Cronograma.** A Produção em cinco semanas: cada card é uma barra do início ao prazo, abaixo da coluna em que está, com o dia de hoje marcado. O #1 está amarelo, vence em 2 dias; o #3 está vermelho, muito acima do tempo previsto na revisão do cliente. As datas de um card mudam ali mesmo, em "Datas".
+**Cronograma.** A Produção em cinco semanas: cada card é uma barra do início ao prazo, abaixo da coluna em que está, com o dia de hoje marcado. O #1 está amarelo, vence em 2 dias, e o losango dele é um marco de entrega; o #3 está vermelho, muito acima do tempo previsto na revisão do cliente. As datas de um card mudam ali mesmo, em "Datas".
 
-![O fluxo Produção em gráfico de Gantt de cinco semanas, de 21 de dezembro a 24 de janeiro: as barras dos cards #11, #1 e #3 agrupadas por coluna e uma linha no dia de hoje](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/gantt.png)
+![O fluxo Produção em gráfico de Gantt de cinco semanas, de 21 de dezembro a 24 de janeiro: as barras dos cards #11, #1 e #3 agrupadas por coluna, um marco na barra do #1 e uma linha no dia de hoje](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/gantt.png)
 
 **Painéis de indicadores.** O painel da agência, mostrado para todos: cards atrasados, propostas em aberto, o lead time da produção, projetos entregues por semana, a produção por coluna, os cards por líder e o que vence nos próximos 7 dias. Qualquer pessoa pode montar o seu, e um painel novo pode começar pelos indicadores sugeridos para um fluxo.
 

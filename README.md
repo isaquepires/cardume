@@ -78,9 +78,9 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
 ![The Sales flow as a list: a table of cards with column, status, lead, due date, tasks, tags, proposal value and signals, under a bar of bulk actions and the download links](docs/images/list.png)
 
-**The card page.** The people, due date, status and flows on top, and the tasks in groups below. The conversation stays alongside: comments and every recorded change, including the emails with the client, or the comments only.
+**The card page.** The people, due date, status, delivery milestones and flows on top, and the tasks in groups below. The conversation stays alongside: comments and every recorded change, including the emails with the client, or the comments only.
 
-![The page of card #1: its lead, team, due date and status, the two flows it belongs to, the tasks in two groups, and beside them the timeline, with a box for a new comment and a comment from Bia Lima](docs/images/card.png)
+![The page of card #1: its lead, team, due date and status, a delivery milestone, the two flows it belongs to, the tasks in two groups, and beside them the timeline, with a box for a new comment and a comment from Bia Lima](docs/images/card.png)
 
 Under the tasks are the details, each from a module that can be turned off: the card's events and files, the custom fields of each flow, its child cards, contacts, hours and client portal.
 
@@ -102,9 +102,9 @@ Under the tasks are the details, each from a module that can be turned off: the 
 
 ![Dashboard with one overdue task and two for today on top, then the upcoming tasks, the person's cards, their calendar and their hours with a running timer](docs/images/dashboard.png)
 
-**The calendar.** The month's events, of cards or of the team (the dentist is a private one), with the due dates of cards and tasks. Anyone follows theirs in Google Calendar, Outlook or on their phone.
+**The calendar.** The month's events, of cards or of the team (the dentist is a private one), with the due dates of cards and tasks and the delivery milestones. Anyone follows theirs in Google Calendar, Outlook or on their phone.
 
-![The December calendar: events such as the team meeting and the briefing with the bakery, the due dates of cards and tasks, and today marked](docs/images/calendar.png)
+![The December calendar: events such as the team meeting and the briefing with the bakery, the due dates of cards and tasks, a delivery milestone on the 31st, and today marked](docs/images/calendar.png)
 
 **Automations.** Each column's rules, in plain words, and what they did. Here the rule on the Won column put two cards in the Production flow and gave their leads a task.
 
@@ -118,9 +118,9 @@ Under the tasks are the details, each from a module that can be turned off: the 
 
 ![Bia Lima's timesheet for the week: 11 hours on card #1 over three days and 1 hour on card #9, 12 hours in all, with each entry listed below](docs/images/timesheet.png)
 
-**The Gantt view.** Production over five weeks: each card is a bar from its start to its due date, under the column it is in, with today marked. #1 is yellow, due in 2 days; #3 is red, far over the time expected in Client review. A card's dates change right there, under "Dates".
+**The Gantt view.** Production over five weeks: each card is a bar from its start to its due date, under the column it is in, with today marked. #1 is yellow, due in 2 days, and its diamond is a delivery milestone; #3 is red, far over the time expected in Client review. A card's dates change right there, under "Dates".
 
-![The Production flow as a Gantt chart over five weeks, from December 21 to January 24: the bars of cards #11, #1 and #3 grouped by column, and a line on today](docs/images/gantt.png)
+![The Production flow as a Gantt chart over five weeks, from December 21 to January 24: the bars of cards #11, #1 and #3 grouped by column, a milestone on #1's bar, and a line on today](docs/images/gantt.png)
 
 **Metrics dashboards.** The agency's shared dashboard: late cards, open proposals, the production lead time, projects delivered per week, production by column, cards by lead and what is due in the next 7 days. Anyone can build their own, and a new dashboard can start from the metrics suggested for a flow.
 
