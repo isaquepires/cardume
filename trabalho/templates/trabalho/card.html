@@ -195,7 +195,7 @@
 
   {# the modules turned on in the organization add their own panels here, one to each column in turn #}
   {% lista_de_paineis "card" as paineis_do_card %}
-  <aside class="card-detalhes" aria-label="{% translate 'Detalhes do card' %}">
+  <aside class="card-detalhes em-colunas" aria-label="{% translate 'Detalhes do card' %}">
     <div>
       {% for painel in paineis_do_card|slice:"::2" %}{{ painel }}{% endfor %}
       {% if form_duplicar or pode_apagar %}

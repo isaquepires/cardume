@@ -2,49 +2,17 @@
 {% load i18n modulos %}
 {% block titulo %}{% translate "Painel" %}{% endblock %}
 {% block conteudo %}
+{% url 'trabalho:tarefas' organizacao.slug as url_tarefas %}
 <div class="cabecalho">
   <h1>{% blocktranslate with nome=user.get_short_name %}Olá, {{ nome }}{% endblocktranslate %}</h1>
-  {% if membro.permite.fluxos.criar %}<div class="acoes"><a class="botao" href="{% url 'trabalho:novo_fluxo' organizacao.slug %}">{% translate "Criar fluxo" %}</a></div>{% endif %}
+  <span class="suave">{{ hoje|date:"l"|capfirst }}, {{ hoje|date:"SHORT_DATE_FORMAT" }}</span>
+  <div class="acoes"><a class="botao" href="{{ url_tarefas }}#nova-tarefa">{% translate "Nova tarefa" %}</a></div>
 </div>
 
-<div class="colunas-do-painel">
-  <section class="secao">
-    <h2>{% translate "Suas tarefas abertas" %}</h2>
-    {% if tarefas %}
-      <ul class="lista">{% for tarefa in tarefas %}{% include "trabalho/_tarefa.html" %}{% endfor %}</ul>
-      <p><a href="{% url 'trabalho:tarefas' organizacao.slug %}">{% translate "Ver todas as suas tarefas" %}</a></p>
-    {% else %}
-      <p class="vazio">{% translate "Nenhuma tarefa com você. As tarefas que alguém passar para você aparecem aqui." %}</p>
-    {% endif %}
-  </section>
-
-  <section class="secao">
-    <h2>{% translate "Cards em que você está" %}</h2>
-    {% if meus_cards %}
-      <ul class="lista">
-        {% for card in meus_cards %}
-          <li>
-            <span class="capa-numero">#{{ card.numero }}</span>
-            <a href="{% url 'trabalho:card' organizacao.slug card.numero %}">{{ card.titulo }}</a>
-            {% if card.prazo %}<span class="direita pequeno {% if card.atrasado %}atrasado{% else %}suave{% endif %}">{{ card.prazo|date:"MONTH_DAY_FORMAT" }}</span>{% endif %}
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p class="vazio">{% translate "Você ainda não lidera nem está na equipe de nenhum card ativo." %}</p>
-    {% endif %}
-  </section>
-  {# the modules can add a section of their own beside these, such as the calendar's next events #}
-  {% paineis "painel_colunas" %}
-</div>
-
-<section class="secao">
-  <h2>{% translate "Fluxos" %}</h2>
-  {# the modules turned on in the organization can suggest how to start here (use kits...) #}
-  {% paineis "painel" %}
-  {% if fluxos %}
-    {% include "trabalho/_fluxos.html" with lista=fluxos %}
-  {% elif membro.permite.fluxos.criar %}
+{# the modules turned on in the organization can suggest how to start here (use kits...) #}
+{% paineis "painel" %}
+{% if sem_fluxos %}
+  {% if membro.permite.fluxos.criar %}
     {% url 'trabalho:novo_fluxo' organizacao.slug as url_novo_fluxo %}
     <p class="vazio">{% blocktranslate trimmed with url=url_novo_fluxo %}
       Nenhum fluxo ainda. Um fluxo é um quadro com as etapas do seu trabalho, como Entrada, Fazendo e Concluído.
@@ -53,5 +21,67 @@
   {% else %}
     <p class="vazio">{% translate "Você ainda não foi incluído em nenhum fluxo." %}</p>
   {% endif %}
-</section>
+{% endif %}
+
+<div class="em-colunas do-dia">
+  <section class="bloco{% if atrasadas %} bloco-alerta{% endif %}" aria-labelledby="titulo-atrasadas">
+    <h2 id="titulo-atrasadas">{% translate "Tarefas atrasadas" %} <span class="contador">{{ totais.atrasadas }}</span></h2>
+    {% if atrasadas %}
+      <ul class="lista">{% for tarefa in atrasadas %}{% include "trabalho/_tarefa.html" %}{% endfor %}</ul>
+      {% if a_mais.atrasadas %}<p class="pequeno"><a href="{{ url_tarefas }}">{% blocktranslate with total=a_mais.atrasadas %}Ver mais {{ total }}{% endblocktranslate %}</a></p>{% endif %}
+    {% else %}
+      <p class="vazio">{% translate "Nada atrasado." %}</p>
+    {% endif %}
+  </section>
+  <section class="bloco" aria-labelledby="titulo-de-hoje">
+    <h2 id="titulo-de-hoje">{% translate "Tarefas de hoje" %} <span class="contador">{{ totais.de_hoje }}</span></h2>
+    {% if de_hoje %}
+      <ul class="lista">{% for tarefa in de_hoje %}{% include "trabalho/_tarefa.html" %}{% endfor %}</ul>
+      {% if a_mais.de_hoje %}<p class="pequeno"><a href="{{ url_tarefas }}">{% blocktranslate with total=a_mais.de_hoje %}Ver mais {{ total }}{% endblocktranslate %}</a></p>{% endif %}
+    {% else %}
+      <p class="vazio">{% translate "Nada para hoje." %}</p>
+    {% endif %}
+  </section>
+</div>
+
+{# the modules can add a section of their own under these, such as the calendar's next events, one to each column in turn #}
+{% lista_de_paineis "painel_colunas" as paineis_do_painel %}
+<div class="em-colunas">
+  <div>
+    <section class="bloco" aria-labelledby="titulo-proximas">
+      <h2 id="titulo-proximas">{% translate "Próximas tarefas" %} <span class="contador">{{ totais.proximas }}</span></h2>
+      {% if proximas %}
+        <ul class="lista">{% for tarefa in proximas %}{% include "trabalho/_tarefa.html" %}{% endfor %}</ul>
+      {% elif atrasadas or de_hoje %}
+        <p class="vazio">{% translate "Nada para os próximos dias." %}</p>
+      {% else %}
+        <p class="vazio">{% translate "Nenhuma tarefa com você. As tarefas que alguém passar para você aparecem aqui." %}</p>
+      {% endif %}
+      <p class="pequeno"><a href="{{ url_tarefas }}">{% translate "Ver todas as suas tarefas" %}</a></p>
+    </section>
+    {% for painel in paineis_do_painel|slice:"::2" %}{{ painel }}{% endfor %}
+  </div>
+  <div>
+    <section class="bloco" aria-labelledby="titulo-seus-cards">
+      <h2 id="titulo-seus-cards">{% translate "Cards em que você está" %}</h2>
+      {% if meus_cards %}
+        <ul class="lista">
+          {% for card in meus_cards %}
+            <li>
+              <span class="capa-numero">#{{ card.numero }}</span>
+              <div>
+                <a href="{% url 'trabalho:card' organizacao.slug card.numero %}">{{ card.titulo }}</a>
+                {% for vinculo in card.vinculos.all %}<div class="pequeno suave onde-esta"><span class="cor-do-fluxo cor-{{ vinculo.fluxo.cor }}"></span>{{ vinculo.fluxo.nome }}: {{ vinculo.coluna.nome }}</div>{% endfor %}
+              </div>
+              {% if card.prazo %}<span class="direita pequeno {% if card.atrasado %}atrasado{% elif card.prazo == hoje %}para-hoje{% else %}suave{% endif %}">{% if card.prazo == hoje %}{% translate "hoje" %}{% else %}{{ card.prazo|date:"MONTH_DAY_FORMAT" }}{% endif %}</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="vazio">{% translate "Você ainda não lidera nem está na equipe de nenhum card ativo." %}</p>
+      {% endif %}
+    </section>
+    {% for painel in paineis_do_painel|slice:"1::2" %}{{ painel }}{% endfor %}
+  </div>
+</div>
 {% endblock %}

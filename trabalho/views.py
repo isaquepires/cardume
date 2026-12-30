@@ -39,6 +39,8 @@ from .models import Card, Coluna, Evento, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vi
 CARDS_POR_COLUNA = 50
 MAIS_CARDS = 100
 CARDS_POR_PAGINA = 100
+# how many tasks each list of the dashboard shows; the rest are in My tasks
+TAREFAS_NO_PAINEL = 8
 
 
 def _mensagem(erro):
@@ -83,35 +85,53 @@ def _tarefa_visivel(membro, pk):
 # Dashboard and lists
 
 
+def _com_vinculos_visiveis(membro):
+    """For lists of cards: loads the flows and columns each card is in, only those the person sees."""
+    visiveis = Vinculo.objects.filter(fluxo__in=Fluxo.objects.visiveis_para(membro)).select_related("fluxo", "coluna")
+    return Prefetch("vinculos", queryset=visiveis)
+
+
 @com_organizacao()
 def painel(request, organizacao, membro):
     eu = request.user
-    tarefas = (
-        Tarefa.objects.filter(organizacao=organizacao, responsavel=eu, concluida_em__isnull=True)
-        .select_related("card")
-        .order_by("prazo", "-prioridade")[:12]
-    )
+    hoje = timezone.localdate()
+    abertas = Tarefa.objects.filter(organizacao=organizacao, responsavel=eu, concluida_em__isnull=True)
+    partes = {
+        "atrasadas": Q(prazo__lt=hoje),
+        "de_hoje": Q(prazo=hoje),
+        "proximas": Q(prazo__gt=hoje) | Q(prazo=None),
+    }
+    totais = abertas.aggregate(**{parte: Count("pk", filter=filtro) for parte, filtro in partes.items()})
+    listas = {
+        parte: list(
+            abertas.filter(filtro)
+            .select_related("card")
+            .order_by(F("prazo").asc(nulls_last=True), "-prioridade", "pk")[:TAREFAS_NO_PAINEL]
+        )
+        if totais[parte]
+        else []
+        for parte, filtro in partes.items()
+    }
+    preparar_tarefas(organizacao, [tarefa for lista in listas.values() for tarefa in lista])
     meus_cards = (
         Card.objects.visiveis_para(membro)
         .filter(Q(lider=eu) | Q(equipe=eu), status=Card.Status.ATIVO)
         .distinct()
-        .prefetch_related("tags")
+        .prefetch_related(_com_vinculos_visiveis(membro))
         .order_by("prazo", "-atualizado_em")[:12]
-    )
-    fluxos = (
-        Fluxo.objects.visiveis_para(membro)
-        .filter(arquivado=False)
-        .annotate(total_de_cards=Count("vinculos"))
-        .prefetch_related("colunas")
     )
     return render(
         request,
         "trabalho/painel.html",
         {
-            "tarefas": preparar_tarefas(organizacao, tarefas),
+            "hoje": hoje,
+            "atrasadas": listas["atrasadas"],
+            "de_hoje": listas["de_hoje"],
+            "proximas": listas["proximas"],
+            "totais": totais,
+            "a_mais": {parte: totais[parte] - len(lista) for parte, lista in listas.items()},
             "meus_cards": meus_cards,
-            "fluxos": fluxos,
-            "hoje": timezone.localdate(),
+            "sem_fluxos": not Fluxo.objects.visiveis_para(membro).filter(arquivado=False).exists(),
         },
     )
 
@@ -133,13 +153,10 @@ def fluxos(request, organizacao, membro):
 def cards(request, organizacao, membro):
     busca = request.GET.get("q", "").strip()
     status = request.GET.get("status", Card.Status.ATIVO)
-    vinculos_visiveis = Vinculo.objects.filter(fluxo__in=Fluxo.objects.visiveis_para(membro)).select_related(
-        "fluxo", "coluna"
-    )
     lista = (
         Card.objects.visiveis_para(membro)
         .select_related("lider")
-        .prefetch_related("tags", Prefetch("vinculos", queryset=vinculos_visiveis))
+        .prefetch_related("tags", _com_vinculos_visiveis(membro))
     )
     if status in Card.Status.values:
         lista = lista.filter(status=status)

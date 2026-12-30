@@ -209,6 +209,26 @@ a.avatar:hover { background: var(--agua); color: #fff; }
 .espaco-acima { margin-top: 1.5rem; }
 .pequeno { font-size: var(--t-1); }
 
+
+/* blocks in two columns, each block with its own height: the card's details and the dashboard */
+.em-colunas { display: flex; flex-wrap: wrap; gap: 1rem; align-content: flex-start; align-items: flex-start; }
+.em-colunas > div { flex: 1 1 17rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.em-colunas > p { flex: 1 0 100%; margin: 0; }
+.em-colunas h2 { font-size: var(--t0); margin-bottom: .5rem; }
+.em-colunas .bloco > .vazio { padding: .25rem 0; }
+.em-colunas .bloco > :last-child { margin-bottom: 0; }
+
+/* what is late and what is for today, side by side on top of the dashboard */
+.do-dia { align-items: stretch; margin-bottom: 1rem; }
+.do-dia > .bloco { flex: 1 1 17rem; min-width: 0; }
+.bloco-alerta { border-color: var(--alerta); }
+.bloco-alerta h2 { color: var(--alerta); }
+.contador { display: inline-block; min-width: 1.5rem; padding: 0 .4rem; border-radius: 999px; background: var(--raia); color: var(--tinta-suave); font-size: var(--t-1); font-weight: 600; text-align: center; }
+.bloco-alerta .contador { background: var(--alerta); color: #fff; }
+.para-hoje { font-weight: 700; }
+.onde-esta { display: flex; align-items: center; gap: .4rem; }
+.onde-esta .cor-do-fluxo { flex: none; width: .5rem; height: .5rem; }
+
 .colunas-do-painel { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 2rem; }
 .secao { margin-bottom: 2rem; }
 .secao > h2 { font-size: var(--t1); margin-bottom: 0.75rem; }
@@ -614,10 +634,8 @@ a.repeticao:hover { text-decoration: underline; }
 .card-principal { padding-top: 1.5rem; }
 .card-principal > .secao { margin-bottom: 1.25rem; }
 .card-principal > .secao > .vazio { padding: 0; }
-.card-detalhes { padding-bottom: 3rem; display: flex; flex-wrap: wrap; gap: 1rem; align-content: flex-start; align-items: flex-start; }
-.card-detalhes > div { flex: 1 1 17rem; display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-.card-detalhes > p { flex: 1 0 100%; margin: 0; }
-.card-detalhes h2, .card-resumo h2 { font-size: var(--t0); margin-bottom: .5rem; }
+.card-detalhes { padding-bottom: 3rem; }
+.card-resumo h2 { font-size: var(--t0); margin-bottom: .5rem; }
 .card-selos { margin: .5rem 0 1rem; display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
 
 .card-resumo { margin-bottom: 1.25rem; }

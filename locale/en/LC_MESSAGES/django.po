@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 09:28-0300\n"
+"POT-Creation-Date: 2026-12-30 10:00-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -7340,20 +7340,8 @@ msgstr "New flow"
 msgid "Um fluxo é um quadro com as etapas por onde os cards passam. Um mesmo card pode estar em vários fluxos, cada um na sua etapa."
 msgstr "A flow is a board with the stages cards go through. One card can be in several flows, at its own stage in each."
 
-msgid "Suas tarefas abertas"
-msgstr "Your open tasks"
-
-msgid "Ver todas as suas tarefas"
-msgstr "See all your tasks"
-
-msgid "Nenhuma tarefa com você. As tarefas que alguém passar para você aparecem aqui."
-msgstr "No tasks assigned to you. Tasks someone gives you show up here."
-
-msgid "Cards em que você está"
-msgstr "Cards you are on"
-
-msgid "Você ainda não lidera nem está na equipe de nenhum card ativo."
-msgstr "You don't lead or belong to the team of any active card yet."
+msgid "Nova tarefa"
+msgstr "New task"
 
 #, python-format
 msgid "Nenhum fluxo ainda. Um fluxo é um quadro com as etapas do seu trabalho, como Entrada, Fazendo e Concluído. <a href=\"%(url)s\">Crie o primeiro</a>."
@@ -7361,6 +7349,40 @@ msgstr "No flows yet. A flow is a board with the stages of your work, like Intak
 
 msgid "Você ainda não foi incluído em nenhum fluxo."
 msgstr "You haven't been added to any flow yet."
+
+msgid "Tarefas atrasadas"
+msgstr "Overdue tasks"
+
+#, python-format
+msgid "Ver mais %(total)s"
+msgstr "See %(total)s more"
+
+msgid "Nada atrasado."
+msgstr "Nothing overdue."
+
+msgid "Tarefas de hoje"
+msgstr "Today's tasks"
+
+msgid "Nada para hoje."
+msgstr "Nothing for today."
+
+msgid "Próximas tarefas"
+msgstr "Upcoming tasks"
+
+msgid "Nada para os próximos dias."
+msgstr "Nothing for the next days."
+
+msgid "Nenhuma tarefa com você. As tarefas que alguém passar para você aparecem aqui."
+msgstr "No tasks assigned to you. Tasks someone gives you show up here."
+
+msgid "Ver todas as suas tarefas"
+msgstr "See all your tasks"
+
+msgid "Cards em que você está"
+msgstr "Cards you are on"
+
+msgid "Você ainda não lidera nem está na equipe de nenhum card ativo."
+msgstr "You don't lead or belong to the team of any active card yet."
 
 msgid "Arraste para mover. Pelo teclado, Alt e as setas para os lados trocam de coluna; Alt e as setas para cima e para baixo mudam a ordem."
 msgstr "Drag to move. From the keyboard, Alt with the left and right arrows changes the column; Alt with the up and down arrows changes the order."
@@ -7461,9 +7483,6 @@ msgstr "Nothing pending for you."
 
 msgid "Concluídas nos últimos 7 dias"
 msgstr "Completed in the last 7 days"
-
-msgid "Nova tarefa"
-msgstr "New task"
 
 msgid "Tarefas soltas, sem card. Para uma tarefa de um card, crie-a na página do card."
 msgstr "Standalone tasks, with no card. For a card's task, create it on the card's page."

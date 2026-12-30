@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from unittest import mock
 
 from django.db import connection
@@ -48,6 +48,57 @@ class TelasTestes(TestCase):
         for pagina in paginas:
             with self.subTest(pagina=pagina):
                 self.assertEqual(self.client.get(pagina).status_code, 200)
+
+    def test_painel_separa_as_tarefas_atrasadas_e_as_de_hoje(self):
+        hoje = timezone.localdate()
+        bia = membro(self.organizacao, "bia@example.com", nome="Bia Lima")
+        for titulo, prazo, responsavel in [
+            ("Cobrar a gráfica", hoje - timedelta(days=2), self.ana),
+            ("Ligar para o cliente", hoje, self.ana),
+            ("Mandar o contrato", hoje + timedelta(days=3), self.ana),
+            ("Arrumar a sala", None, self.ana),
+            ("Tarefa da Bia", hoje, bia),
+        ]:
+            servicos.criar_tarefa(self.organizacao, titulo, self.ana, responsavel=responsavel, prazo=prazo)
+        feita = servicos.criar_tarefa(self.organizacao, "Já feita", self.ana, responsavel=self.ana, prazo=hoje)
+        servicos.concluir_tarefa(feita, self.ana)
+        resposta = self.client.get(self.url("painel"))
+        self.assertEqual([tarefa.titulo for tarefa in resposta.context["atrasadas"]], ["Cobrar a gráfica"])
+        self.assertEqual([tarefa.titulo for tarefa in resposta.context["de_hoje"]], ["Ligar para o cliente"])
+        self.assertEqual(
+            [tarefa.titulo for tarefa in resposta.context["proximas"]], ["Mandar o contrato", "Arrumar a sala"]
+        )
+        self.assertContains(resposta, "bloco-alerta")
+        self.assertNotContains(resposta, "Tarefa da Bia")
+        self.assertNotContains(resposta, "Já feita")
+
+    def test_painel_mostra_parte_das_tarefas_e_diz_quantas_faltam(self):
+        atraso = {"responsavel": self.ana, "prazo": date(2026, 1, 1)}
+        servicos.criar_tarefa(self.organizacao, "Atrasada", self.ana, **atraso)
+        self.client.get(self.url("painel"))  # the first page fills the caches
+        with CaptureQueriesContext(connection) as com_uma:
+            self.client.get(self.url("painel"))
+        for numero in range(views.TAREFAS_NO_PAINEL + 2):
+            servicos.criar_tarefa(self.organizacao, f"Atrasada {numero}", self.ana, **atraso)
+        with self.assertNumQueries(len(com_uma)):
+            resposta = self.client.get(self.url("painel"))
+        self.assertEqual(len(resposta.context["atrasadas"]), views.TAREFAS_NO_PAINEL)
+        self.assertContains(resposta, "Ver mais 3")
+
+    def test_painel_diz_onde_estao_os_cards_da_pessoa(self):
+        servicos.editar_card(self.card, self.ana, lider=self.ana, prazo=timezone.localdate())
+        segredo = fluxo(self.organizacao, self.ana, "Diretoria", privado=True)
+        servicos.vincular_card(self.card, segredo.colunas.first(), self.ana)
+        painel = self.client.get(self.url("painel"))
+        self.assertContains(painel, "</span>Comercial: Entrada</div>")
+        self.assertContains(painel, "</span>Diretoria: Entrada</div>")
+        self.assertContains(painel, "hoje</span>")
+        bia = membro(self.organizacao, "bia@example.com", nome="Bia Lima")
+        servicos.editar_card(self.card, self.ana, equipe=[bia])
+        self.client.force_login(bia)
+        painel = self.client.get(self.url("painel"))
+        self.assertContains(painel, "</span>Comercial: Entrada</div>")
+        self.assertNotContains(painel, "Diretoria")
 
     def test_quadro_mostra_cards_nas_colunas_e_filtra(self):
         resposta = self.client.get(self.url("quadro", self.quadro.pk))

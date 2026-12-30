@@ -135,7 +135,7 @@ class InterfaceEmInglesTestes(TestCase):
         servicos.comentar(self.card, self.ana, "Primeiro contato feito.")
         self.em_ingles()
         paginas = {
-            self.url("painel"): "Your open tasks",
+            self.url("painel"): "Overdue tasks",
             self.url("fluxos"): "Create flow",
             self.url("novo_fluxo"): "Intake\nTo do\nDoing\nDone",
             self.url("quadro", self.quadro.pk): "New card",

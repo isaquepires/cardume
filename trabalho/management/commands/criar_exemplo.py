@@ -212,6 +212,8 @@ EM_INGLES = {
     "Página de contato": "Contact page",
     "Revisar a proposta com o cliente": "Go over the proposal with the client",
     "Renovar o domínio da agência": "Renew the agency's domain",
+    "Ligar para o Renato sobre a proposta": "Call Renato about the proposal",
+    "Separar as fotos do encarte": "Pick the photos for the flyer",
     "Fechou: vai para a produção": "Won: on to production",
     "Agendar o briefing": "Schedule the briefing",
     "Café Grão: cardápio novo": "Bean Café: new menu",
@@ -394,6 +396,11 @@ class Command(BaseCommand):
             prazo=hoje - timedelta(days=1),
             prioridade=Tarefa.Prioridade.URGENTE,
         )
+        for titulo, card in (
+            ("Ligar para o Renato sobre a proposta", "Clínica Sorriso: campanha de verão"),
+            ("Separar as fotos do encarte", "Mercado Bom Preço: encarte"),
+        ):
+            servicos.criar_tarefa(organizacao, t(titulo), ana, card=cards[card], responsavel=ana, prazo=hoje)
         servicos.criar_tarefa(
             organizacao, t("Renovar o domínio da agência"), ana, responsavel=ana, prazo=hoje + timedelta(days=4)
         )
