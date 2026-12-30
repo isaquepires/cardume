@@ -37,7 +37,7 @@
   {% paineis "quadro" fluxo as dos_modulos %}
   {% if membro.permite.fluxos.configurar or dos_modulos %}
     <details class="suspenso">
-      <summary class="botao botao-secundario">{% icone "configuracoes" %}{% translate "Opções" %}</summary>
+      <summary class="botao botao-secundario">{% icone "configuracoes" %}{% translate "Opções" context "configurações" %}</summary>
       <div class="menu-suspenso">
         {% if membro.permite.fluxos.configurar %}<a href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{% translate "Configurar fluxo" %}</a>{% endif %}
         {{ dos_modulos }}

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 13:45-0300\n"
+"POT-Creation-Date: 2026-12-30 13:52-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1350,7 +1350,7 @@ msgstr "right away"
 
 #, python-format
 msgid "%(espera)s de trabalho"
-msgstr "%(espera)s of work"
+msgstr "%(espera)s of working time"
 
 #, python-format
 msgid "%(dias)s, das %(inicio)s às %(fim)s"
@@ -3552,6 +3552,10 @@ msgstr[1] "%(n)s cards archived in Trello are left out."
 
 msgid "Colunas que não serão importadas:"
 msgstr "Columns that will not be imported:"
+
+msgctxt "configurações"
+msgid "Opções"
+msgstr "Options"
 
 msgid "Uma data como 03/04 é"
 msgstr "A date like 03/04 is"

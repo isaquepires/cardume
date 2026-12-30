@@ -104,9 +104,9 @@ Embaixo das tarefas ficam os detalhes, cada um de um módulo que pode ser deslig
 
 ![A agenda de dezembro: compromissos como a reunião de equipe e o briefing com a padaria, os prazos de cards e tarefas, um marco de entrega no dia 31 e o dia de hoje marcado](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/calendar.png)
 
-**Automações.** As regras de cada coluna, em palavras, e o que elas fizeram. Aqui a regra da coluna Fechado colocou dois cards no fluxo Produção e deu uma tarefa aos líderes deles.
+**Automações.** As regras de cada coluna, em palavras, e o que elas fizeram. Aqui um card vai para Criação quando o cliente aprova o briefing, e depois de dois dias de trabalho em Revisão do cliente o líder ganha uma tarefa para cobrar o retorno.
 
-![As automações do fluxo Comercial: uma regra na coluna Fechado e as duas execuções que ela fez](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/automations.png)
+![As automações do fluxo Produção: uma regra na coluna Briefing que espera uma tarefa, uma na coluna Revisão do cliente que conta o tempo de trabalho e a execução que moveu o card #9 para Criação](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/automations.png)
 
 **Relatórios.** O fluxo Comercial nos últimos 90 dias: 13 cards fechados, um lead time mediano de 12 dias e quantos fecharam em cada semana. Abaixo, o tempo que os cards passam em cada coluna contra o previsto e os cards em cada coluna agora: Proposta enviada passou do limite de 3. Mais abaixo, os mesmos números por líder, pessoa da equipe e tag, e os cards saem em Excel ou CSV.
 

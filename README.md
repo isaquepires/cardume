@@ -106,9 +106,9 @@ Under the tasks are the details, each from a module that can be turned off: the 
 
 ![The December calendar: events such as the team meeting and the briefing with the bakery, the due dates of cards and tasks, a delivery milestone on the 31st, and today marked](docs/images/calendar.png)
 
-**Automations.** Each column's rules, in plain words, and what they did. Here the rule on the Won column put two cards in the Production flow and gave their leads a task.
+**Automations.** Each column's rules, in plain words, and what they did. Here a card moves to Design when the client approves its briefing, and after two working days in Client review its lead gets a task to chase the feedback.
 
-![The Sales flow's automations: one rule on the Won column and the two runs it made](docs/images/automations.png)
+![The Production flow's automations: a rule on the Briefing column that waits for a task, a rule on the Client review column that counts working time, and the run that moved card #9 to Design](docs/images/automations.png)
 
 **Reports.** The Sales flow over the last 90 days: 13 cards won, a median lead time of 12 days, and how many were won each week. Below, the time cards spend in each column against its expected time, and the cards in each column now: Proposal sent is over its limit of 3. Further down, the same numbers by lead, team member and tag, and the cards download as Excel or CSV.
 

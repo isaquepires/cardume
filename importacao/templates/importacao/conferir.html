@@ -122,7 +122,7 @@
       {% endif %}
 
       <section class="bloco opcoes-da-importacao">
-        <h2>{% translate "Opções" %}</h2>
+        <h2>{% translate "Opções" context "configurações" %}</h2>
         {% if plano.datas_duvidosas %}
           <p><label for="ordem">{% translate "Uma data como 03/04 é" %}</label>
           <select id="ordem" name="ordem"><option value="dmy"{% if plano.ordem == "dmy" %} selected{% endif %}>{% translate "3 de abril" %}</option><option value="mdy"{% if plano.ordem == "mdy" %} selected{% endif %}>{% translate "4 de março" %}</option></select></p>
