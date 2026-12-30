@@ -31,3 +31,12 @@ class Conteudo(models.Model):
 
     arquivo = models.OneToOneField(Arquivo, on_delete=models.CASCADE, primary_key=True, related_name="conteudo")
     dados = models.BinaryField()
+
+
+class Capa(models.Model):
+    """The picture on a card's face on the board, chosen among the card's files. It is a small copy of the file, so a
+    board never loads whole photos; it goes away with the file."""
+
+    card = models.OneToOneField("trabalho.Card", on_delete=models.CASCADE, primary_key=True, related_name="+")
+    arquivo = models.OneToOneField(Arquivo, on_delete=models.CASCADE, related_name="capa")
+    imagem = models.BinaryField()

@@ -565,6 +565,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .enviar-arquivos { margin: .75rem 0; }
 .enviar-arquivos input[type="file"] { font-size: var(--t-1); max-width: 100%; }
 .arquivos a { overflow-wrap: anywhere; }
+.arquivos .direita { display: flex; flex-direction: column; align-items: end; gap: .35rem; }
 
 /* Recurring tasks */
 .repeticao { color: var(--agua); font-weight: 600; white-space: nowrap; }
@@ -572,6 +573,8 @@ a.repeticao { text-decoration: none; }
 a.repeticao:hover { text-decoration: underline; }
 .repetir { color: var(--tinta-suave); text-decoration: none; white-space: nowrap; }
 .repetir:hover, .repetir:focus-visible { color: var(--agua); text-decoration: underline; }
+/* the picture goes to the edges of the card, over its padding */
+.capa-imagem { display: block; width: calc(100% + 1.4rem); max-width: none; height: auto; aspect-ratio: 2; object-fit: cover; margin: -.55rem -.7rem .5rem; border-radius: calc(var(--raio) - 1px) calc(var(--raio) - 1px) 0 0; background: var(--raia); }
 .capa-topo { display: flex; align-items: center; gap: .4rem; min-height: 1.6rem; margin-bottom: .35rem; font-size: .75rem; color: var(--tinta-suave); }
 .capa-topo .pessoas { display: flex; align-items: center; }
 .capa-topo .avatar { width: 1.6rem; height: 1.6rem; font-size: .62rem; }

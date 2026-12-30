@@ -10,7 +10,7 @@ from organizacoes.acesso import com_organizacao
 from trabalho.models import Card
 
 from . import servicos
-from .models import Arquivo
+from .models import Arquivo, Capa
 
 
 def _voltar(request, organizacao):
@@ -80,6 +80,34 @@ def servir(arquivo):
     resposta["X-Content-Type-Options"] = "nosniff"
     resposta["Content-Security-Policy"] = "default-src 'none'; sandbox"
     return resposta
+
+
+@com_organizacao(modulo="arquivos")
+def capa(request, organizacao, membro, pk):
+    """The small copy of the picture, for the card's face. It never changes: another picture has another address."""
+    imagem = get_object_or_404(Capa, arquivo=_arquivo_visivel(organizacao, membro, pk)).imagem
+    resposta = HttpResponse(bytes(imagem), content_type="image/webp")
+    resposta["X-Content-Type-Options"] = "nosniff"
+    resposta["Cache-Control"] = "private, max-age=604800, immutable"
+    return resposta
+
+
+@require_POST
+@com_organizacao(modulo="arquivos", permissao="cards.editar")
+def usar_na_capa(request, organizacao, membro, pk):
+    """Puts the picture on its card's face, or takes it off (`tirar`)."""
+    arquivo = _arquivo_visivel(organizacao, membro, pk)
+    if request.POST.get("tirar"):
+        servicos.tirar_da_capa(arquivo, request.user)
+        messages.success(request, _("O card ficou sem imagem de capa."))
+        return _voltar(request, organizacao)
+    try:
+        servicos.usar_na_capa(arquivo, request.user)
+    except ValidationError as erro:
+        messages.error(request, " ".join(erro.messages))
+    else:
+        messages.success(request, _("%(nome)s está na capa do card.") % {"nome": arquivo.nome})
+    return _voltar(request, organizacao)
 
 
 @require_POST

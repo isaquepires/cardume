@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 08:35-0300\n"
+"POT-Creation-Date: 2026-12-30 08:45-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -697,6 +697,9 @@ msgstr "Delete files uploaded by other people"
 msgid "arquivo"
 msgstr "file"
 
+msgid "Imagem de capa"
+msgstr "Cover picture"
+
 msgid "O card é de outra organização."
 msgstr "The card belongs to another organization."
 
@@ -708,6 +711,13 @@ msgstr "%(nome)s is over the maximum size of %(limite)s."
 msgid "Não há espaço para %(nome)s: a organização tem %(livre)s livres."
 msgstr "There is no room for %(nome)s: the organization has %(livre)s free."
 
+msgid "Só uma imagem de um card pode ir na capa dele."
+msgstr "Only a card's own picture can go on its cover."
+
+#, python-format
+msgid "%(nome)s não pode ir na capa. Use uma imagem PNG, JPEG ou WebP de até 16 megapixels."
+msgstr "%(nome)s can't go on the cover. Use a PNG, JPEG or WebP picture of up to 16 megapixels."
+
 msgid "Enviar arquivos"
 msgstr "Upload files"
 
@@ -718,6 +728,20 @@ msgstr "Upload"
 #, python-format
 msgid "%(tamanho)s, enviado por %(nome)s em %(data)s"
 msgstr "%(tamanho)s, uploaded by %(nome)s on %(data)s"
+
+#, python-format
+msgid "Tirar %(nome)s da capa"
+msgstr "Take %(nome)s off the cover"
+
+msgid "Tirar da capa"
+msgstr "Take off the cover"
+
+#, python-format
+msgid "Usar %(nome)s na capa"
+msgstr "Use %(nome)s as the cover"
+
+msgid "Usar na capa"
+msgstr "Use as cover"
 
 #, python-format
 msgid "Apagar %(nome)s"
@@ -763,6 +787,13 @@ msgstr "Choose a file to upload."
 #, python-format
 msgid "%(nome)s enviado."
 msgstr "%(nome)s uploaded."
+
+msgid "O card ficou sem imagem de capa."
+msgstr "The card has no cover picture now."
+
+#, python-format
+msgid "%(nome)s está na capa do card."
+msgstr "%(nome)s is on the card's cover."
 
 #, python-format
 msgid "%(nome)s apagado."

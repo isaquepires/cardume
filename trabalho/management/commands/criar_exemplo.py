@@ -17,6 +17,8 @@ from organizacoes.models import Membro, Organizacao
 from trabalho import servicos
 from trabalho.models import Card, Cor, Evento, Fluxo, Tag, Tarefa
 
+from ._desenhos import cafe, flores, padaria
+
 SENHA_DE_EXEMPLO = "cardume-exemplo-2026"
 EMAIL_DE_EXEMPLO = "ana@exemplo.cardume.test"
 
@@ -114,6 +116,9 @@ EM_INGLES = {
     "Redação: Renata Dias": "Copywriter: Renata Dias",
     "Redação: Paulo Nery": "Copywriter: Paulo Nery",
     "Atendimento: Lia Moura": "Client service: Lia Moura",
+    "Vitrine.png": "Shop window.png",
+    "Buquês.png": "Bouquets.png",
+    "Xícara.png": "Cup.png",
     "Cliente novo": "New client",
     "Urgente": "Urgent",
     "Recorrente": "Recurring",
@@ -784,7 +789,7 @@ class Command(BaseCommand):
         type(linha).objects.filter(pk=linha.pk).update(quando=quando)
 
     def _arquivos(self, organizacao, ana):
-        """A briefing on card #1 and a brand guide of the agency, as small text files."""
+        """A briefing on card #1 and a brand guide of the agency, as small text files, and pictures on some card faces."""
         if not apps.is_installed("arquivos"):
             return
         from django.core.files.uploadedfile import SimpleUploadedFile
@@ -798,6 +803,9 @@ class Command(BaseCommand):
         arquivos.enviar(organizacao, SimpleUploadedFile(t("Briefing da padaria.txt"), briefing.encode()), bia, card=site)
         guia = "Agência Maré\n\nCores, fontes e o uso do logo.\n"
         arquivos.enviar(organizacao, SimpleUploadedFile(t("Guia da marca da agência.txt"), guia.encode()), ana)
+        for numero, nome, desenho in ((1, "Vitrine.png", padaria), (9, "Buquês.png", flores), (10, "Xícara.png", cafe)):
+            envio = SimpleUploadedFile(t(nome), desenho(), content_type="image/png")
+            arquivos.usar_na_capa(arquivos.enviar(organizacao, envio, bia, card=organizacao.cards.get(numero=numero)), bia)
 
     def _portal(self, organizacao, ana, colunas_comercial):
         """The bakery follows its site in the client portal: a message with a file from the team, and Marta's answer.

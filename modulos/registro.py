@@ -106,7 +106,9 @@ class Modulo:
       possibly from several flows) and yields `(vinculo, SinalDeCor)` pairs; the core calls it for the board and the
       card page of organizations that have the module on;
     - `detalhes_da_capa`: the same, yielding `(vinculo, Detalhe)` pairs, for the lines the card faces on the board
-      show under their tags;
+      show under the title;
+    - `imagens_da_capa`: dotted path of a function that receives the organization and flow links and yields
+      `(vinculo, address)` pairs, for a picture on top of the card faces;
     - `preparar_tarefas`: dotted path of a function that receives a list of tasks and sets on them, in one go, what
       the module's `tarefa` panel shows, so a list of tasks does not cost a query per task;
     - `exportar_fluxo`: dotted path of a function that receives a flow and returns the module's setup of it (custom
@@ -147,6 +149,7 @@ class Modulo:
     periodicas: tuple[str, ...] = ()
     sinais_de_cor: str | None = None
     detalhes_da_capa: str | None = None
+    imagens_da_capa: str | None = None
     preparar_tarefas: str | None = None
     exportar_fluxo: str | None = None
     importar_fluxo: str | None = None
@@ -254,6 +257,15 @@ def detalhes_da_capa(organizacao, vinculos):
             vinculos_do_modulo = _nos_fluxos_ligados(modulo, vinculos)
             if vinculos_do_modulo:
                 yield from import_string(modulo.detalhes_da_capa)(vinculos_do_modulo)
+
+
+def imagens_da_capa(organizacao, vinculos):
+    """The pictures the organization's modules put on these card faces, as `(vinculo, address)` pairs."""
+    for modulo in ligados(organizacao):
+        if modulo.imagens_da_capa:
+            vinculos_do_modulo = _nos_fluxos_ligados(modulo, vinculos)
+            if vinculos_do_modulo:
+                yield from import_string(modulo.imagens_da_capa)(organizacao, vinculos_do_modulo)
 
 
 def preparar_tarefas(organizacao, tarefas):

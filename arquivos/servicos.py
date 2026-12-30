@@ -5,15 +5,18 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Sum
 from django.template.defaultfilters import filesizeformat
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
 from trabalho import servicos as trabalho
 
-from .models import Arquivo, Conteudo
+from . import imagens
+from .models import Arquivo, Capa, Conteudo
 
-# the timeline keeps the interface's own word, and shows it in each reader's language
+# the timeline keeps the interface's own words, and shows them in each reader's language
 ARQUIVOS = gettext_noop("Arquivos")
+IMAGEM_DE_CAPA = gettext_noop("Imagem de capa")
 MB = 1024 * 1024
 
 
@@ -65,6 +68,35 @@ def apagar(arquivo, por):
     arquivo.delete()
     if card is not None:
         trabalho.registrar_edicao(card, por, [ARQUIVOS])
+
+
+def usar_na_capa(arquivo, por):
+    """Puts the picture on the face of its card, in place of the one there."""
+    if arquivo.card is None:
+        raise ValidationError(_("Só uma imagem de um card pode ir na capa dele."))
+    imagem = imagens.reduzir(bytes(arquivo.conteudo.dados))
+    if imagem is None:
+        raise ValidationError(
+            _("%(nome)s não pode ir na capa. Use uma imagem PNG, JPEG ou WebP de até 16 megapixels.") % {"nome": arquivo.nome}
+        )
+    Capa.objects.update_or_create(card=arquivo.card, defaults={"arquivo": arquivo, "imagem": imagem})
+    trabalho.registrar_edicao(arquivo.card, por, [IMAGEM_DE_CAPA])
+
+
+def tirar_da_capa(arquivo, por):
+    apagadas, _por_modelo = Capa.objects.filter(arquivo=arquivo).delete()
+    if apagadas:
+        trabalho.registrar_edicao(arquivo.card, por, [IMAGEM_DE_CAPA])
+
+
+def imagens_da_capa(organizacao, vinculos):
+    """The address of the picture on each card face that has one (see `Modulo.imagens_da_capa`)."""
+    capas = dict(
+        Capa.objects.filter(card_id__in={vinculo.card_id for vinculo in vinculos}).values_list("card_id", "arquivo_id")
+    )
+    for vinculo in vinculos:
+        if vinculo.card_id in capas:
+            yield vinculo, reverse("arquivos:capa", args=[organizacao.slug, capas[vinculo.card_id]])
 
 
 def dados_pessoais(usuario, organizacoes):

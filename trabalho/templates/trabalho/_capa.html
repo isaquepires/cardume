@@ -4,6 +4,7 @@
     {% if pode_arrastar %}draggable="true" tabindex="0" aria-describedby="como-mover"
     data-titulo="#{{ card.numero }} {{ card.titulo }}"
     data-mover="{% url 'trabalho:mover' organizacao.slug vinculo.pk %}"{% endif %}>
+  {% if vinculo.imagem %}<img class="capa-imagem" src="{{ vinculo.imagem }}" alt="" width="560" height="280" loading="lazy" draggable="false">{% endif %}
   {% if vinculo.pessoas or card.secreto or card.prazo %}
     <div class="capa-topo">
       {% if vinculo.pessoas %}

@@ -29,4 +29,5 @@ class ArquivosConfig(AppConfig):
             Permissao("arquivos.gerenciar", _("Apagar arquivos enviados por outras pessoas"), membros=False),
         ),
         dados_pessoais="arquivos.servicos.dados_pessoais",
+        imagens_da_capa="arquivos.servicos.imagens_da_capa",
     )
