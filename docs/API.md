@@ -106,7 +106,7 @@ Every write also needs a key that is not read-only.
 
 ### Flows
 
-A flow has `id`, `nome`, `descricao`, `privado`, `arquivado`, `criado_em`, `url` (its board) and `colunas`, in order, each with `id`, `nome`, `tipo` (`entrada`, `andamento` or `finalizado`), `ordem`, `limite_wip` and `tempo_estimado_horas` (`null` when not set).
+A flow has `id`, `nome`, `descricao`, `privado`, `arquivado`, `criado_em`, `url` (its board) and `colunas`, in order, each with `id`, `nome`, `tipo` (`entrada`, `andamento` or `finalizado`), `ordem`, `limite_wip` and `tempo_estimado_horas` (`null` when not set), and `sem_entrada_a_mao`: `true` when only automations, forms, emails and imports put cards in it, and so a key cannot, with a 400.
 
 ### Cards
 

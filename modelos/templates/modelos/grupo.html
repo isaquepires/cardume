@@ -18,7 +18,7 @@
     {% for tarefa in tarefas %}
       <div class="linha-form tarefa-pronta">
         <div class="titulo">{{ tarefa.titulo.errors }}{{ tarefa.titulo.label_tag }}{{ tarefa.titulo }}</div>
-        <div>{{ tarefa.prazo_em_dias.errors }}{{ tarefa.prazo_em_dias.label_tag }}{{ tarefa.prazo_em_dias }}</div>
+        <div class="prazo">{{ tarefa.prazo_em_dias.errors }}{{ tarefa.prazo_em_dias.label_tag }}{{ tarefa.prazo_em_dias }}</div>
         <div class="campo-marcar">{{ tarefa.do_lider }}{{ tarefa.do_lider.label_tag }}</div>
         {% if tarefa.marco %}<div class="campo-marcar">{{ tarefa.marco }}{{ tarefa.marco.label_tag }}</div>{% endif %}
       </div>

@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.utils.dates import WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 
 from modulos.registro import acoes_de_automacao
@@ -62,6 +63,21 @@ def _opcional(campo, vazio="—"):
     return campo
 
 
+class HorarioForm(forms.Form):
+    dias = forms.TypedMultipleChoiceField(
+        label=_("Dias de trabalho"), choices=WEEKDAYS.items(), coerce=int, widget=forms.CheckboxSelectMultiple
+    )
+    inicio = forms.TimeField(label=_("Das"), widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"))
+    fim = forms.TimeField(label=_("Às"), widget=forms.TimeInput(attrs={"type": "time"}, format="%H:%M"))
+
+    def clean(self):
+        dados = super().clean()
+        inicio, fim = dados.get("inicio"), dados.get("fim")
+        if inicio and fim and (fim.hour * 60 + fim.minute) - (inicio.hour * 60 + inicio.minute) < 60:
+            self.add_error("fim", _("O fim precisa ser pelo menos uma hora depois do começo, no mesmo dia."))
+        return dados
+
+
 class AutomacaoForm(forms.Form):
     """One form for the whole rule: when (column, trigger, delay), if (conditions) and then (actions). Each action
     appears once and runs in this order; the rule needs at least one."""
@@ -69,10 +85,15 @@ class AutomacaoForm(forms.Form):
     nome = forms.CharField(label=_("Nome da automação"), max_length=80)
     coluna = forms.ModelChoiceField(label=_("Coluna"), queryset=Coluna.objects.none(), empty_label=None)
     gatilho = forms.ChoiceField(label=_("Quando"), choices=Automacao.Gatilho.choices)
+    qual_tarefa = forms.CharField(
+        label=_("Qual tarefa"), max_length=200, required=False,
+        help_text=_("O título dela, sem diferença entre maiúsculas e minúsculas. Em branco, vale qualquer tarefa. As privadas não contam."),
+    )
     atraso = forms.IntegerField(label=_("Esperar"), min_value=0, max_value=100000, initial=0)
     unidade = forms.ChoiceField(
         label=_("Unidade"), choices=[("minutos", _("minutos")), ("horas", _("horas")), ("dias", _("dias"))]
     )
+    so_no_horario = forms.BooleanField(label=_("Contar só o horário de trabalho"), required=False)
     # conditions
     se_status = forms.ChoiceField(
         label=_("Se o status for"), choices=[("", _("Qualquer status")), *Card.Status.choices], required=False
@@ -243,6 +264,7 @@ class AutomacaoForm(forms.Form):
             "com_tag": pk("se_com_tag"),
             "sem_tag": pk("se_sem_tag"),
             "sem_lider": dados.get("se_sem_lider", False),
+            "tarefa": dados.get("qual_tarefa", "").strip() if dados["gatilho"] == Automacao.Gatilho.TAREFA_CONCLUIDA else "",
         }
         acoes = {
             "mover_para": pk("mover_para"),
@@ -271,24 +293,36 @@ class AutomacaoForm(forms.Form):
             "coluna": dados["coluna"],
             "gatilho": dados["gatilho"],
             "atraso_em_minutos": dados["atraso"] * UNIDADES[dados["unidade"]],
+            "contagem": self._contagem(),
             "condicoes": {chave: valor for chave, valor in condicoes.items() if valor},
             "acoes": acoes,
             "ativa": dados.get("ativa", False),
         }
 
+    def _contagem(self):
+        """A wait of days counts the days people work; one of hours or minutes, or none, the time they are at work."""
+        contagem, dados = Automacao.Contagem, self.cleaned_data
+        if not dados.get("so_no_horario"):
+            return contagem.CORRIDA
+        return contagem.DIAS_UTEIS if dados["unidade"] == "dias" and dados["atraso"] else contagem.HORAS_UTEIS
+
     @staticmethod
     def inicial(regra):
         """The form's initial data for an existing rule."""
         minutos = regra.atraso_em_minutos
-        unidade = next((nome for nome in ("dias", "horas") if minutos and minutos % UNIDADES[nome] == 0), "minutos")
+        # 24 working hours are not one day
+        unidades = ("horas",) if regra.contagem == Automacao.Contagem.HORAS_UTEIS else ("dias", "horas")
+        unidade = next((nome for nome in unidades if minutos and minutos % UNIDADES[nome] == 0), "minutos")
         condicoes, acoes = regra.condicoes, regra.acoes
         tarefa, filho, prazo = (acoes.get(chave) or {} for chave in ("tarefa", "card_filho", "prazo"))
         return {
             "nome": regra.nome,
             "coluna": regra.coluna_id,
             "gatilho": regra.gatilho,
+            "qual_tarefa": regra.condicoes.get("tarefa", ""),
             "atraso": minutos // UNIDADES[unidade],
             "unidade": unidade,
+            "so_no_horario": regra.contagem != Automacao.Contagem.CORRIDA,
             "se_status": condicoes.get("status", ""),
             "se_com_tag": condicoes.get("com_tag"),
             "se_sem_tag": condicoes.get("sem_tag"),

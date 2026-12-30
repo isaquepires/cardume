@@ -234,6 +234,10 @@ EM_INGLES = {
     "Café Grão: relatório de novembro": "Bean Café: November report",
     "Livraria Página: vitrine de Natal": "Page Bookshop: Christmas window",
     "Cobrar o retorno do cliente": "Chase the client's feedback",
+    "Briefing aprovado: começa a criação": "Briefing approved: design starts",
+    "Reunião com o cliente": "Meeting with the client",
+    "Escrever o briefing": "Write the briefing",
+    "Aprovar o briefing com o cliente": "Get the client to approve the briefing",
     "Mapa do site e textos": "Site map and copy",
     "Layout da página inicial": "Home page layout",
     "Ajustes no layout": "Layout tweaks",
@@ -275,6 +279,7 @@ class Command(BaseCommand):
         with transaction.atomic():
             criado = self._criar()
         self._automacoes(*criado)
+        self._grupo_pronto(criado[0], criado[1])
         self._campos(criado[0], criado[1])
         self._nova_descricao(criado[0])
         self._contatos(criado[0], criado[1])
@@ -515,12 +520,36 @@ class Command(BaseCommand):
                 coluna=revisao,
                 nome=t("Cobrar o retorno do cliente"),
                 atraso_em_minutos=2 * 24 * 60,
+                contagem=Automacao.Contagem.DIAS_UTEIS,
                 condicoes={"status": "ativo"},
                 acoes={
                     "tarefa": {"titulo": t("Cobrar o retorno do cliente"), "responsavel": "lider", "prazo_em_dias": 0}
                 },
                 criada_por=ana,
             )
+            # the task it waits for is in the ready-made group below
+            Automacao.objects.create(
+                organizacao=organizacao,
+                coluna=colunas_producao[0],
+                nome=t("Briefing aprovado: começa a criação"),
+                gatilho=Automacao.Gatilho.TAREFA_CONCLUIDA,
+                condicoes={"tarefa": t("Aprovar o briefing com o cliente")},
+                acoes={"mover_para": colunas_producao[1].pk},
+                criada_por=ana,
+            )
+
+    def _grupo_pronto(self, organizacao, ana):
+        if not apps.is_installed("modelos"):
+            return
+        from modelos import grupos
+
+        t = self.t
+        tarefas = [
+            {"titulo": t("Reunião com o cliente"), "do_lider": True, "prazo_em_dias": 2},
+            {"titulo": t("Escrever o briefing"), "do_lider": True, "prazo_em_dias": 4},
+            {"titulo": t("Aprovar o briefing com o cliente"), "do_lider": True, "prazo_em_dias": 6, "marco": True},
+        ]
+        grupos.salvar(organizacao, t("Briefing"), tarefas, por=ana)
 
     def _campos(self, organizacao, ana):
         """Custom fields on both flows, filled on some cards (not on the idle ones, which a change would wake)."""

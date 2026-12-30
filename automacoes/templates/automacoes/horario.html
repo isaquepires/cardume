@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Horário de trabalho" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'configuracoes' organizacao.slug %}">{% translate "Configurações" %}</a></p>
+<h1>{% translate "Horário de trabalho" %}</h1>
+<p class="suave">{% translate "Vale para as automações marcadas com “Contar só o horário de trabalho”: uma espera de 2 horas que começa às 17h de sexta termina na segunda. As que já estão esperando não mudam." %}</p>
+<form method="post" class="formulario">
+  {% csrf_token %}
+  <fieldset class="escolhas">
+    <legend>{{ form.dias.label }}</legend>
+    {{ form.dias.errors }}
+    {{ form.dias }}
+  </fieldset>
+  <div class="linha-form">
+    <div>{{ form.inicio.errors }}{{ form.inicio.label_tag }} {{ form.inicio }}</div>
+    <div>{{ form.fim.errors }}{{ form.fim.label_tag }} {{ form.fim }}</div>
+  </div>
+  <p class="ajuda">{% blocktranslate with fuso=fuso %}Pelo relógio de {{ fuso }}, o da instalação. Feriados não são levados em conta.{% endblocktranslate %}</p>
+  <button type="submit">{% translate "Salvar o horário" %}</button>
+</form>
+{% endblock %}

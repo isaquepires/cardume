@@ -52,7 +52,7 @@ def receber(formulario, respostas, autor=None):
     linhas = [_("Resposta ao formulário %(nome)s:") % {"nome": formulario.nome}, ""]
     linhas += [f"{pergunta.rotulo}: {texto}" for pergunta, texto in respostas]
     card = trabalho.criar_card(
-        formulario.organizacao, titulo[:200], autor, coluna=formulario.coluna, descricao="\n".join(linhas)
+        formulario.organizacao, titulo[:200], autor, coluna=formulario.coluna, descricao="\n".join(linhas), a_mao=False
     )
     Resposta.objects.create(
         formulario=formulario, card=card, dados=[[pergunta.rotulo, texto] for pergunta, texto in respostas]

@@ -42,10 +42,20 @@ def _com_a_capa(vinculos, membro):
     )
 
 
+def colunas_a_mao(fluxo):
+    """The flow's columns where people may put cards, in order."""
+    return [coluna for coluna in fluxo.colunas.all() if not coluna.sem_entrada_a_mao]
+
+
 def colunas_do_card(membro, card):
-    """The columns the card is in, of the flows in use the member sees: where a copy of it goes."""
+    """The columns the card is in, of the flows in use the member sees: where a copy of it goes. For one that takes no
+    cards by hand, the flow's first that does."""
     fluxos = Fluxo.objects.visiveis_para(membro).filter(arquivado=False)
-    return [vinculo.coluna for vinculo in card.vinculos.filter(fluxo__in=fluxos).select_related("coluna__fluxo").order_by("pk")]
+    colunas = []
+    for vinculo in card.vinculos.filter(fluxo__in=fluxos).select_related("coluna__fluxo").order_by("pk"):
+        abertas = [vinculo.coluna] if not vinculo.coluna.sem_entrada_a_mao else colunas_a_mao(vinculo.fluxo)
+        colunas.extend(abertas[:1])
+    return colunas
 
 
 def filtrar(request, vinculos):

@@ -25,12 +25,21 @@ class Automacao(models.Model):
         ENTROU = "entrou", _("Quando um card entra na coluna")
         SAIU = "saiu", _("Quando um card sai da coluna")
         TAREFAS_CONCLUIDAS = "tarefas_concluidas", _("Quando todas as tarefas de um card da coluna estão concluídas")
+        TAREFA_CONCLUIDA = "tarefa_concluida", _("Quando uma tarefa de um card da coluna é concluída")
+
+    class Contagem(models.TextChoices):
+        """How the wait is counted: around the clock, or only in the organization's working hours or days."""
+
+        CORRIDA = "corrida", _("Todas as horas")
+        HORAS_UTEIS = "horas_uteis", _("Só o horário de trabalho")
+        DIAS_UTEIS = "dias_uteis", _("Só os dias de trabalho")
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="automacoes")
     coluna = models.ForeignKey(Coluna, verbose_name=_("coluna"), on_delete=models.CASCADE, related_name="automacoes")
     nome = models.CharField(_("nome"), max_length=80)
     gatilho = models.CharField(_("quando"), max_length=20, choices=Gatilho.choices, default=Gatilho.ENTROU)
     atraso_em_minutos = models.PositiveIntegerField(_("esperar"), default=0)
+    contagem = models.CharField(_("contagem da espera"), max_length=12, choices=Contagem.choices, default=Contagem.CORRIDA)
     condicoes = models.JSONField(default=dict, blank=True)
     acoes = models.JSONField(default=dict)
     ativa = models.BooleanField(_("ligada"), default=True)
@@ -78,3 +87,18 @@ class Execucao(models.Model):
 
     def __str__(self):
         return f"{self.automacao} · #{self.card.numero} · {self.get_estado_display()}"
+
+
+class HorarioDeTrabalho(models.Model):
+    """When the organization works: the days of the week (0 is Monday) and the hours, the same for all of them."""
+
+    organizacao = models.OneToOneField(Organizacao, on_delete=models.CASCADE, related_name="+")
+    dias = models.JSONField(default=list)
+    inicio = models.TimeField(_("das"))
+    fim = models.TimeField(_("às"))
+
+    class Meta:
+        verbose_name = _("horário de trabalho")
+
+    def __str__(self):
+        return f"{self.inicio:%H:%M}–{self.fim:%H:%M}"

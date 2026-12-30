@@ -101,6 +101,8 @@ class Coluna(models.Model):
         blank=True,
         help_text=_("Quanto tempo um card deve ficar na coluna."),
     )
+    # people may take cards out of it and put them in order, but only what comes on its own puts one in
+    sem_entrada_a_mao = models.BooleanField(_("sem entrada à mão"), default=False)
 
     class Meta:
         ordering = ["ordem", "id"]

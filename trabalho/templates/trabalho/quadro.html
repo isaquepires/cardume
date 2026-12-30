@@ -23,7 +23,9 @@
         <span class="raia-contagem" data-contagem
               title="{% if coluna.limite_wip %}{% translate 'Cards na coluna e o limite de WIP' %}{% else %}{% translate 'Cards na coluna' %}{% endif %}">{% if coluna.limite_wip %}{% blocktranslate with total=coluna.total limite=coluna.limite_wip %}{{ total }} de {{ limite }}{% endblocktranslate %}{% else %}{{ coluna.total }}{% endif %}</span>
       </header>
-      {% if membro.permite.cards.criar %}
+      {% if coluna.sem_entrada_a_mao %}
+        <p class="raia-sozinha">{% icone "cadeado" %}{% translate "Os cards chegam aqui sozinhos" %}</p>
+      {% elif membro.permite.cards.criar %}
         {% url 'trabalho:novo_card' organizacao.slug fluxo.pk coluna.pk as url_novo %}
         <form class="novo-card" method="post" action="{{ url_novo }}"
               hx-post="{{ url_novo }}" hx-target="#lista-{{ coluna.pk }}" hx-swap="afterbegin">
@@ -32,7 +34,7 @@
           {% icone "mais" %}<input id="novo-{{ coluna.pk }}" type="text" name="titulo" placeholder="{% translate 'Novo card' %}" required maxlength="200" autocomplete="off">
         </form>
       {% endif %}
-      <ol class="raia-lista" id="lista-{{ coluna.pk }}" data-coluna="{{ coluna.pk }}" data-nome="{{ coluna.nome }}" data-limite="{{ coluna.limite_wip|default:'' }}" data-fora="{{ coluna.fora }}"{% if coluna.seguinte %} data-seguinte="{{ coluna.seguinte }}"{% endif %}>
+      <ol class="raia-lista" id="lista-{{ coluna.pk }}" data-coluna="{{ coluna.pk }}" data-nome="{{ coluna.nome }}" data-limite="{{ coluna.limite_wip|default:'' }}" data-fora="{{ coluna.fora }}"{% if coluna.sem_entrada_a_mao %} data-fechada{% endif %}{% if coluna.seguinte %} data-seguinte="{{ coluna.seguinte }}"{% endif %}>
         {% for vinculo in coluna.lista %}{% include "trabalho/_capa.html" %}{% endfor %}
       </ol>
       {% if coluna.fora %}

@@ -560,7 +560,12 @@ def mover(request, organizacao, membro, pk):
     """Moves a card to another column or position. The board calls it from JavaScript; the card page, from a form."""
     vinculo = _vinculo_visivel(membro, pk)
     coluna = get_object_or_404(Coluna, pk=_id(request.POST.get("coluna")), fluxo_id=vinculo.fluxo_id)
-    mudou = servicos.mover_card(vinculo, coluna, request.user, antes_de=_id(request.POST.get("antes_de")))
+    try:
+        mudou = servicos.mover_card(vinculo, coluna, request.user, antes_de=_id(request.POST.get("antes_de")))
+    except ValidationError as erro:
+        messages.error(request, _mensagem(erro))  # the board loads again and shows it
+        if not request.POST.get("voltar"):
+            return JsonResponse({"erro": _mensagem(erro)}, status=422)
     if request.POST.get("voltar"):
         return _voltar(request, reverse("trabalho:card", args=[organizacao.slug, vinculo.card.numero]))
     return JsonResponse({"mudou_de_coluna": mudou})
@@ -586,7 +591,11 @@ def card(request, organizacao, membro, numero):
         card.vinculos.filter(fluxo__in=fluxos_visiveis).select_related("fluxo", "coluna").prefetch_related("fluxo__colunas")
     )
     pode_duplicar = membro.pode("cards.criar") and membro.pode("cards.editar")
-    para_vincular = fluxos_visiveis.filter(arquivado=False).exclude(vinculos__card=card)
+    # the ones with at least one column that takes cards by hand
+    para_vincular = (
+        fluxos_visiveis.filter(arquivado=False, pk__in=Coluna.objects.filter(sem_entrada_a_mao=False).values("fluxo"))
+        .exclude(vinculos__card=card)
+    )
     filhos = Card.objects.visiveis_para(membro).filter(card_pai=card).order_by("numero")
     # what happened in a private flow the person does not see would tell its name and its columns
     eventos = card.eventos.filter(Q(fluxo=None) | Q(fluxo__in=fluxos_visiveis)).select_related(
@@ -803,10 +812,12 @@ def comentario(request, organizacao, membro, pk):
 def vincular(request, organizacao, membro, numero):
     card = _card_visivel(membro, numero)
     fluxo = _fluxo_visivel(membro, _id(request.POST.get("fluxo")))
-    coluna = fluxo.colunas.first()
+    coluna = next(iter(consultas.colunas_a_mao(fluxo)), None)
     try:
-        if coluna is None:
+        if not fluxo.colunas.exists():
             raise ValidationError(_("O fluxo %(fluxo)s não tem colunas.") % {"fluxo": fluxo})
+        if coluna is None:
+            raise ValidationError(_("Em nenhuma coluna de %(fluxo)s os cards entram à mão.") % {"fluxo": fluxo})
         servicos.vincular_card(card, coluna, request.user)
         messages.success(
             request, _("O card entrou no fluxo %(fluxo)s, na coluna %(coluna)s.") % {"fluxo": fluxo, "coluna": coluna.nome}
@@ -1011,10 +1022,11 @@ def _mudanca_em_lote(request, organizacao, acao):
 
 
 def _form_de_virar_card(membro, tarefa, dados=None):
-    """The card goes, unless the person says otherwise, to the first column of the flow the task's card is in."""
+    """The card goes, unless the person says otherwise, to the first column of the flow the task's card is in (of the
+    ones that take cards by hand)."""
     fluxos = Fluxo.objects.visiveis_para(membro).filter(arquivado=False).prefetch_related("colunas")
     do_card = consultas.colunas_do_card(membro, tarefa.card) if tarefa.card else []
-    primeira = do_card[0].fluxo.colunas.first() if do_card else None
+    primeira = next(iter(consultas.colunas_a_mao(do_card[0].fluxo)), None) if do_card else None
     return VirarCardForm(dados, tarefa=tarefa, fluxos=fluxos, coluna=primeira, prefix="virar")
 
 

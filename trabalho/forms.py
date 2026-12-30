@@ -4,6 +4,7 @@ from django.utils import formats
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 
+from .consultas import colunas_a_mao
 from .menu import categorias
 from .models import Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa
 from .servicos import colunas_padrao
@@ -115,7 +116,7 @@ class FluxoForm(ComCategoria, forms.ModelForm):
 class ColunaForm(forms.ModelForm):
     class Meta:
         model = Coluna
-        fields = ["nome", "tipo", "ordem", "limite_wip", "tempo_estimado_horas"]
+        fields = ["nome", "tipo", "ordem", "limite_wip", "tempo_estimado_horas", "sem_entrada_a_mao"]
         labels = {"limite_wip": _("Limite"), "tempo_estimado_horas": _("Horas previstas")}
 
 
@@ -208,8 +209,10 @@ class DuplicarCardForm(forms.Form):
 
 
 def colunas_por_fluxo(fluxos):
-    """The choices of a field that picks a column of one of the flows, grouped by flow."""
-    return [(fluxo.nome, [(coluna.pk, coluna.nome) for coluna in fluxo.colunas.all()]) for fluxo in fluxos]
+    """The choices of a field that picks where to put a card, among the flows' columns, grouped by flow. The columns that
+    take no cards by hand are not there."""
+    grupos = [(fluxo.nome, [(coluna.pk, coluna.nome) for coluna in colunas_a_mao(fluxo)]) for fluxo in fluxos]
+    return [(fluxo, colunas) for fluxo, colunas in grupos if colunas]
 
 
 class VirarCardForm(forms.Form):

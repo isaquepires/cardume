@@ -35,6 +35,7 @@ def coluna(objeto):
         "ordem": objeto.ordem,
         "limite_wip": objeto.limite_wip,
         "tempo_estimado_horas": objeto.tempo_estimado_horas,
+        "sem_entrada_a_mao": objeto.sem_entrada_a_mao,
     }
 
 

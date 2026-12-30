@@ -9,7 +9,7 @@ from organizacoes import auditoria
 from trabalho import servicos as trabalho
 from trabalho.models import Card, Tag
 
-from .models import Automacao
+from .models import Automacao, HorarioDeTrabalho
 
 
 def _registrar(regra, acao, por):
@@ -33,6 +33,12 @@ def alterar_automacao(regra, campos, *, por=None):
 def apagar_automacao(regra, *, por=None):
     regra.delete()
     _registrar(regra, "automacao_apagada", por)
+
+
+def mudar_horario(organizacao, dados, *, por=None):
+    """Sets the organization's working hours. Runs already waiting keep the time they were given."""
+    HorarioDeTrabalho.objects.update_or_create(organizacao=organizacao, defaults=dados)
+    auditoria.registrar(organizacao, "horario_de_trabalho", por)
 
 
 ACOES_QUE_FAZEM_ALGO = ("mover_para", "status", "adicionar_tag", "remover_tag", "prazo", "sigilo", "tirar_do_fluxo")
@@ -74,6 +80,7 @@ def exportar_fluxo(fluxo):
                 "coluna": colunas[regra.coluna_id],
                 "gatilho": regra.gatilho,
                 "atraso_em_minutos": regra.atraso_em_minutos,
+                "contagem": regra.contagem,
                 "condicoes": {chave: valor for chave, valor in condicoes.items() if valor},
                 "acoes": acoes,
                 "ativa": regra.ativa,
@@ -116,6 +123,7 @@ def importar_fluxo(fluxo, dados, por=None):
             "com_tag": getattr(_tag(organizacao, item.get("condicoes", {}).get("com_tag")), "pk", None),
             "sem_tag": getattr(_tag(organizacao, item.get("condicoes", {}).get("sem_tag")), "pk", None),
             "sem_lider": bool(item.get("condicoes", {}).get("sem_lider")),
+            "tarefa": str(item.get("condicoes", {}).get("tarefa") or "").strip()[:200],
         }
         acoes_dadas = item.get("acoes") or {}
         destino = coluna(acoes_dadas.get("mover_para"))
@@ -156,6 +164,7 @@ def importar_fluxo(fluxo, dados, por=None):
                 "coluna": de_coluna,
                 "gatilho": item["gatilho"],
                 "atraso_em_minutos": atraso if isinstance(atraso, int) and atraso >= 0 else 0,
+                "contagem": item.get("contagem") if item.get("contagem") in Automacao.Contagem.values else Automacao.Contagem.CORRIDA,
                 "condicoes": {chave: valor for chave, valor in condicoes.items() if valor},
                 "acoes": acoes,
                 "ativa": item.get("ativa", True) is not False,

@@ -29,7 +29,7 @@ ESPACO = 1024  # how far cards step forward when one moves in before them, leavi
 # the colors new flows take turns with; gray stays for whoever picks it
 CORES_DE_FLUXO = [Cor.AZUL, Cor.VERDE, Cor.LARANJA, Cor.ROXO, Cor.ROSA, Cor.AMARELO, Cor.VERMELHO]
 
-CRIOU_O_GRUPO = gettext_noop("criou o grupo de tarefas %(grupo)s: %(tarefas)s")
+CRIOU_O_GRUPO = gettext_noop("criou o grupo de tarefas %(grupo)s: %(tarefas)s.")
 
 COLUNAS_PADRAO = [gettext_lazy("Entrada"), gettext_lazy("A fazer"), gettext_lazy("Fazendo"), gettext_lazy("Concluído")]
 
@@ -100,7 +100,7 @@ def proxima_cor(organizacao):
 @transaction.atomic
 def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado=False, categoria="", cor=""):
     """Creates the flow with the columns in the given order. `colunas` are names, or dicts with `nome` and optionally
-    `tipo`, `limite_wip` and `tempo_estimado_horas` (as flow templates give them); a column without a type is the
+    `tipo`, `limite_wip`, `tempo_estimado_horas` and `sem_entrada_a_mao` (as flow templates give them); a column without a type is the
     intake one when it comes first, the done one when it comes last and an in-progress one otherwise. Without a
     `cor`, the flow gets the next one (see `proxima_cor`)."""
     colunas = [coluna if isinstance(coluna, dict) else {"nome": coluna} for coluna in (colunas or colunas_padrao())]
@@ -134,6 +134,7 @@ def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado
             tipo=tipo,
             limite_wip=coluna.get("limite_wip"),
             tempo_estimado_horas=coluna.get("tempo_estimado_horas"),
+            sem_entrada_a_mao=coluna.get("sem_entrada_a_mao") is True,
         )
     if privado and autor is not None:
         fluxo.membros.add(autor)
@@ -145,10 +146,10 @@ def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado
 
 
 @transaction.atomic
-def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pai=None, copia_de=None, de_tarefa=False):
+def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pai=None, copia_de=None, de_tarefa=False, a_mao=True):
     """Creates the card with the organization's next number and, when a column is given, puts it in that column's flow.
     `copia_de` is the card it is a copy of, which the timeline names (see `duplicar_card`); `de_tarefa` says it was a
-    task until now (see `transformar_em_card`)."""
+    task until now (see `transformar_em_card`); `a_mao` is as in `vincular_card`."""
     titulo = titulo.strip()
     if not titulo:
         raise ValidationError(_("O card precisa de um título."))
@@ -167,7 +168,7 @@ def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pa
         _registrar(card_pai, Evento.Tipo.CARD_FILHO, autor, dados={"numero": card.numero, "titulo": card.titulo})
     _avisar_depois_do_commit(sinais.card_criado, card=card, autor=autor)
     if coluna is not None:
-        vincular_card(card, coluna, autor)
+        vincular_card(card, coluna, autor, a_mao=a_mao)
     return card
 
 
@@ -573,13 +574,22 @@ def apagar_comentario(comentario, autor):
 # Flow links
 
 
+def _exigir_entrada_a_mao(coluna, autor):
+    """Without an author, it is the system that puts the card in: an automation, a request, an email..."""
+    if coluna.sem_entrada_a_mao and autor is not None:
+        raise ValidationError(_("Na coluna %(coluna)s, os cards não entram à mão.") % {"coluna": coluna.nome})
+
+
 @transaction.atomic
-def vincular_card(card, coluna, autor):
-    """Puts the card in the column's flow, at the end of the column. A card can only be in each flow once."""
+def vincular_card(card, coluna, autor, *, a_mao=True):
+    """Puts the card in the column's flow, at the end of the column. A card can only be in each flow once. A column may
+    take no cards by hand: `a_mao=False` says that the author did something else (sent a form) and the card came of it."""
     fluxo = coluna.fluxo
     _exigir_mesma_organizacao(card.organizacao_id, fluxo)
     if Vinculo.objects.filter(card=card, fluxo=fluxo).exists():
         raise ValidationError(_("O card já está no fluxo %(fluxo)s.") % {"fluxo": fluxo})
+    if a_mao:
+        _exigir_entrada_a_mao(coluna, autor)
     ultima = Vinculo.objects.filter(coluna=coluna).aggregate(ultima=Max("posicao"))["ultima"]
     agora = timezone.now()
     vinculo = Vinculo.objects.create(
@@ -613,6 +623,8 @@ def mover_card(vinculo, coluna, autor, antes_de=None):
         raise ValidationError(_("A coluna é de outro fluxo."))
     de_coluna = vinculo.coluna
     mudou = de_coluna.pk != coluna.pk
+    if mudou:
+        _exigir_entrada_a_mao(coluna, autor)
 
     irmaos = Vinculo.objects.filter(coluna=coluna).exclude(pk=vinculo.pk)
     vizinho = irmaos.filter(pk=antes_de).first() if antes_de else None
@@ -868,7 +880,7 @@ def criar_grupo_com_tarefas(card, nome, tarefas, autor):
         _avisar_depois_do_commit(sinais.tarefa_criada, tarefa=tarefa, autor=autor)
         novas.append(tarefa)
     titulos = [tarefa.titulo for tarefa in novas]
-    registrar_no_card(card, autor, CRIOU_O_GRUPO, grupo=nome.strip()[:80], tarefas=", ".join(titulos[:10]) + ("…" if titulos[10:] else ""))
+    registrar_no_card(card, autor, CRIOU_O_GRUPO, grupo=nome.strip()[:80], tarefas=", ".join(titulos[:10]) + (" (…)" if titulos[10:] else ""))
     return novas
 
 

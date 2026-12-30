@@ -1,12 +1,14 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from organizacoes.acesso import com_organizacao
 from trabalho.models import Card, Fluxo
 
 from . import motor, resumo, servicos
-from .forms import AutomacaoForm
+from .forms import AutomacaoForm, HorarioForm
+from .horario import da_organizacao
 from .models import Automacao, Execucao
 
 PERMISSAO = "automacoes.configurar"
@@ -30,7 +32,7 @@ def fluxo(request, organizacao, membro, fluxo):
             [
                 {
                     "regra": regra,
-                    "atraso": resumo.atraso(regra.atraso_em_minutos),
+                    "quando": resumo.quando(regra),
                     "condicoes": resumo.condicoes(regra, nomes),
                     "acoes": resumo.acoes(regra, nomes),
                 }
@@ -81,4 +83,20 @@ def automacao(request, organizacao, membro, fluxo=None, pk=None):
             servicos.alterar_automacao(regra, form.campos_da_regra(), por=request.user)
         messages.success(request, _("Automação %(nome)s salva.") % {"nome": regra.nome})
         return voltar
-    return render(request, "automacoes/automacao.html", {"fluxo": fluxo, "regra": regra, "form": form})
+    return render(
+        request,
+        "automacoes/automacao.html",
+        {"fluxo": fluxo, "regra": regra, "form": form, "horario": resumo.horario(da_organizacao(organizacao))},
+    )
+
+
+@com_organizacao(modulo="automacoes", admin=True)
+def horario(request, organizacao, membro):
+    """The organization's working hours, for the automations that wait only while people are at work."""
+    atual = da_organizacao(organizacao)
+    form = HorarioForm(request.POST or None, initial={"dias": atual.dias, "inicio": atual.inicio, "fim": atual.fim})
+    if request.method == "POST" and form.is_valid():
+        servicos.mudar_horario(organizacao, form.cleaned_data, por=request.user)
+        messages.success(request, _("Horário de trabalho salvo."))
+        return redirect("automacoes:horario", slug=organizacao.slug)
+    return render(request, "automacoes/horario.html", {"form": form, "fuso": timezone.get_current_timezone_name()})

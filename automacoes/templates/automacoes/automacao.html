@@ -15,10 +15,16 @@
     <legend>{% translate "Quando" %}</legend>
     <p>{{ form.coluna.errors }}{{ form.coluna.label_tag }} {{ form.coluna }}</p>
     <p>{{ form.gatilho.errors }}<label class="oculto" for="{{ form.gatilho.id_for_label }}">{{ form.gatilho.label }}</label>{{ form.gatilho }}</p>
+    <div class="qual-tarefa">
+      <p>{{ form.qual_tarefa.errors }}{{ form.qual_tarefa.label_tag }} {{ form.qual_tarefa }}</p>
+      <p class="ajuda">{{ form.qual_tarefa.help_text }}</p>
+    </div>
     <div class="linha-form espera">
       <div>{{ form.atraso.errors }}{{ form.atraso.label_tag }} {{ form.atraso }}</div>
       <div><label class="oculto" for="{{ form.unidade.id_for_label }}">{{ form.unidade.label }}</label>{{ form.unidade }}</div>
     </div>
+    <p class="campo-marcar">{{ form.so_no_horario }}{{ form.so_no_horario.label_tag }}</p>
+    <p class="ajuda">{% blocktranslate %}O horário de trabalho é {{ horario }}.{% endblocktranslate %} {% translate "Fora dele, a espera para de contar, e o que rodaria na hora fica para quando ele começar." %}{% if membro.e_admin %} <a href="{% url 'automacoes:horario' organizacao.slug %}">{% translate "Mudar o horário" %}</a>{% endif %}</p>
     <p class="ajuda">{% translate "Com zero, a automação roda na hora. Com espera, ela roda depois, se o card ainda estiver na coluna (menos no gatilho de saída)." %}</p>
   </fieldset>
 

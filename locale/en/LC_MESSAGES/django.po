@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 13:29-0300\n"
+"POT-Creation-Date: 2026-12-30 13:45-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -926,8 +926,8 @@ msgstr "Service inbox saved."
 msgid "Automações"
 msgstr "Automations"
 
-msgid "Regras nas colunas dos fluxos: quando um card entra, sai ou tem as tarefas concluídas, depois de um tempo e se as condições valem, o Cardume move, vincula, muda o status, põe tags, cria tarefas e mais."
-msgstr "Rules on the flows' columns: when a card enters, leaves or has its tasks done, after a while and if the conditions hold, Cardume moves it, links it, changes its status, adds tags, creates tasks and more."
+msgid "Regras nas colunas dos fluxos: quando um card entra, sai ou tem tarefas concluídas, depois de um tempo e se as condições valem, o Cardume move, vincula, muda o status, põe tags, cria tarefas, avisa o cliente e mais."
+msgstr "Rules on the flows' columns: when a card enters, leaves or has tasks completed, after a while and if the conditions hold, Cardume moves it, links it, changes its status, adds tags, creates tasks, tells the client and more."
 
 msgid "Criar e alterar as automações dos fluxos que vê"
 msgstr "Create and change the automations of the flows they see"
@@ -945,6 +945,12 @@ msgstr "Automation changed"
 #, python-format
 msgid "alterou a automação %(automacao)s em %(fluxo)s"
 msgstr "changed the automation %(automacao)s in %(fluxo)s"
+
+msgid "Horário de trabalho alterado"
+msgstr "Working hours changed"
+
+msgid "alterou o horário de trabalho das automações"
+msgstr "changed the automations' working hours"
 
 msgid "Automação apagada"
 msgstr "Automation deleted"
@@ -995,11 +1001,29 @@ msgstr "Tasks and child cards"
 msgid "criar uma tarefa, criar um card"
 msgstr "create a task, create a card"
 
+msgid "Dias de trabalho"
+msgstr "Working days"
+
+msgid "Das"
+msgstr "From"
+
+msgid "Às"
+msgstr "To"
+
+msgid "O fim precisa ser pelo menos uma hora depois do começo, no mesmo dia."
+msgstr "The end must be at least one hour after the start, on the same day."
+
 msgid "Nome da automação"
 msgstr "Automation name"
 
 msgid "Coluna"
 msgstr "Column"
+
+msgid "Qual tarefa"
+msgstr "Which task"
+
+msgid "O título dela, sem diferença entre maiúsculas e minúsculas. Em branco, vale qualquer tarefa. As privadas não contam."
+msgstr "Its title, in upper or lower case. Blank means any task. Private ones don't count."
 
 msgid "Esperar"
 msgstr "Wait"
@@ -1015,6 +1039,9 @@ msgstr "hours"
 
 msgid "dias"
 msgstr "days"
+
+msgid "Contar só o horário de trabalho"
+msgstr "Count working hours only"
 
 msgid "Se o status for"
 msgstr "If the status is"
@@ -1133,11 +1160,26 @@ msgstr "When a card leaves the column"
 msgid "Quando todas as tarefas de um card da coluna estão concluídas"
 msgstr "When all the tasks of a card in the column are done"
 
+msgid "Quando uma tarefa de um card da coluna é concluída"
+msgstr "When a task of a card in the column is completed"
+
+msgid "Todas as horas"
+msgstr "Around the clock"
+
+msgid "Só o horário de trabalho"
+msgstr "Working hours only"
+
+msgid "Só os dias de trabalho"
+msgstr "Working days only"
+
 msgid "quando"
 msgstr "when"
 
 msgid "esperar"
 msgstr "wait"
+
+msgid "contagem da espera"
+msgstr "how the wait is counted"
 
 msgid "ligada"
 msgstr "on"
@@ -1159,6 +1201,15 @@ msgstr "Skipped"
 
 msgid "Com erro"
 msgstr "Failed"
+
+msgid "das"
+msgstr "from"
+
+msgid "às"
+msgstr "to"
+
+msgid "horário de trabalho"
+msgstr "working hours"
 
 msgid "Parou aqui uma sequência de automações que disparam umas às outras."
 msgstr "A chain of automations triggering each other stopped here."
@@ -1287,8 +1338,30 @@ msgstr "the person to lead the card"
 msgid "alguém para pôr na equipe"
 msgstr "someone to add to the team"
 
+#, python-format
+msgid "Quando a tarefa “%(tarefa)s” de um card da coluna é concluída"
+msgstr "When the task “%(tarefa)s” of a card in the column is completed"
+
+msgid "na hora, no horário de trabalho"
+msgstr "right away, in working hours"
+
 msgid "na hora"
 msgstr "right away"
+
+#, python-format
+msgid "%(espera)s de trabalho"
+msgstr "%(espera)s of work"
+
+#, python-format
+msgid "%(dias)s, das %(inicio)s às %(fim)s"
+msgstr "%(dias)s, from %(inicio)s to %(fim)s"
+
+#, python-format
+msgid "de %(de)s a %(ate)s"
+msgstr "%(de)s to %(ate)s"
+
+msgid "e"
+msgstr "and"
 
 #, python-format
 msgid "depois de %(n)s dia"
@@ -1410,6 +1483,16 @@ msgstr "New automation"
 msgid "Automações de %(nome)s"
 msgstr "Automations of %(nome)s"
 
+#, python-format
+msgid "O horário de trabalho é %(horario)s."
+msgstr "The working hours are %(horario)s."
+
+msgid "Fora dele, a espera para de contar, e o que rodaria na hora fica para quando ele começar."
+msgstr "Outside them, the wait stops counting, and what would run right away is left for when they start."
+
+msgid "Mudar o horário"
+msgstr "Change the hours"
+
 msgid "Com zero, a automação roda na hora. Com espera, ela roda depois, se o card ainda estiver na coluna (menos no gatilho de saída)."
 msgstr "With zero, the automation runs right away. With a wait, it runs later, if the card is still in the column (except for the leaving trigger)."
 
@@ -1447,8 +1530,8 @@ msgstr "Flow settings"
 msgid "Criar automação"
 msgstr "Create automation"
 
-msgid "Cada automação fica numa coluna: quando um card entra, sai ou tem todas as tarefas concluídas, depois do tempo de espera e se as condições valem, o Cardume faz as ações por você. O que ela fizer aparece na linha do tempo do card, com o nome dela."
-msgstr "Each automation sits on a column: when a card enters, leaves or has all its tasks done, after the wait and if the conditions hold, Cardume does the actions for you. What it does shows in the card's timeline, under its name."
+msgid "Cada automação fica numa coluna: quando um card entra, sai ou tem tarefas concluídas, depois do tempo de espera e se as condições valem, o Cardume faz as ações por você. O que ela fizer aparece na linha do tempo do card, com o nome dela."
+msgstr "Each automation sits on a column: when a card enters, leaves or has tasks completed, after the wait and if the conditions hold, Cardume does the actions for you. What it does shows in the card's timeline, under its name."
 
 msgid "Desligada"
 msgstr "Off"
@@ -1481,6 +1564,22 @@ msgstr "The automations haven't run yet."
 msgid "Crie uma automação para ver aqui o que ela fez."
 msgstr "Create an automation to see here what it did."
 
+msgid "Horário de trabalho"
+msgstr "Working hours"
+
+msgid "Vale para as automações marcadas com “Contar só o horário de trabalho”: uma espera de 2 horas que começa às 17h de sexta termina na segunda. As que já estão esperando não mudam."
+msgstr "It applies to the automations marked “Count working hours only”: a 2-hour wait that starts at 5 pm on a Friday ends on Monday. The ones already waiting don't change."
+
+#, python-format
+msgid "Pelo relógio de %(fuso)s, o da instalação. Feriados não são levados em conta."
+msgstr "By the clock of %(fuso)s, the installation's. Holidays are not taken into account."
+
+msgid "Salvar o horário"
+msgstr "Save the hours"
+
+msgid "As automações podem contar as esperas só dentro dele."
+msgstr "Automations can count their waits only within them."
+
 #, python-format
 msgid "%(total)s automação ligada neste fluxo."
 msgid_plural "%(total)s automações ligadas neste fluxo."
@@ -1497,6 +1596,9 @@ msgstr "Automation %(nome)s deleted."
 #, python-format
 msgid "Automação %(nome)s salva."
 msgstr "Automation %(nome)s saved."
+
+msgid "Horário de trabalho salvo."
+msgstr "Working hours saved."
 
 msgid "Campos personalizados"
 msgstr "Custom fields"
@@ -7193,6 +7295,9 @@ msgstr "expected time (hours)"
 msgid "Quanto tempo um card deve ficar na coluna."
 msgstr "How long a card should stay in the column."
 
+msgid "sem entrada à mão"
+msgstr "no cards by hand"
+
 msgid "Ativo"
 msgstr "Active"
 
@@ -7304,8 +7409,8 @@ msgid "%(tipo)s em %(card)s"
 msgstr "%(tipo)s on %(card)s"
 
 #, python-format
-msgid "criou o grupo de tarefas %(grupo)s: %(tarefas)s"
-msgstr "created the task group %(grupo)s: %(tarefas)s"
+msgid "criou o grupo de tarefas %(grupo)s: %(tarefas)s."
+msgstr "created the task group %(grupo)s: %(tarefas)s."
 
 msgid "Os itens precisam ser da mesma organização."
 msgstr "The items must belong to the same organization."
@@ -7324,6 +7429,10 @@ msgstr "Invalid status."
 
 msgid "O comentário está vazio."
 msgstr "The comment is empty."
+
+#, python-format
+msgid "Na coluna %(coluna)s, os cards não entram à mão."
+msgstr "Cards can't be put in the column %(coluna)s by hand."
 
 #, python-format
 msgid "O card já está no fluxo %(fluxo)s."
@@ -7788,12 +7897,18 @@ msgstr "Order"
 msgid "Limite de WIP"
 msgstr "WIP limit"
 
+msgid "Sem entrada à mão"
+msgstr "No cards by hand"
+
 msgctxt "coluna"
 msgid "nova"
 msgstr "new"
 
 msgid "A última linha em branco cria uma coluna nova. Para mais de uma, salve e repita."
 msgstr "The blank last row creates a new column. For more than one, save and repeat."
+
+msgid "Sem entrada à mão: ninguém põe cards na coluna, só o que chega sozinho, por uma automação, um formulário, um e-mail ou uma importação. Tirar os cards de lá continua livre."
+msgstr "No cards by hand: nobody puts cards in the column, only what arrives on its own does, from an automation, a form, an email or an import. Taking cards out of it stays free."
 
 msgid "Salvar fluxo"
 msgstr "Save flow"
@@ -7914,6 +8029,9 @@ msgstr "Cards in the column and the WIP limit"
 
 msgid "Cards na coluna"
 msgstr "Cards in the column"
+
+msgid "Os cards chegam aqui sozinhos"
+msgstr "Cards get here on their own"
 
 #, python-format
 msgid "Novo card em %(coluna)s"
@@ -8075,6 +8193,10 @@ msgstr "Could not save. %(erros)s"
 #, python-format
 msgid "O fluxo %(fluxo)s não tem colunas."
 msgstr "The flow %(fluxo)s has no columns."
+
+#, python-format
+msgid "Em nenhuma coluna de %(fluxo)s os cards entram à mão."
+msgstr "No column of %(fluxo)s takes cards by hand."
 
 #, python-format
 msgid "O card entrou no fluxo %(fluxo)s, na coluna %(coluna)s."

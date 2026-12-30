@@ -416,6 +416,8 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 }
 
 .raia-mais { padding: 0.15rem 0.8rem 0.6rem; font-size: var(--t-1); }
+.raia-sozinha { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .47rem 1.05rem .67rem; color: var(--tinta-suave); font-size: var(--t-1); }
+.raia-sozinha .icone { width: 1rem; height: 1rem; flex: none; }
 .novo-card { position: relative; padding: 0.15rem 0.5rem 0.35rem; }
 .novo-card .icone { position: absolute; left: 1.05rem; top: 50%; width: 1rem; height: 1rem; margin-top: -.6rem; color: var(--agua); stroke-width: 2.4; pointer-events: none; }
 .capa:not([draggable]) { cursor: default; }
@@ -455,6 +457,11 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .editar-campos summary { cursor: pointer; color: var(--agua); font-weight: 600; font-size: var(--t-1); }
 .editar-campos form { margin-top: .75rem; }
 .editar-campos .formulario > div { margin-bottom: .75rem; }
+.linha-form.tarefa-pronta { align-items: center; gap: .5rem 1.5rem; padding: .75rem 0 1rem; border-bottom: 1px solid var(--linha); }
+.linha-form.tarefa-pronta > * { flex: 0 0 auto; }
+.linha-form.tarefa-pronta > .titulo { flex: 1 1 100%; }
+.tarefa-pronta .prazo { display: flex; align-items: center; gap: .5rem; }
+.tarefa-pronta .prazo input { width: 5rem; }
 .linha-form.opcao { margin-bottom: .5rem; align-items: center; }
 .linha-form.opcao .campo-marcar { flex: 0 0 auto; }
 
@@ -465,7 +472,8 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .grupo-topo progress { width: 6rem; height: .45rem; accent-color: var(--ok); margin-left: auto; }
 .grupo-acoes, .novo-grupo { margin-top: .5rem; }
 .grupo-acoes summary, .novo-grupo summary { cursor: pointer; color: var(--agua); font-size: var(--t-1); font-weight: 600; }
-.grupo-acoes form { margin-top: .5rem; }
+.grupo-acoes form, .novo-grupo form { margin-top: .5rem; }
+.novo-grupo p { margin: .5rem 0 0; }
 .nova-tarefa { margin-top: 1.25rem; }
 
 /* Description versions */
@@ -874,6 +882,7 @@ tr:last-child td { border-bottom: 0; }
 .etapa { border: 0; border-top: 1px solid var(--linha); padding: 1rem 0 0; margin: 1.25rem 0 0; }
 .etapa legend { font-weight: 700; font-size: var(--t1); padding: 0 .5rem 0 0; }
 .linha-form.espera > * { flex: 0 0 auto; }
+.linha-form.espera + .campo-marcar { margin-top: .75rem; }
 /* what an automation does, in groups that open: a rule fills in one or two of them */
 .grupo-de-acoes { border: 1px solid var(--linha); border-radius: var(--raio); margin-bottom: .5rem; padding: 0 .9rem; }
 .grupo-de-acoes > summary { cursor: pointer; padding: .7rem 0; }
@@ -882,6 +891,10 @@ tr:last-child td { border-bottom: 0; }
 .grupo-de-acoes[open] > summary { margin-bottom: .25rem; }
 .grupo-de-acoes > p, .grupo-de-acoes > .linha-form { margin: 0 0 .75rem; }
 .grupo-de-acoes > .linha-form { align-items: flex-start; }
+/* only the trigger about one task asks which one */
+@supports selector(:has(*)) {
+  form:not(:has(option[value="tarefa_concluida"]:checked)) .qual-tarefa { display: none; }
+}
 .escolhas { border: 0; padding: 0; margin: 0 0 .75rem; }
 .escolhas legend { padding: 0; margin-bottom: .25rem; font-weight: 600; font-size: var(--t-1); }
 .colunas-das-automacoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 1rem; margin-top: 1rem; }

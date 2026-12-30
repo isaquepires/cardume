@@ -26,6 +26,7 @@ from modulos.registro import acoes_de_automacao, ligado, obter
 from trabalho import servicos, sinais
 from trabalho.models import Card, Coluna, Tag, Tarefa, Vinculo
 
+from .horario import executar_em
 from .models import Automacao, Execucao
 
 logger = logging.getLogger("cardume.automacoes")
@@ -153,11 +154,24 @@ def _tarefa_concluida(sender, tarefa, **kwargs):
     card = tarefa.card
     if card is None or not ligado(card.organizacao, "automacoes"):
         return
+    colunas = list(Vinculo.objects.filter(card=card).values_list("coluna_id", flat=True))
+    # a private task is between the people in it: a rule set on one would tell others that it is done
+    if not tarefa.privada:
+        for coluna_id in colunas:
+            for regra in _regras(coluna_id, Automacao.Gatilho.TAREFA_CONCLUIDA):
+                if _e_a_tarefa(regra, tarefa):
+                    disparar(regra, card)
     if Tarefa.objects.filter(card=card, concluida_em__isnull=True).exists():
         return
-    for coluna_id in Vinculo.objects.filter(card=card).values_list("coluna_id", flat=True):
+    for coluna_id in colunas:
         for regra in _regras(coluna_id, Automacao.Gatilho.TAREFAS_CONCLUIDAS):
             disparar(regra, card)
+
+
+def _e_a_tarefa(regra, tarefa):
+    """Whether the task is the one the rule waits for, by its title; a rule that names none waits for any."""
+    titulo = regra.condicoes.get("tarefa")
+    return not titulo or titulo.strip().casefold() == tarefa.titulo.strip().casefold()
 
 
 def disparar(regra, card):
@@ -169,14 +183,12 @@ def disparar(regra, card):
     ontem = agora - timedelta(days=1)
     if Execucao.objects.filter(automacao=regra, card=card, criada_em__gte=ontem).count() >= LIMITE_POR_DIA:
         return _registrar_pulada(regra, card, _nota("limite", limite=LIMITE_POR_DIA))
+    quando = executar_em(regra, agora)
     # a rule that waits starts a new chain when its time comes: a reminder that repeats is not a loop
     execucao = Execucao.objects.create(
-        automacao=regra,
-        card=card,
-        executar_em=agora + timedelta(minutes=regra.atraso_em_minutos),
-        profundidade=1 if regra.atraso_em_minutos else _profundidade.get() + 1,
+        automacao=regra, card=card, executar_em=quando, profundidade=1 if quando > agora else _profundidade.get() + 1
     )
-    if regra.atraso_em_minutos == 0 and not _e_do_trabalhador(regra):
+    if quando <= agora and not _e_do_trabalhador(regra):
         with _no_nivel(execucao.profundidade), transaction.atomic():
             executar(execucao)
     return execucao

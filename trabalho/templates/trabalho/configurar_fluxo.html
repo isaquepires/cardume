@@ -14,9 +14,10 @@
   <p class="suave">{% translate "A ordem vai do menor número para o maior. O tipo Entrada marca onde os cards começam, e Finalizado conta como concluído nos indicadores. O limite de WIP e as horas previstas são opcionais: o quadro avisa quando passam." %}</p>
   {{ colunas.management_form }}
   {{ colunas.non_form_errors }}
+  <div class="rolagem">
   <table>
     <thead>
-      <tr><th scope="col">{% translate "Nome" %}</th><th scope="col">{% translate "Tipo" %}</th><th scope="col">{% translate "Ordem" %}</th><th scope="col">{% translate "Limite de WIP" %}</th><th scope="col">{% translate "Horas previstas" %}</th><th scope="col">{% translate "Apagar" %}</th></tr>
+      <tr><th scope="col">{% translate "Nome" %}</th><th scope="col">{% translate "Tipo" %}</th><th scope="col">{% translate "Ordem" %}</th><th scope="col">{% translate "Limite de WIP" %}</th><th scope="col">{% translate "Horas previstas" %}</th><th scope="col">{% translate "Sem entrada à mão" %}</th><th scope="col">{% translate "Apagar" %}</th></tr>
     </thead>
     <tbody>
       {% for f in colunas %}
@@ -26,12 +27,15 @@
           <td><label class="oculto" for="{{ f.ordem.id_for_label }}">{% translate "Ordem" %}</label>{{ f.ordem }}</td>
           <td><label class="oculto" for="{{ f.limite_wip.id_for_label }}">{% translate "Limite de WIP" %}</label>{{ f.limite_wip }}</td>
           <td><label class="oculto" for="{{ f.tempo_estimado_horas.id_for_label }}">{% translate "Horas previstas" %}</label>{{ f.tempo_estimado_horas }}</td>
+          <td><label class="oculto" for="{{ f.sem_entrada_a_mao.id_for_label }}">{% translate "Sem entrada à mão" %}</label>{{ f.sem_entrada_a_mao }}</td>
           <td>{% if f.instance.pk %}<label class="oculto" for="{{ f.DELETE.id_for_label }}">{% translate "Apagar" %}</label>{{ f.DELETE }}{% else %}<span class="suave pequeno">{% translate "nova" context "coluna" %}</span>{% endif %}</td>
         </tr>
       {% endfor %}
     </tbody>
   </table>
+  </div>
   <p class="ajuda">{% translate "A última linha em branco cria uma coluna nova. Para mais de uma, salve e repita." %}</p>
+  <p class="ajuda">{% translate "Sem entrada à mão: ninguém põe cards na coluna, só o que chega sozinho, por uma automação, um formulário, um e-mail ou uma importação. Tirar os cards de lá continua livre." %}</p>
   <p><button type="submit">{% translate "Salvar fluxo" %}</button></p>
 </form>
 

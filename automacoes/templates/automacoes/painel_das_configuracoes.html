@@ -1,0 +1,4 @@
+{% load i18n automacoes %}{% if membro.e_admin %}<div class="aviso-modelos">
+  <p><strong>{% translate "Horário de trabalho" %}</strong>: {% horario_de_trabalho organizacao %}. {% translate "As automações podem contar as esperas só dentro dele." %}</p>
+  <p><a class="botao botao-secundario" href="{% url 'automacoes:horario' organizacao.slug %}">{% translate "Mudar o horário" %}</a></p>
+</div>{% endif %}

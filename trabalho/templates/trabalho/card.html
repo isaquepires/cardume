@@ -71,7 +71,7 @@
                   <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
                   <label class="oculto" for="coluna-{{ vinculo.pk }}">{% blocktranslate with fluxo=vinculo.fluxo.nome %}Coluna em {{ fluxo }}{% endblocktranslate %}</label>
                   <select id="coluna-{{ vinculo.pk }}" name="coluna">
-                    {% for coluna in vinculo.fluxo.colunas.all %}<option value="{{ coluna.pk }}" {% if coluna.pk == vinculo.coluna_id %}selected{% endif %}>{{ coluna.nome }}</option>{% endfor %}
+                    {% for coluna in vinculo.fluxo.colunas.all %}{% if coluna.pk == vinculo.coluna_id or not coluna.sem_entrada_a_mao %}<option value="{{ coluna.pk }}" {% if coluna.pk == vinculo.coluna_id %}selected{% endif %}>{{ coluna.nome }}</option>{% endif %}{% endfor %}
                   </select>
                   <button type="submit" class="botao-secundario">{% translate "Mover" %}</button>
                 </form>

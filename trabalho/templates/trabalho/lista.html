@@ -14,7 +14,7 @@
       <span class="pequeno suave">{% translate "Nos cards marcados:" %}</span>
       <div class="acao">
         <label class="oculto" for="lote-coluna">{% translate "Coluna" %}</label>
-        <select id="lote-coluna" name="coluna">{% for coluna in colunas %}<option value="{{ coluna.pk }}">{{ coluna.nome }}</option>{% endfor %}</select>
+        <select id="lote-coluna" name="coluna">{% for coluna in colunas %}{% if not coluna.sem_entrada_a_mao %}<option value="{{ coluna.pk }}">{{ coluna.nome }}</option>{% endif %}{% endfor %}</select>
         <button type="submit" name="acao" value="mover" class="botao-secundario">{% translate "Mover" %}</button>
       </div>
       {% if tags %}

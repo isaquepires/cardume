@@ -94,6 +94,12 @@
   quadro.addEventListener("dragover", (evento) => {
     const lista = evento.target.closest("[data-coluna]");
     if (!lista || !arrastado) return;
+    if ("fechada" in lista.dataset && lista !== origem.lista) {
+      // nobody puts cards in this one: the card waits where it came from, and letting it go here leaves it there
+      origem.lista.insertBefore(arrastado, origem.proxima);
+      atualizarNiveis();
+      return;
+    }
     evento.preventDefault();
     const proxima = depoisDe(lista, evento.clientY);
     if (proxima) {
@@ -105,7 +111,8 @@
   });
 
   quadro.addEventListener("drop", (evento) => {
-    if (!arrastado || !evento.target.closest("[data-coluna]")) return;
+    const lista = evento.target.closest("[data-coluna]");
+    if (!arrastado || !lista || lista !== arrastado.parentElement) return;
     evento.preventDefault();
     soltou = true;
     const mudou = arrastado.parentElement !== origem.lista || arrastado.nextElementSibling !== origem.proxima;
@@ -127,7 +134,10 @@
     const todas = listas();
     const posicao = todas.indexOf(lista);
     if (evento.key === "ArrowLeft" || evento.key === "ArrowRight") {
-      const destino = todas[posicao + (evento.key === "ArrowLeft" ? -1 : 1)];
+      const passo = evento.key === "ArrowLeft" ? -1 : 1;
+      let proxima = posicao + passo;
+      while (todas[proxima] && "fechada" in todas[proxima].dataset) proxima += passo;
+      const destino = todas[proxima];
       if (!destino) return;
       destino.appendChild(capa);
     } else if (evento.key === "ArrowUp" && capa.previousElementSibling) {

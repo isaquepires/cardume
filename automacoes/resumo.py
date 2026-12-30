@@ -1,17 +1,45 @@
 """A rule in words, for the list of a flow's automations."""
 
 from django.contrib.auth import get_user_model
+from django.utils.dates import WEEKDAYS
+from django.utils.text import get_text_list
+from django.utils.translation import get_language, ngettext
 from django.utils.translation import gettext as _
-from django.utils.translation import ngettext
 
 from modulos import registro
 from trabalho.models import Card, Coluna, Tag
 
 
-def atraso(minutos):
+def quando(regra):
+    """The trigger and the wait: "When a card enters the column, after 2 hours"."""
+    gatilho, uteis = regra.get_gatilho_display(), regra.contagem != regra.Contagem.CORRIDA
+    if regra.gatilho == regra.Gatilho.TAREFA_CONCLUIDA and regra.condicoes.get("tarefa"):
+        gatilho = _("Quando a tarefa “%(tarefa)s” de um card da coluna é concluída") % {"tarefa": regra.condicoes["tarefa"]}
+    if not regra.atraso_em_minutos:
+        return f"{gatilho}, {_('na hora, no horário de trabalho') if uteis else _('na hora')}"
+    # 24 working hours are not one day
+    espera = atraso(regra.atraso_em_minutos, em_dias=regra.contagem != regra.Contagem.HORAS_UTEIS)
+    return f"{gatilho}, {_('%(espera)s de trabalho') % {'espera': espera} if uteis else espera}"
+
+
+def horario(dados):
+    """The working hours: "Monday to Friday, from 09:00 to 18:00"."""
+    numeros = sorted(dados.dias)
+    dias = [str(WEEKDAYS[dia]) for dia in numeros]
+    if get_language().startswith("pt"):  # Django gives them ready to start a sentence, and Portuguese has them in lowercase
+        dias = [dia.lower() for dia in dias]
+    seguidos = len(dias) > 2 and numeros[-1] - numeros[0] == len(dias) - 1
+    return _("%(dias)s, das %(inicio)s às %(fim)s") % {
+        "dias": _("de %(de)s a %(ate)s") % {"de": dias[0], "ate": dias[-1]} if seguidos else get_text_list(dias, _("e")),
+        "inicio": dados.inicio.strftime("%H:%M"),
+        "fim": dados.fim.strftime("%H:%M"),
+    }
+
+
+def atraso(minutos, em_dias=True):
     if not minutos:
         return _("na hora")
-    if minutos % (60 * 24) == 0:
+    if em_dias and minutos % (60 * 24) == 0:
         dias = minutos // (60 * 24)
         return ngettext("depois de %(n)s dia", "depois de %(n)s dias", dias) % {"n": dias}
     if minutos % 60 == 0:

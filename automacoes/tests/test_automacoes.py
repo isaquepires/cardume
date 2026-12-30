@@ -31,10 +31,10 @@ class Base(TestCase):
         self.cobranca = self.financeiro.colunas.order_by("ordem").first()
         self.vip = servicos.criar_tag(self.organizacao, "VIP")
 
-    def regra(self, coluna, gatilho=Gatilho.ENTROU, *, atraso=0, condicoes=None, nome="Regra", **acoes):
+    def regra(self, coluna, gatilho=Gatilho.ENTROU, *, atraso=0, contagem="corrida", condicoes=None, nome="Regra", **acoes):
         return Automacao.objects.create(
             organizacao=self.organizacao, coluna=coluna, nome=nome, gatilho=gatilho,
-            atraso_em_minutos=atraso, condicoes=condicoes or {}, acoes=acoes,
+            atraso_em_minutos=atraso, contagem=contagem, condicoes=condicoes or {}, acoes=acoes,
         )
 
     def card(self, titulo="Site da padaria", coluna=None):

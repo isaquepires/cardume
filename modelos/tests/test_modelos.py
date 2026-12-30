@@ -40,7 +40,7 @@ class ModelosTestes(TestCase):
     def test_salvar_usar_e_apagar_um_modelo_proprio(self):
         producao = fluxo(self.organizacao, self.ana, nome="Produção", colunas=("Briefing", "Criação", "Entregue"))
         criacao = producao.colunas.get(nome="Criação")
-        criacao.limite_wip, criacao.tempo_estimado_horas = 4, 30
+        criacao.limite_wip, criacao.tempo_estimado_horas, criacao.sem_entrada_a_mao = 4, 30, True
         criacao.save()
         configuracao = self.client.get(reverse("trabalho:configurar_fluxo", args=[self.slug, producao.pk]))
         self.assertContains(configuracao, "Salvar como modelo")
@@ -48,12 +48,15 @@ class ModelosTestes(TestCase):
         self.assertRedirects(resposta, self.lista)
         modelo = Modelo.objects.get()
         self.assertEqual(str(modelo), "Produção da agência")
-        self.assertEqual(modelo.colunas[1], {"nome": "Criação", "tipo": "andamento", "limite_wip": 4, "tempo_estimado_horas": 30})
+        self.assertEqual(modelo.colunas[1], {
+            "nome": "Criação", "tipo": "andamento", "limite_wip": 4, "tempo_estimado_horas": 30, "sem_entrada_a_mao": True,
+        })
         self.assertContains(self.client.get(self.lista), "Modelos de Agência Maré")
 
         self.client.post(reverse("modelos:usar", args=[self.slug, f"org-{modelo.pk}"]), {"nome": "Produção 2"})
         copia = Fluxo.objects.get(nome="Produção 2")
-        self.assertEqual(copia.colunas.get(nome="Criação").limite_wip, 4)
+        igual = copia.colunas.get(nome="Criação")
+        self.assertEqual((igual.limite_wip, igual.tempo_estimado_horas, igual.sem_entrada_a_mao), (4, 30, True))
 
         self.client.post(reverse("modelos:salvar", args=[self.slug, producao.pk]), {"nome": ""})
         self.assertTrue(Modelo.objects.filter(nome="Produção").exists())
