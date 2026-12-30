@@ -159,7 +159,7 @@ cd cardume
 cp .env.example .env
 ```
 
-Assim você acompanha a `main`, que muda conforme o trabalho anda. Para ficar numa versão fixa, escolha uma nas [versões publicadas](https://github.com/isaquepires/cardume/releases) e rode `git checkout v0.2.0` (com o nome dela) antes de seguir.
+Assim você acompanha a `main`, que muda conforme o trabalho anda. Para ficar numa versão fixa, escolha uma nas [versões publicadas](https://github.com/isaquepires/cardume/releases) e rode `git checkout v0.3.0` (com o nome dela) antes de seguir.
 
 `sh deploy/preparar.sh cardume.exemplo.com.br` (com o seu endereço, no lugar do `cp`) preenche tudo abaixo menos o e-mail, com o cadastro só por convite. À mão, no `.env`:
 
@@ -180,7 +180,7 @@ Sem `--profile https`, o Cardume escuta só em http://127.0.0.1:8000, para quem 
 | Para | Rode |
 |---|---|
 | Atualizar, acompanhando a `main` | `git pull && docker compose --profile https up -d --build` |
-| Atualizar para outra versão publicada | `git fetch --tags && git checkout v0.2.0 && docker compose --profile https up -d --build`, com o nome da versão nova |
+| Atualizar para outra versão publicada | `git fetch --tags && git checkout v0.3.0 && docker compose --profile https up -d --build`, com o nome da versão nova |
 | Acompanhar os logs | `docker compose logs -f app trabalhador` |
 | Fazer backup do banco | `docker compose exec -T banco pg_dump -U cardume --format=custom cardume > cardume.dump` (restaurar, agendar e o que mais guardar: [docs/BACKUP.md](https://github.com/isaquepires/cardume/blob/main/docs/BACKUP.md), em inglês) |
 
