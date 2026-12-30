@@ -154,6 +154,7 @@
                 <input type="hidden" name="acao" value="apagar">
                 <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o grupo (as tarefas ficam no card)" %}</button>
               </form>
+              {% paineis "grupo_de_tarefas" %}
             </details>
           {% endif %}
         </section>
@@ -177,6 +178,7 @@
             <div><label for="novo-grupo-nome">{% translate "Nome do grupo" %}</label><input id="novo-grupo-nome" type="text" name="nome" maxlength="80" required placeholder="{% translate 'Ex.: Briefing, Entrega' %}"></div>
             <button type="submit" class="botao-secundario">{% translate "Criar grupo" %}</button>
           </form>
+          {% paineis "novo_grupo" %}
         </details>{% endif %}
       {% endif %}
     </section>

@@ -86,10 +86,10 @@ class Modulo:
     """What a module tells the core about itself. Set it as the `modulo` attribute of the app's AppConfig.
 
     - `codigo`: short and unique, also the start of its URLs (`/o/<slug>/<codigo>/`) and their namespace;
-    - `paineis`: places in the core's pages (`card`, `quadro`, `visoes`, `configurar_fluxo`, `tarefa`, `apagar_tarefa`, `virar_card`, `apagar_card`,
+    - `paineis`: places in the core's pages (`card`, `quadro`, `visoes`, `configurar_fluxo`, `tarefa`, `apagar_tarefa`, `virar_card`, `apagar_card`, `novo_grupo`, `grupo_de_tarefas`,
       `novo_fluxo`, `painel`, `painel_colunas`, `configuracoes`, `topo`, `menu_da_conta`, `cabeca`) and the template the module renders in each one;
       `visoes` adds a way to see a flow next to its board and list, a link marked `aria-current` when `visao` is the
-      module's; `apagar_tarefa`, beside the button that deletes a task, says what of the module's goes with it, `virar_card` does so where a task becomes a card, and `apagar_card` does the same for a card, as `<li>`s; `cabeca` is inside the `<head>` of every page of the organization, public ones included. A
+      module's; `apagar_tarefa`, beside the button that deletes a task, says what of the module's goes with it, `virar_card` does so where a task becomes a card, and `apagar_card` does the same for a card, as `<li>`s; `novo_grupo` is beside the form that adds a group of tasks to a card, and `grupo_de_tarefas` beside the ones that change a `grupo`; `cabeca` is inside the `<head>` of every page of the organization, public ones included. A
       module may have places in its own pages for the ones that build on it: the contact's page (`contato`), the
       service inbox (`atendimento`);
     - `urls`: path of the module's URL module, if it has pages;
@@ -120,6 +120,8 @@ class Modulo:
     - `destinos_de_importacao`: dotted path of a function that receives a flow (None for one still to be created) and
       the `Membro` importing cards, and returns what the module can take from the columns of their file, as
       `modulos.importacao.Destino` objects that know how to save it (custom fields);
+    - `acao_de_automacao`: dotted path of a `modulos.automacao.AcaoDeAutomacao`, something the module can do for a rule
+      of the automations (fill in custom fields, email the contacts);
     - `copiar_card`: dotted path of a function that receives a card, the copy just made of it, the `Membro` copying and
       `prazos=` (whether dates are copied too), and copies what the module keeps about the card that makes sense in
       another one (custom fields, contacts), leaving out what the member may not see;
@@ -155,6 +157,7 @@ class Modulo:
     exportar_fluxo: str | None = None
     importar_fluxo: str | None = None
     destinos_de_importacao: str | None = None
+    acao_de_automacao: str | None = None
     copiar_card: str | None = None
     avisos: tuple[Aviso, ...] = ()
     urls_gerais: str | None = None
@@ -296,7 +299,9 @@ def importar_fluxo(organizacao, fluxo, dados, por=None):
     """Sets up the new flow with what `exportar_fluxo` gave, module by module. Returns the codes of the modules whose
     part was left out because they are not installed or not on in the organization."""
     deixados = []
-    for codigo, parte in (dados or {}).items():
+    # the ones that give the automations something to do go first, so the rules find what they name (a custom field)
+    partes = sorted((dados or {}).items(), key=lambda parte: getattr(obter(parte[0]), "acao_de_automacao", None) is None)
+    for codigo, parte in partes:
         modulo = obter(codigo)
         if modulo is None or not modulo.importar_fluxo or not ligado(organizacao, codigo):
             deixados.append(codigo)
@@ -311,6 +316,15 @@ def destinos_de_importacao(organizacao, fluxo, membro):
     for modulo in ligados_no_fluxo(fluxo) if fluxo is not None else ligados(organizacao):
         if modulo.destinos_de_importacao:
             yield modulo, list(import_string(modulo.destinos_de_importacao)(fluxo, membro))
+
+
+def acoes_de_automacao(fluxo):
+    """What the modules on in the flow can do for its automations, as {module code: AcaoDeAutomacao}."""
+    return {
+        modulo.codigo: import_string(modulo.acao_de_automacao)
+        for modulo in ligados_no_fluxo(fluxo)
+        if modulo.acao_de_automacao
+    }
 
 
 def copiar_card(card, copia, membro, *, prazos=False):

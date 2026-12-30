@@ -142,7 +142,8 @@ class PaginaTestes(Base):
         grupos = {str(grupo["titulo"]): bool(grupo["aberto"]) for grupo in pagina.context["form"].grupos()}
         self.assertEqual(
             grupos,
-            {"Onde o card fica": False, "Status, prazo e tags": True, "Pessoas e sigilo": True, "Tarefas e cards filhos": False},
+            {"Onde o card fica": False, "Status, prazo e tags": True, "Pessoas e sigilo": True, "Tarefas e cards filhos": False,
+             "E-mail aos contatos": False},
         )
         self.assertContains(pagina, '<details class="grupo-de-acoes" open>', count=2)
         # saving it again changes nothing

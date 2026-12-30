@@ -68,7 +68,7 @@ class SimOuNao(forms.NullBooleanSelect):
         self.choices = [("unknown", "—"), ("true", _("Sim")), ("false", _("Não"))]
 
 
-def _campo_do_form(campo, organizacao):
+def campo_do_form(campo, organizacao):
     Tipo = Campo.Tipo
     comum = {"label": campo.nome, "required": False}
     if campo.tipo == Tipo.TEXTO:
@@ -100,7 +100,7 @@ class ValoresForm(forms.Form):
         self.campos = {}
         for campo in campos:
             nome = f"campo_{campo.pk}"
-            self.fields[nome] = _campo_do_form(campo, organizacao)
+            self.fields[nome] = campo_do_form(campo, organizacao)
             self.campos[nome] = campo
             if campo.pk in valores:
                 self.initial[nome] = valores[campo.pk].valor()

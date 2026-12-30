@@ -1,0 +1,9 @@
+{% load i18n modelos %}{% grupos_prontos organizacao as prontos %}{% if prontos %}
+<form method="post" action="{% url 'modelos:usar_grupo' organizacao.slug card.numero %}" class="linha-form">
+  {% csrf_token %}
+  <div><label for="grupo-pronto">{% translate "Ou use um grupo pronto" %}</label>
+    <select id="grupo-pronto" name="grupo">{% for pronto in prontos %}<option value="{{ pronto.pk }}">{{ pronto.nome }}</option>{% endfor %}</select>
+  </div>
+  <button type="submit" class="botao-secundario">{% translate "Pôr no card" %}</button>
+</form>
+{% endif %}{% if membro.permite.fluxos.configurar %}<p class="pequeno"><a href="{% url 'modelos:grupos' organizacao.slug %}">{% if prontos %}{% translate "Mudar os grupos prontos" %}{% else %}{% translate "Criar grupos prontos, para usar em vários cards" %}{% endif %}</a></p>{% endif %}

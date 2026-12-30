@@ -13,7 +13,7 @@
           <ol class="conversa conversa-curta">
             {% for recado in recados %}
               <li id="recado-{{ recado.pk }}" class="mensagem {% if recado.da_equipe %}mensagem-enviada{% else %}mensagem-recebida{% endif %}">
-                <p class="pequeno suave"><strong>{% if recado.da_equipe %}{% firstof recado.autor.nome_de_exibicao _("Alguém") %}{% else %}{% firstof recado.contato.nome _("Um contato apagado") %}{% endif %}</strong></p>
+                <p class="pequeno suave"><strong>{% if recado.da_equipe %}{% if recado.automacao %}{% blocktranslate with nome=recado.automacao %}A automação {{ nome }}{% endblocktranslate %}{% else %}{% firstof recado.autor.nome_de_exibicao _("Alguém") %}{% endif %}{% else %}{% firstof recado.contato.nome _("Um contato apagado") %}{% endif %}</strong></p>
                 {% if recado.texto %}<div class="texto">{{ recado.texto|formatar }}</div>{% endif %}
                 {% for arquivo in recado.arquivos.all %}<p><a href="{% url 'arquivos:baixar' organizacao.slug arquivo.pk %}">{{ arquivo.nome }}</a> <span class="pequeno suave">{{ arquivo.tamanho|filesizeformat }}</span></p>{% endfor %}
                 <div class="linha-de-acoes pequeno suave"><time datetime="{{ recado.criado_em|date:'c' }}">{{ recado.criado_em|date:"SHORT_DATETIME_FORMAT" }}</time>{% if pode_publicar %}{% if membro.e_admin or recado.autor_id == user.pk %} <form method="post" action="{% url 'portal:apagar_recado' organizacao.slug recado.pk %}">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo pequeno">{% translate "Apagar" %}</button></form>{% endif %}{% endif %}</div>

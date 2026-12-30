@@ -281,7 +281,8 @@ def tirar_do_portal(card, por):
 
 @transaction.atomic
 def escrever(card, por, texto, anexos=()):
-    """The team writes to those who see the card in the portal. `anexos` are files of the card."""
+    """The team writes to those who see the card in the portal. `anexos` are files of the card. Without `por`, it is
+    an automation that writes, in the organization's name."""
     texto = texto.replace("\x00", "").strip()
     if not Publicacao.objects.filter(card=card, no_ar=True).exists():
         raise ValidationError(_("O card não está no portal."))
@@ -289,7 +290,8 @@ def escrever(card, por, texto, anexos=()):
         raise ValidationError(_("Escreva a mensagem ou escolha um arquivo."))
     if any(arquivo.card_id != card.pk for arquivo in anexos):
         raise ValidationError(_("Escolha arquivos deste card."))
-    recado = Recado.objects.create(card=card, da_equipe=True, autor=por, texto=texto)
+    automacao = "" if por else trabalho.automacao_atual()
+    recado = Recado.objects.create(card=card, da_equipe=True, autor=por, automacao=automacao, texto=texto)
     recado.arquivos.set(anexos)
     trabalho.registrar_no_card(card, por, ESCREVEU, a_cada=INTERVALO_DAS_LINHAS)
     _por_na_fila(card, recado)

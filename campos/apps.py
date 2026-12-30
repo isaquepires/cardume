@@ -23,6 +23,7 @@ class CamposConfig(AppConfig):
         importar_fluxo="campos.servicos.importar_fluxo",
         copiar_card="campos.servicos.copiar_card",
         destinos_de_importacao="campos.importacao.destinos",
+        acao_de_automacao="campos.automacao.acao",
     )
 
     def ready(self):

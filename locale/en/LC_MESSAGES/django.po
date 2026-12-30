@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 13:15-0300\n"
+"POT-Creation-Date: 2026-12-30 13:29-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1198,6 +1198,10 @@ msgid "O card já tinha líder."
 msgstr "The card already had a lead."
 
 #, python-format
+msgid "Pulei um passo: %(modulo)s está desligado."
+msgstr "Skipped a step: %(modulo)s is turned off."
+
+#, python-format
 msgid "Pulei um passo: %(passo)s já não existe."
 msgstr "Skipped a step: %(passo)s no longer exists."
 
@@ -1328,6 +1332,10 @@ msgstr "it doesn't have the tag %(tag)s"
 msgid "estiver sem líder"
 msgstr "it has no lead"
 
+#, python-format
+msgid "algo de %(modulo)s, que está desligado"
+msgstr "something from %(modulo)s, which is turned off"
+
 msgid "tirar o prazo"
 msgstr "remove the due date"
 
@@ -1416,6 +1424,10 @@ msgstr "Then"
 
 msgid "Abra um grupo e preencha só o que a automação deve fazer. Ela faz na ordem abaixo."
 msgstr "Open a group and fill in only what the automation should do. It does it in the order below."
+
+#, python-format
+msgid "Esta automação também faz o que você não pode mudar aqui: %(acoes)s."
+msgstr "This automation also does something you can't change here: %(acoes)s."
 
 msgid "Salvar automação"
 msgstr "Save automation"
@@ -1513,6 +1525,51 @@ msgstr "Field deleted"
 msgid "apagou o campo %(campo)s em %(fluxo)s"
 msgstr "deleted the field %(campo)s in %(fluxo)s"
 
+msgid "Em dias, a partir de quando a automação roda: 0 é o mesmo dia."
+msgstr "In days, from when the automation runs: 0 is the same day."
+
+msgid "preencher os campos deste fluxo"
+msgstr "fill in this flow's fields"
+
+#, python-format
+msgid "preencher %(campo)s com %(valor)s"
+msgstr "fill in %(campo)s with %(valor)s"
+
+msgid "preencher um campo que foi apagado"
+msgstr "fill in a field that was deleted"
+
+#, python-format
+msgid "%(n)s dia depois"
+msgid_plural "%(n)s dias depois"
+msgstr[0] "%(n)s day later"
+msgstr[1] "%(n)s days later"
+
+msgid "o mesmo dia"
+msgstr "the same day"
+
+msgid "o líder do card"
+msgstr "the card's lead"
+
+msgid "Sim"
+msgstr "Yes"
+
+msgid "Não"
+msgstr "No"
+
+msgid "(opção apagada)"
+msgstr "(deleted option)"
+
+#, python-format
+msgid "O card não tem líder para pôr em %(campo)s."
+msgstr "The card has no lead to put in %(campo)s."
+
+#, python-format
+msgid "Preencheu: %(campos)s."
+msgstr "Filled in: %(campos)s."
+
+msgid "Deixou de preencher o que já não existe: campo, opção ou pessoa."
+msgstr "Left out what no longer exists: a field, an option or a person."
+
 msgid "Este fluxo já tem um campo com esse nome."
 msgstr "This flow already has a field with that name."
 
@@ -1525,12 +1582,6 @@ msgstr "The choice %(nome)s shows up twice."
 
 msgid "Uma lista precisa de pelo menos uma opção."
 msgstr "A list needs at least one choice."
-
-msgid "Sim"
-msgstr "Yes"
-
-msgid "Não"
-msgstr "No"
 
 msgid "Campo novo, com o nome da coluna"
 msgstr "New field, named after the column"
@@ -1802,6 +1853,39 @@ msgstr "Contact data exported"
 msgid "exportou os dados do contato número %(contato)s"
 msgstr "exported the data of contact number %(contato)s"
 
+msgid "Assunto"
+msgstr "Subject"
+
+msgid "Mensagem"
+msgstr "Message"
+
+#, python-format
+msgid "Vai num e-mail só, em até um minuto, para todos os contatos do card que têm e-mail: cada um vê o endereço dos outros. No assunto e na mensagem, estas palavras viram o que o card tiver: %(palavras)s."
+msgstr "It goes in a single email, within a minute, to all the card's contacts who have an email: each one sees the others' addresses. In the subject and the message, these words turn into what the card has: %(palavras)s."
+
+msgid "Escreva a mensagem."
+msgstr "Write the message."
+
+msgid "Escreva o assunto."
+msgstr "Write the subject."
+
+msgid "E-mail aos contatos"
+msgstr "Email to the contacts"
+
+msgid "escrever aos contatos do card"
+msgstr "write to the card's contacts"
+
+#, python-format
+msgid "mandar aos contatos o e-mail “%(assunto)s”"
+msgstr "email the contacts “%(assunto)s”"
+
+msgid "Não mandou o e-mail: nenhum contato do card tem e-mail."
+msgstr "Didn't send the email: none of the card's contacts has one."
+
+#, python-format
+msgid "Mandou o e-mail “%(assunto)s” a %(contatos)s."
+msgstr "Sent the email “%(assunto)s” to %(contatos)s."
+
 msgid "Nenhuma"
 msgstr "None"
 
@@ -1813,12 +1897,6 @@ msgstr "Email"
 
 msgid "Para"
 msgstr "To"
-
-msgid "Assunto"
-msgstr "Subject"
-
-msgid "Mensagem"
-msgstr "Message"
 
 msgid "Mandar uma cópia para mim"
 msgstr "Send me a copy"
@@ -1977,6 +2055,10 @@ msgstr "Emails of card #%(numero)s"
 
 msgid "E-mails com os contatos"
 msgstr "Emails with the contacts"
+
+#, python-format
+msgid "A automação %(nome)s"
+msgstr "The automation %(nome)s"
 
 msgid "Alguém"
 msgstr "Someone"
@@ -3850,8 +3932,8 @@ msgstr "Metric %(titulo)s deleted."
 msgid "Modelos e kits de uso"
 msgstr "Templates and use kits"
 
-msgid "Fluxos prontos para começar, com colunas, campos, automações e sinais de cor, e os que a organização salvar a partir dos seus fluxos; e kits que ligam os módulos certos e criam os fluxos de um tipo de trabalho de uma vez."
-msgstr "Ready flows to start from, with columns, fields, automations and color signals, and the ones the organization saves from its own flows; and kits that turn on the right modules and create the flows for a kind of work at once."
+msgid "Fluxos prontos para começar, com colunas, campos, automações e sinais de cor, e os que a organização salvar a partir dos seus fluxos; e kits que ligam os módulos certos e criam os fluxos de um tipo de trabalho de uma vez. E grupos de tarefas prontos, para pôr num card de uma vez."
+msgstr "Ready-made flows to start from, with columns, fields, automations and color signals, and the ones the organization saves from its own flows; and kits that turn on the right modules and create the flows of a kind of work at once. Also ready-made groups of tasks, to put on a card at once."
 
 msgid "Modelo de fluxo salvo"
 msgstr "Flow template saved"
@@ -3867,12 +3949,56 @@ msgstr "Flow template deleted"
 msgid "apagou o modelo de fluxo %(modelo)s"
 msgstr "deleted the flow template %(modelo)s"
 
+msgid "Grupo de tarefas pronto salvo"
+msgstr "Ready-made task group saved"
+
+#, python-format
+msgid "salvou o grupo de tarefas pronto %(grupo)s"
+msgstr "saved the ready-made task group %(grupo)s"
+
+msgid "Grupo de tarefas pronto apagado"
+msgstr "Ready-made task group deleted"
+
+#, python-format
+msgid "apagou o grupo de tarefas pronto %(grupo)s"
+msgstr "deleted the ready-made task group %(grupo)s"
+
 msgid "Kit de uso aplicado"
 msgstr "Use kit applied"
 
 #, python-format
 msgid "aplicou o kit de uso %(kit)s"
 msgstr "applied the use kit %(kit)s"
+
+msgid "Pôr no card o grupo"
+msgstr "Put this group on the card"
+
+msgid "Os prazos contam do dia em que a automação roda. Se o card já tiver um grupo com esse nome, ela não repete."
+msgstr "The due dates count from the day the automation runs. If the card already has a group with this name, it isn't added again."
+
+msgid "Grupo de tarefas pronto"
+msgstr "Ready-made task group"
+
+msgid "várias tarefas de uma vez"
+msgstr "several tasks at once"
+
+#, python-format
+msgid "pôr no card o grupo de tarefas %(grupo)s"
+msgstr "put the task group %(grupo)s on the card"
+
+msgid "(grupo apagado)"
+msgstr "(deleted group)"
+
+msgid "O grupo de tarefas pronto já não existe."
+msgstr "The ready-made task group no longer exists."
+
+#, python-format
+msgid "O card já tinha o grupo de tarefas %(grupo)s."
+msgstr "The card already had the task group %(grupo)s."
+
+#, python-format
+msgid "Pôs no card o grupo de tarefas %(grupo)s."
+msgstr "Put the task group %(grupo)s on the card."
 
 msgid "Vendas"
 msgstr "Sales"
@@ -4170,6 +4296,33 @@ msgstr "Doing"
 msgid "Feito"
 msgstr "Done"
 
+msgid "Nome do grupo"
+msgstr "Group name"
+
+msgid "É o nome que o grupo recebe no card."
+msgstr "It is the name the group gets on the card."
+
+msgid "Já existe um grupo pronto com esse nome."
+msgstr "There is already a ready-made group with this name."
+
+msgid "Tarefa"
+msgstr "Task"
+
+msgid "Prazo, em dias"
+msgstr "Due in, in days"
+
+msgid "Do líder do card"
+msgstr "For the card's lead"
+
+msgid "Marco de entrega"
+msgstr "Delivery milestone"
+
+msgid "Escreva pelo menos uma tarefa."
+msgstr "Write at least one task."
+
+msgid "Um grupo pronto precisa de um nome e de pelo menos uma tarefa."
+msgstr "A ready-made group needs a name and at least one task."
+
 msgid "Agência de comunicação"
 msgstr "Communication agency"
 
@@ -4224,6 +4377,9 @@ msgstr "The essentials: a team task board and tasks that repeat, with nothing el
 msgid "modelo de fluxo"
 msgstr "flow template"
 
+msgid "grupo de tarefas pronto"
+msgstr "ready-made task group"
+
 msgid "Colunas"
 msgstr "Columns"
 
@@ -4252,6 +4408,42 @@ msgstr "Create with this template"
 
 msgid "Apagar o modelo"
 msgstr "Delete the template"
+
+msgid "Novo grupo pronto"
+msgstr "New ready-made group"
+
+msgid "Grupos de tarefas prontos"
+msgstr "Ready-made task groups"
+
+msgid "Tarefas"
+msgstr "Tasks"
+
+msgid "O prazo conta do dia em que o grupo entra no card; em branco, sem prazo. Para tirar uma tarefa, apague o nome dela."
+msgstr "The due date counts from the day the group goes on the card; blank means no due date. To remove a task, erase its name."
+
+msgid "Para mais tarefas, salve e volte: aparecem novas linhas em branco."
+msgstr "For more tasks, save and come back: new blank lines show up."
+
+msgid "Salvar grupo pronto"
+msgstr "Save ready-made group"
+
+msgid "Apagar o grupo pronto"
+msgstr "Delete the ready-made group"
+
+msgid "As tarefas que ele já pôs nos cards continuam lá."
+msgstr "The tasks it already put on cards stay there."
+
+msgid "Modelos de fluxo"
+msgstr "Flow templates"
+
+msgid "Criar grupo pronto"
+msgstr "Create ready-made group"
+
+msgid "Tarefas que se repetem de card em card, como as de um briefing ou de uma entrega. No card, eles aparecem em “Criar um grupo de tarefas”; uma automação também pode pôr um deles quando o card chega a uma coluna."
+msgstr "Tasks that repeat from card to card, like the ones of a briefing or a delivery. On the card, they show under “Create a task group”; an automation can also add one of them when the card gets to a column."
+
+msgid "Nenhum grupo pronto ainda. Crie um aqui, ou guarde o de um card em “Renomear ou apagar o grupo”."
+msgstr "No ready-made groups yet. Create one here, or keep a card's under “Rename or delete the group”."
 
 msgid "Kits de uso"
 msgstr "Use kits"
@@ -4288,9 +4480,6 @@ msgstr "Turn off what the kit does not use: %(modulos)s"
 msgid "Aplicar o kit"
 msgstr "Apply the kit"
 
-msgid "Modelos de fluxo"
-msgstr "Flow templates"
-
 msgid "Novo fluxo em branco"
 msgstr "New blank flow"
 
@@ -4322,6 +4511,9 @@ msgstr "Template name"
 msgid "Salvar como modelo"
 msgstr "Save as template"
 
+msgid "Guardar como grupo pronto"
+msgstr "Keep as a ready-made group"
+
 msgid "Prefere não começar do zero?"
 msgstr "Rather not start from scratch?"
 
@@ -4330,6 +4522,18 @@ msgstr "See the flow templates"
 
 msgid "vendas, projetos, atendimento, conteúdo e mais."
 msgstr "sales, projects, support, content and more."
+
+msgid "Ou use um grupo pronto"
+msgstr "Or use a ready-made group"
+
+msgid "Pôr no card"
+msgstr "Put on the card"
+
+msgid "Mudar os grupos prontos"
+msgstr "Change the ready-made groups"
+
+msgid "Criar grupos prontos, para usar em vários cards"
+msgstr "Create ready-made groups, to use on many cards"
 
 msgid "Por onde começar?"
 msgstr "Where to start?"
@@ -4355,6 +4559,22 @@ msgstr "The template %(nome)s was saved. It shows up when you create a flow."
 #, python-format
 msgid "Modelo %(nome)s apagado. Os fluxos criados com ele continuam."
 msgstr "Template %(nome)s deleted. The flows created with it stay."
+
+#, python-format
+msgid "Grupo pronto %(nome)s apagado. O que já está nos cards continua."
+msgstr "Ready-made group %(nome)s deleted. What is already on cards stays."
+
+#, python-format
+msgid "Grupo pronto %(nome)s salvo."
+msgstr "Ready-made group %(nome)s saved."
+
+#, python-format
+msgid "Grupo pronto %(nome)s salvo. Se quiser, ajuste as tarefas abaixo."
+msgstr "Ready-made group %(nome)s saved. If you like, adjust the tasks below."
+
+#, python-format
+msgid "Grupo %(nome)s colocado no card."
+msgstr "Group %(nome)s put on the card."
 
 #, python-format
 msgid "Kit %(kit)s aplicado. Fluxos criados: %(fluxos)s."
@@ -5389,6 +5609,26 @@ msgstr "Client portal access taken away"
 #, python-format
 msgid "tirou o acesso ao portal do cliente do contato número %(contato)s"
 msgstr "took away contact number %(contato)s's access to the client portal"
+
+msgid "Mensagem no portal"
+msgstr "Message in the portal"
+
+#, python-format
+msgid "Os contatos que veem o card no portal recebem a mensagem em nome da organização. Estas palavras viram o que o card tiver: %(palavras)s."
+msgstr "The contacts who see the card in the portal get the message in the organization's name. These words turn into what the card has: %(palavras)s."
+
+msgid "escrever a quem acompanha o card"
+msgstr "write to those who follow the card"
+
+#, python-format
+msgid "escrever no portal do cliente: “%(texto)s”"
+msgstr "write in the client portal: “%(texto)s”"
+
+msgid "Não escreveu no portal do cliente: o card não está lá."
+msgstr "Didn't write in the client portal: the card isn't there."
+
+msgid "Escreveu no portal do cliente."
+msgstr "Wrote in the client portal."
 
 msgid "Texto de abertura"
 msgstr "Opening text"
@@ -7063,6 +7303,10 @@ msgstr "Task turned into a card"
 msgid "%(tipo)s em %(card)s"
 msgstr "%(tipo)s on %(card)s"
 
+#, python-format
+msgid "criou o grupo de tarefas %(grupo)s: %(tarefas)s"
+msgstr "created the task group %(grupo)s: %(tarefas)s"
+
 msgid "Os itens precisam ser da mesma organização."
 msgstr "The items must belong to the same organization."
 
@@ -7174,10 +7418,6 @@ msgstr "a deleted column"
 
 msgid "um fluxo apagado"
 msgstr "a deleted flow"
-
-#, python-format
-msgid "A automação %(nome)s"
-msgstr "The automation %(nome)s"
 
 msgid "comentou"
 msgstr "commented"
@@ -7339,9 +7579,6 @@ msgstr "Has a description"
 msgid "prazo %(data)s"
 msgstr "due %(data)s"
 
-msgid "Marco de entrega"
-msgstr "Delivery milestone"
-
 msgid "Marco"
 msgstr "Milestone"
 
@@ -7439,9 +7676,6 @@ msgstr "To use tags, first create them in <a href=\"%(url)s\">Tags</a>."
 msgid "Salvar card"
 msgstr "Save card"
 
-msgid "Tarefas"
-msgstr "Tasks"
-
 msgid "Nenhuma tarefa neste card."
 msgstr "No tasks on this card."
 
@@ -7466,9 +7700,6 @@ msgstr "Add task"
 
 msgid "Criar um grupo de tarefas"
 msgstr "Create a task group"
-
-msgid "Nome do grupo"
-msgstr "Group name"
 
 msgid "Ex.: Briefing, Entrega"
 msgstr "E.g. Briefing, Delivery"
@@ -8214,9 +8445,6 @@ msgstr "wrote on WhatsApp."
 
 msgid "O WhatsApp não respondeu, e a mensagem pode ter saído ou não. Confira com a pessoa antes de mandar de novo."
 msgstr "WhatsApp did not answer, and the message may or may not have gone out. Check with the person before sending it again."
-
-msgid "Escreva a mensagem."
-msgstr "Write the message."
 
 #, python-format
 msgid "A mensagem passa de %(limite)s caracteres."

@@ -18,7 +18,8 @@ class AutomacaoQuerySet(models.QuerySet):
 class Automacao(models.Model):
     """A rule attached to a column: when the trigger fires for a card, after the delay, if the conditions hold, it
     runs the actions, in a fixed order. `condicoes` and `acoes` keep ids (see forms.AutomacaoForm); an id whose
-    object was deleted makes that step be skipped and noted in the run."""
+    object was deleted makes that step be skipped and noted in the run. `acoes["modulos"]` keeps, by module code, what
+    the modules' own actions say (see modulos.automacao)."""
 
     class Gatilho(models.TextChoices):
         ENTROU = "entrou", _("Quando um card entra na coluna")
@@ -64,6 +65,8 @@ class Execucao(models.Model):
     card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="+")
     estado = models.CharField(max_length=10, choices=Estado.choices, default=Estado.AGENDADA)
     executar_em = models.DateTimeField(default=timezone.now)
+    # how many automations in a row led to this one, itself included: a chain keeps its count through the worker
+    profundidade = models.PositiveSmallIntegerField(default=1)
     feita_em = models.DateTimeField(null=True, blank=True)
     # what the run did, or why it did nothing: codes with data (motor.NOTAS), shown in the reader's language
     notas = models.JSONField(default=list, blank=True)

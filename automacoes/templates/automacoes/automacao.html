@@ -34,6 +34,7 @@
     <legend>{% translate "Então" %}</legend>
     <p class="ajuda">{% translate "Abra um grupo e preencha só o que a automação deve fazer. Ela faz na ordem abaixo." %}</p>
     {% for grupo in form.grupos %}{% include "automacoes/_grupo_de_acoes.html" %}{% endfor %}
+    {% with tambem=form.fora_do_alcance_em_palavras %}{% if tambem %}<p class="aviso">{% blocktranslate with acoes=tambem|join:"; " %}Esta automação também faz o que você não pode mudar aqui: {{ acoes }}.{% endblocktranslate %}</p>{% endif %}{% endwith %}
   </fieldset>
 
   <p class="campo-marcar">{{ form.ativa }}{{ form.ativa.label_tag }}</p>

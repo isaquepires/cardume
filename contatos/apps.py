@@ -25,6 +25,7 @@ class ContatosConfig(AppConfig):
         urls="contatos.urls",
         copiar_card="contatos.servicos.copiar_card",
         detalhes_da_capa="contatos.servicos.detalhes_da_capa",
+        acao_de_automacao="contatos.automacao.acao",
         permissoes=(
             Permissao("contatos.ver", _("Ver os contatos da organização")),
             Permissao("contatos.gerenciar", _("Criar, alterar e apagar contatos e grupos de contatos")),

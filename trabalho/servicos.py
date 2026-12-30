@@ -15,7 +15,7 @@ from django.db import transaction
 from django.db.models import F, Max, Q, prefetch_related_objects
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, gettext_noop
 
 from modulos import registro
 from organizacoes import auditoria
@@ -28,6 +28,8 @@ ESPACO = 1024  # how far cards step forward when one moves in before them, leavi
 
 # the colors new flows take turns with; gray stays for whoever picks it
 CORES_DE_FLUXO = [Cor.AZUL, Cor.VERDE, Cor.LARANJA, Cor.ROXO, Cor.ROSA, Cor.AMARELO, Cor.VERMELHO]
+
+CRIOU_O_GRUPO = gettext_noop("criou o grupo de tarefas %(grupo)s: %(tarefas)s")
 
 COLUNAS_PADRAO = [gettext_lazy("Entrada"), gettext_lazy("A fazer"), gettext_lazy("Fazendo"), gettext_lazy("Concluído")]
 
@@ -842,6 +844,32 @@ def criar_grupo_de_tarefas(card, nome):
     if not nome:
         raise ValidationError(_("O grupo precisa de um nome."))
     return GrupoDeTarefas.objects.create(card=card, nome=nome[:80])
+
+
+@transaction.atomic
+def criar_grupo_com_tarefas(card, nome, tarefas, autor):
+    """Puts a whole group of tasks on the card, given as dicts with `titulo` and, optionally, `responsavel`, `prazo`
+    and `marco`. The timeline gets one line for all of them. In an organization with task groups turned off, the tasks
+    go to the card on their own. Returns the tasks."""
+    _exigir_membros(card.organizacao_id, [tarefa.get("responsavel") for tarefa in tarefas])
+    grupo = criar_grupo_de_tarefas(card, nome) if card.organizacao.recursos["grupos_de_tarefas"] else None
+    novas = []
+    for dados in tarefas:
+        tarefa = Tarefa.objects.create(
+            organizacao=card.organizacao,
+            card=card,
+            grupo=grupo,
+            titulo=dados["titulo"].strip()[:200],
+            responsavel=dados.get("responsavel"),
+            prazo=dados.get("prazo"),
+            marco=dados.get("marco", False),
+            criada_por=autor,
+        )
+        _avisar_depois_do_commit(sinais.tarefa_criada, tarefa=tarefa, autor=autor)
+        novas.append(tarefa)
+    titulos = [tarefa.titulo for tarefa in novas]
+    registrar_no_card(card, autor, CRIOU_O_GRUPO, grupo=nome.strip()[:80], tarefas=", ".join(titulos[:10]) + ("…" if titulos[10:] else ""))
+    return novas
 
 
 def renomear_grupo_de_tarefas(grupo, nome):

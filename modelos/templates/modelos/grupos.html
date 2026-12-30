@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Grupos de tarefas prontos" %}{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'modelos:lista' organizacao.slug %}">{% translate "Modelos de fluxo" %}</a></p>
+<div class="cabecalho">
+  <h1>{% translate "Grupos de tarefas prontos" %}</h1>
+  <div class="acoes"><a class="botao" href="{% url 'modelos:novo_grupo' organizacao.slug %}">{% translate "Criar grupo pronto" %}</a></div>
+</div>
+<p class="suave">{% translate "Tarefas que se repetem de card em card, como as de um briefing ou de uma entrega. No card, eles aparecem em “Criar um grupo de tarefas”; uma automação também pode pôr um deles quando o card chega a uma coluna." %}</p>
+{% if grupos %}
+  <ul class="lista">
+    {% for pronto in grupos %}
+      <li>
+        <a href="{% url 'modelos:grupo' organizacao.slug pronto.pk %}"><strong>{{ pronto.nome }}</strong></a>
+        <p class="pequeno suave">{% for tarefa in pronto.tarefas %}{{ tarefa.titulo }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="vazio">{% translate "Nenhum grupo pronto ainda. Crie um aqui, ou guarde o de um card em “Renomear ou apagar o grupo”." %}</p>
+{% endif %}
+{% endblock %}

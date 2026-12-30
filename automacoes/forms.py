@@ -3,10 +3,12 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
 
+from modulos.registro import acoes_de_automacao
 from trabalho.forms import pessoas_da_organizacao
 from trabalho.models import Card, Coluna, Fluxo, Tag
 
 from .models import Automacao
+from .resumo import acoes_dos_modulos
 
 UNIDADES = {"minutos": 1, "horas": 60, "dias": 60 * 24}
 STATUS = [("", _("Não mudar")), *Card.Status.choices]
@@ -46,6 +48,11 @@ ACOES = [
 class ColunaDeOutroFluxo(forms.ModelChoiceField):
     def label_from_instance(self, coluna):
         return f"{coluna.fluxo.nome} → {coluna.nome}"
+
+
+def _preenchido(campo):
+    # "unknown" is what a yes-or-no box sends for neither
+    return campo.value() not in (None, "", False, [], "unknown")
 
 
 def _opcional(campo, vazio="—"):
@@ -113,9 +120,10 @@ class AutomacaoForm(forms.Form):
     )
     ativa = forms.BooleanField(label=_("Automação ligada"), required=False, initial=True)
 
-    def __init__(self, *args, fluxo, membro, **kwargs):
+    def __init__(self, *args, fluxo, membro, regra=None, **kwargs):
         super().__init__(*args, **kwargs)
         organizacao = membro.organizacao
+        self.fluxo = fluxo
         colunas = fluxo.colunas.order_by("ordem", "pk")
         tags = Tag.objects.filter(organizacao=organizacao).order_by("nome")
         pessoas = pessoas_da_organizacao(organizacao)
@@ -144,6 +152,33 @@ class AutomacaoForm(forms.Form):
         if not organizacao.recursos["cards_secretos"]:
             del self.fields["sigilo"]
 
+        # the modules' actions, each with its own form; what the rule asks of a module that is off, or that this
+        # person may not set up, stays as it is
+        self.dos_modulos = {}
+        guardadas = dict((regra.acoes.get("modulos") if regra else None) or {})
+        for codigo, acao in acoes_de_automacao(fluxo).items():
+            if acao.permissao and not membro.pode(acao.permissao):
+                continue
+            form = acao.formulario(
+                fluxo, membro, data=self.data if self.is_bound else None,
+                initial=acao.para_formulario(guardadas.get(codigo) or {}), prefix=codigo,
+            )
+            if form is not None:
+                self.dos_modulos[codigo] = (acao, form)
+                guardadas.pop(codigo, None)
+        self.fora_do_alcance = guardadas
+
+    def is_valid(self):
+        return super().is_valid() and all(form.is_valid() for _acao, form in self.dos_modulos.values())
+
+    def fora_do_alcance_em_palavras(self):
+        return acoes_dos_modulos(self.fluxo, {"modulos": self.fora_do_alcance})
+
+    def _acoes_dos_modulos(self):
+        """What to keep of the modules' actions, from the valid forms."""
+        feitas = {codigo: acao.para_guardar(form) for codigo, (acao, form) in self.dos_modulos.items() if form.is_valid()}
+        return {codigo: acao for codigo, acao in {**self.fora_do_alcance, **feitas}.items() if acao}
+
     def grupos(self):
         """The groups of actions for the page, each open when something in it is filled in or has an error."""
         for titulo, resumo, linhas in GRUPOS:
@@ -154,12 +189,21 @@ class AutomacaoForm(forms.Form):
                     "titulo": titulo,
                     "resumo": resumo,
                     "linhas": [linha for linha in linhas if linha],
-                    "aberto": any(campo.value() or campo.errors for campo in campos),
+                    "aberto": any(_preenchido(campo) or campo.errors for campo in campos),
                 }
+        for acao, form in self.dos_modulos.values():
+            yield {
+                "titulo": acao.titulo,
+                "resumo": acao.resumo,
+                "linhas": [[campo] for campo in form],
+                "erros": form.non_field_errors(),
+                "aberto": bool(form.errors) or any(_preenchido(campo) for campo in form),
+            }
 
     def clean(self):
         dados = super().clean()
-        if not any(dados.get(nome) for nome in ACOES) and not any(nome in self.errors for nome in ACOES):
+        com_erro = any(nome in self.errors for nome in ACOES) or any(form.errors for _acao, form in self.dos_modulos.values())
+        if not com_erro and not any(dados.get(nome) for nome in ACOES) and not self._acoes_dos_modulos():
             raise ValidationError(_("Escolha pelo menos uma ação em Então."))
         if dados.get("gatilho") == Automacao.Gatilho.ENTROU and dados.get("mover_para") and dados.get("mover_para") == dados.get("coluna"):
             self.add_error("mover_para", _("O card já está nesta coluna quando a automação roda."))
@@ -219,6 +263,9 @@ class AutomacaoForm(forms.Form):
             },
             "card_filho": {"titulo": dados.get("filho_titulo", "").strip()},
         }
+        modulos = self._acoes_dos_modulos()
+        if modulos:
+            acoes["modulos"] = modulos
         return {
             "nome": dados["nome"].strip(),
             "coluna": dados["coluna"],

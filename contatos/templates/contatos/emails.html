@@ -14,7 +14,7 @@
           {% if mensagem.direcao == "recebida" %}
             <strong>{% for contato in mensagem.contatos.all %}{{ contato.nome }}{% empty %}{% translate "um contato apagado" %}{% endfor %}</strong> · {% translate "recebido" %}
           {% else %}
-            <strong>{% firstof mensagem.enviada_por.nome_de_exibicao _("Alguém") %}</strong>
+            <strong>{% if mensagem.automacao %}{% blocktranslate with nome=mensagem.automacao %}A automação {{ nome }}{% endblocktranslate %}{% else %}{% firstof mensagem.enviada_por.nome_de_exibicao _("Alguém") %}{% endif %}</strong>
             · {% translate "para" %} {% for contato in mensagem.contatos.all %}{{ contato.nome }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "um contato apagado" %}{% endfor %}
           {% endif %}
           · <time datetime="{{ mensagem.enviada_em|date:'c' }}">{{ mensagem.enviada_em|date:"SHORT_DATETIME_FORMAT" }}</time>

@@ -115,6 +115,8 @@ class Recado(models.Model):
     contato = models.ForeignKey(
         "contatos.Contato", null=True, blank=True, on_delete=models.SET_NULL, related_name="recados_do_portal"
     )
+    # the name of the automation that wrote it, when it was not a person
+    automacao = models.CharField(max_length=80, blank=True)
     texto = models.TextField(_("mensagem"), max_length=10000, blank=True)
     # of the card's files, the ones this message shows in the portal
     arquivos = models.ManyToManyField("arquivos.Arquivo", blank=True, related_name="+")

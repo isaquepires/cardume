@@ -1,5 +1,6 @@
 <details class="grupo-de-acoes"{% if grupo.aberto %} open{% endif %}>
   <summary><strong>{{ grupo.titulo }}</strong>{% if grupo.resumo %} <span class="suave pequeno">{{ grupo.resumo }}</span>{% endif %}</summary>
+  {{ grupo.erros }}
   {% for linha in grupo.linhas %}
     {% if linha|length > 1 %}
       <div class="linha-form">{% for campo in linha %}<div>{{ campo.errors }}{{ campo.label_tag }} {{ campo }}</div>{% endfor %}</div>

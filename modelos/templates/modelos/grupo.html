@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% if pronto %}{{ pronto.nome }}{% else %}{% translate "Novo grupo pronto" %}{% endif %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'modelos:grupos' organizacao.slug %}">{% translate "Grupos de tarefas prontos" %}</a></p>
+<h1>{% if pronto %}{{ pronto.nome }}{% else %}{% translate "Novo grupo pronto" %}{% endif %}</h1>
+
+<form method="post" class="formulario">
+  {% csrf_token %}
+  <p>{{ form.nome.errors }}{{ form.nome.label_tag }} {{ form.nome }}</p>
+  <p class="ajuda">{{ form.nome.help_text }}</p>
+  <fieldset class="etapa">
+    <legend>{% translate "Tarefas" %}</legend>
+    <p class="ajuda">{% translate "O prazo conta do dia em que o grupo entra no card; em branco, sem prazo. Para tirar uma tarefa, apague o nome dela." %}</p>
+    {{ tarefas.management_form }}
+    {{ tarefas.non_form_errors }}
+    {% for tarefa in tarefas %}
+      <div class="linha-form tarefa-pronta">
+        <div class="titulo">{{ tarefa.titulo.errors }}{{ tarefa.titulo.label_tag }}{{ tarefa.titulo }}</div>
+        <div>{{ tarefa.prazo_em_dias.errors }}{{ tarefa.prazo_em_dias.label_tag }}{{ tarefa.prazo_em_dias }}</div>
+        <div class="campo-marcar">{{ tarefa.do_lider }}{{ tarefa.do_lider.label_tag }}</div>
+        {% if tarefa.marco %}<div class="campo-marcar">{{ tarefa.marco }}{{ tarefa.marco.label_tag }}</div>{% endif %}
+      </div>
+    {% endfor %}
+    <p class="ajuda">{% translate "Para mais tarefas, salve e volte: aparecem novas linhas em branco." %}</p>
+  </fieldset>
+  <button type="submit">{% translate "Salvar grupo pronto" %}</button>
+</form>
+
+{% if pronto %}
+  <section class="secao espaco-acima">
+    <h2>{% translate "Apagar o grupo pronto" %}</h2>
+    <p class="suave">{% translate "As tarefas que ele já pôs nos cards continuam lá." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="apagar">
+      <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o grupo pronto" %}</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

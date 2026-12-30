@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
@@ -9,12 +10,13 @@ from django.views.decorators.http import require_POST
 from modulos import registro
 from organizacoes.acesso import com_organizacao
 from organizacoes.recursos import POR_CODIGO as POR_RECURSO
-from trabalho.models import Fluxo
+from trabalho.models import Card, Fluxo, GrupoDeTarefas
 
+from . import grupos, servicos
 from . import kits as kits_de_uso
-from . import servicos
 from .embutidos import EMBUTIDOS, POR_CHAVE
-from .models import Modelo
+from .forms import GrupoProntoForm, TarefasProntasFormSet
+from .models import GrupoPronto, Modelo
 
 
 def _titulos(organizacao, codigos):
@@ -111,6 +113,58 @@ def apagar(request, organizacao, membro, pk):
     servicos.apagar_modelo(modelo, por=request.user)
     messages.success(request, _("Modelo %(nome)s apagado. Os fluxos criados com ele continuam.") % {"nome": modelo.nome})
     return redirect("modelos:lista", slug=organizacao.slug)
+
+
+@com_organizacao(modulo="modelos", permissao="fluxos.configurar", recurso="grupos_de_tarefas")
+def grupos_prontos(request, organizacao, membro):
+    return render(request, "modelos/grupos.html", {"grupos": GrupoPronto.objects.filter(organizacao=organizacao)})
+
+
+@com_organizacao(modulo="modelos", permissao="fluxos.configurar", recurso="grupos_de_tarefas")
+def grupo_pronto(request, organizacao, membro, pk=None):
+    """Creates (without a pk) or changes and deletes a ready-made group of tasks."""
+    pronto = get_object_or_404(GrupoPronto, organizacao=organizacao, pk=pk) if pk is not None else None
+    voltar = redirect("modelos:grupos", slug=organizacao.slug)
+    if request.method == "POST" and pronto is not None and request.POST.get("acao") == "apagar":
+        grupos.apagar(pronto, por=request.user)
+        messages.success(request, _("Grupo pronto %(nome)s apagado. O que já está nos cards continua.") % {"nome": pronto.nome})
+        return voltar
+    form = GrupoProntoForm(request.POST or None, organizacao=organizacao, pronto=pronto)
+    tarefas = TarefasProntasFormSet(
+        request.POST or None, initial=pronto.tarefas if pronto else None, prefix="tarefas",
+        form_kwargs={"com_marcos": organizacao.recursos["marcos"]},
+    )
+    if request.method == "POST" and form.is_valid() and tarefas.is_valid():
+        salvo = grupos.salvar(organizacao, form.cleaned_data["nome"], tarefas.tarefas(), por=request.user, pronto=pronto)
+        messages.success(request, _("Grupo pronto %(nome)s salvo.") % {"nome": salvo.nome})
+        return voltar
+    return render(request, "modelos/grupo.html", {"pronto": pronto, "form": form, "tarefas": tarefas})
+
+
+@require_POST
+@com_organizacao(modulo="modelos", permissao="fluxos.configurar", recurso="grupos_de_tarefas")
+def guardar_grupo(request, organizacao, membro, grupo):
+    """Keeps a card's group as a ready-made one, and opens it to be finished."""
+    grupo = get_object_or_404(GrupoDeTarefas.objects.filter(card__in=Card.objects.visiveis_para(membro)), pk=grupo)
+    try:
+        pronto = grupos.guardar(grupo, por=request.user)
+    except ValidationError as erro:
+        messages.error(request, " ".join(erro.messages))
+        return redirect("trabalho:card", slug=organizacao.slug, numero=grupo.card.numero)
+    messages.success(request, _("Grupo pronto %(nome)s salvo. Se quiser, ajuste as tarefas abaixo.") % {"nome": pronto.nome})
+    return redirect("modelos:grupo", slug=organizacao.slug, pk=pronto.pk)
+
+
+@require_POST
+@com_organizacao(modulo="modelos", permissao="tarefas.gerenciar", recurso="grupos_de_tarefas")
+def usar_grupo(request, organizacao, membro, numero):
+    """Puts a ready-made group of tasks on a card."""
+    card = get_object_or_404(Card.objects.visiveis_para(membro), numero=numero)
+    escolhido = request.POST.get("grupo", "")
+    pronto = get_object_or_404(GrupoPronto, organizacao=organizacao, pk=int(escolhido) if escolhido.isdecimal() else 0)
+    grupos.usar(pronto, card, request.user)
+    messages.success(request, _("Grupo %(nome)s colocado no card.") % {"nome": pronto.nome})
+    return redirect(f"{reverse('trabalho:card', args=[organizacao.slug, card.numero])}#tarefas")
 
 
 @com_organizacao(modulo="modelos", admin=True)

@@ -4,7 +4,7 @@
   {% if portal.no_ar %}
     <p class="pequeno">{% if portal.leitores %}{% translate "Publicado para" %} {% for leitor in portal.leitores %}{{ leitor.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% translate "Publicado, mas nenhum contato do card tem acesso." %}{% endif %}</p>
     {% if portal.ultimo %}{% with ultimo=portal.ultimo %}
-      <p class="pequeno"><strong>{% if ultimo.da_equipe %}{% firstof ultimo.autor.nome_de_exibicao _("Alguém") %}{% else %}{% firstof ultimo.contato.nome _("Um contato apagado") %}{% endif %}</strong>: {% if ultimo.texto %}{{ ultimo.texto|truncatechars:140 }}{% else %}{% translate "mandou arquivos" %}{% endif %}</p>
+      <p class="pequeno"><strong>{% if ultimo.da_equipe %}{% if ultimo.automacao %}{% blocktranslate with nome=ultimo.automacao %}A automação {{ nome }}{% endblocktranslate %}{% else %}{% firstof ultimo.autor.nome_de_exibicao _("Alguém") %}{% endif %}{% else %}{% firstof ultimo.contato.nome _("Um contato apagado") %}{% endif %}</strong>: {% if ultimo.texto %}{{ ultimo.texto|truncatechars:140 }}{% else %}{% translate "mandou arquivos" %}{% endif %}</p>
       <p class="pequeno suave"><time datetime="{{ ultimo.criado_em|date:'c' }}">{{ ultimo.criado_em|date:"SHORT_DATETIME_FORMAT" }}</time> {% if portal.esperando %}<span class="selo selo-acima">{% translate "esperando resposta" %}</span>{% endif %}</p>
       <p class="pequeno"><a href="{{ endereco }}">{% blocktranslate count total=portal.total %}{{ total }} mensagem no portal{% plural %}{{ total }} mensagens no portal{% endblocktranslate %}</a></p>
     {% endwith %}{% else %}<p class="pequeno"><a href="{{ endereco }}">{% translate "Ver o que aparece e escrever" %}</a></p>{% endif %}

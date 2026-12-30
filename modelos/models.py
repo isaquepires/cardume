@@ -24,3 +24,23 @@ class Modelo(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+class GrupoPronto(models.Model):
+    """A group of tasks an organization uses again and again (a briefing's, a delivery's), to put on a card at once, by
+    hand or by an automation."""
+
+    organizacao = models.ForeignKey("organizacoes.Organizacao", on_delete=models.CASCADE, related_name="+")
+    nome = models.CharField(_("nome"), max_length=80)
+    # [{"titulo", "do_lider", "prazo_em_dias", "marco"}], in order (see grupos.conferir)
+    tarefas = models.JSONField(default=list)
+    criado_por = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    criado_em = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["nome", "pk"]
+        verbose_name = _("grupo de tarefas pronto")
+        constraints = [models.UniqueConstraint(fields=["organizacao", "nome"], name="um_grupo_pronto_por_nome")]
+
+    def __str__(self):
+        return self.nome

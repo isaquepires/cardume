@@ -145,16 +145,18 @@ def apagar_grupo(grupo):
 
 
 def endereco_de_resposta(card, por):
-    """Where replies to the card's emails go: the address a module gives (the service inbox's), or the sender's."""
+    """Where replies to the card's emails go: the address a module gives (the service inbox's), or else the sender's.
+    An automation's go to the card's lead; "" when there is none, and replies go to the installation's address."""
     respostas = [valor for _receptor, valor in sinais.endereco_de_resposta.send(sender=Mensagem, card=card, por=por) if valor]
-    return respostas[0] if respostas else por.email
+    por = por or card.lider
+    return respostas[0] if respostas else por.email if por else ""
 
 
 def enviar_email(card, contatos, assunto, corpo, por, *, copia=True):
     """Sends an email from the card to some of its contacts, keeps it in the card's conversation and writes a line
     in the card's timeline. It goes from the installation's address, under the sender's name and the organization's;
-    replies go to the service inbox when there is one, or else to the sender, who gets a copy if they want. Raises
-    ValidationError when it cannot go."""
+    replies go to the service inbox when there is one, or else to the sender, who gets a copy if they want. Without
+    `por`, it is an automation's, in the organization's name. Raises ValidationError when it cannot go."""
     organizacao = card.organizacao
     contatos = [contato for contato in contatos if contato.email]
     ligados = set(card.contatos.values_list("pk", flat=True))
@@ -173,14 +175,16 @@ def enviar_email(card, contatos, assunto, corpo, por, *, copia=True):
     anterior = card.mensagens.exclude(message_id="").order_by("-enviada_em", "-pk").first()
     if anterior is not None:
         cabecalhos.update({"In-Reply-To": anterior.message_id, "References": anterior.message_id})
-    assinatura = f"{por.nome_de_exibicao}\n{organizacao.nome}"
+    remetente = f"{por.nome_de_exibicao} ({organizacao.nome})" if por else organizacao.nome
+    assinatura = f"{por.nome_de_exibicao}\n{organizacao.nome}" if por else organizacao.nome
+    resposta = endereco_de_resposta(card, por)
     email = EmailMessage(
         subject=assunto,
         body=f"{corpo}\n\n-- \n{assinatura}\n",
-        from_email=str(Address(f"{por.nome_de_exibicao} ({organizacao.nome})", addr_spec=endereco)),
+        from_email=str(Address(remetente, addr_spec=endereco)),
         to=[str(Address(contato.nome, addr_spec=contato.email)) for contato in contatos],
-        bcc=[por.email] if copia else [],
-        reply_to=[endereco_de_resposta(card, por)],
+        bcc=[por.email] if copia and por else [],
+        reply_to=[resposta] if resposta else [],
         headers=cabecalhos,
     )
     try:
@@ -189,7 +193,13 @@ def enviar_email(card, contatos, assunto, corpo, por, *, copia=True):
         raise ValidationError(_("O e-mail não saiu: o servidor de e-mail não aceitou. Tente de novo em instantes.")) from erro
     with transaction.atomic():
         mensagem = Mensagem.objects.create(
-            organizacao=organizacao, card=card, assunto=assunto, corpo=corpo, enviada_por=por, message_id=message_id
+            organizacao=organizacao,
+            card=card,
+            assunto=assunto,
+            corpo=corpo,
+            enviada_por=por,
+            automacao="" if por else trabalho.automacao_atual(),
+            message_id=message_id,
         )
         mensagem.contatos.set(contatos)
         trabalho.registrar_no_card(card, por, ENVIOU, assunto=assunto)

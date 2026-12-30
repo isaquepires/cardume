@@ -4,6 +4,7 @@ import copy
 
 from django.db import transaction
 
+from modulos import registro
 from organizacoes import auditoria
 from trabalho import servicos as trabalho
 from trabalho.models import Card, Tag
@@ -42,6 +43,7 @@ def exportar_fluxo(fluxo):
     name; what points to people or to other flows is left out, since a template does not carry them."""
     colunas = {coluna.pk: indice for indice, coluna in enumerate(fluxo.colunas.order_by("ordem", "pk"))}
     tags = dict(Tag.objects.filter(organizacao_id=fluxo.organizacao_id).values_list("pk", "nome"))
+    ligadas = registro.acoes_de_automacao(fluxo)
     regras = []
     for regra in Automacao.objects.filter(coluna__fluxo=fluxo).order_by("coluna__ordem", "criada_em", "pk"):
         condicoes = dict(regra.condicoes)
@@ -59,6 +61,13 @@ def exportar_fluxo(fluxo):
         tarefa = acoes.get("tarefa") or {}
         if tarefa.get("responsavel") not in ("", "lider"):
             tarefa["responsavel"] = ""
+        dos_modulos = {
+            codigo: ligadas[codigo].exportar(acao, fluxo)
+            for codigo, acao in (acoes.pop("modulos", None) or {}).items()
+            if codigo in ligadas
+        }
+        if any(dos_modulos.values()):
+            acoes["modulos"] = {codigo: acao for codigo, acao in dos_modulos.items() if acao}
         regras.append(
             {
                 "nome": regra.nome,
@@ -128,7 +137,15 @@ def importar_fluxo(fluxo, dados, por=None):
             },
             "card_filho": {"titulo": str((acoes_dadas.get("card_filho") or {}).get("titulo") or "").strip()[:200]},
         }
-        faz_algo = any(acoes[chave] for chave in ACOES_QUE_FAZEM_ALGO)
+        dos_modulos = acoes_dadas.get("modulos") or {}
+        importadas = {
+            codigo: acao.importar(dos_modulos[codigo], fluxo)
+            for codigo, acao in registro.acoes_de_automacao(fluxo).items()
+            if isinstance(dos_modulos.get(codigo), dict)
+        }
+        if any(importadas.values()):
+            acoes["modulos"] = {codigo: acao for codigo, acao in importadas.items() if acao}
+        faz_algo = acoes.get("modulos") or any(acoes[chave] for chave in ACOES_QUE_FAZEM_ALGO)
         if not (faz_algo or acoes["tarefa"]["titulo"] or acoes["card_filho"]["titulo"]):
             continue
         atraso = item.get("atraso_em_minutos")

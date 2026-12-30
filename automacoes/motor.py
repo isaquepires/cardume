@@ -5,6 +5,8 @@ Automations act as the system, through the same services as people (trabalho.ser
 card's timeline, credited to the automation, and fires the signals that may trigger other automations. Two limits
 keep rules that trigger each other from running forever: a chain stops after PROFUNDIDADE_MAXIMA automations in a
 row, and a rule runs at most LIMITE_POR_DIA times a day for the same card.
+
+The modules have actions of their own (modulos.automacao): the engine runs the ones on in the flow after the core's.
 """
 
 import logging
@@ -17,9 +19,10 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 from django.utils.formats import date_format
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from modulos.registro import ligado
+from modulos.registro import acoes_de_automacao, ligado, obter
 from trabalho import servicos, sinais
 from trabalho.models import Card, Coluna, Tag, Tarefa, Vinculo
 
@@ -47,6 +50,7 @@ NOTAS = {
     "sem_a_tag": _("O card não tinha a tag pedida."),
     "com_a_tag": _("O card tinha a tag que impede a automação."),
     "com_lider": _("O card já tinha líder."),
+    "sem_o_modulo": _("Pulei um passo: %(modulo)s está desligado."),
     "apagado": _("Pulei um passo: %(passo)s já não existe."),
     "moveu": _("Moveu para %(coluna)s."),
     "vinculou": _("Colocou o card em %(fluxo)s, na coluna %(coluna)s."),
@@ -84,11 +88,16 @@ def textos(execucao):
     """The run's notes, in the reader's language."""
     linhas = []
     for nota in execucao.notas:
+        if "frase" in nota:  # a module's (modulos.automacao.nota)
+            linhas.append(gettext(nota["frase"]) % nota.get("valores", {}))
+            continue
         dados = {chave: valor for chave, valor in nota.items() if chave != "nota"}
         if "passo" in dados:
             dados["passo"] = PASSOS.get(dados["passo"], dados["passo"])
         if "status" in dados:
             dados["status"] = dict(Card.Status.choices).get(dados["status"], dados["status"])
+        if "modulo" in dados:
+            dados["modulo"] = obter(dados["modulo"]).titulo if obter(dados["modulo"]) else dados["modulo"]
         if "data" in dados:
             dados["data"] = date_format(date.fromisoformat(dados["data"]), "SHORT_DATE_FORMAT")
         modelo = NOTAS.get(nota.get("nota"))
@@ -97,8 +106,8 @@ def textos(execucao):
 
 
 @contextmanager
-def _um_nivel_abaixo():
-    token = _profundidade.set(_profundidade.get() + 1)
+def _no_nivel(profundidade):
+    token = _profundidade.set(profundidade)
     try:
         yield
     finally:
@@ -152,21 +161,32 @@ def _tarefa_concluida(sender, tarefa, **kwargs):
 
 
 def disparar(regra, card):
-    """Schedules a run of the rule for the card and, without a delay, carries it out now. Never raises: a failing
-    automation must not undo what the person did."""
+    """Schedules a run of the rule for the card and, without a delay, carries it out now, unless something in it takes
+    long and is the worker's to do. Never raises: a failing automation must not undo what the person did."""
     agora = timezone.now()
     if _profundidade.get() >= PROFUNDIDADE_MAXIMA:
         return _registrar_pulada(regra, card, _nota("sequencia"))
     ontem = agora - timedelta(days=1)
     if Execucao.objects.filter(automacao=regra, card=card, criada_em__gte=ontem).count() >= LIMITE_POR_DIA:
         return _registrar_pulada(regra, card, _nota("limite", limite=LIMITE_POR_DIA))
+    # a rule that waits starts a new chain when its time comes: a reminder that repeats is not a loop
     execucao = Execucao.objects.create(
-        automacao=regra, card=card, executar_em=agora + timedelta(minutes=regra.atraso_em_minutos)
+        automacao=regra,
+        card=card,
+        executar_em=agora + timedelta(minutes=regra.atraso_em_minutos),
+        profundidade=1 if regra.atraso_em_minutos else _profundidade.get() + 1,
     )
-    if regra.atraso_em_minutos == 0:
-        with _um_nivel_abaixo(), transaction.atomic():
+    if regra.atraso_em_minutos == 0 and not _e_do_trabalhador(regra):
+        with _no_nivel(execucao.profundidade), transaction.atomic():
             executar(execucao)
     return execucao
+
+
+def _e_do_trabalhador(regra):
+    guardadas = regra.acoes.get("modulos")
+    if not guardadas:
+        return False
+    return any(guardadas.get(codigo) and acao.no_trabalhador for codigo, acao in acoes_de_automacao(regra.coluna.fluxo).items())
 
 
 def _registrar_pulada(regra, card, nota):
@@ -182,7 +202,7 @@ def rodar_agendadas(limite=200):
     """For the worker: carries out the runs whose time has come, each in its own transaction, then clears the old
     history. Several workers may run side by side: each run is taken by one of them only."""
     for _vez in range(limite):
-        with _um_nivel_abaixo(), transaction.atomic():
+        with transaction.atomic():
             execucao = (
                 Execucao.objects.select_for_update(skip_locked=True)
                 .filter(estado=Execucao.Estado.AGENDADA, executar_em__lte=timezone.now())
@@ -191,7 +211,8 @@ def rodar_agendadas(limite=200):
             )
             if execucao is None:
                 break
-            executar(execucao)
+            with _no_nivel(execucao.profundidade):
+                executar(execucao)
     Execucao.objects.filter(criada_em__lt=timezone.now() - timedelta(days=DIAS_DE_HISTORICO)).delete()
 
 
@@ -241,6 +262,19 @@ def _condicao_que_falha(regra, card):
 
 def _membro(organizacao, usuario_id):
     return get_user_model().objects.filter(pk=usuario_id, participacoes__organizacao=organizacao).first()
+
+
+def _acoes_dos_modulos(regra, card):
+    """The modules' own actions, the slow ones last: an email is only sent when nothing else can fail."""
+    guardadas = {codigo: acao for codigo, acao in (regra.acoes.get("modulos") or {}).items() if acao}
+    if not guardadas:
+        return []
+    fluxo = regra.coluna.fluxo
+    ligadas = acoes_de_automacao(fluxo)
+    notas = [_nota("sem_o_modulo", modulo=codigo) for codigo in guardadas if codigo not in ligadas]
+    for codigo in sorted(guardadas.keys() & ligadas.keys(), key=lambda codigo: (ligadas[codigo].no_trabalhador, codigo)):
+        notas.extend(ligadas[codigo].fazer(guardadas[codigo], card, fluxo))
+    return notas
 
 
 def _nomes(pessoas):
@@ -358,6 +392,8 @@ def _acoes(regra, card):
         if card.lider_id:
             servicos.editar_card(novo, None, lider=card.lider)
         feito.append(_nota("filho", numero=novo.numero))
+
+    feito.extend(_acoes_dos_modulos(regra, card))
 
     # last, so everything above still finds the card in the flow
     if acoes.get("tirar_do_fluxo"):

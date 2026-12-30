@@ -1,0 +1,6 @@
+{% load i18n %}{% if membro.permite.fluxos.configurar %}
+<form method="post" action="{% url 'modelos:guardar_grupo' organizacao.slug grupo.pk %}">
+  {% csrf_token %}
+  <button type="submit" class="botao-texto">{% translate "Guardar como grupo pronto" %}</button>
+</form>
+{% endif %}

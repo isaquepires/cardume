@@ -4,6 +4,7 @@ from django.contrib.auth import get_user_model
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
+from modulos import registro
 from trabalho.models import Card, Coluna, Tag
 
 
@@ -58,6 +59,19 @@ def condicoes(regra, nomes):
     return partes
 
 
+def acoes_dos_modulos(fluxo, acoes):
+    """What the rule asks of the modules, in words."""
+    partes, guardadas = [], acoes.get("modulos") or {}
+    ligadas = registro.acoes_de_automacao(fluxo) if guardadas else {}
+    for codigo, acao in guardadas.items():
+        modulo = registro.obter(codigo)
+        if codigo in ligadas:
+            partes.extend(ligadas[codigo].em_palavras(acao, fluxo))
+        elif modulo is not None:
+            partes.append(_("algo de %(modulo)s, que está desligado") % {"modulo": modulo.titulo})
+    return partes
+
+
 def prazo(dados):
     if dados["de"] == "tirar":
         return _("tirar o prazo")
@@ -95,6 +109,8 @@ def acoes(regra, nomes):
         partes.append(_("criar a tarefa %(tarefa)s") % {"tarefa": dados["tarefa"]["titulo"]})
     if (dados.get("card_filho") or {}).get("titulo"):
         partes.append(_("criar o card filho %(titulo)s") % {"titulo": dados["card_filho"]["titulo"]})
+    if dados.get("modulos"):
+        partes.extend(acoes_dos_modulos(regra.coluna.fluxo, dados))
     if dados.get("tirar_do_fluxo"):
         partes.append(_("tirar o card deste fluxo"))
     return partes

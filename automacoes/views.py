@@ -21,7 +21,9 @@ def fluxo(request, organizacao, membro, fluxo):
     """The flow's automations, column by column, and its latest runs on the cards the member can see."""
     fluxo = _fluxo_visivel(membro, fluxo)
     nomes = resumo.Nomes(organizacao)
-    regras = list(Automacao.objects.filter(coluna__fluxo=fluxo))
+    regras = list(Automacao.objects.filter(coluna__fluxo=fluxo).select_related("coluna"))
+    for regra in regras:
+        regra.coluna.fluxo = fluxo  # the same one for all, so what the modules read of it is read once
     colunas = [
         (
             coluna,
@@ -71,7 +73,7 @@ def automacao(request, organizacao, membro, fluxo=None, pk=None):
         return voltar
 
     inicial = AutomacaoForm.inicial(regra) if regra else {"coluna": request.GET.get("coluna")}
-    form = AutomacaoForm(request.POST or None, initial=inicial, fluxo=fluxo, membro=membro)
+    form = AutomacaoForm(request.POST or None, initial=inicial, fluxo=fluxo, membro=membro, regra=regra)
     if request.method == "POST" and form.is_valid():
         if regra is None:
             regra = servicos.criar_automacao(organizacao, form.campos_da_regra(), por=request.user)

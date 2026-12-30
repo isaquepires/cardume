@@ -90,6 +90,8 @@ class Mensagem(models.Model):
     enviada_por = models.ForeignKey(
         settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
     )
+    # the name of the automation that sent it, when it was not a person
+    automacao = models.CharField(max_length=80, blank=True)
     enviada_em = models.DateTimeField(auto_now_add=True)
     # the Message-ID header, so the next email of the conversation answers it and mail apps keep them together
     message_id = models.CharField(max_length=250, blank=True)
