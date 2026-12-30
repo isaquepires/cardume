@@ -38,7 +38,7 @@
                 <div class="gantt-rotulo">
                   <a href="{% url 'trabalho:card' organizacao.slug card.numero %}"><span class="numero">#{{ card.numero }}</span> {{ card.titulo }}</a>
                   <span class="pequeno suave">
-                    {% blocktranslate with inicio=linha.inicio|date:"MONTH_DAY_FORMAT" fim=linha.fim|date:"MONTH_DAY_FORMAT" %}{{ inicio }} a {{ fim }}{% endblocktranslate %}{% if not linha.inicio_previsto %}<span class="oculto">, {% translate "a partir do dia em que entrou no fluxo" %}</span>{% endif %}{% for sinal in linha.vinculo.sinais_de_cor %}<br><span class="sinal-texto-{{ sinal.cor }}">{{ sinal.texto }}</span>{% endfor %}
+                    {% blocktranslate with inicio=linha.inicio|date:"MONTH_DAY_FORMAT" fim=linha.fim|date:"MONTH_DAY_FORMAT" %}{{ inicio }} a {{ fim }}{% endblocktranslate %}{% if not linha.inicio_previsto %}<span class="oculto">, {% translate "a partir do dia em que entrou no fluxo" %}</span>{% endif %}{% for marco, _coluna in linha.marcos %}<span class="oculto">, {% blocktranslate with titulo=marco.titulo dia=marco.prazo|date:"MONTH_DAY_FORMAT" %}marco {{ titulo }} em {{ dia }}{% endblocktranslate %}{% if marco.concluida %} ({% translate "entregue" %}){% endif %}</span>{% endfor %}{% for sinal in linha.vinculo.sinais_de_cor %}<br><span class="sinal-texto-{{ sinal.cor }}">{{ sinal.texto }}</span>{% endfor %}
                   </span>
                   {% if pode_editar %}
                     <details class="gantt-datas">
@@ -50,6 +50,7 @@
                 {% if grafico.coluna_de_hoje %}<span class="gantt-hoje" style="grid-column: {{ grafico.coluna_de_hoje|add:1 }}" aria-hidden="true"></span>{% endif %}
                 {% if linha.visivel %}
                   <span class="gantt-barra{% if linha.vinculo.cor %} sinal-{{ linha.vinculo.cor }}{% endif %}{% if linha.vinculo.coluna.tipo == 'finalizado' or card.status != 'ativo' %} gantt-feito{% endif %}{% if not linha.inicio_previsto %} gantt-sem-inicio{% endif %}{% if linha.antes %} gantt-antes{% endif %}{% if linha.depois %} gantt-depois{% endif %}" style="grid-column: {{ linha.coluna_inicial|add:1 }} / {{ linha.coluna_final|add:1 }}" aria-hidden="true"></span>
+                  {% for marco, coluna in linha.marcos %}<a class="gantt-marco{% if marco.concluida %} entregue{% elif marco.atrasada %} atrasado{% endif %}" style="grid-column: {{ coluna|add:1 }}" href="{% url 'trabalho:tarefa' organizacao.slug marco.pk %}?voltar={{ request.get_full_path|urlencode }}" title="{{ marco.titulo }} ({{ marco.prazo|date:'SHORT_DATE_FORMAT' }})" tabindex="-1" aria-hidden="true"></a>{% endfor %}
                 {% elif linha.fim < grafico.de %}
                   <span class="gantt-fora" aria-hidden="true">‹ {% blocktranslate with fim=linha.fim|date:"SHORT_DATE_FORMAT" %}terminou em {{ fim }}{% endblocktranslate %}</span>
                 {% else %}
@@ -61,7 +62,7 @@
         {% endfor %}
       </div>
     </div>
-    <p class="pequeno suave">{% translate "Cada barra vai do início do card até o prazo dele. Sem um início marcado, a barra começa no dia em que o card entrou no fluxo e tem a ponta clara." %}</p>
+    <p class="pequeno suave">{% translate "Cada barra vai do início do card até o prazo dele. Sem um início marcado, a barra começa no dia em que o card entrou no fluxo e tem a ponta clara." %}{% if organizacao.recursos.marcos %} {% translate "Os losangos são os marcos de entrega." %}{% endif %}</p>
   {% endif %}
 
   {% if grafico.sem_prazo %}

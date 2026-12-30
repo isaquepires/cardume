@@ -302,6 +302,10 @@ class Tarefa(models.Model):
     privada = models.BooleanField(
         _("privada"), default=False, help_text=_("Só quem criou, o responsável e quem vê tudo na organização enxergam a tarefa.")
     )
+    # an agreed delivery, such as a layout's approval: shown apart from the other tasks
+    marco = models.BooleanField(
+        _("marco de entrega"), default=False, help_text=_("Uma entrega combinada, que ganha destaque no card, na agenda e no cronograma.")
+    )
     prioridade = models.PositiveSmallIntegerField(
         _("prioridade"), choices=Prioridade.choices, default=Prioridade.NORMAL
     )

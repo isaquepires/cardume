@@ -386,6 +386,20 @@ class EscritaTestes(Base):
                 resposta = self.pedir("post" if nome != "card" else "patch", nome, *args, dados=dados)
                 self.assertEqual(resposta.json()["erro"]["codigo"], "recurso_desligado")
 
+    def test_marcos_de_entrega(self):
+        card = self.card("Proposta")
+        criada = self.pedir("post", "tarefas_do_card", card.numero, dados={"titulo": "Layout", "marco": True}).json()
+        outra = self.pedir("post", "tarefas_do_card", card.numero, dados={"titulo": "Ligar"}).json()
+        self.assertEqual((criada["marco"], outra["marco"]), (True, False))
+        for valor, esperada in (("1", criada), ("0", outra)):
+            resultados = self.pedir("get", "tarefas", marcos=valor).json()["resultados"]
+            self.assertEqual([tarefa["id"] for tarefa in resultados], [esperada["id"]])
+        self.assertFalse(self.pedir("patch", "tarefa", criada["id"], dados={"marco": False}).json()["marco"])
+        self.organizacao.recursos_desligados = ["marcos"]
+        self.organizacao.save()
+        resposta = self.pedir("patch", "tarefa", criada["id"], dados={"marco": True})
+        self.assertEqual(resposta.json()["erro"]["codigo"], "recurso_desligado")
+
     def test_tags_em_tarefas(self):
         card = self.card("Proposta")
         dados = {"titulo": "Ligar", "tags": [1]}

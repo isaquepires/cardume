@@ -19,7 +19,7 @@ from . import dados
 from .acesso import Erro, campos_aceitos, com_chave, corpo, erros_do_formulario, exigir, numero, paginar, resposta
 
 CAMPOS_DO_CARD = ("titulo", "descricao", "prazo", "lider", "equipe", "tags", "secreto")
-CAMPOS_DA_TAREFA = ("titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo", "tags")
+CAMPOS_DA_TAREFA = ("titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo", "tags", "marco")
 
 
 def _inteiro(valor, nome):
@@ -321,6 +321,8 @@ def _validar_tarefa(organizacao, valores, card):
         raise Erro(400, "recurso_desligado", _("As tarefas privadas estão desligadas na organização."))
     if valores.get("grupo") is not None and not organizacao.recursos["grupos_de_tarefas"]:
         raise Erro(400, "recurso_desligado", _("Os grupos de tarefas estão desligados na organização."))
+    if valores.get("marco") and not organizacao.recursos["marcos"]:
+        raise Erro(400, "recurso_desligado", _("Os marcos de entrega estão desligados na organização."))
     if valores.get("tags") and not organizacao.recursos["tags_em_tarefas"]:
         raise Erro(400, "recurso_desligado", _("As tags em tarefas estão desligadas na organização."))
     descricao = valores.get("descricao") or ""
@@ -357,6 +359,7 @@ def tarefas_do_card(request, organizacao, membro, chave, numero):
         privada=limpos["privada"],
         grupo=limpos["grupo"],
         tags=limpos["tags"],
+        marco=limpos["marco"],
     )
     return resposta(dados.tarefa(_tarefas(membro).get(pk=tarefa.pk)), status=201)
 
@@ -369,6 +372,8 @@ def tarefas(request, organizacao, membro, chave):
         consulta = consulta.filter(responsavel_id=_pessoa_do_filtro(filtros["responsavel"], membro))
     if filtros.get("concluidas") in ("0", "1"):
         consulta = consulta.filter(concluida_em__isnull=filtros["concluidas"] == "0")
+    if filtros.get("marcos") in ("0", "1"):
+        consulta = consulta.filter(marco=filtros["marcos"] == "1")
     if (card_numero := numero(filtros.get("card"), "card")) is not None:
         consulta = consulta.filter(card__numero=card_numero)
     if (tag_id := numero(filtros.get("tag"), "tag")) is not None:

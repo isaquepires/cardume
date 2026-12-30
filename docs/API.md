@@ -149,9 +149,9 @@ A comment has `id`, `autor`, `texto`, `mencoes` (the ids of the people its text 
 
 ### Tasks
 
-A task has `id`, `titulo`, `descricao`, `card` (its number, or `null`), `grupo` (`{"id", "nome"}` or `null`), `responsavel`, `prazo`, `prioridade` (1 low, 2 normal, 3 high, 4 urgent), `tags`, `privada`, `concluida`, `concluida_em`, `concluida_por`, `criada_por` and `criada_em`.
+A task has `id`, `titulo`, `descricao`, `card` (its number, or `null`), `grupo` (`{"id", "nome"}` or `null`), `responsavel`, `prazo`, `prioridade` (1 low, 2 normal, 3 high, 4 urgent), `tags`, `marco` (whether it is a delivery milestone), `privada`, `concluida`, `concluida_em`, `concluida_por`, `criada_por` and `criada_em`.
 
-`GET /tarefas/` filters: `responsavel` (an id, `eu` or `nenhum`), `concluidas` (`0` open, `1` completed), `card` (a number) and `tag` (a tag's id). `POST /cards/{numero}/tarefas/` takes `titulo` (required), `descricao`, `responsavel`, `prazo`, `prioridade` (2 by default), `tags`, `privada` and `grupo` (a group of that card). `PATCH /tarefas/{id}/` takes any of those fields and `concluida` (`true` or `false`); a task does not change cards. `POST /tarefas/{id}/virar-card/` takes, both optional, `coluna` (without it, the card is in no flow) and `filho` (whether it becomes a child of the task's card; `true` by default for a task on a card). The title, the description, the tags and the due date go to the card, the assignee becomes its lead, and the task goes.
+`GET /tarefas/` filters: `responsavel` (an id, `eu` or `nenhum`), `concluidas` (`0` open, `1` completed), `marcos` (`1` milestones, `0` the other tasks), `card` (a number) and `tag` (a tag's id). `POST /cards/{numero}/tarefas/` takes `titulo` (required), `descricao`, `responsavel`, `prazo`, `prioridade` (2 by default), `tags`, `marco`, `privada` and `grupo` (a group of that card). `PATCH /tarefas/{id}/` takes any of those fields and `concluida` (`true` or `false`); a task does not change cards. `POST /tarefas/{id}/virar-card/` takes, both optional, `coluna` (without it, the card is in no flow) and `filho` (whether it becomes a child of the task's card; `true` by default for a task on a card). The title, the description, the tags and the due date go to the card, the assignee becomes its lead, and the task goes.
 
 ### People
 

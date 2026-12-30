@@ -208,6 +208,7 @@ EM_INGLES = {
     "Cliente de exemplo.": "Example client.",
     "Cliente mandou as fotos da vitrine. Começo a criação amanhã.": "The client sent the shop window photos. I'll start the design tomorrow.",
     "Montar o mapa do site": "Draft the sitemap",
+    "Aprovar o layout com o cliente": "Get the client to approve the layout",
     "Reunião de briefing": "Briefing meeting",
     "Página de contato": "Contact page",
     "Revisar a proposta com o cliente": "Go over the proposal with the client",
@@ -379,6 +380,10 @@ class Command(BaseCommand):
         servicos.criar_tarefa(
             organizacao, t("Escrever os textos das páginas"), ana, card=site, responsavel=pessoas["Bia Lima"],
             prazo=hoje + timedelta(days=5), grupo=no_site,
+        )
+        servicos.criar_tarefa(
+            organizacao, t("Aprovar o layout com o cliente"), ana, card=site, responsavel=pessoas["Bia Lima"],
+            prazo=hoje + timedelta(days=1), grupo=no_site, marco=True,
         )
         feita = servicos.criar_tarefa(
             organizacao, t("Reunião de briefing"), ana, card=site, responsavel=ana, grupo=briefing

@@ -40,9 +40,9 @@
             {% if itens %}
               <ul class="itens-do-dia">
                 {% for item in itens %}
-                  <li class="item-{{ item.tipo }}{% if item.atrasado %} atrasado{% endif %}">
+                  <li class="{% if item.marco %}item-marco{% else %}item-{{ item.tipo }}{% endif %}{% if item.atrasado %} atrasado{% endif %}">
                     <a href="{{ item.url }}">
-                      {% if item.tipo == "compromisso" %}<span class="oculto">{% translate "Compromisso:" %}</span>{% if item.hora %}<time>{{ item.hora|time:"TIME_FORMAT" }}</time> {% endif %}{% elif item.tipo == "card" %}<span class="oculto">{% translate "Prazo do card" %}</span> <span class="capa-numero">#{{ item.numero }}</span> {% else %}<span class="oculto">{% translate "Prazo da tarefa:" %}</span>{% endif %}{{ item.titulo }}
+                      {% if item.tipo == "compromisso" %}<span class="oculto">{% translate "Compromisso:" %}</span>{% if item.hora %}<time>{{ item.hora|time:"TIME_FORMAT" }}</time> {% endif %}{% elif item.tipo == "card" %}<span class="oculto">{% translate "Prazo do card" %}</span> <span class="capa-numero">#{{ item.numero }}</span> {% elif item.marco %}<span class="oculto">{% translate "Marco de entrega:" %}</span>{% else %}<span class="oculto">{% translate "Prazo da tarefa:" %}</span>{% endif %}{{ item.titulo }}
                     </a>
                   </li>
                 {% endfor %}
@@ -58,5 +58,6 @@
   <span class="item-compromisso">{% translate "Compromissos" %}</span>
   <span class="item-card">{% translate "Prazos de cards" %}</span>
   <span class="item-tarefa">{% translate "Prazos de tarefas" %}</span>
+  {% if organizacao.recursos.marcos %}<span class="item-marco">{% translate "Marcos de entrega" %}</span>{% endif %}
 </p>
 {% endblock %}

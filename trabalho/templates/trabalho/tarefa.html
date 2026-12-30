@@ -7,6 +7,7 @@
 <div class="cabecalho">
   <h1>{{ tarefa.titulo }}</h1>
   {% if tarefa.concluida %}<span class="selo selo-finalizado">{% translate "Concluída" %}</span>{% endif %}
+  {% if tarefa.marco and organizacao.recursos.marcos %}<span class="marco">{% translate "Marco de entrega" %}</span>{% endif %}
   {% if tarefa.privada %}<span class="selo selo-neutro">{% translate "Privada" %}</span>{% endif %}
 </div>
 <p class="suave">

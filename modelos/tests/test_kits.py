@@ -158,7 +158,7 @@ class KitsTestes(TestCase):
         self.assertEqual(self.ligados(), {"aovivo", "aplicativo", "importacao", "modelos", "notificacoes", "recorrencia"} & {m.codigo for m in registro.instalados()})
         self.assertTrue(Fluxo.objects.filter(organizacao=self.organizacao, nome="Tarefas da equipe").exists())
         self.assertEqual(
-            self.organizacao.recursos_desligados, ["cards_filhos", "cards_secretos", "grupos_de_tarefas", "tarefa_vira_card", "varios_fluxos"]
+            self.organizacao.recursos_desligados, ["cards_filhos", "cards_secretos", "grupos_de_tarefas", "marcos", "tarefa_vira_card", "varios_fluxos"]
         )
         self.assertEqual(self.client.post(reverse("modelos:aplicar", args=[self.slug, "inventado"])).status_code, 404)
 

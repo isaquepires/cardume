@@ -20,6 +20,7 @@ RECURSOS = [
     Recurso("cards_filhos", _("Cards filhos"), _("Criar cards dentro de um card, para dividir o trabalho.")),
     Recurso("grupos_de_tarefas", _("Grupos de tarefas"), _("Juntar as tarefas de um card em grupos com nome e progresso.")),
     Recurso("tags_em_tarefas", _("Tags em tarefas"), _("Marcar as tarefas com as mesmas tags dos cards e filtrar por elas.")),
+    Recurso("marcos", _("Marcos de entrega"), _("Destacar as tarefas que são entregas combinadas no card, na agenda e no cronograma.")),
     Recurso("tarefa_vira_card", _("Transformar tarefa em card"), _("Uma tarefa que cresceu vira um card, com o que já tinha.")),
     Recurso("tarefas_privadas", _("Tarefas privadas"), _("Tarefas que só quem criou, o responsável e quem vê tudo enxergam.")),
     Recurso("cards_secretos", _("Cards secretos"), _("Cards que só administradores e quem participa deles veem.")),

@@ -40,6 +40,21 @@
             {% else %}{{ card.get_status_display }}{% endif %}
           </dd>
         </div>
+        {% if marcos %}
+          <div class="card-marcos">
+            <dt>{% translate "Marcos de entrega" %}</dt>
+            <dd>
+              <ul>
+                {% for tarefa in marcos %}
+                  <li class="{% if tarefa.concluida %}feito{% elif tarefa.atrasada %}atrasado{% endif %}">
+                    <a class="marco" href="{% url 'trabalho:tarefa' organizacao.slug tarefa.pk %}?voltar={{ request.get_full_path|urlencode }}">{{ tarefa.titulo }}</a>
+                    <span class="pequeno">{% if tarefa.concluida %}{% translate "entregue" %}{% elif tarefa.prazo %}{{ tarefa.prazo|date:"SHORT_DATE_FORMAT" }}{% else %}{% translate "sem prazo" %}{% endif %}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            </dd>
+          </div>
+        {% endif %}
       </dl>
 
       <h2>{% translate "Fluxos" %}</h2>
@@ -150,6 +165,7 @@
           <div>{{ form_tarefa.responsavel.label_tag }}{{ form_tarefa.responsavel }}</div>
           <div>{{ form_tarefa.prazo.label_tag }}{{ form_tarefa.prazo }}</div>
           <div>{{ form_tarefa.prioridade.label_tag }}{{ form_tarefa.prioridade }}</div>
+          {% if organizacao.recursos.marcos %}<div class="campo-marcar" title="{{ form_tarefa.marco.help_text }}">{{ form_tarefa.marco }}{{ form_tarefa.marco.label_tag }}</div>{% endif %}
           {% if organizacao.recursos.tarefas_privadas %}<div class="campo-marcar" title="{{ form_tarefa.privada.help_text }}">{{ form_tarefa.privada }}{{ form_tarefa.privada.label_tag }}</div>{% endif %}
           <button type="submit" class="botao-secundario">{% translate "Adicionar tarefa" %}</button>
         </form>

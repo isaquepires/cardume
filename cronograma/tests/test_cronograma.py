@@ -35,10 +35,36 @@ class GraficoTestes(TestCase):
             Vinculo.objects.filter(card=card).update(entrou_no_fluxo_em=timezone.make_aware(datetime.combine(entrou, time(9))))
         return card
 
-    def montar(self, de, escala="trimestre"):
-        membro = membro_de(self.organizacao, self.ana)
+    def montar(self, de, escala="trimestre", quem=None):
+        membro = membro_de(self.organizacao, quem or self.ana)
         vinculos = capas.preparar(self.organizacao, consultas.vinculos_do_quadro(self.quadro, membro), membro)
-        return grafico.montar(self.quadro, vinculos, de, escala)
+        return grafico.montar(self.quadro, vinculos, de, escala, membro)
+
+    def test_marcos_de_entrega(self):
+        site = self.card("Site", self.proposta, prazo=self.segunda + 20 * DIA, inicio=self.segunda)
+        bia = membro(self.organizacao, "bia@example.com", nome="Bia")
+
+        def tarefa(titulo, dias, **mais):
+            prazo = self.segunda + dias * DIA if dias is not None else None
+            return trabalho.criar_tarefa(self.organizacao, titulo, self.ana, card=site, prazo=prazo, **{"marco": True, **mais})
+
+        layout = tarefa("Layout aprovado", 4)
+        tarefa("Só uma tarefa", 5, marco=False)
+        tarefa("Sem data", None)
+        tarefa("Longe", 300)
+        reservado = tarefa("Contrato", 8, privada=True)
+        [linha] = self.montar(self.segunda).grupos[0].linhas
+        self.assertEqual(linha.marcos, [(layout, 5), (reservado, 9)])
+        [linha] = self.montar(self.segunda, quem=bia).grupos[0].linhas
+        self.assertEqual([marco.titulo for marco, _coluna in linha.marcos], ["Layout aprovado"])
+        self.client.force_login(self.ana)
+        url = reverse("cronograma:fluxo", args=[self.organizacao.slug, self.quadro.pk])
+        self.assertContains(self.client.get(url), "marco Layout aprovado em")
+        self.organizacao.recursos_desligados = ["marcos"]
+        self.organizacao.save()
+        [linha] = self.montar(self.segunda).grupos[0].linhas
+        self.assertEqual(linha.marcos, [])
+        self.assertNotContains(self.client.get(url), "gantt-marco")
 
     def test_barras(self):
         segunda = self.segunda

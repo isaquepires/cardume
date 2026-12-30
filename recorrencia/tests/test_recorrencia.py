@@ -78,7 +78,7 @@ class Base(TestCase):
 class ProximaTestes(Base):
     def test_concluir_cria_a_proxima_e_leva_a_regra(self):
         mensal = trabalho.criar_tag(self.organizacao, "Mensal")
-        tarefa = self.tarefa(descricao="Com os números do mês.", prioridade=Tarefa.Prioridade.ALTA, tags=[mensal])
+        tarefa = self.tarefa(descricao="Com os números do mês.", prioridade=Tarefa.Prioridade.ALTA, tags=[mensal], marco=True)
         servicos.repetir(tarefa, Unidade.SEMANA, 1)
         self.concluir(tarefa)
         nova = Tarefa.objects.exclude(pk=tarefa.pk).get()
@@ -86,7 +86,9 @@ class ProximaTestes(Base):
             (nova.titulo, nova.descricao, nova.card, nova.responsavel, nova.prioridade, nova.criada_por),
             (tarefa.titulo, tarefa.descricao, self.card, self.bia, Tarefa.Prioridade.ALTA, self.ana),
         )
-        self.assertEqual((nova.prazo, list(nova.tags.all())), (tarefa.prazo + timedelta(weeks=1), [mensal]))
+        self.assertEqual(
+            (nova.prazo, list(nova.tags.all()), nova.marco), (tarefa.prazo + timedelta(weeks=1), [mensal], True)
+        )
         regra = Recorrencia.objects.get()
         self.assertEqual((regra.tarefa, regra.anterior), (nova, tarefa))
         criada = self.card.eventos.filter(tipo=Evento.Tipo.TAREFA_CRIADA).first()

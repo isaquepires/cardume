@@ -45,7 +45,7 @@ def fluxo(request, organizacao, membro, fluxo):
     de = grafico.segunda_de(_dia(request.GET.get("de")) or hoje - timedelta(weeks=1))
     antigos = consultas.FEITO & (Q(card__prazo__isnull=True) | Q(card__prazo__lt=de))
     chaves = list(vinculos.exclude(antigos).values_list("pk", flat=True))
-    dados = grafico.montar(fluxo, capas.preparar(organizacao, consultas.carregar(chaves, membro), membro), de, escala)
+    dados = grafico.montar(fluxo, capas.preparar(organizacao, consultas.carregar(chaves, membro), membro), de, escala, membro)
 
     def endereco(**mudancas):
         consulta = request.GET.copy()

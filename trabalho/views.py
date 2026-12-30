@@ -613,6 +613,7 @@ def card(request, organizacao, membro, numero):
             "para_vincular": para_vincular,
             "filhos": filhos,
             "tarefas": tarefas,
+            "marcos": [tarefa for tarefa in tarefas if tarefa.marco] if organizacao.recursos["marcos"] else [],
             "tarefas_sem_grupo": [tarefa for tarefa in tarefas if tarefa.grupo_id is None or not com_grupos],
             "grupos": [
                 (grupo, lista, sum(1 for tarefa in lista if tarefa.concluida)) for grupo, lista in grupos
@@ -841,6 +842,7 @@ def nova_tarefa(request, organizacao, membro, numero):
             prazo=dados["prazo"],
             prioridade=dados["prioridade"],
             privada=dados["privada"] and organizacao.recursos["tarefas_privadas"],
+            marco=dados["marco"] and organizacao.recursos["marcos"],
             grupo=dados["grupo"] if organizacao.recursos["grupos_de_tarefas"] else None,
         )
     else:

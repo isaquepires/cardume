@@ -117,6 +117,7 @@ def exportar_dados(usuario):
                 "prazo": _data(tarefa.prazo),
                 "prioridade": tarefa.prioridade,
                 "tags": [tag.nome for tag in tarefa.tags.all()],
+                "marco": tarefa.marco,
                 "privada": tarefa.privada,
                 "criada_em": _data(tarefa.criada_em),
                 "concluida_em": _data(tarefa.concluida_em),

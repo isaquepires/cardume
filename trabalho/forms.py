@@ -254,7 +254,7 @@ class TarefaForm(forms.ModelForm):
 
 class TarefaDoCardForm(TarefaForm):
     class Meta(TarefaForm.Meta):
-        fields = [*TarefaForm.Meta.fields, "grupo", "privada"]
+        fields = [*TarefaForm.Meta.fields, "grupo", "marco", "privada"]
 
     def __init__(self, *args, card=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -278,6 +278,8 @@ class EditarTarefaForm(TarefaDoCardForm):
             self.fields["responsavel"].queryset = get_user_model().objects.filter(pk__in=ids).order_by("nome", "email")
         # what the organization turned off, or makes no sense without a card, is left as it is
         recursos = tarefa.organizacao.recursos
+        if tarefa.card is None or not recursos["marcos"]:
+            del self.fields["marco"]
         if tarefa.card is None or not recursos["tarefas_privadas"]:
             del self.fields["privada"]
         if tarefa.card is None or not recursos["grupos_de_tarefas"] or not self.fields["grupo"].queryset.exists():

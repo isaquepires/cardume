@@ -7,7 +7,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from agenda import ics, servicos
+from agenda import calendario, ics, servicos
 from agenda.forms import CompromissoForm
 from agenda.models import Assinatura, Compromisso
 from agenda.templatetags.agenda import quando
@@ -44,6 +44,21 @@ class Base(TestCase):
     def form(self, membro_da_org=None, **dados):
         base = {"titulo": "Reunião", "data": "2027-03-10", **dados}
         return CompromissoForm(base, membro=membro_da_org or membro_de(self.organizacao, self.ana))
+
+
+class MarcosTestes(Base):
+    def test_marco_de_entrega_no_calendario(self):
+        trabalho.criar_tarefa(self.organizacao, "Avisar a gráfica", self.ana, card=self.card, prazo=self.hoje)
+        trabalho.criar_tarefa(self.organizacao, "Layout aprovado", self.ana, card=self.card, prazo=self.hoje, marco=True)
+        membro_da_ana = membro_de(self.organizacao, self.ana)
+        itens = calendario.itens(membro_da_ana, self.hoje, self.hoje)[self.hoje]
+        self.assertEqual([(item.titulo, item.marco) for item in itens], [("Layout aprovado", True), ("Avisar a gráfica", False)])
+        self.client.force_login(self.ana)
+        url = reverse("agenda:mes", args=[self.slug])
+        self.assertContains(self.client.get(url), 'class="item-marco')
+        self.organizacao.recursos_desligados = ["marcos"]
+        self.organizacao.save()
+        self.assertNotContains(self.client.get(url), "item-marco")
 
 
 class FormularioTestes(Base):

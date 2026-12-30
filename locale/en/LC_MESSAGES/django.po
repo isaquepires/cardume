@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 12:04-0300\n"
+"POT-Creation-Date: 2026-12-30 12:08-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -220,6 +220,9 @@ msgstr "Event:"
 msgid "Prazo do card"
 msgstr "Card due"
 
+msgid "Marco de entrega:"
+msgstr "Delivery milestone:"
+
 msgid "Prazo da tarefa:"
 msgstr "Task due:"
 
@@ -231,6 +234,9 @@ msgstr "Card due dates"
 
 msgid "Prazos de tarefas"
 msgstr "Task due dates"
+
+msgid "Marcos de entrega"
+msgstr "Delivery milestones"
 
 msgid "Nenhum compromisso neste card."
 msgstr "No events on this card."
@@ -541,6 +547,9 @@ msgstr "Private tasks are turned off in the organization."
 
 msgid "Os grupos de tarefas estão desligados na organização."
 msgstr "Task groups are turned off in the organization."
+
+msgid "Os marcos de entrega estão desligados na organização."
+msgstr "Delivery milestones are turned off in the organization."
 
 msgid "As tags em tarefas estão desligadas na organização."
 msgstr "Tags on tasks are turned off in the organization."
@@ -2005,6 +2014,13 @@ msgid "a partir do dia em que entrou no fluxo"
 msgstr "from the day it entered the flow"
 
 #, python-format
+msgid "marco %(titulo)s em %(dia)s"
+msgstr "milestone %(titulo)s on %(dia)s"
+
+msgid "entregue"
+msgstr "delivered"
+
+#, python-format
 msgid "terminou em %(fim)s"
 msgstr "ended on %(fim)s"
 
@@ -2014,6 +2030,9 @@ msgstr "starts on %(inicio)s"
 
 msgid "Cada barra vai do início do card até o prazo dele. Sem um início marcado, a barra começa no dia em que o card entrou no fluxo e tem a ponta clara."
 msgstr "Each bar runs from the card's start to its due date. Without a set start, the bar begins on the day the card entered the flow and has a faded end."
+
+msgid "Os losangos são os marcos de entrega."
+msgstr "The diamonds are the delivery milestones."
 
 msgid "Estes cards só entram no cronograma quando tiverem um prazo."
 msgstr "These cards join the schedule once they have a due date."
@@ -4728,6 +4747,9 @@ msgstr "Tags on tasks"
 msgid "Marcar as tarefas com as mesmas tags dos cards e filtrar por elas."
 msgstr "Mark tasks with the same tags as the cards, and filter by them."
 
+msgid "Destacar as tarefas que são entregas combinadas no card, na agenda e no cronograma."
+msgstr "Make the tasks that are agreed deliveries stand out on the card, the calendar and the Gantt view."
+
 msgid "Transformar tarefa em card"
 msgstr "Turn a task into a card"
 
@@ -6830,6 +6852,12 @@ msgstr "private"
 msgid "Só quem criou, o responsável e quem vê tudo na organização enxergam a tarefa."
 msgstr "Only its creator, its assignee and whoever sees everything in the organization see the task."
 
+msgid "marco de entrega"
+msgstr "delivery milestone"
+
+msgid "Uma entrega combinada, que ganha destaque no card, na agenda e no cronograma."
+msgstr "An agreed delivery, which stands out on the card, the calendar and the Gantt view."
+
 msgid "prioridade"
 msgstr "priority"
 
@@ -7114,6 +7142,12 @@ msgstr "Has a description"
 #, python-format
 msgid "prazo %(data)s"
 msgstr "due %(data)s"
+
+msgid "Marco de entrega"
+msgstr "Delivery milestone"
+
+msgid "Marco"
+msgstr "Milestone"
 
 msgid "Privada"
 msgstr "Private"
@@ -8165,9 +8199,6 @@ msgstr "sending"
 
 msgid "enviada"
 msgstr "sent"
-
-msgid "entregue"
-msgstr "delivered"
 
 msgid "lida"
 msgstr "read"

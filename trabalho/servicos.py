@@ -210,6 +210,7 @@ def duplicar_card(card, membro, titulo, *, colunas=(), pessoas=True, tarefas=Tru
                 prazo=tarefa.prazo if prazos else None,
                 prioridade=tarefa.prioridade,
                 privada=tarefa.privada,
+                marco=tarefa.marco,
                 criada_por=autor,
             )
             nova.tags.set(tarefa.tags.all())
@@ -664,6 +665,7 @@ def criar_tarefa(
     privada=False,
     grupo=None,
     tags=(),
+    marco=False,
 ):
     titulo = titulo.strip()
     if not titulo:
@@ -682,6 +684,7 @@ def criar_tarefa(
         prioridade=prioridade or Tarefa.Prioridade.NORMAL,
         privada=privada,
         grupo=grupo,
+        marco=marco,
         criada_por=autor,
     )
     tarefa.tags.set(tags)
@@ -724,7 +727,7 @@ def pode_editar_tarefa(membro, tarefa):
     )
 
 
-CAMPOS_DA_TAREFA = {"titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo", "tags"}
+CAMPOS_DA_TAREFA = {"titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo", "tags", "marco"}
 
 
 @transaction.atomic
