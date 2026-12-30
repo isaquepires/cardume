@@ -231,6 +231,7 @@ a.avatar:hover { background: var(--agua); color: #fff; }
 
 .colunas-do-painel { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: 2rem; }
 .secao { margin-bottom: 2rem; }
+p + .secao { margin-top: 1.75rem; }
 .secao > h2 { font-size: var(--t1); margin-bottom: 0.75rem; }
 .secao > h3 { margin-top: 1.75rem; }
 
@@ -304,7 +305,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .tags { display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; margin: 0; padding: 0; }
 .tag {
   --cor: #5d6b7a;
-  display: inline-block; max-width: 100%; padding: 0 0.5rem; border-radius: 4px;
+  display: inline-block; vertical-align: middle; max-width: 100%; padding: 0 0.5rem; border-radius: 4px;
   font-size: 0.72rem; font-weight: 600; line-height: 1.3rem;
   background: var(--cor); color: #fff;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -476,6 +477,7 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .aviso-modelos { background: var(--agua-clara); border-radius: var(--raio); padding: .6rem .85rem; }
 .aviso-modelos p { margin: 0 0 .5rem; }
 .vocabulario .linha-form > * { flex: 1 1 40%; }
+.vocabulario > button { margin-top: 1rem; }
 .aviso-modelos p:last-child { margin-bottom: 0; }
 .inclui { color: var(--tinta-suave); }
 .kits .modelo h2 { margin: 0; font-size: var(--t1); }
@@ -651,7 +653,7 @@ a.repeticao:hover { text-decoration: underline; }
 .outro-fluxo { flex-wrap: wrap; padding-top: .75rem; }
 .outro-fluxo label { margin: 0; font-weight: 400; color: var(--tinta-suave); }
 
-.conversa {
+.conversa-do-card {
   grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: var(--altura-topo);
   height: calc(100dvh - var(--altura-topo)); display: flex; flex-direction: column;
   background: var(--papel); border-left: 1px solid var(--raia);
@@ -660,16 +662,16 @@ a.repeticao:hover { text-decoration: underline; }
 .conversa-topo h2 { font-size: var(--t1); margin: 0; }
 .so-comentarios { display: flex; align-items: center; gap: .4rem; margin: 0; font-weight: 400; color: var(--tinta-suave); cursor: pointer; }
 .so-comentarios input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--agua); }
-.conversa:has(#so-comentarios:checked) .evento:not(.evento-comentario) { display: none; }
-.conversa:has(#so-comentarios:checked) .evento::after { display: none; }
+.conversa-do-card:has(#so-comentarios:checked) .evento:not(.evento-comentario) { display: none; }
+.conversa-do-card:has(#so-comentarios:checked) .evento::after { display: none; }
 .sem-comentarios { display: none; margin: 1rem 1.1rem 0; }
-.conversa:has(#so-comentarios:checked):not(:has(.evento-comentario)) .sem-comentarios { display: block; }
-.conversa > form { margin: 0; padding: 0 1.1rem .9rem; border-bottom: 1px solid var(--raia); }
+.conversa-do-card:has(#so-comentarios:checked):not(:has(.evento-comentario)) .sem-comentarios { display: block; }
+.conversa-do-card > form { margin: 0; padding: 0 1.1rem .9rem; border-bottom: 1px solid var(--raia); }
 .conversa-enviar { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; margin-top: .5rem; }
 .conversa-enviar .ajuda { flex: 1; margin: .35rem 0 0; }
 .conversa-enviar summary { cursor: pointer; color: var(--agua); }
 .conversa-enviar .ajuda p { margin: .35rem 0 0; }
-.conversa .linha-do-tempo { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; margin: 0; padding: 1rem 1.1rem 1rem 2.95rem; }
+.conversa-do-card .linha-do-tempo { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; margin: 0; padding: 1rem 1.1rem 1rem 2.95rem; }
 
 /* the page of something with a column of details beside it: a contact, a card in the portal, a card's hours */
 .card-pagina { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: 2.5rem; }
@@ -697,6 +699,8 @@ a.repeticao:hover { text-decoration: underline; }
 .linha-form { display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap; }
 .linha-form > * { flex: 1 1 8rem; }
 .linha-form > button { flex: 0 0 auto; }
+/* text, date and select boxes are born with different heights, which left the labels of a row uneven */
+.linha-form > div > :is(select, input:not([type="checkbox"])) { height: 2.75rem; }
 
 details.edicao > summary { cursor: pointer; color: var(--agua); font-weight: 600; margin-bottom: 0.75rem; }
 
@@ -774,6 +778,7 @@ th { font-size: var(--t-1); color: var(--tinta-suave); font-weight: 600; }
 td input, td select { min-width: 5rem; }
 tr:last-child td { border-bottom: 0; }
 .tabela-rolavel { overflow-x: auto; margin-top: 1rem; }
+.tabela-rolavel + p { margin-top: .6rem; }
 .tabela-de-perfis td { text-align: center; width: 7.5rem; }
 .tabela-de-perfis thead th { text-align: center; color: var(--tinta); font-size: var(--t0); }
 .tabela-de-perfis thead th .pequeno { display: block; font-weight: 400; }
@@ -802,8 +807,8 @@ tr:last-child td { border-bottom: 0; }
 @media (max-width: 68rem) {
   /* one column: the card, its conversation and then the rest */
   .card-tela { display: block; }
-  .conversa { position: static; height: auto; margin-bottom: 1.5rem; border: solid var(--raia); border-width: 1px 0; }
-  .conversa .linha-do-tempo { max-height: 70dvh; }
+  .conversa-do-card { position: static; height: auto; margin-bottom: 1.5rem; border: solid var(--raia); border-width: 1px 0; }
+  .conversa-do-card .linha-do-tempo { max-height: 70dvh; }
 }
 
 @media (max-width: 52rem) {

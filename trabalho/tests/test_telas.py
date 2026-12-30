@@ -199,7 +199,7 @@ class TelasTestes(TestCase):
         servicos.editar_card(self.card, self.ana, lider=bia)
         servicos.comentar(self.card, bia, "Cliente mandou as fotos.")
         resposta = self.client.get(self.url("card", self.card.numero))
-        self.assertContains(resposta, '<section class="conversa" id="conversa"')
+        self.assertContains(resposta, '<section class="conversa-do-card" id="conversa"')
         self.assertContains(resposta, 'id="so-comentarios"')
         # the lead's name comes with the initials, in the summary and beside the comment
         self.assertContains(resposta, 'aria-hidden="true">BL</span>Bia Lima</span>')
