@@ -9,7 +9,7 @@
 
 <p align="center"><em>"Feito com vibe coding, como peixe no rio: só segue o fluxo."</em></p>
 
-![O quadro do fluxo Comercial: cada coluna é uma etapa, e a coluna "Proposta enviada" está amarela porque tem 4 cards para um limite de 3. Os cards que pedem atenção ficam amarelos e os que pedem ação, vermelhos, com o motivo escrito neles: atrasado, parado há 8 dias, vence amanhã. Cada card mostra também o valor da proposta, um campo personalizado deste fluxo](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/board.png)
+![O quadro do fluxo Comercial, ao lado do menu com os fluxos por categoria: cada coluna é uma etapa, e a coluna "Proposta enviada" está amarela porque tem 4 cards para um limite de 3. Os cards que pedem atenção ficam amarelos e os que pedem ação, vermelhos, com o motivo escrito neles: atrasado, parado há 8 dias, vence em 2 dias. Cada card mostra as pessoas e o prazo no alto, o valor da proposta, um campo personalizado deste fluxo, os contatos e as tags, e alguns têm uma imagem de capa](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/board.png)
 
 No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo card pode estar em **vários fluxos ao mesmo tempo**: o projeto de um cliente passa pelo fluxo de vendas, pelo de produção e pelo de cobrança, cada um na sua etapa, sem cópias. Tudo o que acontece com um card fica na linha do tempo dele.
 
@@ -76,9 +76,13 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ![O fluxo Comercial em lista: uma tabela de cards com coluna, status, líder, prazo, tarefas, tags, valor da proposta e sinais, abaixo de uma barra de ações em lote e dos links para baixar](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/list.png)
 
-**A página do card.** Tarefas em grupos e uma linha do tempo com comentários e cada mudança registrada, inclusive os e-mails com o cliente. Ao lado, o status, as pessoas, os fluxos, os cards filhos, os compromissos e arquivos do card, os campos personalizados de cada fluxo, os contatos, as horas e os sinais de cor.
+**A página do card.** As pessoas, o prazo, o status e os fluxos no alto, e as tarefas em grupos abaixo. A conversa fica ao lado: os comentários e cada mudança registrada, inclusive os e-mails com o cliente, ou só os comentários.
 
-![A página do card #1, com tarefas em dois grupos, a linha do tempo, os dois fluxos em que ele está, o briefing na agenda, um arquivo, os campos personalizados de cada fluxo, os contatos com o link para os 2 e-mails, 54 das 60 horas previstas com um cronômetro ligado, a última mensagem do portal do cliente e o sinal dele: vence em 2 dias](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
+![A página do card #1: o líder, a equipe, o prazo e o status, os dois fluxos em que ele está, as tarefas em dois grupos e, ao lado, a linha do tempo, com a caixa para um comentário novo e um comentário da Bia Lima](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
+
+Embaixo das tarefas ficam os detalhes, cada um de um módulo que pode ser desligado: os compromissos e arquivos do card, os campos personalizados de cada fluxo, os cards filhos, os contatos, as horas e o portal do cliente.
+
+![Os detalhes do card #1: o briefing na agenda, os campos personalizados de cada fluxo, 54 das 60 horas previstas com um cronômetro ligado, um card filho, dois arquivos, um deles na capa, os contatos com o link para os 2 e-mails e a última mensagem do portal do cliente](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card-details.png)
 
 **Um contato.** A página da padaria: a pessoa dela, os cards sobre ela com os fluxos, os e-mails com ela, as últimas linhas das linhas do tempo desses cards e a opção de baixar ou apagar os dados do contato quando a pessoa pedir.
 
@@ -92,9 +96,9 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ![O portal da agência como a Marta Lopes o vê: o site novo da padaria, na etapa Criação, e as novidades ao lado, com a resposta dela e a mensagem da equipe](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/portal.png)
 
-**O painel.** As tarefas abertas da pessoa (a renovação do domínio se repete todo ano), os cards em que ela está, a agenda dela, as horas dela com o cronômetro ligado no card #1 e os fluxos da organização.
+**O painel.** O que precisa da pessoa agora vem primeiro: as tarefas atrasadas e as de hoje. Depois, as próximas (a renovação do domínio se repete todo ano), os cards em que ela está, com o fluxo e a coluna de cada um, a agenda e as horas dela, com o cronômetro ligado no card #1.
 
-![Painel com as tarefas abertas, os cards da pessoa, a agenda dela, as horas com um cronômetro ligado e os fluxos](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/dashboard.png)
+![Painel com uma tarefa atrasada e duas de hoje no alto e, depois, as próximas tarefas, os cards da pessoa, a agenda e as horas dela, com um cronômetro ligado](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/dashboard.png)
 
 **A agenda.** Os compromissos do mês, de cards ou da equipe (o dentista é um compromisso privado), com os prazos dos cards e das tarefas. Cada pessoa acompanha os seus no Google Agenda, no Outlook ou no celular.
 
@@ -110,11 +114,11 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 **Folha de horas.** A semana da Bia: as horas em cada card, dia a dia, com o dia de hoje marcado. Cada pessoa vê a sua; os administradores escolhem a de qualquer pessoa, e as horas da equipe somam tudo por card e por pessoa num período.
 
-![A folha de horas de Bia Lima na semana: 14 horas no card #1 em quatro dias e 1 hora no card #9, 15 horas ao todo](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/timesheet.png)
+![A folha de horas de Bia Lima na semana: 11 horas no card #1 em três dias e 1 hora no card #9, 12 horas ao todo, com cada registro listado abaixo](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/timesheet.png)
 
-**Cronograma.** A Produção em cinco semanas: cada card é uma barra do início ao prazo, abaixo da coluna em que está, com o dia de hoje marcado. O #1 está amarelo, vence em 2 dias; o #3 está vermelho, muito acima do tempo previsto na revisão do cliente; o #10, sem prazo, espera embaixo. As datas de um card mudam ali mesmo, em "Datas".
+**Cronograma.** A Produção em cinco semanas: cada card é uma barra do início ao prazo, abaixo da coluna em que está, com o dia de hoje marcado. O #1 está amarelo, vence em 2 dias; o #3 está vermelho, muito acima do tempo previsto na revisão do cliente. As datas de um card mudam ali mesmo, em "Datas".
 
-![O fluxo Produção em gráfico de Gantt de cinco semanas, de 7 de dezembro a 10 de janeiro: as barras dos cards #11, #1 e #3 agrupadas por coluna, uma linha no dia de hoje e o card #10 listado sem prazo](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/gantt.png)
+![O fluxo Produção em gráfico de Gantt de cinco semanas, de 21 de dezembro a 24 de janeiro: as barras dos cards #11, #1 e #3 agrupadas por coluna e uma linha no dia de hoje](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/gantt.png)
 
 **Painéis de indicadores.** O painel da agência, mostrado para todos: cards atrasados, propostas em aberto, o lead time da produção, projetos entregues por semana, a produção por coluna, os cards por líder e o que vence nos próximos 7 dias. Qualquer pessoa pode montar o seu, e um painel novo pode começar pelos indicadores sugeridos para um fluxo.
 
@@ -124,7 +128,7 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 ![A página de kits de uso: agência de comunicação, atendimento ao cliente, vendas e equipe de conteúdo, cada um com os módulos que liga, os fluxos com as colunas e as tags](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/kits.png)
 
-**No celular.** As colunas rolam para o lado e o menu quebra em mais linhas.
+**No celular.** As colunas rolam para o lado e o menu abre por um botão.
 
 <img src="https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/phone.png" alt="O quadro do fluxo Comercial na tela de um celular" width="320">
 
