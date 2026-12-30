@@ -13,6 +13,9 @@
   {% if tarefa.card %}<a href="{% url 'trabalho:card' organizacao.slug tarefa.card.numero %}">#{{ tarefa.card.numero }} {{ tarefa.card.titulo }}</a>{% else %}{% translate "Tarefa solta, sem card" %}{% endif %}
   {% paineis "tarefa" %}
 </p>
+{% if organizacao.recursos.tags_em_tarefas and tarefa.tags.all %}
+  <ul class="tags">{% for tag in tarefa.tags.all %}<li class="tag tag-{{ tag.cor }}">{{ tag.nome }}</li>{% endfor %}</ul>
+{% endif %}
 
 {% if pode_concluir %}
   <form method="post" action="{% url 'trabalho:alternar_tarefa' organizacao.slug tarefa.pk %}">
@@ -50,7 +53,7 @@
     <summary>{% translate "Transformar em card" %}</summary>
     <form method="post" action="{% url 'trabalho:transformar_em_card' organizacao.slug tarefa.pk %}" class="formulario">
       {% csrf_token %}
-      <p class="ajuda">{% translate "O título, a descrição e o prazo vão para o card, e o responsável vira o líder. A prioridade não vai junto, e a tarefa deixa de existir." %}</p>
+      <p class="ajuda">{% translate "O título, a descrição, as tags e o prazo vão para o card, e o responsável vira o líder. A prioridade não vai junto, e a tarefa deixa de existir." %}</p>
       {# what the modules say goes away with the task #}
       {% paineis "virar_card" %}
       {{ form_virar_card.as_p }}

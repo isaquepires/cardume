@@ -297,6 +297,7 @@ class Tarefa(models.Model):
         related_name="tarefas",
     )
     prazo = models.DateField(_("prazo"), null=True, blank=True)
+    tags = models.ManyToManyField(Tag, verbose_name=_("tags"), blank=True, related_name="tarefas")
     # seen only by its creator, its assignee and whoever sees everything; it leaves no trace in the card's timeline
     privada = models.BooleanField(
         _("privada"), default=False, help_text=_("Só quem criou, o responsável e quem vê tudo na organização enxergam a tarefa.")

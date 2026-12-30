@@ -235,13 +235,21 @@ class VirarCardForm(forms.Form):
 class TarefaForm(forms.ModelForm):
     class Meta:
         model = Tarefa
-        fields = ["titulo", "descricao", "responsavel", "prazo", "prioridade"]
-        widgets = {"prazo": CampoDeData, "descricao": forms.Textarea(attrs={"rows": 3})}
+        fields = ["titulo", "descricao", "responsavel", "prazo", "prioridade", "tags"]
+        widgets = {
+            "prazo": CampoDeData,
+            "descricao": forms.Textarea(attrs={"rows": 3}),
+            "tags": forms.CheckboxSelectMultiple,
+        }
 
     def __init__(self, *args, organizacao, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["responsavel"].queryset = pessoas_da_organizacao(organizacao)
         self.fields["responsavel"].empty_label = _("Ninguém")
+        self.fields["tags"].queryset = Tag.objects.filter(organizacao=organizacao)
+        # turned off, a task's tags are left as they are
+        if not organizacao.recursos["tags_em_tarefas"] or not self.fields["tags"].queryset.exists():
+            del self.fields["tags"]
 
 
 class TarefaDoCardForm(TarefaForm):

@@ -10,7 +10,7 @@
         {% for tag in tags %}
           <li>
             <span class="tag tag-{{ tag.cor }}">{{ tag.nome }}</span>
-            <span class="suave pequeno">{% blocktranslate count total=tag.total_de_cards %}{{ total }} card{% plural %}{{ total }} cards{% endblocktranslate %}</span>
+            <span class="suave pequeno">{% blocktranslate count total=tag.total_de_cards %}{{ total }} card{% plural %}{{ total }} cards{% endblocktranslate %}{% if organizacao.recursos.tags_em_tarefas and tag.total_de_tarefas %}, {% blocktranslate count total=tag.total_de_tarefas %}{{ total }} tarefa{% plural %}{{ total }} tarefas{% endblocktranslate %}{% endif %}</span>
             {% if membro.permite.tags.gerenciar %}
               <form class="direita" method="post" action="{% url 'trabalho:apagar_tag' organizacao.slug tag.pk %}">
                 {% csrf_token %}

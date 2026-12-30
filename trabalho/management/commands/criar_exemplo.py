@@ -374,7 +374,7 @@ class Command(BaseCommand):
         no_site = servicos.criar_grupo_de_tarefas(site, t("Site"))
         servicos.criar_tarefa(
             organizacao, t("Montar o mapa do site"), ana, card=site, responsavel=pessoas["Bia Lima"], prazo=hoje,
-            grupo=no_site,
+            grupo=no_site, tags=[tags["Site"]],
         )
         servicos.criar_tarefa(
             organizacao, t("Escrever os textos das páginas"), ana, card=site, responsavel=pessoas["Bia Lima"],
@@ -395,6 +395,7 @@ class Command(BaseCommand):
             responsavel=ana,
             prazo=hoje - timedelta(days=1),
             prioridade=Tarefa.Prioridade.URGENTE,
+            tags=[tags["Cliente novo"]],
         )
         for titulo, card in (
             ("Ligar para o Renato sobre a proposta", "Clínica Sorriso: campanha de verão"),

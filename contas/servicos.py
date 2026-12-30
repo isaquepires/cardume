@@ -37,6 +37,7 @@ def exportar_dados(usuario):
         Tarefa.objects.filter(organizacao_id__in=organizacoes)
         .filter(Q(criada_por=usuario) | Q(responsavel=usuario))
         .select_related("organizacao", "card")
+        .prefetch_related("tags")
         .order_by("organizacao__slug", "criada_em")
     )
     comentarios = (
@@ -115,6 +116,7 @@ def exportar_dados(usuario):
                 "descricao": tarefa.descricao,
                 "prazo": _data(tarefa.prazo),
                 "prioridade": tarefa.prioridade,
+                "tags": [tag.nome for tag in tarefa.tags.all()],
                 "privada": tarefa.privada,
                 "criada_em": _data(tarefa.criada_em),
                 "concluida_em": _data(tarefa.concluida_em),

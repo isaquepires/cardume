@@ -14,6 +14,7 @@
       {% if tarefa.card and not esconder_card %}<a href="{% url 'trabalho:card' organizacao.slug tarefa.card.numero %}">#{{ tarefa.card.numero }} {{ tarefa.card.titulo }}</a>{% endif %}
       {% if mostrar_responsavel and tarefa.responsavel %}{{ tarefa.responsavel.nome_de_exibicao }}{% endif %}
       {% if tarefa.prazo %}<span {% if tarefa.atrasada %}class="atrasado"{% endif %}>{% now "Y" as este_ano %}{% if tarefa.prazo|date:"Y" == este_ano %}{% blocktranslate with data=tarefa.prazo|date:"MONTH_DAY_FORMAT" %}prazo {{ data }}{% endblocktranslate %}{% else %}{% blocktranslate with data=tarefa.prazo|date:"SHORT_DATE_FORMAT" %}prazo {{ data }}{% endblocktranslate %}{% endif %}</span>{% endif %}
+      {% if organizacao.recursos.tags_em_tarefas %}{% for tag in tarefa.tags.all %}<span class="tag tag-{{ tag.cor }}">{{ tag.nome }}</span> {% endfor %}{% endif %}
       {% if tarefa.privada %}<span class="selo selo-neutro">{% translate "Privada" %}</span>{% endif %}
       {% if tarefa.prioridade >= 3 %}<span class="prioridade-{{ tarefa.prioridade }}">{{ tarefa.get_prioridade_display }}</span>{% endif %}
       {# the modules turned on in the organization add to each task here (views prepare the tasks for them) #}

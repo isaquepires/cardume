@@ -41,6 +41,8 @@ class TarefaViraCardTestes(TestCase):
         return servicos.transformar_em_card(tarefa or self.tarefa, membro_de(self.organizacao, quem or self.ana), **opcoes)
 
     def test_pela_pagina_da_tarefa(self):
+        urgente = servicos.criar_tag(self.organizacao, "Urgente")
+        servicos.editar_tarefa(self.tarefa, self.ana, tags=[urgente])
         self.client.force_login(self.bia)
         pagina = self.client.get(self.endereco("tarefa"))
         self.assertContains(pagina, "Transformar em card")
@@ -57,7 +59,7 @@ class TarefaViraCardTestes(TestCase):
             (novo.titulo, novo.descricao, novo.lider, novo.prazo, novo.card_pai, novo.secreto),
             ("Blog do site", "Com três textos.", self.bia, date(2027, 2, 10), self.card, False),
         )
-        self.assertEqual(novo.vinculos.get().coluna, self.entrada)
+        self.assertEqual((novo.vinculos.get().coluna, list(novo.tags.all())), (self.entrada, [urgente]))
         self.assertFalse(Tarefa.objects.exists())
         antigo = self.client.get(reverse("trabalho:card", args=[self.slug, self.card.numero]))
         self.assertContains(antigo, f"transformou a tarefa Blog do site no card #{novo.numero}.")

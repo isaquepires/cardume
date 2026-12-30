@@ -12,7 +12,7 @@ from datetime import date
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import F, Max, Q
+from django.db.models import F, Max, Q, prefetch_related_objects
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -212,6 +212,7 @@ def duplicar_card(card, membro, titulo, *, colunas=(), pessoas=True, tarefas=Tru
                 privada=tarefa.privada,
                 criada_por=autor,
             )
+            nova.tags.set(tarefa.tags.all())
             # no timeline line for each: the card's first one already says it is a copy
             _avisar_depois_do_commit(sinais.tarefa_criada, tarefa=nova, autor=autor)
     registro.copiar_card(card, copia, membro, prazos=prazos)
@@ -662,13 +663,14 @@ def criar_tarefa(
     descricao="",
     privada=False,
     grupo=None,
+    tags=(),
 ):
     titulo = titulo.strip()
     if not titulo:
         raise ValidationError(_("A tarefa precisa de um título."))
     if grupo is not None and (card is None or grupo.card_id != card.pk):
         raise ValidationError(_("O grupo é de outro card."))
-    _exigir_mesma_organizacao(organizacao.pk, card)
+    _exigir_mesma_organizacao(organizacao.pk, card, *tags)
     _exigir_membros(organizacao.pk, [responsavel])
     tarefa = Tarefa.objects.create(
         organizacao=organizacao,
@@ -682,6 +684,7 @@ def criar_tarefa(
         grupo=grupo,
         criada_por=autor,
     )
+    tarefa.tags.set(tags)
     # a private task's title would show in the card's timeline, which everyone who sees the card reads
     if card is not None and not privada:
         _registrar(card, Evento.Tipo.TAREFA_CRIADA, autor, dados={"titulo": tarefa.titulo})
@@ -721,7 +724,7 @@ def pode_editar_tarefa(membro, tarefa):
     )
 
 
-CAMPOS_DA_TAREFA = {"titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo"}
+CAMPOS_DA_TAREFA = {"titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo", "tags"}
 
 
 @transaction.atomic
@@ -741,14 +744,23 @@ def editar_tarefa(tarefa, autor, **valores):
     # an assignee who left stays on the tasks they had; only a new one has to be a member
     if "responsavel" in valores and valores["responsavel"] != tarefa.responsavel:
         _exigir_membros(tarefa.organizacao_id, [valores["responsavel"]])
+    _exigir_mesma_organizacao(tarefa.organizacao_id, *valores.get("tags", []))
 
-    antes = {campo: getattr(tarefa, campo) for campo, valor in valores.items() if getattr(tarefa, campo) != valor}
+    simples = {campo: valor for campo, valor in valores.items() if campo != "tags"}
+    antes = {campo: getattr(tarefa, campo) for campo, valor in simples.items() if getattr(tarefa, campo) != valor}
+    if "tags" in valores:
+        atuais = set(tarefa.tags.values_list("pk", flat=True))
+        if atuais != {tag.pk for tag in valores["tags"]}:
+            antes["tags"] = atuais
     if not antes:
         return []
     alterados = [campo for campo in valores if campo in antes]
-    for campo in alterados:
+    if "tags" in antes:
+        tarefa.tags.set(valores["tags"])
+    for campo in set(alterados) - {"tags"}:
         setattr(tarefa, campo, valores[campo])
-    tarefa.save(update_fields=alterados)
+    # saved even when only the tags changed: whoever keeps the open pages up to date listens to the saving
+    tarefa.save(update_fields=set(alterados) - {"tags"} or {"titulo"})
     if tarefa.card_id and not tarefa.privada:
         _registrar(tarefa.card, Evento.Tipo.TAREFA_EDITADA, autor, dados={"titulo": tarefa.titulo, "campos": alterados})
     _avisar_depois_do_commit(sinais.tarefa_editada, tarefa=tarefa, campos=alterados, antes=antes, autor=autor)
@@ -768,7 +780,7 @@ def pode_transformar_em_card(membro, tarefa):
 
 @transaction.atomic
 def transformar_em_card(tarefa, membro, *, coluna=None, filho=True):
-    """Turns an open task into a card with its title, description and due date, led by its assignee, in the given column
+    """Turns an open task into a card with its title, description, tags and due date, led by its assignee, in the given column
     (of a flow the member sees) or in no flow. With `filho`, it becomes a child of the task's card. The task goes, and
     with it what the modules keep about it. Returns the card.
 
@@ -790,10 +802,12 @@ def transformar_em_card(tarefa, membro, *, coluna=None, filho=True):
         # set here, not above: the line the parent gets is the one about the task, below
         card.card_pai = pai
         card.save(update_fields=["card_pai"])
-    editar_card(card, autor, lider=lider, equipe=list(equipe), prazo=tarefa.prazo, secreto=secreto)
+    tags = list(tarefa.tags.all())
+    editar_card(card, autor, lider=lider, equipe=list(equipe), tags=tags, prazo=tarefa.prazo, secreto=secreto)
     if coluna is not None:
         vincular_card(card, coluna, autor)
     pk = tarefa.pk
+    prefetch_related_objects([tarefa], "tags")
     tarefa.delete()
     if pai is not None and not tarefa.privada:
         _registrar(pai, Evento.Tipo.TAREFA_VIROU_CARD, autor, dados={"titulo": tarefa.titulo, "numero": card.numero})
@@ -806,6 +820,8 @@ def transformar_em_card(tarefa, membro, *, coluna=None, filho=True):
 def apagar_tarefa(tarefa, autor):
     """Deletes the task for good. What the modules keep about it (how it repeats...) goes with it."""
     pk, card = tarefa.pk, tarefa.card
+    # loaded while they are still there, for whoever hears of the task as it was
+    prefetch_related_objects([tarefa], "tags")
     tarefa.delete()
     if card is not None and not tarefa.privada:
         _registrar(card, Evento.Tipo.TAREFA_APAGADA, autor, dados={"titulo": tarefa.titulo})

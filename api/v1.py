@@ -19,7 +19,7 @@ from . import dados
 from .acesso import Erro, campos_aceitos, com_chave, corpo, erros_do_formulario, exigir, numero, paginar, resposta
 
 CAMPOS_DO_CARD = ("titulo", "descricao", "prazo", "lider", "equipe", "tags", "secreto")
-CAMPOS_DA_TAREFA = ("titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo")
+CAMPOS_DA_TAREFA = ("titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo", "tags")
 
 
 def _inteiro(valor, nome):
@@ -69,8 +69,10 @@ def _card_em_json(request, membro, pk):
 
 
 def _tarefas(membro):
-    return Tarefa.objects.visiveis_para(membro).select_related(
-        "card", "grupo", "responsavel", "concluida_por", "criada_por"
+    return (
+        Tarefa.objects.visiveis_para(membro)
+        .select_related("card", "grupo", "responsavel", "concluida_por", "criada_por")
+        .prefetch_related("tags")
     )
 
 
@@ -319,13 +321,18 @@ def _validar_tarefa(organizacao, valores, card):
         raise Erro(400, "recurso_desligado", _("As tarefas privadas estão desligadas na organização."))
     if valores.get("grupo") is not None and not organizacao.recursos["grupos_de_tarefas"]:
         raise Erro(400, "recurso_desligado", _("Os grupos de tarefas estão desligados na organização."))
+    if valores.get("tags") and not organizacao.recursos["tags_em_tarefas"]:
+        raise Erro(400, "recurso_desligado", _("As tags em tarefas estão desligadas na organização."))
     descricao = valores.get("descricao") or ""
     if not isinstance(descricao, str):
         raise _nao_achou("descricao", _("Precisa ser um texto."))
     form = TarefaDoCardForm(data=valores, organizacao=organizacao, card=card)
     if not form.is_valid():
         raise Erro(400, "dados_invalidos", _("Confira os campos."), erros_do_formulario(form))
-    return {**form.cleaned_data, "descricao": descricao}
+    # an organization without tags has no such field in the form
+    if valores.get("tags") and "tags" not in form.fields:
+        raise _nao_achou("tags", _("Tag não encontrada."))
+    return {"tags": [], **form.cleaned_data, "descricao": descricao}
 
 
 @com_chave(metodos=("GET", "POST"))
@@ -349,6 +356,7 @@ def tarefas_do_card(request, organizacao, membro, chave, numero):
         descricao=limpos["descricao"],
         privada=limpos["privada"],
         grupo=limpos["grupo"],
+        tags=limpos["tags"],
     )
     return resposta(dados.tarefa(_tarefas(membro).get(pk=tarefa.pk)), status=201)
 
@@ -363,6 +371,8 @@ def tarefas(request, organizacao, membro, chave):
         consulta = consulta.filter(concluida_em__isnull=filtros["concluidas"] == "0")
     if (card_numero := numero(filtros.get("card"), "card")) is not None:
         consulta = consulta.filter(card__numero=card_numero)
+    if (tag_id := numero(filtros.get("tag"), "tag")) is not None:
+        consulta = consulta.filter(tags=tag_id)
     return resposta(paginar(request, _ordenar_tarefas(consulta), dados.tarefa))
 
 

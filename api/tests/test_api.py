@@ -386,6 +386,24 @@ class EscritaTestes(Base):
                 resposta = self.pedir("post" if nome != "card" else "patch", nome, *args, dados=dados)
                 self.assertEqual(resposta.json()["erro"]["codigo"], "recurso_desligado")
 
+    def test_tags_em_tarefas(self):
+        card = self.card("Proposta")
+        dados = {"titulo": "Ligar", "tags": [1]}
+        self.assertEqual(self.pedir("post", "tarefas_do_card", card.numero, dados=dados).status_code, 400, "there are no tags")
+        urgente = trabalho.criar_tag(self.organizacao, "Urgente", "vermelho")
+        dados["tags"] = [urgente.pk]
+        criada = self.pedir("post", "tarefas_do_card", card.numero, dados=dados).json()
+        self.assertEqual(criada["tags"], [{"id": urgente.pk, "nome": "Urgente", "cor": "vermelho"}])
+        trabalho.criar_tarefa(self.organizacao, "Sem tag", self.ana, card=card)
+        filtradas = self.pedir("get", "tarefas", tag=urgente.pk).json()["resultados"]
+        self.assertEqual([tarefa["id"] for tarefa in filtradas], [criada["id"]])
+        self.assertEqual(self.pedir("patch", "tarefa", criada["id"], dados={"titulo": "Ligar já"}).json()["tags"], criada["tags"])
+        self.assertEqual(self.pedir("patch", "tarefa", criada["id"], dados={"tags": []}).json()["tags"], [])
+        self.organizacao.recursos_desligados = ["tags_em_tarefas"]
+        self.organizacao.save()
+        resposta = self.pedir("patch", "tarefa", criada["id"], dados={"tags": [urgente.pk]})
+        self.assertEqual(resposta.json()["erro"]["codigo"], "recurso_desligado")
+
     def test_tarefa_vira_card(self):
         card = self.card("Proposta")
         tarefa = trabalho.criar_tarefa(self.organizacao, "Orçar a gráfica", self.bia, card=card, responsavel=self.bia)

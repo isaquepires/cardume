@@ -97,6 +97,7 @@ def tarefa(objeto):
         "responsavel": pessoa(objeto.responsavel),
         "prazo": objeto.prazo,
         "prioridade": objeto.prioridade,
+        "tags": [tag(item) for item in objeto.tags.all()],
         "privada": objeto.privada,
         "concluida": objeto.concluida,
         "concluida_em": objeto.concluida_em,

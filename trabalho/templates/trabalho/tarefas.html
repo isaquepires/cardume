@@ -5,6 +5,12 @@
 <div class="cabecalho"><h1>{% translate "Minhas tarefas" %}</h1></div>
 <div class="colunas-do-painel">
   <div>
+    {% if tags %}
+      <nav class="filtro-de-tags" aria-label="{% translate 'Filtrar por tag' %}">
+        <a href="{% url 'trabalho:tarefas' organizacao.slug %}" {% if not tag_escolhida %}aria-current="page"{% endif %}>{% translate "Todas" %}</a>
+        {% for tag in tags %}<a class="tag tag-{{ tag.cor }}" href="?tag={{ tag.pk }}" {% if tag == tag_escolhida %}aria-current="page"{% endif %}>{{ tag.nome }}</a>{% endfor %}
+      </nav>
+    {% endif %}
     {% for titulo, lista in grupos %}
       {% if lista %}
         <section class="secao">
@@ -14,7 +20,7 @@
       {% endif %}
     {% endfor %}
     {% if nenhuma_aberta %}
-      <p class="vazio">{% translate "Nada pendente com você." %}</p>
+      <p class="vazio">{% if tag_escolhida %}{% blocktranslate with nome=tag_escolhida.nome %}Nada pendente com a tag {{ nome }}.{% endblocktranslate %}{% else %}{% translate "Nada pendente com você." %}{% endif %}</p>
     {% endif %}
     {% if concluidas %}
       <section class="secao">

@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 11:59-0300\n"
+"POT-Creation-Date: 2026-12-30 12:04-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -541,6 +541,12 @@ msgstr "Private tasks are turned off in the organization."
 
 msgid "Os grupos de tarefas estão desligados na organização."
 msgstr "Task groups are turned off in the organization."
+
+msgid "As tags em tarefas estão desligadas na organização."
+msgstr "Tags on tasks are turned off in the organization."
+
+msgid "Tag não encontrada."
+msgstr "Tag not found."
 
 msgid "Só quem é responsável pela tarefa, ou quem gerencia tarefas, muda isso."
 msgstr "Only whoever is assigned to the task, or manages tasks, changes this."
@@ -4716,6 +4722,12 @@ msgstr "Task groups"
 msgid "Juntar as tarefas de um card em grupos com nome e progresso."
 msgstr "Gather a card's tasks in named groups with their progress."
 
+msgid "Tags em tarefas"
+msgstr "Tags on tasks"
+
+msgid "Marcar as tarefas com as mesmas tags dos cards e filtrar por elas."
+msgstr "Mark tasks with the same tags as the cards, and filter by them."
+
 msgid "Transformar tarefa em card"
 msgstr "Turn a task into a card"
 
@@ -5828,8 +5840,8 @@ msgstr "Due date: %(data)s."
 msgid "Sem prazo: a repetição conta a partir de hoje."
 msgstr "No due date: the repetition counts from today."
 
-msgid "Quando esta tarefa for concluída, o Cardume cria a próxima, com o mesmo título, descrição, responsável, prioridade e card, e o prazo seguinte da série. Se ela for concluída atrasada, a próxima já vem com um prazo que ainda não passou."
-msgstr "When this task is completed, Cardume creates the next one, with the same title, description, assignee, priority and card, and the series' next due date. If it is completed late, the next one gets a due date that has not passed yet."
+msgid "Quando esta tarefa for concluída, o Cardume cria a próxima, com o mesmo título, descrição, responsável, prioridade, tags e card, e o prazo seguinte da série. Se ela for concluída atrasada, a próxima já vem com um prazo que ainda não passou."
+msgstr "When this task is completed, Cardume creates the next one, with the same title, description, assignee, priority, tags and card, and the series' next due date. If it is completed late, the next one already comes with a due date still ahead."
 
 #, python-format
 msgid "As próximas vencem em %(primeira)s e %(segunda)s."
@@ -7519,14 +7531,21 @@ msgstr "Completed by %(nome)s on %(data)s."
 msgid "Transformar em card"
 msgstr "Turn into a card"
 
-msgid "O título, a descrição e o prazo vão para o card, e o responsável vira o líder. A prioridade não vai junto, e a tarefa deixa de existir."
-msgstr "The title, the description and the due date go to the card, and the assignee becomes its lead. The priority does not go along, and the task no longer exists."
+msgid "O título, a descrição, as tags e o prazo vão para o card, e o responsável vira o líder. A prioridade não vai junto, e a tarefa deixa de existir."
+msgstr "The title, the description, the tags and the due date go to the card, and the assignee becomes its lead. The priority does not go along, and the task no longer exists."
 
 msgid "Apagar esta tarefa? Não dá para desfazer."
 msgstr "Delete this task? This cannot be undone."
 
 msgid "Apagar a tarefa"
 msgstr "Delete the task"
+
+msgid "Filtrar por tag"
+msgstr "Filter by tag"
+
+#, python-format
+msgid "Nada pendente com a tag %(nome)s."
+msgstr "Nothing pending with the tag %(nome)s."
 
 msgid "Nada pendente com você."
 msgstr "Nothing pending for you."

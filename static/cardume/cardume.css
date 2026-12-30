@@ -723,6 +723,13 @@ a.tarefa-titulo:hover, a.tarefa-titulo:focus-visible { text-decoration: underlin
 .prioridade-4 { color: var(--alerta); font-weight: 700; }
 .prioridade-3 { color: #7a5a00; font-weight: 600; }
 
+/* The tags of the open tasks, each a filter of My tasks */
+.filtro-de-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: 1rem; font-size: var(--t-1); }
+.filtro-de-tags a { text-decoration: none; }
+.filtro-de-tags a:hover { text-decoration: underline; }
+.filtro-de-tags [aria-current] { outline: 2px solid var(--agua); outline-offset: 2px; border-radius: 4px; }
+.filtro-de-tags a:not(.tag) { padding: 0 .4rem; }
+
 /* Notifications */
 
 .notificacoes { list-style: none; margin: 1rem 0; padding: 0; }

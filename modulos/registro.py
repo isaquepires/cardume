@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass, field
 
 from django.apps import apps
+from django.db.models import prefetch_related_objects
 from django.utils.module_loading import import_string
 
 CODIGO_VALIDO = re.compile(r"^[a-z][a-z0-9-]{1,30}$")
@@ -269,8 +270,11 @@ def imagens_da_capa(organizacao, vinculos):
 
 
 def preparar_tarefas(organizacao, tarefas):
-    """Lets the organization's modules load what their task panels show; returns the tasks as a list."""
+    """Loads what a list of tasks shows of each one: its tags, and what the organization's modules put in their task
+    panels. Returns the tasks as a list."""
     tarefas = list(tarefas)
+    if organizacao.recursos["tags_em_tarefas"]:
+        prefetch_related_objects(tarefas, "tags")
     for modulo in ligados(organizacao):
         if modulo.preparar_tarefas and tarefas:
             import_string(modulo.preparar_tarefas)(tarefas)

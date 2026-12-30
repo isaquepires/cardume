@@ -62,6 +62,7 @@ def criar_a_proxima(regra, autor):
         descricao=tarefa.descricao,
         privada=tarefa.privada,
         grupo=tarefa.grupo,
+        tags=list(tarefa.tags.all()),
     )
     regra.tarefa, regra.anterior = nova, tarefa
     regra.save(update_fields=["tarefa", "anterior", "alterada_em"])

@@ -189,26 +189,29 @@ def tarefas(request, organizacao, membro):
                 prazo=dados["prazo"],
                 prioridade=dados["prioridade"],
                 descricao=dados["descricao"],
+                tags=dados.get("tags", ()),
             )
             messages.success(request, _("Tarefa criada."))
             return redirect("trabalho:tarefas", slug=organizacao.slug)
     hoje = timezone.localdate()
-    abertas = preparar_tarefas(
-        organizacao,
-        Tarefa.objects.filter(organizacao=organizacao, responsavel=request.user, concluida_em__isnull=True)
-        .select_related("card"),
-    )
+    minhas = Tarefa.objects.filter(organizacao=organizacao, responsavel=request.user)
+    # the tags on the person's open tasks, each a filter
+    tags = Tag.objects.none()
+    if organizacao.recursos["tags_em_tarefas"]:
+        tags = Tag.objects.filter(tarefas__in=minhas.filter(concluida_em__isnull=True)).distinct()
+    tag = Tag.objects.filter(organizacao=organizacao, pk=_id(request.GET.get("tag"))).first() if tags else None
+    if tag is not None:
+        minhas = minhas.filter(tags=tag)
+    abertas = preparar_tarefas(organizacao, minhas.filter(concluida_em__isnull=True).select_related("card"))
     grupos = [
         (_("Atrasadas"), [t for t in abertas if t.prazo and t.prazo < hoje]),
         (_("Hoje"), [t for t in abertas if t.prazo == hoje]),
         (_("Próximos dias"), [t for t in abertas if t.prazo and t.prazo > hoje]),
         (_("Sem prazo"), [t for t in abertas if not t.prazo]),
     ]
-    concluidas = Tarefa.objects.filter(
-        organizacao=organizacao,
-        responsavel=request.user,
-        concluida_em__gte=timezone.now() - timedelta(days=7),
-    ).select_related("card").order_by("-concluida_em")
+    concluidas = (
+        minhas.filter(concluida_em__gte=timezone.now() - timedelta(days=7)).select_related("card").order_by("-concluida_em")
+    )
     return render(
         request,
         "trabalho/tarefas.html",
@@ -216,6 +219,8 @@ def tarefas(request, organizacao, membro):
             "form": form,
             "grupos": grupos,
             "nenhuma_aberta": not abertas,
+            "tags": tags,
+            "tag_escolhida": tag,
             "concluidas": preparar_tarefas(organizacao, concluidas),
         },
     )
@@ -232,7 +237,9 @@ def tags(request, organizacao, membro):
             servicos.criar_tag(organizacao, form.cleaned_data["nome"], form.cleaned_data["cor"])
             messages.success(request, _("Tag criada."))
             return redirect("trabalho:tags", slug=organizacao.slug)
-    lista = Tag.objects.filter(organizacao=organizacao).annotate(total_de_cards=Count("cards"))
+    lista = Tag.objects.filter(organizacao=organizacao).annotate(
+        total_de_cards=Count("cards", distinct=True), total_de_tarefas=Count("tarefas", distinct=True)
+    )
     return render(request, "trabalho/tags.html", {"form": form, "tags": lista})
 
 

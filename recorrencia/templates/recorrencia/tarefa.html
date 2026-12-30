@@ -9,7 +9,7 @@
   {% if tarefa.card %}{% blocktranslate with numero=tarefa.card.numero titulo=tarefa.card.titulo %}No card #{{ numero }} {{ titulo }}.{% endblocktranslate %}{% endif %}
   {% if tarefa.prazo %}{% blocktranslate with data=tarefa.prazo|date:"SHORT_DATE_FORMAT" %}Prazo: {{ data }}.{% endblocktranslate %}{% else %}{% translate "Sem prazo: a repetição conta a partir de hoje." %}{% endif %}
 </p>
-<p>{% translate "Quando esta tarefa for concluída, o Cardume cria a próxima, com o mesmo título, descrição, responsável, prioridade e card, e o prazo seguinte da série. Se ela for concluída atrasada, a próxima já vem com um prazo que ainda não passou." %}</p>
+<p>{% translate "Quando esta tarefa for concluída, o Cardume cria a próxima, com o mesmo título, descrição, responsável, prioridade, tags e card, e o prazo seguinte da série. Se ela for concluída atrasada, a próxima já vem com um prazo que ainda não passou." %}</p>
 
 <form method="post" class="formulario">
   {% csrf_token %}

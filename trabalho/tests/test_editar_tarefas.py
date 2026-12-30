@@ -161,6 +161,16 @@ class EditarTarefasTestes(TestCase):
             servicos.apagar_tarefa(self.tarefa, self.ana)
         self.assertEqual(ouvidos.call_args.kwargs["tarefa"].pk, pk)
 
+    def test_sinal_da_tarefa_apagada_leva_as_tags(self):
+        ouvidos = mock.Mock()
+        sinais.tarefa_apagada.connect(ouvidos, weak=False)
+        self.addCleanup(sinais.tarefa_apagada.disconnect, ouvidos)
+        urgente = servicos.criar_tag(self.organizacao, "Urgente")
+        servicos.editar_tarefa(self.tarefa, self.ana, tags=[urgente])
+        with self.captureOnCommitCallbacks(execute=True):
+            servicos.apagar_tarefa(self.tarefa, self.ana)
+        self.assertEqual(list(ouvidos.call_args.kwargs["tarefa"].tags.all()), [urgente])
+
     def test_descricao_na_nova_tarefa_solta(self):
         self.client.force_login(self.bia)
         url = reverse("trabalho:tarefas", args=[self.slug])
