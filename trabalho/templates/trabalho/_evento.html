@@ -33,6 +33,7 @@
     <div>
       <strong>{{ autor }}</strong>
       {% if evento.tipo == "criado" and evento.dados.copia_de %}{% blocktranslate with numero=evento.dados.copia_de %}criou o card, uma cópia do #{{ numero }}.{% endblocktranslate %}
+      {% elif evento.tipo == "criado" and evento.dados.de_tarefa %}{% translate "criou o card a partir de uma tarefa." %}
       {% elif evento.tipo == "criado" %}{% translate "criou o card." %}
       {% elif evento.tipo == "comentario_apagado" %}{% translate "apagou um comentário." %}
       {% elif evento.tipo == "movido" %}{% blocktranslate with de=evento.de_coluna.nome|default:coluna_apagada para=evento.para_coluna.nome|default:coluna_apagada fluxo=evento.fluxo.nome|default:fluxo_apagado %}moveu de {{ de }} para {{ para }} em {{ fluxo }}.{% endblocktranslate %}
@@ -46,6 +47,7 @@
       {% elif evento.tipo == "tarefa_reaberta" %}{% blocktranslate with titulo=evento.dados.titulo %}reabriu a tarefa {{ titulo }}.{% endblocktranslate %}
       {% elif evento.tipo == "tarefa_editada" %}{% blocktranslate with campos=evento.campos_da_tarefa|join:", " titulo=evento.dados.titulo %}alterou {{ campos }} na tarefa {{ titulo }}.{% endblocktranslate %}
       {% elif evento.tipo == "tarefa_apagada" %}{% blocktranslate with titulo=evento.dados.titulo %}apagou a tarefa {{ titulo }}.{% endblocktranslate %}
+      {% elif evento.tipo == "tarefa_virou_card" %}{% blocktranslate with titulo=evento.dados.titulo numero=evento.dados.numero %}transformou a tarefa {{ titulo }} no card #{{ numero }}.{% endblocktranslate %}
       {% elif evento.tipo == "modulo" %}{{ evento.frase_do_modulo }}
       {% else %}{{ evento.get_tipo_display|lower }}.{% endif %}
     </div>

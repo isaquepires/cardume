@@ -203,8 +203,33 @@ class DuplicarCardForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields["coluna"].choices = [
             (self.MESMO_LUGAR, _("Nos mesmos fluxos e colunas")),
-            *((fluxo.nome, [(coluna.pk, coluna.nome) for coluna in fluxo.colunas.all()]) for fluxo in fluxos),
+            *colunas_por_fluxo(fluxos),
         ]
+
+
+def colunas_por_fluxo(fluxos):
+    """The choices of a field that picks a column of one of the flows, grouped by flow."""
+    return [(fluxo.nome, [(coluna.pk, coluna.nome) for coluna in fluxo.colunas.all()]) for fluxo in fluxos]
+
+
+class VirarCardForm(forms.Form):
+    coluna = forms.ChoiceField(
+        label=_("Onde colocar"),
+        required=False,
+        help_text=_("Quem vê o fluxo escolhido passa a ver o card. Fora de um fluxo, toda a organização vê."),
+    )
+    filho = forms.BooleanField(label="", required=False, initial=True)
+
+    def __init__(self, *args, tarefa, fluxos, coluna=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["coluna"].choices = [("", _("Em nenhum fluxo")), *colunas_por_fluxo(fluxos)]
+        self.fields["coluna"].initial = coluna.pk if coluna else ""
+        if tarefa.card is None or not tarefa.organizacao.recursos["cards_filhos"]:
+            del self.fields["filho"]
+        else:
+            self.fields["filho"].label = _("Deixar como card filho do #%(numero)s") % {"numero": tarefa.card.numero}
+        if tarefa.privada or (tarefa.card is not None and tarefa.card.secreto):
+            self.fields["coluna"].help_text = _("O card será secreto: só quem já vê a tarefa vai participar dele.")
 
 
 class TarefaForm(forms.ModelForm):

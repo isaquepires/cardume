@@ -85,10 +85,10 @@ class Modulo:
     """What a module tells the core about itself. Set it as the `modulo` attribute of the app's AppConfig.
 
     - `codigo`: short and unique, also the start of its URLs (`/o/<slug>/<codigo>/`) and their namespace;
-    - `paineis`: places in the core's pages (`card`, `quadro`, `visoes`, `configurar_fluxo`, `tarefa`, `apagar_tarefa`, `apagar_card`,
+    - `paineis`: places in the core's pages (`card`, `quadro`, `visoes`, `configurar_fluxo`, `tarefa`, `apagar_tarefa`, `virar_card`, `apagar_card`,
       `novo_fluxo`, `painel`, `painel_colunas`, `configuracoes`, `topo`, `menu_da_conta`, `cabeca`) and the template the module renders in each one;
       `visoes` adds a way to see a flow next to its board and list, a link marked `aria-current` when `visao` is the
-      module's; `apagar_tarefa`, beside the button that deletes a task, says what of the module's goes with it, and `apagar_card` does the same for a card, as `<li>`s; `cabeca` is inside the `<head>` of every page of the organization, public ones included. A
+      module's; `apagar_tarefa`, beside the button that deletes a task, says what of the module's goes with it, `virar_card` does so where a task becomes a card, and `apagar_card` does the same for a card, as `<li>`s; `cabeca` is inside the `<head>` of every page of the organization, public ones included. A
       module may have places in its own pages for the ones that build on it: the contact's page (`contato`), the
       service inbox (`atendimento`);
     - `urls`: path of the module's URL module, if it has pages;

@@ -143,9 +143,10 @@ def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado
 
 
 @transaction.atomic
-def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pai=None, copia_de=None):
+def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pai=None, copia_de=None, de_tarefa=False):
     """Creates the card with the organization's next number and, when a column is given, puts it in that column's flow.
-    `copia_de` is the card it is a copy of, which the timeline names (see `duplicar_card`)."""
+    `copia_de` is the card it is a copy of, which the timeline names (see `duplicar_card`); `de_tarefa` says it was a
+    task until now (see `transformar_em_card`)."""
     titulo = titulo.strip()
     if not titulo:
         raise ValidationError(_("O card precisa de um título."))
@@ -158,7 +159,8 @@ def criar_card(organizacao, titulo, autor, *, coluna=None, descricao="", card_pa
         card_pai=card_pai,
         criado_por=autor,
     )
-    _registrar(card, Evento.Tipo.CRIADO, autor, dados={"copia_de": copia_de.numero} if copia_de else {})
+    origem = {"copia_de": copia_de.numero} if copia_de else {"de_tarefa": True} if de_tarefa else {}
+    _registrar(card, Evento.Tipo.CRIADO, autor, dados=origem)
     if card_pai is not None:
         _registrar(card_pai, Evento.Tipo.CARD_FILHO, autor, dados={"numero": card.numero, "titulo": card.titulo})
     _avisar_depois_do_commit(sinais.card_criado, card=card, autor=autor)
@@ -751,6 +753,53 @@ def editar_tarefa(tarefa, autor, **valores):
         _registrar(tarefa.card, Evento.Tipo.TAREFA_EDITADA, autor, dados={"titulo": tarefa.titulo, "campos": alterados})
     _avisar_depois_do_commit(sinais.tarefa_editada, tarefa=tarefa, campos=alterados, antes=antes, autor=autor)
     return alterados
+
+
+def pode_transformar_em_card(membro, tarefa):
+    """Who may turn a task they see into a card: whoever may change the task and create and edit cards. Only an open
+    task: a completed one is part of what the card already did."""
+    return (
+        not tarefa.concluida
+        and pode_editar_tarefa(membro, tarefa)
+        and membro.pode("cards.criar")
+        and membro.pode("cards.editar")
+    )
+
+
+@transaction.atomic
+def transformar_em_card(tarefa, membro, *, coluna=None, filho=True):
+    """Turns an open task into a card with its title, description and due date, led by its assignee, in the given column
+    (of a flow the member sees) or in no flow. With `filho`, it becomes a child of the task's card. The task goes, and
+    with it what the modules keep about it. Returns the card.
+
+    A private task, or one of a secret card, becomes a secret card whose team is whoever saw the task. Any other is
+    seen, like every card, by whoever sees the flow it goes to."""
+    organizacao, autor, pai = tarefa.organizacao, membro.usuario, tarefa.card
+    if tarefa.concluida:
+        raise ValidationError(_("Só uma tarefa aberta vira card."))
+    secreto = tarefa.privada or (pai is not None and pai.secreto)
+    if secreto and not organizacao.recursos["cards_secretos"]:
+        raise ValidationError(_("Nem todos veem esta tarefa, e a organização desligou os cards secretos."))
+    equipe = {tarefa.criada_por} if tarefa.privada else {pai.lider, pai.criado_por, *pai.equipe.all()} if secreto else set()
+    da_organizacao = set(Membro.objects.filter(organizacao=organizacao).values_list("usuario_id", flat=True))
+    lider = tarefa.responsavel if tarefa.responsavel_id in da_organizacao else None
+    equipe = {pessoa for pessoa in equipe if pessoa is not None and pessoa.pk in da_organizacao} - {lider, autor}
+
+    card = criar_card(organizacao, tarefa.titulo, autor, descricao=tarefa.descricao, de_tarefa=True)
+    if filho and pai is not None:
+        # set here, not above: the line the parent gets is the one about the task, below
+        card.card_pai = pai
+        card.save(update_fields=["card_pai"])
+    editar_card(card, autor, lider=lider, equipe=list(equipe), prazo=tarefa.prazo, secreto=secreto)
+    if coluna is not None:
+        vincular_card(card, coluna, autor)
+    pk = tarefa.pk
+    tarefa.delete()
+    if pai is not None and not tarefa.privada:
+        _registrar(pai, Evento.Tipo.TAREFA_VIROU_CARD, autor, dados={"titulo": tarefa.titulo, "numero": card.numero})
+    tarefa.pk = pk
+    _avisar_depois_do_commit(sinais.tarefa_apagada, tarefa=tarefa, autor=autor)
+    return card
 
 
 @transaction.atomic

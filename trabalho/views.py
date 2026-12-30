@@ -31,6 +31,7 @@ from .forms import (
     TagForm,
     TarefaDoCardForm,
     TarefaForm,
+    VirarCardForm,
     pessoas_da_organizacao,
 )
 from .models import Card, Coluna, Evento, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
@@ -892,16 +893,46 @@ def tarefa(request, organizacao, membro, pk):
     elif pode_editar:
         form = EditarTarefaForm(organizacao=organizacao, tarefa=tarefa)
     [tarefa] = preparar_tarefas(organizacao, [tarefa])
+    vira_card = organizacao.recursos["tarefa_vira_card"] and servicos.pode_transformar_em_card(membro, tarefa)
     return render(
         request,
         "trabalho/tarefa.html",
         {
             "tarefa": tarefa,
             "form": form,
+            "form_virar_card": _form_de_virar_card(membro, tarefa) if vira_card else None,
             "destino": _voltar(request, padrao).url,
             "pode_concluir": membro.pode("tarefas.gerenciar") or tarefa.responsavel_id == request.user.pk,
         },
     )
+
+
+def _form_de_virar_card(membro, tarefa, dados=None):
+    """The card goes, unless the person says otherwise, to the first column of the flow the task's card is in."""
+    fluxos = Fluxo.objects.visiveis_para(membro).filter(arquivado=False).prefetch_related("colunas")
+    do_card = consultas.colunas_do_card(membro, tarefa.card) if tarefa.card else []
+    primeira = do_card[0].fluxo.colunas.first() if do_card else None
+    return VirarCardForm(dados, tarefa=tarefa, fluxos=fluxos, coluna=primeira, prefix="virar")
+
+
+@require_POST
+@com_organizacao(recurso="tarefa_vira_card")
+def transformar_em_card(request, organizacao, membro, pk):
+    tarefa = _tarefa_visivel(membro, pk)
+    if not servicos.pode_transformar_em_card(membro, tarefa):
+        raise PermissionDenied
+    form = _form_de_virar_card(membro, tarefa, request.POST)
+    if not form.is_valid():
+        messages.error(request, _("Escolha uma coluna da lista."))
+        return redirect("trabalho:tarefa", slug=organizacao.slug, pk=tarefa.pk)
+    coluna = Coluna.objects.select_related("fluxo").get(pk=form.cleaned_data["coluna"]) if form.cleaned_data["coluna"] else None
+    try:
+        card = servicos.transformar_em_card(tarefa, membro, coluna=coluna, filho=form.cleaned_data.get("filho", False))
+    except ValidationError as erro:
+        messages.error(request, _mensagem(erro))
+        return redirect("trabalho:tarefa", slug=organizacao.slug, pk=tarefa.pk)
+    messages.success(request, _("A tarefa virou o card #%(numero)s.") % {"numero": card.numero})
+    return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
 
 
 @require_POST

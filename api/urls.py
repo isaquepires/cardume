@@ -18,6 +18,7 @@ urlpatterns = [
     path("v1/cards/<int:numero>/tarefas/", v1.tarefas_do_card, name="tarefas_do_card"),
     path("v1/tarefas/", v1.tarefas, name="tarefas"),
     path("v1/tarefas/<int:pk>/", v1.tarefa, name="tarefa"),
+    path("v1/tarefas/<int:pk>/virar-card/", v1.virar_card, name="virar_card"),
     path("v1/tags/", v1.tags, name="tags"),
     path("v1/pessoas/", v1.pessoas, name="pessoas"),
 ]

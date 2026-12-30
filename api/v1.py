@@ -399,6 +399,29 @@ def tarefa(request, organizacao, membro, chave, pk):
     return resposta(dados.tarefa(objeto))
 
 
+@com_chave(metodos=("POST",))
+def virar_card(request, organizacao, membro, chave, pk):
+    """Turns the task into a card, in the given column or in no flow, and answers with the card."""
+    objeto = get_object_or_404(_tarefas(membro), pk=pk)
+    if not organizacao.recursos["tarefa_vira_card"]:
+        raise Erro(400, "recurso_desligado", _("Transformar tarefas em cards está desligado na organização."))
+    exigir(membro, "cards.criar")
+    exigir(membro, "cards.editar")
+    _exigir_edicao_da_tarefa(membro, objeto)
+    valores = corpo(request)
+    campos_aceitos(valores, ("coluna", "filho"))
+    filho = valores.get("filho", objeto.card_id is not None and organizacao.recursos["cards_filhos"])
+    if not isinstance(filho, bool):
+        raise _nao_achou("filho", _("Precisa ser true ou false."))
+    if filho and objeto.card_id is None:
+        raise _nao_achou("filho", _("A tarefa não está em nenhum card."))
+    if filho and not organizacao.recursos["cards_filhos"]:
+        raise Erro(400, "recurso_desligado", _("Os cards filhos estão desligados na organização."))
+    coluna = _coluna_visivel(membro, valores["coluna"]) if valores.get("coluna") is not None else None
+    card = servicos.transformar_em_card(objeto, membro, coluna=coluna, filho=filho)
+    return resposta(_card_em_json(request, membro, card.pk), status=201)
+
+
 def _exigir_edicao_da_tarefa(membro, tarefa):
     if not servicos.pode_editar_tarefa(membro, tarefa):
         raise Erro(403, "sem_permissao", _("Só quem criou a tarefa, ou quem gerencia tarefas, muda isso."))

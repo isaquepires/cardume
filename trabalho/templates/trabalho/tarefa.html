@@ -45,6 +45,20 @@
   {% if tarefa.concluida and tarefa.concluida_por %}{% blocktranslate with nome=tarefa.concluida_por.nome_de_exibicao data=tarefa.concluida_em|date:"SHORT_DATE_FORMAT" %}Concluída por {{ nome }} em {{ data }}.{% endblocktranslate %}{% endif %}
 </p>
 
+{% if form_virar_card %}
+  <details class="edicao espaco-acima">
+    <summary>{% translate "Transformar em card" %}</summary>
+    <form method="post" action="{% url 'trabalho:transformar_em_card' organizacao.slug tarefa.pk %}" class="formulario">
+      {% csrf_token %}
+      <p class="ajuda">{% translate "O título, a descrição e o prazo vão para o card, e o responsável vira o líder. A prioridade não vai junto, e a tarefa deixa de existir." %}</p>
+      {# what the modules say goes away with the task #}
+      {% paineis "virar_card" %}
+      {{ form_virar_card.as_p }}
+      <button type="submit" class="botao-secundario">{% translate "Transformar em card" %}</button>
+    </form>
+  </details>
+{% endif %}
+
 {% if form %}
   <form method="post" onsubmit="return confirm('{% translate "Apagar esta tarefa? Não dá para desfazer." %}')">
     {% csrf_token %}

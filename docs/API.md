@@ -98,6 +98,7 @@ Errors have a stable code, for programs, and a message, for people:
 | `GET /tarefas/{id}/` | One task | |
 | `PATCH /tarefas/{id}/` | Changes the fields sent, completes or reopens it | having created it, or `tarefas.gerenciar`; for `concluida`, being its assignee, or `tarefas.gerenciar` |
 | `DELETE /tarefas/{id}/` | Deletes the task for good; answers `204`, without a body | having created it, or `tarefas.gerenciar` |
+| `POST /tarefas/{id}/virar-card/` | Turns an open task into a card, and answers with the card | `cards.criar`, `cards.editar` and having created the task, or `tarefas.gerenciar` |
 | `GET /tags/` | The organization's tags | |
 | `GET /pessoas/` | The organization's people | |
 
@@ -150,7 +151,7 @@ A comment has `id`, `autor`, `texto`, `mencoes` (the ids of the people its text 
 
 A task has `id`, `titulo`, `descricao`, `card` (its number, or `null`), `grupo` (`{"id", "nome"}` or `null`), `responsavel`, `prazo`, `prioridade` (1 low, 2 normal, 3 high, 4 urgent), `privada`, `concluida`, `concluida_em`, `concluida_por`, `criada_por` and `criada_em`.
 
-`GET /tarefas/` filters: `responsavel` (an id, `eu` or `nenhum`), `concluidas` (`0` open, `1` completed) and `card` (a number). `POST /cards/{numero}/tarefas/` takes `titulo` (required), `descricao`, `responsavel`, `prazo`, `prioridade` (2 by default), `privada` and `grupo` (a group of that card). `PATCH /tarefas/{id}/` takes any of those fields and `concluida` (`true` or `false`); a task does not change cards.
+`GET /tarefas/` filters: `responsavel` (an id, `eu` or `nenhum`), `concluidas` (`0` open, `1` completed) and `card` (a number). `POST /cards/{numero}/tarefas/` takes `titulo` (required), `descricao`, `responsavel`, `prazo`, `prioridade` (2 by default), `privada` and `grupo` (a group of that card). `PATCH /tarefas/{id}/` takes any of those fields and `concluida` (`true` or `false`); a task does not change cards. `POST /tarefas/{id}/virar-card/` takes, both optional, `coluna` (without it, the card is in no flow) and `filho` (whether it becomes a child of the task's card; `true` by default for a task on a card). The title, the description and the due date go to the card, the assignee becomes its lead, and the task goes.
 
 ### People
 

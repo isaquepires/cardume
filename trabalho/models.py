@@ -351,6 +351,7 @@ class Evento(models.Model):
         TAREFA_REABERTA = "tarefa_reaberta", _("Tarefa reaberta")
         TAREFA_EDITADA = "tarefa_editada", _("Tarefa editada")
         TAREFA_APAGADA = "tarefa_apagada", _("Tarefa apagada")
+        TAREFA_VIROU_CARD = "tarefa_virou_card", _("Tarefa transformada em card")
 
     card = models.ForeignKey(Card, on_delete=models.CASCADE, related_name="eventos")
     tipo = models.CharField(max_length=20, choices=Tipo.choices)

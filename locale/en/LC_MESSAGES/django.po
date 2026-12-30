@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 10:00-0300\n"
+"POT-Creation-Date: 2026-12-30 11:59-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -544,6 +544,12 @@ msgstr "Task groups are turned off in the organization."
 
 msgid "Só quem é responsável pela tarefa, ou quem gerencia tarefas, muda isso."
 msgstr "Only whoever is assigned to the task, or manages tasks, changes this."
+
+msgid "Transformar tarefas em cards está desligado na organização."
+msgstr "Turning tasks into cards is turned off in the organization."
+
+msgid "A tarefa não está em nenhum card."
+msgstr "The task is not on any card."
 
 msgid "Só quem criou a tarefa, ou quem gerencia tarefas, muda isso."
 msgstr "Only whoever created the task, or manages tasks, changes this."
@@ -4710,6 +4716,12 @@ msgstr "Task groups"
 msgid "Juntar as tarefas de um card em grupos com nome e progresso."
 msgstr "Gather a card's tasks in named groups with their progress."
 
+msgid "Transformar tarefa em card"
+msgstr "Turn a task into a card"
+
+msgid "Uma tarefa que cresceu vira um card, com o que já tinha."
+msgstr "A task that grew becomes a card, with what it already had."
+
 msgid "Tarefas privadas"
 msgstr "Private tasks"
 
@@ -5781,6 +5793,9 @@ msgstr[1] "every %(n)s years"
 msgid "Esta tarefa se repete: apagá-la também encerra a repetição. Para pular só esta vez, mude o prazo dela."
 msgstr "This task repeats: deleting it also ends the repetition. To skip just this time, change its due date."
 
+msgid "Esta tarefa se repete: transformá-la em card encerra a repetição."
+msgstr "This task repeats: turning it into a card ends the repetition."
+
 msgid "Mudar a repetição"
 msgstr "Change the repetition"
 
@@ -6699,6 +6714,19 @@ msgstr "Copy the due dates"
 msgid "Nos mesmos fluxos e colunas"
 msgstr "In the same flows and columns"
 
+msgid "Quem vê o fluxo escolhido passa a ver o card. Fora de um fluxo, toda a organização vê."
+msgstr "Whoever sees the chosen flow will see the card. Outside a flow, the whole organization does."
+
+msgid "Em nenhum fluxo"
+msgstr "In no flow"
+
+#, python-format
+msgid "Deixar como card filho do #%(numero)s"
+msgstr "Keep it as a child card of #%(numero)s"
+
+msgid "O card será secreto: só quem já vê a tarefa vai participar dele."
+msgstr "The card will be secret: only the people who already see the task will be on it."
+
 msgid "Sem grupo"
 msgstr "No group"
 
@@ -6841,6 +6869,9 @@ msgstr "Task edited"
 msgid "Tarefa apagada"
 msgstr "Task deleted"
 
+msgid "Tarefa transformada em card"
+msgstr "Task turned into a card"
+
 #, python-format
 msgid "%(tipo)s em %(card)s"
 msgstr "%(tipo)s on %(card)s"
@@ -6875,6 +6906,12 @@ msgstr "The task needs a title."
 
 msgid "O grupo é de outro card."
 msgstr "The group belongs to another card."
+
+msgid "Só uma tarefa aberta vira card."
+msgstr "Only an open task can become a card."
+
+msgid "Nem todos veem esta tarefa, e a organização desligou os cards secretos."
+msgstr "Not everyone sees this task, and the organization turned off secret cards."
 
 msgid "A tag precisa de um nome."
 msgstr "The tag needs a name."
@@ -6978,6 +7015,9 @@ msgstr "Delete this comment? This cannot be undone."
 msgid "criou o card, uma cópia do #%(numero)s."
 msgstr "created the card, a copy of #%(numero)s."
 
+msgid "criou o card a partir de uma tarefa."
+msgstr "created the card from a task."
+
 msgid "criou o card."
 msgstr "created the card."
 
@@ -7027,6 +7067,10 @@ msgstr "changed %(campos)s in the task %(titulo)s."
 #, python-format
 msgid "apagou a tarefa %(titulo)s."
 msgstr "deleted the task %(titulo)s."
+
+#, python-format
+msgid "transformou a tarefa %(titulo)s no card #%(numero)s."
+msgstr "turned the task %(titulo)s into card #%(numero)s."
 
 msgid "Tirar dos favoritos"
 msgstr "Remove from favorites"
@@ -7472,6 +7516,12 @@ msgstr "Created on %(data)s."
 msgid "Concluída por %(nome)s em %(data)s."
 msgstr "Completed by %(nome)s on %(data)s."
 
+msgid "Transformar em card"
+msgstr "Turn into a card"
+
+msgid "O título, a descrição e o prazo vão para o card, e o responsável vira o líder. A prioridade não vai junto, e a tarefa deixa de existir."
+msgstr "The title, the description and the due date go to the card, and the assignee becomes its lead. The priority does not go along, and the task no longer exists."
+
 msgid "Apagar esta tarefa? Não dá para desfazer."
 msgstr "Delete this task? This cannot be undone."
 
@@ -7579,6 +7629,13 @@ msgstr "Task %(titulo)s deleted."
 
 msgid "Tarefa salva."
 msgstr "Task saved."
+
+msgid "Escolha uma coluna da lista."
+msgstr "Choose a column from the list."
+
+#, python-format
+msgid "A tarefa virou o card #%(numero)s."
+msgstr "The task is now card #%(numero)s."
 
 msgid "Versões da descrição"
 msgstr "Description versions"

@@ -386,6 +386,28 @@ class EscritaTestes(Base):
                 resposta = self.pedir("post" if nome != "card" else "patch", nome, *args, dados=dados)
                 self.assertEqual(resposta.json()["erro"]["codigo"], "recurso_desligado")
 
+    def test_tarefa_vira_card(self):
+        card = self.card("Proposta")
+        tarefa = trabalho.criar_tarefa(self.organizacao, "Orçar a gráfica", self.bia, card=card, responsavel=self.bia)
+        for dados in ({"filho": "sim"}, {"coluna": 999999}, {"outro": 1}):
+            with self.subTest(dados=dados):
+                self.assertEqual(self.pedir("post", "virar_card", tarefa.pk, dados=dados).status_code, 400)
+        resposta = self.pedir("post", "virar_card", tarefa.pk, dados={"coluna": self.fazendo.pk})
+        self.assertEqual(resposta.status_code, 201, resposta.content)
+        novo = resposta.json()
+        self.assertEqual((novo["titulo"], novo["card_pai"], novo["lider"]["id"]), ("Orçar a gráfica", card.numero, self.bia.pk))
+        self.assertEqual([item["coluna"] for item in novo["fluxos"]], [self.fazendo.pk])
+        self.assertEqual(self.pedir("get", "tarefa", tarefa.pk).status_code, 404)
+
+        solta = trabalho.criar_tarefa(self.organizacao, "Festa", self.bia, responsavel=self.bia)
+        self.assertEqual(self.pedir("post", "virar_card", solta.pk, dados={"filho": True}).status_code, 400)
+        trabalho.concluir_tarefa(solta, self.bia)
+        self.assertEqual(self.pedir("post", "virar_card", solta.pk, dados={}).status_code, 400)
+        trabalho.reabrir_tarefa(solta, self.bia)
+        self.organizacao.recursos_desligados = ["tarefa_vira_card"]
+        self.organizacao.save()
+        self.assertEqual(self.pedir("post", "virar_card", solta.pk, dados={}).json()["erro"]["codigo"], "recurso_desligado")
+
     def test_editar_card(self):
         card = self.card("Proposta")
         urgente = trabalho.criar_tag(self.organizacao, "Urgente", "vermelho")

@@ -169,6 +169,14 @@ class PaginasTestes(Base):
         self.url = reverse("recorrencia:tarefa", args=[self.slug, self.minha.pk])
         self.pagina_do_card = reverse("trabalho:card", args=[self.slug, self.card.numero])
 
+    def test_virar_card_encerra_a_repeticao(self):
+        servicos.repetir(self.minha, Unidade.SEMANA, 1)
+        self.client.force_login(self.ana)
+        pagina = self.client.get(reverse("trabalho:tarefa", args=[self.slug, self.minha.pk]))
+        self.assertContains(pagina, "transformá-la em card encerra a repetição")
+        self.client.post(reverse("trabalho:transformar_em_card", args=[self.slug, self.minha.pk]), {"virar-coluna": ""})
+        self.assertFalse(Recorrencia.objects.exists())
+
     def test_repetir_mudar_e_parar(self):
         self.client.force_login(self.bia)
         tarefas = reverse("trabalho:tarefas", args=[self.slug])

@@ -114,7 +114,7 @@ KITS = [
         _("O essencial: um quadro de tarefas da equipe e tarefas que se repetem, sem mais nada na frente."),
         ("aovivo", "aplicativo", "importacao", "notificacoes", "recorrencia"),
         (("tarefas", _("Tarefas da equipe")),),
-        recursos_desligados=("varios_fluxos", "cards_filhos", "grupos_de_tarefas", "cards_secretos"),
+        recursos_desligados=("varios_fluxos", "cards_filhos", "grupos_de_tarefas", "tarefa_vira_card", "cards_secretos"),
     ),
 ]
 POR_CHAVE = {kit.chave: kit for kit in KITS}
