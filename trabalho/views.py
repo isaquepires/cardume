@@ -10,6 +10,7 @@ from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _l
@@ -221,6 +222,7 @@ def tarefas(request, organizacao, membro):
             "nenhuma_aberta": not abertas,
             "tags": tags,
             "tag_escolhida": tag,
+            **_lote_de_tarefas(request, organizacao),
             "concluidas": preparar_tarefas(organizacao, concluidas),
         },
     )
@@ -625,6 +627,7 @@ def card(request, organizacao, membro, numero):
             "pode_apagar": servicos.pode_apagar_card(membro, card),
             "status_opcoes": Card.Status.choices,
             "hoje": timezone.localdate(),
+            **(_lote_de_tarefas(request, organizacao) if tarefas and membro.pode("tarefas.gerenciar") else {}),
             # who can be called with an @ in a comment
             "nomes_para_mencionar": sorted(
                 {
@@ -911,9 +914,100 @@ def tarefa(request, organizacao, membro, pk):
             "form": form,
             "form_virar_card": _form_de_virar_card(membro, tarefa) if vira_card else None,
             "destino": _voltar(request, padrao).url,
-            "pode_concluir": membro.pode("tarefas.gerenciar") or tarefa.responsavel_id == request.user.pk,
+            "pode_concluir": servicos.pode_concluir_tarefa(membro, tarefa),
         },
     )
+
+
+def _lote_de_tarefas(request, organizacao):
+    """For the pages that list tasks: the addresses that turn the marking of several tasks on and off, and, while it is
+    on (`?lote=1`), what the bar of bulk actions offers."""
+    if not organizacao.recursos["tarefas_em_lote"]:
+        return {}
+    consulta = request.GET.copy()
+    marcando = consulta.pop("lote", None) == ["1"]
+    sem_lote = f"{request.path}?{consulta.urlencode()}" if consulta else request.path
+    consulta["lote"] = "1"
+    contexto = {"pode_marcar": True, "url_do_lote": f"?{consulta.urlencode()}#tarefas", "url_sem_lote": f"{sem_lote}#tarefas"}
+    if marcando:
+        contexto |= {
+            "marcando": True,
+            "pessoas_do_lote": pessoas_da_organizacao(organizacao),
+            "prioridades": Tarefa.Prioridade.choices,
+            "tags_do_lote": Tag.objects.filter(organizacao=organizacao) if organizacao.recursos["tags_em_tarefas"] else [],
+        }
+    return contexto
+
+
+@require_POST
+@com_organizacao(recurso="tarefas_em_lote")
+def lote_de_tarefas(request, organizacao, membro):
+    """Completes, reopens, deletes or changes one thing of the marked tasks, through the same services as one at a time.
+    The ones the member may not change stay as they are, and the message counts them."""
+    voltar = _voltar(request, reverse("trabalho:tarefas", args=[organizacao.slug]))
+    marcadas = [_id(valor) for valor in request.POST.getlist("tarefas")]
+    tarefas = list(
+        Tarefa.objects.visiveis_para(membro).filter(pk__in=marcadas).select_related("card", "responsavel").prefetch_related("tags")
+    )
+    if not tarefas:
+        messages.error(request, _("Marque pelo menos uma tarefa."))
+        return voltar
+    acao, autor = request.POST.get("acao"), request.user
+    if acao in ("concluir", "reabrir"):
+        mudar = {"concluir": servicos.concluir_tarefa, "reabrir": servicos.reabrir_tarefa}[acao]
+        pode, fazer = servicos.pode_concluir_tarefa, lambda tarefa: mudar(tarefa, autor)
+    elif acao == "apagar":
+        pode, fazer = servicos.pode_editar_tarefa, lambda tarefa: servicos.apagar_tarefa(tarefa, autor) or True
+    else:
+        valores = _mudanca_em_lote(request, organizacao, acao)
+        if valores is None:
+            messages.error(request, _("Escolha o que fazer com as tarefas marcadas."))
+            return voltar
+        pode, fazer = servicos.pode_editar_tarefa, lambda tarefa: servicos.editar_tarefa(tarefa, autor, **valores(tarefa))
+    permitidas = [tarefa for tarefa in tarefas if pode(membro, tarefa)]
+    with transaction.atomic():
+        alteradas = sum(1 for tarefa in permitidas if fazer(tarefa))
+    if alteradas or permitidas:
+        if acao == "apagar":
+            texto = ngettext("%(total)s tarefa apagada.", "%(total)s tarefas apagadas.", alteradas)
+        else:
+            texto = ngettext("%(total)s tarefa alterada.", "%(total)s tarefas alteradas.", alteradas)
+        messages.success(request, texto % {"total": alteradas})
+    recusadas = len(tarefas) - len(permitidas)
+    if recusadas:
+        texto = ngettext(
+            "%(total)s tarefa ficou como estava, porque você não pode mudá-la.",
+            "%(total)s tarefas ficaram como estavam, porque você não pode mudá-las.",
+            recusadas,
+        )
+        messages.error(request, texto % {"total": recusadas})
+    return voltar
+
+
+def _mudanca_em_lote(request, organizacao, acao):
+    """What a bulk action changes, as a function from a task to its new values; None when what was sent makes no sense."""
+    if acao == "prazo":
+        try:
+            prazo = parse_date(request.POST.get("prazo", ""))
+        except ValueError:
+            return None
+        return (lambda tarefa: {"prazo": prazo}) if prazo else None
+    if acao == "sem_prazo":
+        return lambda tarefa: {"prazo": None}
+    if acao == "responsavel":
+        responsavel = None
+        if request.POST.get("responsavel"):
+            responsavel = get_object_or_404(pessoas_da_organizacao(organizacao), pk=_id(request.POST["responsavel"]))
+        return lambda tarefa: {"responsavel": responsavel}
+    if acao == "prioridade" and _id(request.POST.get("prioridade")) in Tarefa.Prioridade.values:
+        prioridade = int(request.POST["prioridade"])
+        return lambda tarefa: {"prioridade": prioridade}
+    if acao in ("por_tag", "tirar_tag") and organizacao.recursos["tags_em_tarefas"]:
+        tag = get_object_or_404(Tag, pk=_id(request.POST.get("tag")), organizacao=organizacao)
+        if acao == "por_tag":
+            return lambda tarefa: {"tags": list({*tarefa.tags.all(), tag})}
+        return lambda tarefa: {"tags": [outra for outra in tarefa.tags.all() if outra != tag]}
+    return None
 
 
 def _form_de_virar_card(membro, tarefa, dados=None):
@@ -949,7 +1043,7 @@ def transformar_em_card(request, organizacao, membro, pk):
 def alternar_tarefa(request, organizacao, membro, pk):
     """Completes or reopens the task. Without "tarefas.gerenciar", only the tasks assigned to the member."""
     tarefa = _tarefa_visivel(membro, pk)
-    if not membro.pode("tarefas.gerenciar") and tarefa.responsavel_id != request.user.pk:
+    if not servicos.pode_concluir_tarefa(membro, tarefa):
         raise PermissionDenied
     if tarefa.concluida:
         servicos.reabrir_tarefa(tarefa, request.user)

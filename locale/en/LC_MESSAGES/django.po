@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 12:08-0300\n"
+"POT-Creation-Date: 2026-12-30 12:12-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -4741,6 +4741,12 @@ msgstr "Task groups"
 msgid "Juntar as tarefas de um card em grupos com nome e progresso."
 msgstr "Gather a card's tasks in named groups with their progress."
 
+msgid "Várias tarefas de uma vez"
+msgstr "Several tasks at once"
+
+msgid "Marcar várias tarefas e mudar o prazo, o responsável ou outra coisa de todas."
+msgstr "Mark several tasks and change the due date, the assignee or something else in all of them."
+
 msgid "Tags em tarefas"
 msgstr "Tags on tasks"
 
@@ -7128,6 +7134,55 @@ msgid_plural "%(total)s cards"
 msgstr[0] "%(total)s card"
 msgstr[1] "%(total)s cards"
 
+msgid "Ações nas tarefas marcadas"
+msgstr "Actions on the marked tasks"
+
+msgid "Marcar todas"
+msgstr "Mark all"
+
+msgid "Concluir"
+msgstr "Complete"
+
+msgid "Reabrir"
+msgstr "Reopen"
+
+msgid "Mudar prazo"
+msgstr "Change due date"
+
+msgid "Tirar prazo"
+msgstr "Remove due date"
+
+msgid "Responsável"
+msgstr "Assignee"
+
+msgid "Mudar responsável"
+msgstr "Change assignee"
+
+msgid "Prioridade"
+msgstr "Priority"
+
+msgid "Mudar prioridade"
+msgstr "Change priority"
+
+msgid "Pôr tag"
+msgstr "Add tag"
+
+msgid "Tirar tag"
+msgstr "Remove tag"
+
+msgid "Apagar as tarefas marcadas? Não dá para desfazer."
+msgstr "Delete the marked tasks? This can't be undone."
+
+msgid "Terminar"
+msgstr "Done"
+
+msgid "Mudar várias tarefas de uma vez"
+msgstr "Change several tasks at once"
+
+#, python-format
+msgid "Marcar a tarefa %(titulo)s"
+msgstr "Mark the task %(titulo)s"
+
 #, python-format
 msgid "Reabrir a tarefa %(titulo)s"
 msgstr "Reopen the task %(titulo)s"
@@ -7389,12 +7444,6 @@ msgstr "Actions on the marked cards"
 msgid "Nos cards marcados:"
 msgstr "On the marked cards:"
 
-msgid "Pôr tag"
-msgstr "Add tag"
-
-msgid "Tirar tag"
-msgstr "Remove tag"
-
 msgid "Definir líder"
 msgstr "Set lead"
 
@@ -7544,12 +7593,6 @@ msgstr "If you make the task private, what the card's timeline already says abou
 msgid "Salvar a tarefa"
 msgstr "Save the task"
 
-msgid "Responsável"
-msgstr "Assignee"
-
-msgid "Prioridade"
-msgstr "Priority"
-
 #, python-format
 msgid "Criada por %(nome)s em %(data)s."
 msgstr "Created by %(nome)s on %(data)s."
@@ -7682,6 +7725,30 @@ msgstr "Task %(titulo)s deleted."
 
 msgid "Tarefa salva."
 msgstr "Task saved."
+
+msgid "Marque pelo menos uma tarefa."
+msgstr "Mark at least one task."
+
+msgid "Escolha o que fazer com as tarefas marcadas."
+msgstr "Choose what to do with the marked tasks."
+
+#, python-format
+msgid "%(total)s tarefa apagada."
+msgid_plural "%(total)s tarefas apagadas."
+msgstr[0] "%(total)s task deleted."
+msgstr[1] "%(total)s tasks deleted."
+
+#, python-format
+msgid "%(total)s tarefa alterada."
+msgid_plural "%(total)s tarefas alteradas."
+msgstr[0] "%(total)s task changed."
+msgstr[1] "%(total)s tasks changed."
+
+#, python-format
+msgid "%(total)s tarefa ficou como estava, porque você não pode mudá-la."
+msgid_plural "%(total)s tarefas ficaram como estavam, porque você não pode mudá-las."
+msgstr[0] "%(total)s task stayed as it was, because you can't change it."
+msgstr[1] "%(total)s tasks stayed as they were, because you can't change them."
 
 msgid "Escolha uma coluna da lista."
 msgstr "Choose a column from the list."

@@ -1,0 +1,40 @@
+{% load i18n %}{# the marking of several tasks: the link that starts it or, once started, the bar with what to do to the marked ones #}
+{% if marcando %}
+  <form id="lote-de-tarefas" method="post" action="{% url 'trabalho:lote_de_tarefas' organizacao.slug %}" class="acoes-em-lote lote-de-tarefas" aria-label="{% translate 'Ações nas tarefas marcadas' %}">
+    {% csrf_token %}
+    <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+    <label class="marcar-todas"><input type="checkbox" data-marcar-todos="tarefas"> {% translate "Marcar todas" %}</label>
+    <div class="acao">
+      <button type="submit" name="acao" value="concluir" class="botao-secundario">{% translate "Concluir" %}</button>
+      <button type="submit" name="acao" value="reabrir" class="botao-secundario">{% translate "Reabrir" %}</button>
+    </div>
+    <div class="acao">
+      <label class="oculto" for="lote-prazo">{% translate "Prazo" %}</label>
+      <input id="lote-prazo" type="date" name="prazo">
+      <button type="submit" name="acao" value="prazo" class="botao-secundario">{% translate "Mudar prazo" %}</button>
+      <button type="submit" name="acao" value="sem_prazo" class="botao-secundario">{% translate "Tirar prazo" %}</button>
+    </div>
+    <div class="acao">
+      <label class="oculto" for="lote-responsavel">{% translate "Responsável" %}</label>
+      <select id="lote-responsavel" name="responsavel"><option value="">{% translate "Ninguém" %}</option>{% for pessoa in pessoas_do_lote %}<option value="{{ pessoa.pk }}">{{ pessoa.nome_de_exibicao }}</option>{% endfor %}</select>
+      <button type="submit" name="acao" value="responsavel" class="botao-secundario">{% translate "Mudar responsável" %}</button>
+    </div>
+    <div class="acao">
+      <label class="oculto" for="lote-prioridade">{% translate "Prioridade" %}</label>
+      <select id="lote-prioridade" name="prioridade">{% for valor, rotulo in prioridades %}<option value="{{ valor }}"{% if valor == 2 %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select>
+      <button type="submit" name="acao" value="prioridade" class="botao-secundario">{% translate "Mudar prioridade" %}</button>
+    </div>
+    {% if tags_do_lote %}
+      <div class="acao">
+        <label class="oculto" for="lote-tag-de-tarefa">{% translate "Tag" %}</label>
+        <select id="lote-tag-de-tarefa" name="tag">{% for tag in tags_do_lote %}<option value="{{ tag.pk }}">{{ tag.nome }}</option>{% endfor %}</select>
+        <button type="submit" name="acao" value="por_tag" class="botao-secundario">{% translate "Pôr tag" %}</button>
+        <button type="submit" name="acao" value="tirar_tag" class="botao-secundario">{% translate "Tirar tag" %}</button>
+      </div>
+    {% endif %}
+    <button type="submit" name="acao" value="apagar" class="botao-texto botao-perigo" onclick="return confirm('{% translate "Apagar as tarefas marcadas? Não dá para desfazer." %}')">{% translate "Apagar" %}</button>
+    <a class="fim-do-lote" href="{{ url_sem_lote }}">{% translate "Terminar" %}</a>
+  </form>
+{% elif pode_marcar %}
+  <p class="comecar-lote pequeno"><a href="{{ url_do_lote }}">{% translate "Mudar várias tarefas de uma vez" %}</a></p>
+{% endif %}

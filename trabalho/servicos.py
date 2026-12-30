@@ -770,6 +770,11 @@ def editar_tarefa(tarefa, autor, **valores):
     return alterados
 
 
+def pode_concluir_tarefa(membro, tarefa):
+    """Who may complete or reopen a task they see: whoever may manage tasks, and its assignee."""
+    return membro.pode("tarefas.gerenciar") or tarefa.responsavel_id == membro.usuario_id
+
+
 def pode_transformar_em_card(membro, tarefa):
     """Who may turn a task they see into a card: whoever may change the task and create and edit cards. Only an open
     task: a completed one is part of what the card already did."""

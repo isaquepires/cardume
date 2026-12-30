@@ -1,4 +1,5 @@
 {% load i18n modulos %}<li class="tarefa{% if tarefa.concluida %} feita{% endif %}" id="tarefa-{{ tarefa.pk }}">
+  {% if marcando %}<input type="checkbox" class="marcar-tarefa" name="tarefas" value="{{ tarefa.pk }}" form="lote-de-tarefas" aria-label="{% blocktranslate with titulo=tarefa.titulo %}Marcar a tarefa {{ titulo }}{% endblocktranslate %}">{% else %}
   {% url 'trabalho:alternar_tarefa' organizacao.slug tarefa.pk as url_alternar %}
   <form method="post" action="{{ url_alternar }}" hx-post="{{ url_alternar }}" hx-target="#tarefa-{{ tarefa.pk }}" hx-swap="outerHTML">
     {% csrf_token %}
@@ -6,7 +7,7 @@
     {% if esconder_card %}<input type="hidden" name="na_pagina_do_card" value="1">{% endif %}
     <button type="submit" class="marcar" aria-pressed="{{ tarefa.concluida|yesno:'true,false' }}"
             aria-label="{% if tarefa.concluida %}{% blocktranslate with titulo=tarefa.titulo %}Reabrir a tarefa {{ titulo }}{% endblocktranslate %}{% else %}{% blocktranslate with titulo=tarefa.titulo %}Concluir a tarefa {{ titulo }}{% endblocktranslate %}{% endif %}">✓</button>
-  </form>
+  </form>{% endif %}
   <div>
     <a class="tarefa-titulo" href="{% url 'trabalho:tarefa' organizacao.slug tarefa.pk %}?voltar={{ voltar|default:request.get_full_path|urlencode }}">{{ tarefa.titulo }}</a>
     {% if tarefa.descricao %}<span class="tem-descricao" role="img" title="{% translate 'Tem descrição' %}" aria-label="{% translate 'Tem descrição' %}">≡</span>{% endif %}

@@ -32,6 +32,7 @@ urlpatterns = [
     path("comentarios/<int:pk>/", views.comentario, name="comentario"),
     path("grupos/<int:pk>/", views.grupo, name="grupo"),
     path("tarefas/", views.tarefas, name="tarefas"),
+    path("tarefas/lote/", views.lote_de_tarefas, name="lote_de_tarefas"),
     path("tarefas/<int:pk>/", views.tarefa, name="tarefa"),
     path("tarefas/<int:pk>/virar-card/", views.transformar_em_card, name="transformar_em_card"),
     path("tarefas/<int:pk>/alternar/", views.alternar_tarefa, name="alternar_tarefa"),

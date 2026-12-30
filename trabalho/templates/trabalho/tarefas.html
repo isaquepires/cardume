@@ -1,16 +1,17 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load static i18n %}
 {% block titulo %}{% translate "Minhas tarefas" %}{% endblock %}
 {% block conteudo %}
 <div class="cabecalho"><h1>{% translate "Minhas tarefas" %}</h1></div>
 <div class="colunas-do-painel">
-  <div>
+  <div id="tarefas">
     {% if tags %}
       <nav class="filtro-de-tags" aria-label="{% translate 'Filtrar por tag' %}">
         <a href="{% url 'trabalho:tarefas' organizacao.slug %}" {% if not tag_escolhida %}aria-current="page"{% endif %}>{% translate "Todas" %}</a>
         {% for tag in tags %}<a class="tag tag-{{ tag.cor }}" href="?tag={{ tag.pk }}" {% if tag == tag_escolhida %}aria-current="page"{% endif %}>{{ tag.nome }}</a>{% endfor %}
       </nav>
     {% endif %}
+    {% if not nenhuma_aberta or concluidas %}{% include "trabalho/_lote_de_tarefas.html" %}{% endif %}
     {% for titulo, lista in grupos %}
       {% if lista %}
         <section class="secao">
@@ -40,3 +41,4 @@
   </section>
 </div>
 {% endblock %}
+{% block scripts %}{% if marcando %}<script src="{% static 'cardume/lista.js' %}" defer></script>{% endif %}{% endblock %}

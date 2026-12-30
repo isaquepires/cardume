@@ -19,6 +19,7 @@ RECURSOS = [
     Recurso("varios_fluxos", _("Um card em vários fluxos"), _("Colocar um card em outros fluxos além do seu.")),
     Recurso("cards_filhos", _("Cards filhos"), _("Criar cards dentro de um card, para dividir o trabalho.")),
     Recurso("grupos_de_tarefas", _("Grupos de tarefas"), _("Juntar as tarefas de um card em grupos com nome e progresso.")),
+    Recurso("tarefas_em_lote", _("Várias tarefas de uma vez"), _("Marcar várias tarefas e mudar o prazo, o responsável ou outra coisa de todas.")),
     Recurso("tags_em_tarefas", _("Tags em tarefas"), _("Marcar as tarefas com as mesmas tags dos cards e filtrar por elas.")),
     Recurso("marcos", _("Marcos de entrega"), _("Destacar as tarefas que são entregas combinadas no card, na agenda e no cronograma.")),
     Recurso("tarefa_vira_card", _("Transformar tarefa em card"), _("Uma tarefa que cresceu vira um card, com o que já tinha.")),

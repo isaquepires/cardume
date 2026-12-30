@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n modulos textos %}
+{% load static i18n modulos textos %}
 {% block titulo %}#{{ card.numero }} {{ card.titulo }}{% endblock %}
 {% block classe_main %}pagina-card{% endblock %}
 {% block conteudo %}
@@ -121,8 +121,9 @@
       </details>
     {% endif %}
 
-    <section class="secao">
+    <section class="secao" id="tarefas">
       <h2>{% translate "Tarefas" %}</h2>
+      {% include "trabalho/_lote_de_tarefas.html" %}
       {% if tarefas_sem_grupo %}
         <ul class="lista">{% for tarefa in tarefas_sem_grupo %}{% include "trabalho/_tarefa.html" with esconder_card=True mostrar_responsavel=True %}{% endfor %}</ul>
       {% elif not grupos %}
@@ -264,3 +265,4 @@
   </aside>
 </div>
 {% endblock %}
+{% block scripts %}{% if marcando %}<script src="{% static 'cardume/lista.js' %}" defer></script>{% endif %}{% endblock %}
