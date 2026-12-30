@@ -149,9 +149,9 @@ p { margin: 0 0 0.75em; }
   .so-em-tela-larga { display: none; }
 }
 
-.busca-rapida { margin-left: .5rem; }
+.busca-rapida { margin-left: .5rem; width: 16.5rem; }
 .busca-rapida input {
-  width: 18rem; max-width: 100%; padding: 0.35rem 0.7rem; border-radius: var(--raio);
+  width: 100%; padding: 0.35rem 0.7rem; border-radius: var(--raio);
   border: 1px solid var(--linha); background: var(--fundo); color: var(--tinta);
 }
 .busca-rapida input::placeholder { color: #5d6b7a; }
@@ -476,6 +476,8 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .modelo form.linha-form { margin-top: auto; }
 .aviso-modelos { background: var(--agua-clara); border-radius: var(--raio); padding: .6rem .85rem; }
 .aviso-modelos p { margin: 0 0 .5rem; }
+.aviso-modelos + .aviso-modelos { margin-top: .6rem; }
+.aviso-modelos + p { margin-top: 1rem; }
 .vocabulario .linha-form > * { flex: 1 1 40%; }
 .vocabulario > button { margin-top: 1rem; }
 .aviso-modelos p:last-child { margin-bottom: 0; }
@@ -687,6 +689,7 @@ a.repeticao:hover { text-decoration: underline; }
 .selo-secreto { background: var(--agua-funda); color: #fff; }
 
 .descricao { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 1rem 1.1rem; }
+.descricao + form { margin-top: 1.25rem; }
 .lateral { display: flex; flex-direction: column; gap: 1.5rem; }
 .lateral h2 { font-size: var(--t0); margin-bottom: 0.5rem; }
 .bloco { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.9rem 1rem; }
