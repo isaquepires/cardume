@@ -46,7 +46,7 @@ class LoteDeTarefasTestes(TestCase):
                 self.assertNotContains(normal, 'class="marcar-tarefa"')
                 marcando = self.client.get(url, {"lote": "1"})
                 self.assertContains(marcando, 'class="marcar-tarefa"', count=2)
-                self.assertContains(marcando, "cardume/lista.js")
+                self.assertContains(marcando, "cardume/lista.")  # collected files have a code in the name
                 self.assertContains(marcando, f'href="{url}#tarefas"')
                 self.assertNotContains(marcando, 'class="marcar"')
         # the tag chosen in My tasks stays
