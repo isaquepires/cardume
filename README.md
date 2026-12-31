@@ -86,9 +86,9 @@ Under the tasks are the details, each from a module that can be turned off: the 
 
 ![The details of card #1: the briefing on the calendar, the custom fields of each flow, 54 of its 60 expected hours with a timer running, a child card, two files, one of them the cover picture, its contacts with a link to their 2 emails, and the latest message on the client portal](docs/images/card-details.png)
 
-**A contact.** The bakery's page: its person, the cards about it with their flows, the emails with it, the latest lines of their timelines, and downloading or deleting the contact's data when the person asks.
+**A contact.** The bakery's page: the fields the agency keeps about its clients, its person, the cards about it with their flows, the emails with it, the latest lines of their timelines, and downloading or deleting the contact's data when the person asks.
 
-![The page of the contact Warm Loaf Bakery: its person, its card, its two emails, the history of that card and the personal data panel](docs/images/contact.png)
+![The page of the contact Warm Loaf Bakery: its industry and the end of its contract, its person, its card, its two emails, the history of that card and the personal data panel](docs/images/contact.png)
 
 **Emails with the contacts.** Card #1's conversation with the bakery: the agency's email, written on the card, and Marta's reply, which the service inbox brought back to the same card.
 
@@ -104,7 +104,7 @@ Under the tasks are the details, each from a module that can be turned off: the 
 
 **The calendar.** The month's events, of cards or of the team (the dentist is a private one), with the due dates of cards and tasks and the delivery milestones. Anyone follows theirs in Google Calendar, Outlook or on their phone.
 
-![The December calendar: events such as the team meeting and the briefing with the bakery, the due dates of cards and tasks, a delivery milestone on the 31st, and today marked](docs/images/calendar.png)
+![The December calendar: events such as the team meeting and the briefing with the bakery, the due dates of cards and tasks, a delivery milestone, and today marked](docs/images/calendar.png)
 
 **Automations.** Each column's rules, in plain words, and what they did. Here a card moves to Design when the client approves its briefing, and after two working days in Client review its lead gets a task to chase the feedback.
 
@@ -116,7 +116,7 @@ Under the tasks are the details, each from a module that can be turned off: the 
 
 **Timesheet.** Bia's week: the hours on each card, day by day, with today marked. Each person sees their own; admins pick anyone's, and the team's hours sum them up by card and by person for a period.
 
-![Bia Lima's timesheet for the week: 11 hours on card #1 over three days and 1 hour on card #9, 12 hours in all, with each entry listed below](docs/images/timesheet.png)
+![Bia Lima's timesheet for the week: 14 hours on card #1 over four days and 1 hour on card #9, 15 hours in all, with each entry listed below](docs/images/timesheet.png)
 
 **The Gantt view.** Production over five weeks: each card is a bar from its start to its due date, under the column it is in, with today marked. #1 is yellow, due in 2 days, and its diamond is a delivery milestone; #3 is red, far over the time expected in Client review. A card's dates change right there, under "Dates".
 

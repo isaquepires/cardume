@@ -84,9 +84,9 @@ Embaixo das tarefas ficam os detalhes, cada um de um módulo que pode ser deslig
 
 ![Os detalhes do card #1: o briefing na agenda, os campos personalizados de cada fluxo, 54 das 60 horas previstas com um cronômetro ligado, um card filho, dois arquivos, um deles na capa, os contatos com o link para os 2 e-mails e a última mensagem do portal do cliente](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card-details.png)
 
-**Um contato.** A página da padaria: a pessoa dela, os cards sobre ela com os fluxos, os e-mails com ela, as últimas linhas das linhas do tempo desses cards e a opção de baixar ou apagar os dados do contato quando a pessoa pedir.
+**Um contato.** A página da padaria: os campos que a agência guarda dos clientes, a pessoa dela, os cards sobre ela com os fluxos, os e-mails com ela, as últimas linhas das linhas do tempo desses cards e a opção de baixar ou apagar os dados do contato quando a pessoa pedir.
 
-![A página do contato Padaria Pão Quente: a pessoa dela, o card, os dois e-mails, o histórico desse card e o painel de dados pessoais](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/contact.png)
+![A página do contato Padaria Pão Quente: o segmento e o fim do contrato, a pessoa dela, o card, os dois e-mails, o histórico desse card e o painel de dados pessoais](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/contact.png)
 
 **E-mails com os contatos.** A conversa do card #1 com a padaria: o e-mail da agência, escrito no card, e a resposta da Marta, que a caixa de atendimento trouxe de volta para o mesmo card.
 
@@ -102,7 +102,7 @@ Embaixo das tarefas ficam os detalhes, cada um de um módulo que pode ser deslig
 
 **A agenda.** Os compromissos do mês, de cards ou da equipe (o dentista é um compromisso privado), com os prazos dos cards e das tarefas e os marcos de entrega. Cada pessoa acompanha os seus no Google Agenda, no Outlook ou no celular.
 
-![A agenda de dezembro: compromissos como a reunião de equipe e o briefing com a padaria, os prazos de cards e tarefas, um marco de entrega no dia 31 e o dia de hoje marcado](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/calendar.png)
+![A agenda de dezembro: compromissos como a reunião de equipe e o briefing com a padaria, os prazos de cards e tarefas, um marco de entrega e o dia de hoje marcado](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/calendar.png)
 
 **Automações.** As regras de cada coluna, em palavras, e o que elas fizeram. Aqui um card vai para Criação quando o cliente aprova o briefing, e depois de dois dias de trabalho em Revisão do cliente o líder ganha uma tarefa para cobrar o retorno.
 
@@ -114,7 +114,7 @@ Embaixo das tarefas ficam os detalhes, cada um de um módulo que pode ser deslig
 
 **Folha de horas.** A semana da Bia: as horas em cada card, dia a dia, com o dia de hoje marcado. Cada pessoa vê a sua; os administradores escolhem a de qualquer pessoa, e as horas da equipe somam tudo por card e por pessoa num período.
 
-![A folha de horas de Bia Lima na semana: 11 horas no card #1 em três dias e 1 hora no card #9, 12 horas ao todo, com cada registro listado abaixo](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/timesheet.png)
+![A folha de horas de Bia Lima na semana: 14 horas no card #1 em quatro dias e 1 hora no card #9, 15 horas ao todo, com cada registro listado abaixo](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/timesheet.png)
 
 **Cronograma.** A Produção em cinco semanas: cada card é uma barra do início ao prazo, abaixo da coluna em que está, com o dia de hoje marcado. O #1 está amarelo, vence em 2 dias, e o losango dele é um marco de entrega; o #3 está vermelho, muito acima do tempo previsto na revisão do cliente. As datas de um card mudam ali mesmo, em "Datas".
 
