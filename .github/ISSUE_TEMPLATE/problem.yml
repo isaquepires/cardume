@@ -31,7 +31,7 @@ body:
     attributes:
       label: Version / Versão
       description: The release, or the commit if you follow main (`git log -1 --oneline`). / A versão publicada, ou o commit se você acompanha a main.
-      placeholder: v0.4.0
+      placeholder: v0.5.0
   - type: dropdown
     id: installation
     attributes:
