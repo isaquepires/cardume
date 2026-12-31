@@ -152,15 +152,18 @@ def ics(request, slug, chave):
     )
     for tarefa in tarefas.select_related("card"):
         destino = reverse("trabalho:card", args=[slug, tarefa.card.numero]) if tarefa.card else reverse("trabalho:tarefas", args=[slug])
-        eventos.append(
-            {
-                "uid": f"tarefa-{tarefa.pk}",
-                "titulo": _("Prazo: %(tarefa)s") % {"tarefa": tarefa.titulo},
-                "dia": tarefa.prazo,
-                "ate": tarefa.prazo + timedelta(days=1),
-                "url": site + destino,
-            }
-        )
+        evento = {
+            "uid": f"tarefa-{tarefa.pk}",
+            "titulo": _("Prazo: %(tarefa)s") % {"tarefa": tarefa.titulo},
+            "url": site + destino,
+        }
+        if tarefa.hora is None:
+            evento["dia"], evento["ate"] = tarefa.prazo, tarefa.prazo + timedelta(days=1)
+        else:
+            # a calendar's event cannot have no length
+            evento["inicio"] = momento(tarefa.prazo, tarefa.hora)
+            evento["fim"] = evento["inicio"] + timedelta(minutes=15)
+        eventos.append(evento)
     texto = icalendar.calendario(organizacao.nome, eventos, request.get_host().split(":")[0])
     resposta = HttpResponse(texto, content_type="text/calendar; charset=utf-8")
     resposta["Cache-Control"] = "private, max-age=900"

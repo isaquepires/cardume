@@ -1,6 +1,6 @@
 """Recurring tasks: the series' dates, the next occurrence on completion and the pages."""
 
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 from unittest import mock
 
 from django.test import TestCase
@@ -78,7 +78,7 @@ class Base(TestCase):
 class ProximaTestes(Base):
     def test_concluir_cria_a_proxima_e_leva_a_regra(self):
         mensal = trabalho.criar_tag(self.organizacao, "Mensal")
-        tarefa = self.tarefa(descricao="Com os números do mês.", prioridade=Tarefa.Prioridade.ALTA, tags=[mensal], marco=True)
+        tarefa = self.tarefa(descricao="Com os números do mês.", prioridade=Tarefa.Prioridade.ALTA, tags=[mensal], marco=True, hora=time(9))
         servicos.repetir(tarefa, Unidade.SEMANA, 1)
         self.concluir(tarefa)
         nova = Tarefa.objects.exclude(pk=tarefa.pk).get()
@@ -87,7 +87,8 @@ class ProximaTestes(Base):
             (tarefa.titulo, tarefa.descricao, self.card, self.bia, Tarefa.Prioridade.ALTA, self.ana),
         )
         self.assertEqual(
-            (nova.prazo, list(nova.tags.all()), nova.marco), (tarefa.prazo + timedelta(weeks=1), [mensal], True)
+            (nova.prazo, nova.hora, list(nova.tags.all()), nova.marco),
+            (tarefa.prazo + timedelta(weeks=1), time(9), [mensal], True),
         )
         regra = Recorrencia.objects.get()
         self.assertEqual((regra.tarefa, regra.anterior), (nova, tarefa))

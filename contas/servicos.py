@@ -128,6 +128,7 @@ def exportar_dados(usuario):
                 "titulo": tarefa.titulo,
                 "descricao": tarefa.descricao,
                 "prazo": _data(tarefa.prazo),
+                "hora": f"{tarefa.hora:%H:%M}" if tarefa.hora else None,
                 "prioridade": tarefa.prioridade,
                 "tags": [tag.nome for tag in tarefa.tags.all()],
                 "marco": tarefa.marco,

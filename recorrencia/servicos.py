@@ -57,6 +57,7 @@ def criar_a_proxima(regra, autor):
         card=card,
         responsavel=responsavel,
         prazo=quando,
+        hora=tarefa.hora,
         prioridade=tarefa.prioridade,
         descricao=tarefa.descricao,
         privada=tarefa.privada,

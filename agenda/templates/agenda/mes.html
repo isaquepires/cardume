@@ -42,7 +42,7 @@
                 {% for item in itens %}
                   <li class="{% if item.marco %}item-marco{% else %}item-{{ item.tipo }}{% endif %}{% if item.atrasado %} atrasado{% endif %}">
                     <a href="{{ item.url }}">
-                      {% if item.tipo == "compromisso" %}<span class="oculto">{% translate "Compromisso:" %}</span>{% if item.hora %}<time>{{ item.hora|time:"TIME_FORMAT" }}</time> {% endif %}{% elif item.tipo == "card" %}<span class="oculto">{% translate "Prazo do card" %}</span> <span class="capa-numero">#{{ item.numero }}</span> {% elif item.marco %}<span class="oculto">{% translate "Marco de entrega:" %}</span>{% else %}<span class="oculto">{% translate "Prazo da tarefa:" %}</span>{% endif %}{{ item.titulo }}
+                      {% if item.tipo == "compromisso" %}<span class="oculto">{% translate "Compromisso:" %}</span>{% elif item.tipo == "card" %}<span class="oculto">{% translate "Prazo do card" %}</span> <span class="capa-numero">#{{ item.numero }}</span> {% elif item.marco %}<span class="oculto">{% translate "Marco de entrega:" %}</span>{% else %}<span class="oculto">{% translate "Prazo da tarefa:" %}</span>{% endif %}{% if item.hora %}<time>{{ item.hora|time:"TIME_FORMAT" }}</time> {% endif %}{{ item.titulo }}
                     </a>
                   </li>
                 {% endfor %}

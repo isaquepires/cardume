@@ -1,6 +1,6 @@
 """The calendar: events and their times, who sees them, the month page, the panels and the subscription address."""
 
-from datetime import date, datetime, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from unittest import mock
 
 from django.test import TestCase
@@ -59,6 +59,21 @@ class MarcosTestes(Base):
         self.organizacao.recursos_desligados = ["marcos"]
         self.organizacao.save()
         self.assertNotContains(self.client.get(url), "item-marco")
+
+
+class HoraDasTarefasTestes(Base):
+    def test_no_calendario_e_no_link(self):
+        trabalho.criar_tarefa(
+            self.organizacao, "Ligar", self.ana, card=self.card, responsavel=self.ana, prazo=self.hoje, hora=time(23, 50)
+        )
+        self.client.force_login(self.ana)
+        self.assertContains(self.client.get(reverse("agenda:mes", args=[self.slug])), "<time>23:50</time>")
+        self.client.get(reverse("agenda:assinar", args=[self.slug]))
+        chave = Assinatura.objects.get(membro__usuario=self.ana).chave
+        texto = self.client.get(reverse("agenda:ics", args=[self.slug, chave])).content.decode()
+        comeco = momento(self.hoje, 23, 50).astimezone(UTC)
+        self.assertIn(f"DTSTART:{comeco:%Y%m%dT%H%M%SZ}", texto)
+        self.assertIn(f"DTEND:{comeco + timedelta(minutes=15):%Y%m%dT%H%M%SZ}", texto)
 
 
 class FormularioTestes(Base):

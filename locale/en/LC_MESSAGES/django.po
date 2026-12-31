@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 10:22-0300\n"
+"POT-Creation-Date: 2026-12-31 10:26-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -550,6 +550,9 @@ msgstr "Task groups are turned off in the organization."
 
 msgid "Os marcos de entrega estão desligados na organização."
 msgstr "Delivery milestones are turned off in the organization."
+
+msgid "A hora nas tarefas está desligada na organização."
+msgstr "The time of day on tasks is turned off in the organization."
 
 msgid "As tags em tarefas estão desligadas na organização."
 msgstr "Tags on tasks are turned off in the organization."
@@ -5597,6 +5600,12 @@ msgstr "Task groups"
 msgid "Juntar as tarefas de um card em grupos com nome e progresso."
 msgstr "Gather a card's tasks in named groups with their progress."
 
+msgid "Hora nas tarefas"
+msgstr "Time of day on tasks"
+
+msgid "Dizer a que horas uma tarefa vence, além do dia."
+msgstr "Say what time a task is due, besides the day."
+
 msgid "Várias tarefas de uma vez"
 msgstr "Several tasks at once"
 
@@ -7835,6 +7844,9 @@ msgstr "group"
 msgid "responsável"
 msgstr "assignee"
 
+msgid "hora"
+msgstr "time"
+
 msgid "privada"
 msgstr "private"
 
@@ -7940,6 +7952,9 @@ msgstr "The card is already in the flow %(fluxo)s."
 
 msgid "A coluna é de outro fluxo."
 msgstr "The column belongs to another flow."
+
+msgid "Para dizer a hora, escolha também o dia do prazo."
+msgstr "To give a time, choose the due date too."
 
 msgid "A tarefa precisa de um título."
 msgstr "The task needs a title."
@@ -8676,8 +8691,8 @@ msgstr "Completed by %(nome)s on %(data)s."
 msgid "Transformar em card"
 msgstr "Turn into a card"
 
-msgid "O título, a descrição, as tags e o prazo vão para o card, e o responsável vira o líder. A prioridade não vai junto, e a tarefa deixa de existir."
-msgstr "The title, the description, the tags and the due date go to the card, and the assignee becomes its lead. The priority does not go along, and the task no longer exists."
+msgid "O título, a descrição, as tags e o prazo vão para o card, e o responsável vira o líder. A hora e a prioridade não vão junto, e a tarefa deixa de existir."
+msgstr "The title, the description, the tags and the due date go to the card, and the assignee becomes its lead. The time and the priority do not come along, and the task goes."
 
 msgid "Apagar esta tarefa? Não dá para desfazer."
 msgstr "Delete this task? This cannot be undone."

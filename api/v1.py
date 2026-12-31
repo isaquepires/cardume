@@ -20,7 +20,7 @@ from . import dados
 from .acesso import Erro, campos_aceitos, com_chave, corpo, erros_do_formulario, exigir, numero, paginar, resposta
 
 CAMPOS_DO_CARD = ("titulo", "descricao", "prazo", "lider", "equipe", "tags", "secreto")
-CAMPOS_DA_TAREFA = ("titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo", "tags", "marco")
+CAMPOS_DA_TAREFA = ("titulo", "descricao", "responsavel", "prazo", "hora", "prioridade", "privada", "grupo", "tags", "marco")
 
 
 def _inteiro(valor, nome):
@@ -311,7 +311,11 @@ def comentario(request, organizacao, membro, chave, numero, pk):
 
 def _ordenar_tarefas(consulta):
     return consulta.order_by(
-        F("concluida_em").desc(nulls_first=True), F("prazo").asc(nulls_last=True), "-prioridade", "pk"
+        F("concluida_em").desc(nulls_first=True),
+        F("prazo").asc(nulls_last=True),
+        F("hora").asc(nulls_last=True),
+        "-prioridade",
+        "pk",
     )
 
 
@@ -323,6 +327,8 @@ def _validar_tarefa(organizacao, valores, card):
         raise Erro(400, "recurso_desligado", _("Os grupos de tarefas estão desligados na organização."))
     if valores.get("marco") and not organizacao.recursos["marcos"]:
         raise Erro(400, "recurso_desligado", _("Os marcos de entrega estão desligados na organização."))
+    if valores.get("hora") and not organizacao.recursos["hora_nas_tarefas"]:
+        raise Erro(400, "recurso_desligado", _("A hora nas tarefas está desligada na organização."))
     if valores.get("tags") and not organizacao.recursos["tags_em_tarefas"]:
         raise Erro(400, "recurso_desligado", _("As tags em tarefas estão desligadas na organização."))
     descricao = valores.get("descricao") or ""
@@ -334,7 +340,7 @@ def _validar_tarefa(organizacao, valores, card):
     # an organization without tags has no such field in the form
     if valores.get("tags") and "tags" not in form.fields:
         raise _nao_achou("tags", _("Tag não encontrada."))
-    return {"tags": [], **form.cleaned_data, "descricao": descricao}
+    return {"tags": [], "hora": None, **form.cleaned_data, "descricao": descricao}
 
 
 @com_chave(metodos=("GET", "POST"))
@@ -354,6 +360,7 @@ def tarefas_do_card(request, organizacao, membro, chave, numero):
         card=objeto,
         responsavel=limpos["responsavel"],
         prazo=limpos["prazo"],
+        hora=limpos["hora"],
         prioridade=limpos["prioridade"],
         descricao=limpos["descricao"],
         privada=limpos["privada"],
@@ -403,7 +410,8 @@ def tarefa(request, organizacao, membro, chave, pk):
     with transaction.atomic():
         if valores:
             _exigir_edicao_da_tarefa(membro, objeto)
-            obrigatorios = {"titulo": objeto.titulo, "prioridade": objeto.prioridade}
+            # `prazo` only for a new time of day to have its day
+            obrigatorios = {"titulo": objeto.titulo, "prioridade": objeto.prioridade, "prazo": objeto.prazo}
             limpos = _validar_tarefa(organizacao, {**obrigatorios, **valores}, objeto.card)
             servicos.editar_tarefa(objeto, membro.usuario, **{campo: limpos[campo] for campo in valores})
         if muda_a_conclusao:

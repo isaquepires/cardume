@@ -302,6 +302,12 @@ def privacidade_das_tarefas(membro, prefixo=""):
     )
 
 
+def tarefas_vencidas():
+    """The filter for `Tarefa.venceu`."""
+    agora = timezone.localtime()
+    return Q(prazo__lt=agora.date()) | Q(prazo=agora.date(), hora__isnull=False, hora__lt=agora.time())
+
+
 class TarefaQuerySet(models.QuerySet):
     def visiveis_para(self, membro):
         """Tasks the member can see: those of cards they see, except other people's private ones, and the tasks
@@ -354,6 +360,8 @@ class Tarefa(models.Model):
         related_name="tarefas",
     )
     prazo = models.DateField(_("prazo"), null=True, blank=True)
+    # what time it is due, on the day of `prazo`; without one, any time that day
+    hora = models.TimeField(_("hora"), null=True, blank=True)
     tags = models.ManyToManyField(Tag, verbose_name=_("tags"), blank=True, related_name="tarefas")
     # seen only by its creator, its assignee and whoever sees everything; it leaves no trace in the card's timeline
     privada = models.BooleanField(
@@ -378,7 +386,10 @@ class Tarefa(models.Model):
     objects = TarefaQuerySet.as_manager()
 
     class Meta:
-        ordering = [F("prazo").asc(nulls_last=True), "-prioridade", "criada_em"]
+        ordering = [F("prazo").asc(nulls_last=True), F("hora").asc(nulls_last=True), "-prioridade", "criada_em"]
+        constraints = [
+            models.CheckConstraint(condition=Q(hora__isnull=True) | Q(prazo__isnull=False), name="hora_so_com_prazo")
+        ]
 
     def __str__(self):
         return self.titulo
@@ -388,8 +399,18 @@ class Tarefa(models.Model):
         return self.concluida_em is not None
 
     @property
+    def venceu(self):
+        """Whether its due date, or the time it is due that day, has passed."""
+        if self.prazo is None:
+            return False
+        agora = timezone.localtime()
+        return self.prazo < agora.date() or (
+            self.prazo == agora.date() and self.hora is not None and self.hora < agora.time()
+        )
+
+    @property
     def atrasada(self):
-        return not self.concluida and self.prazo is not None and self.prazo < timezone.localdate()
+        return not self.concluida and self.venceu
 
 
 class Evento(models.Model):

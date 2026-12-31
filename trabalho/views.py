@@ -40,7 +40,7 @@ from .forms import (
     equipes_da_organizacao,
     pessoas_da_organizacao,
 )
-from .models import Card, Coluna, Evento, FiltroSalvo, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
+from .models import Card, Coluna, Evento, FiltroSalvo, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo, tarefas_vencidas
 
 # how many cards each column of the board shows at first, how many more come in at a time, and the size of a list page
 CARDS_POR_COLUNA = 50
@@ -101,8 +101,8 @@ def painel(request, organizacao, membro):
     hoje = timezone.localdate()
     abertas = Tarefa.objects.filter(organizacao=organizacao, responsavel=eu, concluida_em__isnull=True)
     partes = {
-        "atrasadas": Q(prazo__lt=hoje),
-        "de_hoje": Q(prazo=hoje),
+        "atrasadas": tarefas_vencidas(),
+        "de_hoje": Q(prazo=hoje) & ~tarefas_vencidas(),
         "proximas": Q(prazo__gt=hoje) | Q(prazo=None),
     }
     totais = abertas.aggregate(**{parte: Count("pk", filter=filtro) for parte, filtro in partes.items()})
@@ -110,7 +110,7 @@ def painel(request, organizacao, membro):
         parte: list(
             abertas.filter(filtro)
             .select_related("card")
-            .order_by(F("prazo").asc(nulls_last=True), "-prioridade", "pk")[:TAREFAS_NO_PAINEL]
+            .order_by(F("prazo").asc(nulls_last=True), F("hora").asc(nulls_last=True), "-prioridade", "pk")[:TAREFAS_NO_PAINEL]
         )
         if totais[parte]
         else []
@@ -246,6 +246,7 @@ def tarefas(request, organizacao, membro):
                 request.user,
                 responsavel=dados["responsavel"],
                 prazo=dados["prazo"],
+                hora=dados.get("hora"),
                 prioridade=dados["prioridade"],
                 descricao=dados["descricao"],
                 tags=dados.get("tags", ()),
@@ -263,8 +264,8 @@ def tarefas(request, organizacao, membro):
         minhas = minhas.filter(tags=tag)
     abertas = preparar_tarefas(organizacao, minhas.filter(concluida_em__isnull=True).select_related("card"))
     grupos = [
-        (_("Atrasadas"), [t for t in abertas if t.prazo and t.prazo < hoje]),
-        (_("Hoje"), [t for t in abertas if t.prazo == hoje]),
+        (_("Atrasadas"), [t for t in abertas if t.venceu]),
+        (_("Hoje"), [t for t in abertas if t.prazo == hoje and not t.venceu]),
         (_("Próximos dias"), [t for t in abertas if t.prazo and t.prazo > hoje]),
         (_("Sem prazo"), [t for t in abertas if not t.prazo]),
     ]
@@ -676,7 +677,7 @@ def card(request, organizacao, membro, numero):
         Tarefa.objects.visiveis_para(membro)
         .filter(card=card)
         .select_related("responsavel")
-        .order_by(F("concluida_em").asc(nulls_first=True), F("prazo").asc(nulls_last=True)),
+        .order_by(F("concluida_em").asc(nulls_first=True), F("prazo").asc(nulls_last=True), F("hora").asc(nulls_last=True)),
     )
     # the tasks without a group first, then each group with its tasks and how many are done; with task groups
     # turned off, all of them together
@@ -925,13 +926,15 @@ def nova_tarefa(request, organizacao, membro, numero):
             card=card,
             responsavel=dados["responsavel"],
             prazo=dados["prazo"],
+            hora=dados.get("hora"),
             prioridade=dados["prioridade"],
             privada=dados["privada"] and organizacao.recursos["tarefas_privadas"],
             marco=dados["marco"] and organizacao.recursos["marcos"],
             grupo=dados["grupo"] if organizacao.recursos["grupos_de_tarefas"] else None,
         )
     else:
-        messages.error(request, _("Escreva o título da tarefa."))
+        so_a_hora = "titulo" not in form.errors and "prazo" in form.errors
+        messages.error(request, form.errors["prazo"][0] if so_a_hora else _("Escreva o título da tarefa."))
     return redirect("trabalho:card", slug=organizacao.slug, numero=card.numero)
 
 

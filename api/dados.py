@@ -99,6 +99,7 @@ def tarefa(objeto):
         "grupo": {"id": objeto.grupo_id, "nome": objeto.grupo.nome} if objeto.grupo_id else None,
         "responsavel": pessoa(objeto.responsavel),
         "prazo": objeto.prazo,
+        "hora": f"{objeto.hora:%H:%M}" if objeto.hora else None,
         "prioridade": objeto.prioridade,
         "tags": [tag(item) for item in objeto.tags.all()],
         "marco": objeto.marco,

@@ -423,6 +423,27 @@ class EscritaTestes(Base):
         resposta = self.pedir("patch", "tarefa", criada["id"], dados={"tags": [urgente.pk]})
         self.assertEqual(resposta.json()["erro"]["codigo"], "recurso_desligado")
 
+    def test_hora_nas_tarefas(self):
+        card = self.card("Proposta")
+        dados = {"titulo": "Ligar", "prazo": "2027-01-10", "hora": "14:30"}
+        criada = self.pedir("post", "tarefas_do_card", card.numero, dados=dados).json()
+        self.assertEqual((criada["prazo"], criada["hora"]), ("2027-01-10", "14:30"))
+        # a time alone goes on the day the task already has
+        mudada = self.pedir("patch", "tarefa", criada["id"], dados={"hora": "09:00"}).json()
+        self.assertEqual((mudada["prazo"], mudada["hora"]), ("2027-01-10", "09:00"))
+        mudada = self.pedir("patch", "tarefa", criada["id"], dados={"prazo": None}).json()
+        self.assertEqual((mudada["prazo"], mudada["hora"]), (None, None))
+        self.assertEqual(self.pedir("patch", "tarefa", criada["id"], dados={"hora": "09:00"}).status_code, 400)
+        self.assertEqual(
+            self.pedir("post", "tarefas_do_card", card.numero, dados={"titulo": "Ligar", "hora": "14:30"}).status_code, 400
+        )
+        self.organizacao.recursos_desligados = ["hora_nas_tarefas"]
+        self.organizacao.save()
+        resposta = self.pedir("post", "tarefas_do_card", card.numero, dados=dados)
+        self.assertEqual(resposta.json()["erro"]["codigo"], "recurso_desligado")
+        del dados["hora"]
+        self.assertEqual(self.pedir("post", "tarefas_do_card", card.numero, dados=dados).status_code, 201)
+
     def test_tarefa_vira_card(self):
         card = self.card("Proposta")
         tarefa = trabalho.criar_tarefa(self.organizacao, "Orçar a gráfica", self.bia, card=card, responsavel=self.bia)

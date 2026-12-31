@@ -212,6 +212,7 @@ def duplicar_card(card, membro, titulo, *, colunas=(), pessoas=True, tarefas=Tru
                 descricao=tarefa.descricao,
                 responsavel=tarefa.responsavel if pessoas and tarefa.responsavel_id in da_equipe else None,
                 prazo=tarefa.prazo if prazos else None,
+                hora=tarefa.hora if prazos else None,
                 prioridade=tarefa.prioridade,
                 privada=tarefa.privada,
                 marco=tarefa.marco,
@@ -673,6 +674,8 @@ def desvincular_card(vinculo, autor):
 
 # Tasks
 
+HORA_SEM_DIA = gettext_lazy("Para dizer a hora, escolha também o dia do prazo.")
+
 
 @transaction.atomic
 def criar_tarefa(
@@ -683,6 +686,7 @@ def criar_tarefa(
     card=None,
     responsavel=None,
     prazo=None,
+    hora=None,
     prioridade=None,
     descricao="",
     privada=False,
@@ -693,6 +697,8 @@ def criar_tarefa(
     titulo = titulo.strip()
     if not titulo:
         raise ValidationError(_("A tarefa precisa de um título."))
+    if hora is not None and prazo is None:
+        raise ValidationError(HORA_SEM_DIA)
     if grupo is not None and (card is None or grupo.card_id != card.pk):
         raise ValidationError(_("O grupo é de outro card."))
     _exigir_mesma_organizacao(organizacao.pk, card, *tags)
@@ -704,6 +710,7 @@ def criar_tarefa(
         descricao=descricao,
         responsavel=responsavel,
         prazo=prazo,
+        hora=hora,
         prioridade=prioridade or Tarefa.Prioridade.NORMAL,
         privada=privada,
         grupo=grupo,
@@ -750,7 +757,7 @@ def pode_editar_tarefa(membro, tarefa):
     )
 
 
-CAMPOS_DA_TAREFA = {"titulo", "descricao", "responsavel", "prazo", "prioridade", "privada", "grupo", "tags", "marco"}
+CAMPOS_DA_TAREFA = {"titulo", "descricao", "responsavel", "prazo", "hora", "prioridade", "privada", "grupo", "tags", "marco"}
 
 
 @transaction.atomic
@@ -764,6 +771,11 @@ def editar_tarefa(tarefa, autor, **valores):
         valores["titulo"] = valores["titulo"].strip()[:200]
         if not valores["titulo"]:
             raise ValidationError(_("A tarefa precisa de um título."))
+    if valores.get("prazo", tarefa.prazo) is None:
+        # without a day there is no time of day either
+        if valores.get("hora") is not None:
+            raise ValidationError(HORA_SEM_DIA)
+        valores["hora"] = None
     grupo = valores.get("grupo")
     if grupo is not None and grupo.card_id != tarefa.card_id:
         raise ValidationError(_("O grupo é de outro card."))

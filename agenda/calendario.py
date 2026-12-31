@@ -76,7 +76,7 @@ def itens(membro, primeiro, ultimo, *, so_meus=False):
         else:
             url = reverse("trabalho:tarefas", args=[slug])
         marco = tarefa.marco and com_marcos
-        por_dia[tarefa.prazo].append(Item("tarefa", tarefa.titulo, url, atrasado=tarefa.prazo < hoje, marco=marco))
+        por_dia[tarefa.prazo].append(Item("tarefa", tarefa.titulo, url, tarefa.hora, atrasado=tarefa.atrasada, marco=marco))
 
     for lista in por_dia.values():
         lista.sort(key=lambda item: item.ordem)

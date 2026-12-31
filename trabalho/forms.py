@@ -10,7 +10,7 @@ from organizacoes.models import Equipe
 from .consultas import colunas_a_mao
 from .menu import categorias
 from .models import Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa
-from .servicos import colunas_padrao
+from .servicos import HORA_SEM_DIA, colunas_padrao
 
 
 def pessoas_da_organizacao(organizacao):
@@ -35,6 +35,13 @@ class CampoDeData(forms.DateInput):
 
     def __init__(self, attrs=None):
         super().__init__(attrs, format="%Y-%m-%d")
+
+
+class CampoDeHora(forms.TimeInput):
+    input_type = "time"
+
+    def __init__(self, attrs=None):
+        super().__init__(attrs, format="%H:%M")
 
 
 class CampoDeNumero(forms.DecimalField):
@@ -287,9 +294,10 @@ class VirarCardForm(forms.Form):
 class TarefaForm(forms.ModelForm):
     class Meta:
         model = Tarefa
-        fields = ["titulo", "descricao", "responsavel", "prazo", "prioridade", "tags"]
+        fields = ["titulo", "descricao", "responsavel", "prazo", "hora", "prioridade", "tags"]
         widgets = {
             "prazo": CampoDeData,
+            "hora": CampoDeHora,
             "descricao": forms.Textarea(attrs={"rows": 3}),
             "tags": forms.CheckboxSelectMultiple,
         }
@@ -299,9 +307,18 @@ class TarefaForm(forms.ModelForm):
         self.fields["responsavel"].queryset = pessoas_da_organizacao(organizacao)
         self.fields["responsavel"].empty_label = _("Ninguém")
         self.fields["tags"].queryset = Tag.objects.filter(organizacao=organizacao)
+        # turned off, a time already given still counts, and can be taken out
+        if not organizacao.recursos["hora_nas_tarefas"] and not self.initial.get("hora"):
+            del self.fields["hora"]
         # turned off, a task's tags are left as they are
         if not organizacao.recursos["tags_em_tarefas"] or not self.fields["tags"].queryset.exists():
             del self.fields["tags"]
+
+    def clean(self):
+        dados = super().clean()
+        if dados.get("hora") is not None and dados.get("prazo") is None and "prazo" not in self.errors:
+            self.add_error("prazo", HORA_SEM_DIA)
+        return dados
 
 
 class TarefaDoCardForm(TarefaForm):

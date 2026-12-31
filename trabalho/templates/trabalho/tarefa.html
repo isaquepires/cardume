@@ -37,7 +37,7 @@
 {% else %}
   <dl class="detalhes-do-compromisso">
     <dt>{% translate "Responsável" %}</dt><dd>{% firstof tarefa.responsavel.nome_de_exibicao _("Ninguém") %}</dd>
-    <dt>{% translate "Prazo" %}</dt><dd>{% if tarefa.prazo %}{{ tarefa.prazo|date:"SHORT_DATE_FORMAT" }}{% else %}{% translate "Sem prazo" %}{% endif %}</dd>
+    <dt>{% translate "Prazo" %}</dt><dd>{% if tarefa.prazo %}{{ tarefa.prazo|date:"SHORT_DATE_FORMAT" }}{% if tarefa.hora %}, {{ tarefa.hora|time:"TIME_FORMAT" }}{% endif %}{% else %}{% translate "Sem prazo" %}{% endif %}</dd>
     <dt>{% translate "Prioridade" %}</dt><dd>{{ tarefa.get_prioridade_display }}</dd>
     {% if tarefa.grupo %}<dt>{% translate "Grupo" %}</dt><dd>{{ tarefa.grupo.nome }}</dd>{% endif %}
   </dl>
@@ -54,7 +54,7 @@
     <summary>{% translate "Transformar em card" %}</summary>
     <form method="post" action="{% url 'trabalho:transformar_em_card' organizacao.slug tarefa.pk %}" class="formulario">
       {% csrf_token %}
-      <p class="ajuda">{% translate "O título, a descrição, as tags e o prazo vão para o card, e o responsável vira o líder. A prioridade não vai junto, e a tarefa deixa de existir." %}</p>
+      <p class="ajuda">{% translate "O título, a descrição, as tags e o prazo vão para o card, e o responsável vira o líder. A hora e a prioridade não vão junto, e a tarefa deixa de existir." %}</p>
       {# what the modules say goes away with the task #}
       {% paineis "virar_card" %}
       {{ form_virar_card.as_p }}
