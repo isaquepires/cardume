@@ -8,14 +8,23 @@ so."""
 import re
 from collections import Counter
 from dataclasses import dataclass, field
-from datetime import datetime
 
-from django.utils import formats, timezone
-from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from modulos.importacao import NAO, SIM, Destino, Leitor, NaoEntendido, normalizar, ordem_das_datas, tem_barras
+from modulos.importacao import (
+    NAO,
+    SIM,
+    Destino,
+    Leitor,
+    NaoEntendido,
+    Problema,
+    casar_colunas,
+    mostrar,
+    normalizar,
+    ordem_das_datas,
+    tem_barras,
+)
 from modulos.registro import destinos_de_importacao
 from trabalho.forms import pessoas_da_organizacao
 from trabalho.models import Card, Coluna, Tag, Vinculo
@@ -161,23 +170,6 @@ class Linha:
 
 
 @dataclass
-class Problema:
-    """Values of one of the file's columns that its place does not take, and that go into the description."""
-
-    cabecalho: str
-    explicacao: str
-    valores: Counter = field(default_factory=Counter)
-
-    @property
-    def total(self):
-        return sum(self.valores.values())
-
-    @property
-    def exemplos(self):
-        return [valor for valor, _quantos in self.valores.most_common(5)]
-
-
-@dataclass
 class ColunaDoArquivo:
     indice: int
     nome: str
@@ -196,31 +188,37 @@ class EtapaSemColuna:
 
 
 @dataclass
-class Plano:
+class PlanoDeColunas:
+    """What any import settles first: where each column of the file goes."""
+
     grupos: list  # the places a column may go to, as (title, destinations) pairs
     colunas_do_arquivo: list
+    ordem: str
+    destinos: dict  # {index of the file's column: Destino}
+    datas_duvidosas: bool
+    leitor: object
+    impedimentos: list = field(default_factory=list)
+
+    @property
+    def de_fora(self):
+        return [coluna.nome for coluna in self.colunas_do_arquivo if not coluna.destino]
+
+
+@dataclass
+class Plano(PlanoDeColunas):
     linhas: list = field(default_factory=list)
     colunas: list = field(default_factory=list)  # of the flow: {"nome", "tipo", "chave", "quantos"}
     etapas: list = field(default_factory=list)
     problemas: list = field(default_factory=list)
-    impedimentos: list = field(default_factory=list)
     tags_novas: list = field(default_factory=list)
     sem_titulo: list = field(default_factory=list)
     repetidos: list = field(default_factory=list)
     arquivados: int = 0
-    datas_duvidosas: bool = False
-    ordem: str = "dmy"
-    leitor: object = None
-    destinos: dict = field(default_factory=dict)
 
     @property
     def amostra(self):
         nomes = {coluna["chave"]: coluna["nome"] for coluna in self.colunas}
         return [(linha, nomes.get(linha.coluna, "")) for linha in self.linhas[:AMOSTRA]]
-
-    @property
-    def de_fora(self):
-        return [coluna.nome for coluna in self.colunas_do_arquivo if not coluna.destino]
 
     @property
     def comentarios(self):
@@ -240,27 +238,13 @@ def grupos_de_destinos(organizacao, fluxo, membro):
 
 
 def sugerir(tabela, grupos):
-    """Where each of the file's columns seems to go, from their names: first the ones called just like a place (a
-    custom field called "Etapa" is that field), then by the other names people use."""
-    if tabela.destinos:
-        escolhidos = list(tabela.destinos)
-    else:
-        escolhidos = [""] * len(tabela.cabecalho)
-    nomes = [normalizar(nome) for nome in tabela.cabecalho]
+    """Where each of the file's columns seems to go, from their names and what is in them."""
     destinos = [destino for _titulo, lista in grupos for destino in lista]
-
-    def casar(destino, candidatos):
-        for candidato in candidatos:
-            for i, nome in enumerate(nomes):
-                if nome == candidato and not escolhidos[i] and (destino.varias or destino.codigo not in escolhidos):
-                    if destino.codigo == "tarefas" and _so_numeros(tabela, i):
-                        continue  # how many tasks there are, not the tasks
-                    escolhidos[i] = destino.codigo
-
-    for destino in destinos:
-        casar(destino, [normalizar(destino.titulo)])
-    for destino in destinos:
-        casar(destino, destino.nomes)
+    # a column with how many tasks there are does not have the tasks
+    escolhidos = casar_colunas(
+        tabela.cabecalho, destinos, tabela.destinos,
+        lambda destino, i: destino.codigo != "tarefas" or not _so_numeros(tabela, i),
+    )
 
     if "status" in escolhidos and "coluna" not in escolhidos:
         i = escolhidos.index("status")
@@ -290,33 +274,39 @@ def escolhas_iniciais(tabela, fluxo, membro):
     }
 
 
-def planejar(importacao, membro):
-    """The plan for the draft, with its table and choices, as the member may carry it out."""
-    organizacao, fluxo = membro.organizacao, importacao.fluxo
-    tabela, escolhas = Tabela(**importacao.tabela), importacao.escolhas
-    grupos = grupos_de_destinos(organizacao, fluxo, membro)
+def comecar(classe, tabela, grupos, escolhas, organizacao):
+    """A plan of this class with the columns settled as the person chose, and what keeps them from going on."""
     conhecidos = {destino.codigo: destino for _titulo, lista in grupos for destino in lista}
     # a place may have gone away since it was chosen (a custom field deleted, a module turned off)
-    destinos = [codigo if codigo in conhecidos else "" for codigo in escolhas["destinos"]]
-    plano = Plano(
+    escolhidos = [codigo if codigo in conhecidos else "" for codigo in escolhas["destinos"]]
+    destinos = {i: conhecidos[codigo] for i, codigo in enumerate(escolhidos) if codigo}
+    plano = classe(
         grupos=grupos,
         colunas_do_arquivo=[
-            ColunaDoArquivo(i, nome, _exemplos(tabela, i), destinos[i]) for i, nome in enumerate(tabela.cabecalho)
+            ColunaDoArquivo(i, nome, _exemplos(tabela, i), escolhidos[i]) for i, nome in enumerate(tabela.cabecalho)
         ],
         ordem=escolhas["ordem"],
-        destinos={i: conhecidos[codigo] for i, codigo in enumerate(destinos) if codigo},
+        destinos=destinos,
+        datas_duvidosas=any(tem_barras(linha[i]) for linha in tabela.linhas for i in destinos),
+        leitor=Leitor(pessoas_da_organizacao(organizacao), escolhas["ordem"]),
     )
-    plano.datas_duvidosas = any(tem_barras(linha[i]) for linha in tabela.linhas for i in plano.destinos)
-    plano.leitor = Leitor(pessoas_da_organizacao(organizacao), escolhas["ordem"])
-
-    repetidos = Counter(codigo for codigo in destinos if codigo and not conhecidos[codigo].varias)
+    repetidos = Counter(destino.codigo for destino in destinos.values() if not destino.varias)
     for codigo, quantos in repetidos.items():
         if quantos > 1:
             plano.impedimentos.append(
                 _("Mais de uma coluna do arquivo vai para “%(destino)s”. Escolha só uma.")
                 % {"destino": conhecidos[codigo].titulo}
             )
-    if "titulo" not in destinos:
+    return plano
+
+
+def planejar(importacao, membro):
+    """The plan for the draft, with its table and choices, as the member may carry it out."""
+    organizacao, fluxo = membro.organizacao, importacao.fluxo
+    tabela, escolhas = Tabela(**importacao.tabela), importacao.escolhas
+    grupos = grupos_de_destinos(organizacao, fluxo, membro)
+    plano = comecar(Plano, tabela, grupos, escolhas, organizacao)
+    if "titulo" not in {destino.codigo for destino in plano.destinos.values()}:
         plano.impedimentos.append(_("Escolha a coluna do arquivo que tem o título dos cards."))
     if plano.impedimentos:
         return plano
@@ -329,30 +319,6 @@ def planejar(importacao, membro):
     if not plano.linhas and not plano.impedimentos:
         plano.impedimentos.append(_("Nenhum card para importar."))
     return plano
-
-
-# the way the reader leaves dates and moments
-_MOMENTO_ISO = re.compile(r"\d{4}-\d\d-\d\d(T\d\d:\d\d\S*)?$")
-
-
-def mostrar(valor):
-    """The cell as people read it."""
-    if valor is None:
-        return ""
-    if isinstance(valor, bool):
-        return _("Sim") if valor else _("Não")
-    if isinstance(valor, float):
-        return formats.localize(valor)
-    if isinstance(valor, str) and _MOMENTO_ISO.match(valor):
-        try:
-            momento = parse_date(valor) or parse_datetime(valor)
-        except ValueError:
-            momento = None
-        if isinstance(momento, datetime):
-            momento = timezone.localtime(momento) if timezone.is_aware(momento) else momento
-            return formats.date_format(momento, "SHORT_DATETIME_FORMAT")
-        return formats.date_format(momento, "SHORT_DATE_FORMAT") if momento else valor
-    return str(valor)
 
 
 def _exemplos(tabela, i):

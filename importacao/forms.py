@@ -7,7 +7,26 @@ from trabalho.models import Fluxo
 from . import servicos
 
 
-class ArquivoForm(forms.Form):
+class ArquivoDeOutroForm(forms.Form):
+    """A file with something of another module, which says what it should have."""
+
+    arquivo = forms.FileField(label=_("Arquivo"), widget=forms.FileInput(attrs={"accept": ".xlsx,.csv,.tsv,.txt"}))
+
+    def __init__(self, *args, importador=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if importador is not None:
+            self.fields["arquivo"].help_text = importador.ajuda
+
+    def clean_arquivo(self):
+        arquivo = self.cleaned_data["arquivo"]
+        if arquivo.size > servicos.TAMANHO_MAXIMO:
+            raise forms.ValidationError(
+                _("O arquivo passa do tamanho máximo de %(limite)s.") % {"limite": filesizeformat(servicos.TAMANHO_MAXIMO)}
+            )
+        return arquivo
+
+
+class ArquivoForm(ArquivoDeOutroForm):
     """The file and where its cards go: a flow the member sees, or a new one if they may create it."""
 
     arquivo = forms.FileField(
@@ -43,14 +62,6 @@ class ArquivoForm(forms.Form):
     def principais(self):
         """The fields, but the checkbox."""
         return [campo for campo in self if campo.name != "privado"]
-
-    def clean_arquivo(self):
-        arquivo = self.cleaned_data["arquivo"]
-        if arquivo.size > servicos.TAMANHO_MAXIMO:
-            raise forms.ValidationError(
-                _("O arquivo passa do tamanho máximo de %(limite)s.") % {"limite": filesizeformat(servicos.TAMANHO_MAXIMO)}
-            )
-        return arquivo
 
 
 def ler_escolhas(dados, importacao):

@@ -4,13 +4,16 @@ uses it, and so do the modules that take columns for themselves (`Modulo.destino
 
 import re
 import unicodedata
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 
-from django.utils import timezone
+from django.utils import formats, timezone
+from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.translation import get_language
+from django.utils.translation import gettext as _
 
 
 class NaoEntendido(Exception):
@@ -29,8 +32,9 @@ class Destino:
 
     - `ler(valor, leitor)` returns the value to save (None for nothing) or raises `NaoEntendido`; `leitor` is a
       `Leitor`;
-    - `gravar(fluxo, nome, valores, leitor, autor)` saves {card: value}, in few queries, for the column called `nome`
-      in the file; the cards have just been created, and their timeline already says where they came from."""
+    - `gravar(onde, nome, valores, leitor, autor)` saves {card: value}, in few queries, for the column called `nome`
+      in the file; `onde` is the cards' flow. The cards have just been created, and their timeline already says where
+      they came from. What an `Importador` brings is saved the same way, with the organization as `onde`."""
 
     codigo: str
     titulo: str
@@ -198,3 +202,148 @@ class Leitor:
         if pessoa is None:
             raise NaoEntendido
         return pessoa
+
+
+# the way the reader leaves dates and moments
+_MOMENTO_ISO = re.compile(r"\d{4}-\d\d-\d\d(T\d\d:\d\d\S*)?$")
+
+
+def mostrar(valor):
+    """The cell as people read it."""
+    if valor is None:
+        return ""
+    if isinstance(valor, bool):
+        return _("Sim") if valor else _("Não")
+    if isinstance(valor, float):
+        return formats.localize(valor)
+    if isinstance(valor, str) and _MOMENTO_ISO.match(valor):
+        try:
+            momento = parse_date(valor) or parse_datetime(valor)
+        except ValueError:
+            momento = None
+        if isinstance(momento, datetime):
+            momento = timezone.localtime(momento) if timezone.is_aware(momento) else momento
+            return formats.date_format(momento, "SHORT_DATETIME_FORMAT")
+        return formats.date_format(momento, "SHORT_DATE_FORMAT") if momento else valor
+    return str(valor)
+
+
+@dataclass
+class Problema:
+    """Values of one of the file's columns that its place does not take, and that go into a text of its own (the card's
+    description, the contact's notes)."""
+
+    cabecalho: str
+    explicacao: str
+    valores: Counter = field(default_factory=Counter)
+
+    @property
+    def total(self):
+        return sum(self.valores.values())
+
+    @property
+    def exemplos(self):
+        return [valor for valor, _quantos in self.valores.most_common(5)]
+
+
+def casar_colunas(cabecalho, destinos, escolhidos=None, aceita=lambda destino, indice: True):
+    """Where each of the file's columns seems to go, from their names: first the ones called just like a place (a
+    custom field called "Etapa" is that field), then by the other names people use. Returns the places' codes, one per
+    column, with "" for the ones left out; `escolhidos` are the ones already settled."""
+    escolhidos = list(escolhidos or [""] * len(cabecalho))
+    nomes = [normalizar(nome) for nome in cabecalho]
+
+    def casar(destino, candidatos):
+        for candidato in candidatos:
+            for i, nome in enumerate(nomes):
+                livre = not escolhidos[i] and (destino.varias or destino.codigo not in escolhidos)
+                if nome == candidato and livre and aceita(destino, i):
+                    escolhidos[i] = destino.codigo
+
+    for destino in destinos:
+        casar(destino, [normalizar(destino.titulo)])
+    for destino in destinos:
+        casar(destino, destino.nomes)
+    return escolhidos
+
+
+@dataclass
+class Previa:
+    """What an `Importador` will create and what the person needs to know first, for the check page. The importer may
+    keep here what it needs to create it."""
+
+    total: int = 0
+    colunas: tuple[str, ...] = ()  # the titles of the sample's columns
+    amostra: list = field(default_factory=list)  # the first items, as rows of texts
+    resumo: list = field(default_factory=list)  # what else comes with them ("New companies: ...")
+    avisos: list = field(default_factory=list)  # what stays out, and why
+    problemas: list = field(default_factory=list)  # `Problema`s
+
+
+@dataclass(frozen=True)
+class Opcao:
+    """A choice the check page offers about the whole file, as a list of `(value, label)` pairs."""
+
+    codigo: str
+    titulo: str
+    valores: tuple[tuple[str, str], ...]
+
+
+class Importador:
+    """Something besides cards that files can bring, given by the module it belongs to (`Modulo.importador`). The import
+    module receives the file, keeps it as a draft, matches its columns, shows the check page and remembers what was
+    created, so that it can be undone; the importer says what the rows become.
+
+    - `titulo`: what it brings ("Contatos"), `ajuda`: what the file should have, `dicas`: how to get one, as
+      `(where, how)` pairs;
+    - `obrigatorio`: the code of the place no file can do without, `falta`: what to say when no column goes there;
+    - `opcoes`: `Opcao`s about the whole file;
+    - `ficam`: what undoing the import leaves behind;
+    - `feita` and `desfeita`: the audit log's actions, registered by the module, with `arquivo` and `n`."""
+
+    titulo = ""
+    ajuda = ""
+    dicas = ()
+    obrigatorio = ""
+    falta = ""
+    ficam = ""
+    opcoes = ()
+    feita = ""
+    desfeita = ""
+
+    def pode(self, membro):
+        """Whether the member may create these, besides having the permission to import."""
+        raise NotImplementedError
+
+    def destinos(self, membro):
+        """The places a column may go to, as (title, `Destino`s) pairs."""
+        raise NotImplementedError
+
+    def sugerir(self, cabecalho, linhas, membro):
+        """Where the columns seem to go, and the choices for `opcoes`."""
+        destinos = [destino for _titulo, lista in self.destinos(membro) for destino in lista]
+        return casar_colunas(cabecalho, destinos), {opcao.codigo: opcao.valores[0][0] for opcao in self.opcoes}
+
+    def planejar(self, arquivo, opcoes, membro):
+        """The `Previa` for the file's rows. `arquivo` has `cabecalho`, `linhas` (lists of cells), `numeros` (where
+        each row is in the file), `destinos` ({column index: Destino}) and `leitor`."""
+        raise NotImplementedError
+
+    def gravar(self, previa, arquivo, membro):
+        """Creates what the plan says and returns the ids of what it created."""
+        raise NotImplementedError
+
+    def sem_uso(self, organizacao, ids, desde):
+        """Of the ones created, the ids of those that nobody changed or used since that moment."""
+        raise NotImplementedError
+
+    def apagar(self, organizacao, ids):
+        raise NotImplementedError
+
+    def contar(self, n):
+        """The amount in words: "3 contatos"."""
+        raise NotImplementedError
+
+    def endereco(self, organizacao):
+        """Where the created ones are."""
+        raise NotImplementedError

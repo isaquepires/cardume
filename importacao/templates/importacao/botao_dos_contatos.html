@@ -1,0 +1,1 @@
+{% load i18n %}{% if membro.permite.importacao.importar and membro.permite.contatos.gerenciar %}<a class="botao botao-secundario" href="{% url 'importacao:de_outro' organizacao.slug 'contatos' %}">{% translate "Importar" %}</a>{% endif %}

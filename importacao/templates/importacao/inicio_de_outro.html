@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% blocktranslate with o_que=importador.titulo %}Importar: {{ o_que }}{% endblocktranslate %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<h1>{% blocktranslate with o_que=importador.titulo %}Importar: {{ o_que }}{% endblocktranslate %}</h1>
+<p class="suave">{% translate "Mande o arquivo e confira o que será criado. Nada é gravado antes de você confirmar, e depois ainda dá para desfazer." %}</p>
+<form method="post" enctype="multipart/form-data" class="formulario enviar-importacao">
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div>{{ form.arquivo.errors }}{{ form.arquivo.label_tag }}{{ form.arquivo }}<span class="helptext" id="{{ form.arquivo.id_for_label }}_helptext">{{ form.arquivo.help_text }}</span></div>
+  <button type="submit">{% translate "Ler o arquivo" %}</button>
+</form>
+{% if importador.dicas %}
+  <details class="espaco-acima">
+    <summary>{% translate "Como tirar os dados de onde estão" %}</summary>
+    <ul>{% for onde, como in importador.dicas %}<li><strong>{{ onde }}:</strong> {{ como }}</li>{% endfor %}</ul>
+  </details>
+{% endif %}
+{% if importacoes %}
+  <section class="secao espaco-acima">
+    <h2>{% translate "Importações" %}</h2>
+    <ul class="lista">
+      {% for importacao in importacoes %}
+        <li>
+          <div>
+            <a href="{% url 'importacao:importacao' organizacao.slug importacao.pk %}"><strong>{{ importacao.arquivo }}</strong></a>
+            <div class="pequeno suave">{{ importacao.criada_em|date:"SHORT_DATETIME_FORMAT" }}{% if importacao.criada_por and importacao.criada_por != user %}, {{ importacao.criada_por.nome_de_exibicao }}{% endif %}</div>
+          </div>
+          <span class="direita">
+            {% if importacao.situacao == "rascunho" %}<span class="selo selo-execucao-agendada">{{ importacao.get_situacao_display }}</span>
+            {% elif importacao.situacao == "desfeita" %}<span class="selo selo-neutro">{{ importacao.get_situacao_display }}</span>
+            {% else %}{{ importacao.quantos }}{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+{% endblock %}

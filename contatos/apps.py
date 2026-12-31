@@ -27,6 +27,8 @@ class ContatosConfig(AppConfig):
         copiar_card="contatos.servicos.copiar_card",
         detalhes_da_capa="contatos.servicos.detalhes_da_capa",
         acao_de_automacao="contatos.automacao.acao",
+        importador="contatos.importacao.importador",
+        destinos_de_importacao="contatos.importacao.destinos",
         permissoes=(
             Permissao("contatos.ver", _("Ver os contatos da organização")),
             Permissao("contatos.gerenciar", _("Criar, alterar e apagar contatos e grupos de contatos")),
@@ -43,6 +45,11 @@ class ContatosConfig(AppConfig):
             {
                 "contato_apagado": (_("Contato apagado"), _("apagou o contato número %(contato)s")),
                 "contato_exportado": (_("Dados de contato exportados"), _("exportou os dados do contato número %(contato)s")),
+                "contatos_importados": (_("Contatos importados"), _("importou %(n)s contatos do arquivo %(arquivo)s")),
+                "importacao_contatos_desfeita": (
+                    _("Importação de contatos desfeita"),
+                    _("desfez a importação do arquivo %(arquivo)s e apagou %(n)s contatos"),
+                ),
                 "campo_de_contato_criado": (_("Campo dos contatos criado"), _("criou o campo %(campo)s dos contatos")),
                 "campo_de_contato_alterado": (_("Campo dos contatos alterado"), _("mudou o campo %(campo)s dos contatos")),
                 "campo_de_contato_apagado": (_("Campo dos contatos apagado"), _("apagou o campo %(campo)s dos contatos")),

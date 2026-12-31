@@ -91,7 +91,7 @@ class Modulo:
       `visoes` adds a way to see a flow next to its board and list, a link marked `aria-current` when `visao` is the
       module's; `apagar_tarefa`, beside the button that deletes a task, says what of the module's goes with it, `virar_card` does so where a task becomes a card, and `apagar_card` does the same for a card, as `<li>`s; `novo_grupo` is beside the form that adds a group of tasks to a card, and `grupo_de_tarefas` beside the ones that change a `grupo`; `cabeca` is inside the `<head>` of every page of the organization, public ones included. A
       module may have places in its own pages for the ones that build on it: the contact's page (`contato`), the
-      service inbox (`atendimento`);
+      service inbox (`atendimento`), the buttons of the list of contacts (`contatos`);
     - `urls`: path of the module's URL module, if it has pages;
     - `permissoes`: what members may do in the module, checked with `membro.pode(codigo)`;
     - `ligado_por_padrao`: whether organizations that never chose start with it on;
@@ -120,6 +120,8 @@ class Modulo:
     - `destinos_de_importacao`: dotted path of a function that receives a flow (None for one still to be created) and
       the `Membro` importing cards, and returns what the module can take from the columns of their file, as
       `modulos.importacao.Destino` objects that know how to save it (custom fields);
+    - `importador`: dotted path of a `modulos.importacao.Importador`, for the import module to bring from files what
+      belongs to this one, besides cards (contacts);
     - `acao_de_automacao`: dotted path of a `modulos.automacao.AcaoDeAutomacao`, something the module can do for a rule
       of the automations (fill in custom fields, email the contacts);
     - `busca`: dotted path of a function that receives the `Membro` searching, the text and the most results to show,
@@ -159,6 +161,7 @@ class Modulo:
     exportar_fluxo: str | None = None
     importar_fluxo: str | None = None
     destinos_de_importacao: str | None = None
+    importador: str | None = None
     acao_de_automacao: str | None = None
     busca: str | None = None
     copiar_card: str | None = None
@@ -326,6 +329,15 @@ def destinos_de_importacao(organizacao, fluxo, membro):
     for modulo in ligados_no_fluxo(fluxo) if fluxo is not None else ligados(organizacao):
         if modulo.destinos_de_importacao:
             yield modulo, list(import_string(modulo.destinos_de_importacao)(fluxo, membro))
+
+
+def importadores(membro):
+    """What the member may bring from files besides cards, as {module code: `modulos.importacao.Importador`}."""
+    feitos = {}
+    for modulo in ligados(membro.organizacao):
+        if modulo.importador and (importador := import_string(modulo.importador)).pode(membro):
+            feitos[modulo.codigo] = importador
+    return feitos
 
 
 def acoes_de_automacao(fluxo):

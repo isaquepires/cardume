@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:47-0300\n"
+"POT-Creation-Date: 2026-12-31 08:59-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1897,6 +1897,20 @@ msgstr "Contact data exported"
 msgid "exportou os dados do contato número %(contato)s"
 msgstr "exported the data of contact number %(contato)s"
 
+msgid "Contatos importados"
+msgstr "Contacts imported"
+
+#, python-format
+msgid "importou %(n)s contatos do arquivo %(arquivo)s"
+msgstr "imported %(n)s contacts from the file %(arquivo)s"
+
+msgid "Importação de contatos desfeita"
+msgstr "Contact import undone"
+
+#, python-format
+msgid "desfez a importação do arquivo %(arquivo)s e apagou %(n)s contatos"
+msgstr "undid the import of the file %(arquivo)s and deleted %(n)s contacts"
+
 msgid "Campo dos contatos criado"
 msgstr "Contact field created"
 
@@ -1972,14 +1986,143 @@ msgstr "To"
 msgid "Mandar uma cópia para mim"
 msgstr "Send me a copy"
 
+msgid "Nem pessoa nem empresa"
+msgstr "Neither a person nor a company"
+
+msgid "Não parece um e-mail"
+msgstr "Does not look like an email"
+
+msgid "Comprido demais para um telefone"
+msgstr "Too long for a phone number"
+
+msgid "Não parece um endereço de site"
+msgstr "Does not look like a website address"
+
+msgid "Comprido demais para um cargo"
+msgstr "Too long for a job title"
+
+msgid "Sobrenome"
+msgstr "Last name"
+
+msgid "Tipo: pessoa ou empresa"
+msgstr "Type: person or company"
+
+msgid "Empresa"
+msgstr "Company"
+
+msgid "Cargo"
+msgstr "Job title"
+
+msgid "Telefone"
+msgstr "Phone"
+
+msgid "Site"
+msgstr "Website"
+
+msgid "Grupos"
+msgstr "Groups"
+
+msgid "Observações"
+msgstr "Notes"
+
+msgid "Uma planilha do Excel (.xlsx) ou um arquivo .csv com um contato por linha e os nomes das colunas na primeira."
+msgstr "An Excel spreadsheet (.xlsx) or a .csv file with one contact per row and the column names in the first one."
+
+msgid "Google Contatos"
+msgstr "Google Contacts"
+
+msgid "escolha Exportar e o formato CSV do Google. Os marcadores viram grupos."
+msgstr "choose Export and the Google CSV format. Labels become groups."
+
+msgid "Outlook"
+msgstr "Outlook"
+
+msgid "na página de contatos, escolha Gerenciar contatos e Exportar contatos."
+msgstr "on the contacts page, choose Manage contacts and Export contacts."
+
+msgid "Excel, Google Planilhas e outros programas"
+msgstr "Excel, Google Sheets and other programs"
+
+msgid "salve ou baixe a planilha como .xlsx ou .csv, com uma coluna para cada informação."
+msgstr "save or download the spreadsheet as .xlsx or .csv, with one column for each piece of information."
+
+msgid "Escolha a coluna do arquivo que tem o nome dos contatos."
+msgstr "Choose the file's column with the contacts' names."
+
+msgid "Os grupos e os campos criados com ela ficam."
+msgstr "The groups and fields created with it stay."
+
+msgid "Quando o arquivo não diz, são"
+msgstr "When the file does not say, they are"
+
+msgid "Pessoas"
+msgstr "People"
+
+msgid "Empresas"
+msgstr "Companies"
+
+msgid "Contatos que já existem"
+msgstr "Contacts that already exist"
+
+msgid "Deixar de fora"
+msgstr "Leave out"
+
+msgid "Criar mesmo assim"
+msgstr "Create anyway"
+
+msgid "Contato"
+msgstr "Contact"
+
+msgid "Campos próprios"
+msgstr "Custom fields"
+
+msgid "Tipo"
+msgstr "Type"
+
+#, python-format
+msgid "%(n)s é uma empresa que o arquivo cita e ainda não está nos contatos: %(nomes)s."
+msgid_plural "%(n)s são empresas que o arquivo cita e ainda não estão nos contatos: %(nomes)s."
+msgstr[0] "%(n)s is a company the file mentions that is not in the contacts yet: %(nomes)s."
+msgstr[1] "%(n)s are companies the file mentions that are not in the contacts yet: %(nomes)s."
+
+#, python-format
+msgid "Grupos novos: %(nomes)s."
+msgstr "New groups: %(nomes)s."
+
+#, python-format
+msgid "Campos novos: %(nomes)s."
+msgstr "New fields: %(nomes)s."
+
+#, python-format
+msgid "%(n)s já existe ou se repete no arquivo, e fica de fora: %(nomes)s"
+msgid_plural "%(n)s já existem ou se repetem no arquivo, e ficam de fora: %(nomes)s"
+msgstr[0] "%(n)s already exists or is repeated in the file, and is left out: %(nomes)s"
+msgstr[1] "%(n)s already exist or are repeated in the file, and are left out: %(nomes)s"
+
+#, python-format
+msgid "Linhas sem nome, que ficam de fora: %(linhas)s"
+msgstr "Rows without a name, left out: %(linhas)s"
+
+#, python-format
+msgid "%(n)s contato"
+msgid_plural "%(n)s contatos"
+msgstr[0] "%(n)s contact"
+msgstr[1] "%(n)s contacts"
+
+msgid "Valores que o campo não aceita"
+msgstr "Values the field does not take"
+
+msgid "Contatos do card; os que faltam são criados como empresas"
+msgstr "The card's contacts; missing ones are created as companies"
+
+msgid "Contatos do card; os que faltam são criados como pessoas"
+msgstr "The card's contacts; missing ones are created as people"
+
 msgid "grupo de contatos"
 msgstr "contact group"
 
 msgid "Pessoa"
 msgstr "Person"
-
-msgid "Empresa"
-msgstr "Company"
 
 msgid "tipo"
 msgstr "type"
@@ -2096,15 +2239,6 @@ msgstr "No fields yet. Create one to keep what your company needs to know about 
 msgid "Novo contato"
 msgstr "New contact"
 
-msgid "Cargo"
-msgstr "Job title"
-
-msgid "Telefone"
-msgstr "Phone"
-
-msgid "Site"
-msgstr "Website"
-
 msgid "Cards"
 msgstr "Cards"
 
@@ -2128,9 +2262,6 @@ msgstr "The latest lines of these cards' timelines."
 
 msgid "Mais sobre o contato"
 msgstr "More about the contact"
-
-msgid "Pessoas"
-msgstr "People"
 
 msgid "Editar o contato"
 msgstr "Edit the contact"
@@ -2192,9 +2323,6 @@ msgstr "Group"
 msgid "Todos os grupos"
 msgstr "All groups"
 
-msgid "Tipo"
-msgstr "Type"
-
 msgid "Pessoas e empresas"
 msgstr "People and companies"
 
@@ -2222,9 +2350,6 @@ msgstr "No contacts match these filters."
 
 msgid "Nenhum contato ainda. Cadastre os clientes, fornecedores e parceiros e ligue-os aos cards: a página de cada um junta todos os cards dele."
 msgstr "No contacts yet. Add the clients, suppliers and partners and link them to cards: each one's page gathers all their cards."
-
-msgid "Grupos"
-msgstr "Groups"
 
 #, python-format
 msgid "Apagar o grupo %(nome)s"
@@ -3244,11 +3369,11 @@ msgstr "Entry saved."
 msgid "Importação"
 msgstr "Import"
 
-msgid "Trazer cards de uma planilha (Excel ou CSV) ou de um quadro do Trello, para um fluxo novo ou um que já existe, com uma conferência antes de criar e a opção de desfazer depois."
-msgstr "Bring in cards from a spreadsheet (Excel or CSV) or a Trello board, into a new flow or one that already exists, with a check before anything is created and a way to undo it later."
+msgid "Trazer cards de uma planilha (Excel ou CSV) ou de um quadro do Trello, para um fluxo novo ou um que já existe, e contatos de uma planilha, com uma conferência antes de criar e a opção de desfazer depois."
+msgstr "Bring cards from a spreadsheet (Excel or CSV) or a Trello board, into a new flow or an existing one, and contacts from a spreadsheet, with a check before anything is created and the option to undo it later."
 
-msgid "Importar cards de planilhas e do Trello"
-msgstr "Import cards from spreadsheets and Trello"
+msgid "Importar cards e contatos de planilhas e do Trello"
+msgstr "Import cards and contacts from spreadsheets and Trello"
 
 msgid "Cards importados"
 msgstr "Imported cards"
@@ -3266,6 +3391,10 @@ msgstr "undid the import of %(arquivo)s: %(cards)s cards deleted"
 
 msgid "Arquivo"
 msgstr "File"
+
+#, python-format
+msgid "O arquivo passa do tamanho máximo de %(limite)s."
+msgstr "The file is over the maximum size of %(limite)s."
 
 msgid "Uma planilha .xlsx ou .csv com uma linha por card e os nomes das colunas no alto, ou o arquivo .json que o Trello exporta."
 msgstr "An .xlsx or .csv spreadsheet with one row per card and the column names at the top, or the .json file Trello exports."
@@ -3287,10 +3416,6 @@ msgstr "Only admins and the people you add to the flow will see it."
 
 msgid "Um fluxo novo"
 msgstr "A new flow"
-
-#, python-format
-msgid "O arquivo passa do tamanho máximo de %(limite)s."
-msgstr "The file is over the maximum size of %(limite)s."
 
 msgid "O arquivo está vazio."
 msgstr "The file is empty."
@@ -3401,6 +3526,18 @@ msgstr "Spreadsheet"
 msgid "Trello"
 msgstr "Trello"
 
+msgid "Este arquivo é um quadro do Trello, que só tem cards. Mande uma planilha .xlsx ou .csv."
+msgstr "This file is a Trello board, which only has cards. Send an .xlsx or .csv spreadsheet."
+
+msgid "Nada para importar."
+msgstr "Nothing to import."
+
+msgid "Este arquivo já foi importado."
+msgstr "This file has already been imported."
+
+msgid "Esta importação já foi desfeita."
+msgstr "This import has already been undone."
+
 msgid "Coluna do fluxo"
 msgstr "Flow column"
 
@@ -3444,9 +3581,6 @@ msgstr "Statuses other than active, done or canceled"
 msgid "Tags que não existem na organização, e seu perfil não permite criar"
 msgstr "Tags the organization does not have, and your profile does not allow creating"
 
-msgid "Valores que o campo não aceita"
-msgstr "Values the field does not take"
-
 #, python-format
 msgid "A coluna “%(coluna)s” tem %(n)s valores diferentes: são muitos para virarem colunas do fluxo. Escolha outra."
 msgstr "The column “%(coluna)s” has %(n)s different values: too many to become the flow's columns. Choose another one."
@@ -3459,11 +3593,23 @@ msgstr "The column “%(coluna)s” has %(n)s values that are not columns of the
 msgid "importou o card de %(arquivo)s."
 msgstr "imported the card from %(arquivo)s."
 
-msgid "Este arquivo já foi importado."
-msgstr "This file has already been imported."
+msgid "No arquivo"
+msgstr "In the file"
 
-msgid "Esta importação já foi desfeita."
-msgstr "This import has already been undone."
+msgid "Não importar"
+msgstr "Don't import"
+
+msgid "Uma data como 03/04 é"
+msgstr "A date like 03/04 is"
+
+msgid "3 de abril"
+msgstr "April 3"
+
+msgid "4 de março"
+msgstr "March 4"
+
+msgid "Importar"
+msgstr "Import"
 
 msgid "Conferir a importação"
 msgstr "Check the import"
@@ -3479,14 +3625,8 @@ msgstr "%(arquivo)s, into a new flow: %(fluxo)s. Nothing has been saved yet."
 msgid "Para onde vai cada coluna do arquivo"
 msgstr "Where each column of the file goes"
 
-msgid "No arquivo"
-msgstr "In the file"
-
 msgid "No card"
 msgstr "On the card"
-
-msgid "Não importar"
-msgstr "Don't import"
 
 msgid "Etapas que o fluxo não tem"
 msgstr "Stages the flow does not have"
@@ -3571,15 +3711,6 @@ msgctxt "configurações"
 msgid "Opções"
 msgstr "Options"
 
-msgid "Uma data como 03/04 é"
-msgstr "A date like 03/04 is"
-
-msgid "3 de abril"
-msgstr "April 3"
-
-msgid "4 de março"
-msgstr "March 4"
-
 msgid "Deixar de fora os cards com título que o fluxo já tem"
 msgstr "Leave out the cards whose title the flow already has"
 
@@ -3592,6 +3723,26 @@ msgstr "Nobody is notified about imported cards, and automations do not run for 
 msgid "Descartar este arquivo"
 msgstr "Discard this file"
 
+#, python-format
+msgid "%(arquivo)s. Nada foi gravado ainda."
+msgstr "%(arquivo)s. Nothing has been saved yet."
+
+msgid "No Cardume"
+msgstr "In Cardume"
+
+msgid "Como vão ficar"
+msgstr "How they will look"
+
+msgid "Os primeiros do arquivo"
+msgstr "The first ones in the file"
+
+#, python-format
+msgid "Importar %(quantos)s"
+msgstr "Import %(quantos)s"
+
+msgid "Vão para as observações:"
+msgstr "They go to the notes:"
+
 msgid "Importar cards"
 msgstr "Import cards"
 
@@ -3600,6 +3751,13 @@ msgstr "Send the file and check what will be created. Nothing is saved before yo
 
 msgid "Ler o arquivo"
 msgstr "Read the file"
+
+msgid "O arquivo tem outra coisa?"
+msgstr "Does the file have something else?"
+
+#, python-format
+msgid "Importar: %(o_que)s"
+msgstr "Import: %(o_que)s"
 
 msgid "Como tirar os dados de onde estão"
 msgstr "How to get the data out of where it is"
@@ -3667,8 +3825,8 @@ msgid_plural "%(n)s cards ficam, porque alguém já os usou."
 msgstr[0] "%(n)s card stays, because someone has already used it."
 msgstr[1] "%(n)s cards stay, because someone has already used them."
 
-msgid "O fluxo, as tags e os campos criados com ela também ficam."
-msgstr "The flow, tags and fields created with it stay too."
+msgid "O fluxo, as tags, os campos e os contatos criados com ela também ficam."
+msgstr "The flow, tags, fields and contacts created with it stay too."
 
 #, python-format
 msgid "Desfazer e apagar %(n)s card"
@@ -3681,6 +3839,31 @@ msgstr "This import's cards have already been used, so it can no longer be undon
 
 msgid "Importar outro arquivo"
 msgstr "Import another file"
+
+#, python-format
+msgid "%(quem)s importou %(quantos)s em %(quando)s."
+msgstr "%(quem)s imported %(quantos)s on %(quando)s."
+
+#, python-format
+msgid "Abrir %(o_que)s"
+msgstr "Open %(o_que)s"
+
+#, python-format
+msgid "Desfazer apaga %(quantos)s, o que esta importação criou, e não dá para voltar atrás."
+msgstr "Undoing deletes %(quantos)s that this import created, and cannot be reversed."
+
+#, python-format
+msgid "%(n)s fica, porque alguém já mudou ou usou."
+msgid_plural "%(n)s ficam, porque alguém já mudou ou usou."
+msgstr[0] "%(n)s stays, because someone has changed or used it."
+msgstr[1] "%(n)s stay, because someone has changed or used them."
+
+#, python-format
+msgid "Desfazer e apagar %(quantos)s"
+msgstr "Undo and delete %(quantos)s"
+
+msgid "Tudo o que esta importação criou já foi mudado ou usado, e por isso não dá mais para desfazê-la."
+msgstr "Everything this import created has already been changed or used, so it can no longer be undone."
 
 msgid "Seu perfil de acesso não permite criar cards."
 msgstr "Your access profile does not allow creating cards."
@@ -3697,6 +3880,10 @@ msgid_plural "%(n)s cards importados."
 msgstr[0] "%(n)s card imported."
 msgstr[1] "%(n)s cards imported."
 
+#, python-format
+msgid "Importação feita: %(quantos)s."
+msgstr "Import done: %(quantos)s."
+
 msgid "Arquivo descartado. Nada foi importado."
 msgstr "File discarded. Nothing was imported."
 
@@ -3709,6 +3896,14 @@ msgstr[1] "Import undone: %(n)s cards deleted."
 #, python-format
 msgid "Ficaram os cards que alguém já usou: %(cards)s."
 msgstr "The cards someone has already used stayed: %(cards)s."
+
+#, python-format
+msgid "Importação desfeita. Apagados: %(quantos)s."
+msgstr "Import undone. Deleted: %(quantos)s."
+
+#, python-format
+msgid "Continuam, porque alguém já mudou ou usou: %(quantos)s."
+msgstr "Still here, because someone has changed or used them: %(quantos)s."
 
 msgid "Indicadores"
 msgstr "Metrics"
@@ -8827,9 +9022,6 @@ msgstr "Sticker"
 
 msgid "Localização"
 msgstr "Location"
-
-msgid "Contato"
-msgstr "Contact"
 
 msgid "Modelo"
 msgstr "Template"

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{{ importacao.arquivo }}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<h1>{{ importacao.arquivo }}</h1>
+{% with quem=importacao.criada_por.nome_de_exibicao|default:_("Alguém que saiu") quando=importacao.feita_em|date:"SHORT_DATETIME_FORMAT" %}
+<p>{% blocktranslate %}{{ quem }} importou {{ quantos }} em {{ quando }}.{% endblocktranslate %}</p>
+{% endwith %}
+<p><a class="botao" href="{{ endereco }}">{% blocktranslate with o_que=importador.titulo %}Abrir {{ o_que }}{% endblocktranslate %}</a></p>
+{% if importacao.situacao == "desfeita" %}
+  <p class="aviso">{% blocktranslate with quando=importacao.desfeita_em|date:"SHORT_DATETIME_FORMAT" %}Importação desfeita em {{ quando }}.{% endblocktranslate %}</p>
+{% elif apagar %}
+  <section class="secao espaco-acima">
+    <h2>{% translate "Desfazer" %}</h2>
+    <p>{% blocktranslate with quantos=quantos_apaga %}Desfazer apaga {{ quantos }}, o que esta importação criou, e não dá para voltar atrás.{% endblocktranslate %}
+    {% if ficar %}{% blocktranslate count n=ficar %}{{ n }} fica, porque alguém já mudou ou usou.{% plural %}{{ n }} ficam, porque alguém já mudou ou usou.{% endblocktranslate %}{% endif %} {{ importador.ficam }}</p>
+    <form method="post" action="{% url 'importacao:desfazer' organizacao.slug importacao.pk %}">{% csrf_token %}
+      <button type="submit" class="botao-apagar">{% blocktranslate with quantos=quantos_apaga %}Desfazer e apagar {{ quantos }}{% endblocktranslate %}</button>
+    </form>
+  </section>
+{% else %}
+  <p class="suave">{% translate "Tudo o que esta importação criou já foi mudado ou usado, e por isso não dá mais para desfazê-la." %}</p>
+{% endif %}
+<p class="espaco-acima"><a href="{% url 'importacao:de_outro' organizacao.slug importacao.o_que %}">{% translate "Importar outro arquivo" %}</a></p>
+{% endblock %}

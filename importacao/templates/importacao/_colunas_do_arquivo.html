@@ -1,0 +1,19 @@
+{% load i18n %}{# where each column of the file goes; `no_que` names what gets it #}
+<table class="colunas-do-arquivo">
+  <thead><tr><th scope="col">{% translate "No arquivo" %}</th><th scope="col">{{ no_que }}</th></tr></thead>
+  <tbody>
+    {% for coluna in plano.colunas_do_arquivo %}
+      <tr>
+        <th scope="row"><label for="destino-{{ coluna.indice }}">{{ coluna.nome }}</label><span class="pequeno suave">{{ coluna.exemplos|join:" · " }}</span></th>
+        <td>
+          <select id="destino-{{ coluna.indice }}" name="destino-{{ coluna.indice }}"{% if not coluna.destino %} class="suave"{% endif %}>
+            <option value="">{% translate "Não importar" %}</option>
+            {% for titulo, destinos in plano.grupos %}
+              <optgroup label="{{ titulo }}">{% for destino in destinos %}<option value="{{ destino.codigo }}"{% if destino.codigo == coluna.destino %} selected{% endif %}>{{ destino.titulo }}</option>{% endfor %}</optgroup>
+            {% endfor %}
+          </select>
+        </td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>

@@ -16,24 +16,7 @@
       <section class="secao">
         <h2>{% translate "Para onde vai cada coluna do arquivo" %}</h2>
         <div class="tabela-rolavel">
-          <table class="colunas-do-arquivo">
-            <thead><tr><th scope="col">{% translate "No arquivo" %}</th><th scope="col">{% translate "No card" %}</th></tr></thead>
-            <tbody>
-              {% for coluna in plano.colunas_do_arquivo %}
-                <tr>
-                  <th scope="row"><label for="destino-{{ coluna.indice }}">{{ coluna.nome }}</label><span class="pequeno suave">{{ coluna.exemplos|join:" · " }}</span></th>
-                  <td>
-                    <select id="destino-{{ coluna.indice }}" name="destino-{{ coluna.indice }}"{% if not coluna.destino %} class="suave"{% endif %}>
-                      <option value="">{% translate "Não importar" %}</option>
-                      {% for titulo, destinos in plano.grupos %}
-                        <optgroup label="{{ titulo }}">{% for destino in destinos %}<option value="{{ destino.codigo }}"{% if destino.codigo == coluna.destino %} selected{% endif %}>{{ destino.titulo }}</option>{% endfor %}</optgroup>
-                      {% endfor %}
-                    </select>
-                  </td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
+          {% translate "No card" as no_que %}{% include "importacao/_colunas_do_arquivo.html" %}
         </div>
       </section>
 
@@ -123,10 +106,7 @@
 
       <section class="bloco opcoes-da-importacao">
         <h2>{% translate "Opções" context "configurações" %}</h2>
-        {% if plano.datas_duvidosas %}
-          <p><label for="ordem">{% translate "Uma data como 03/04 é" %}</label>
-          <select id="ordem" name="ordem"><option value="dmy"{% if plano.ordem == "dmy" %} selected{% endif %}>{% translate "3 de abril" %}</option><option value="mdy"{% if plano.ordem == "mdy" %} selected{% endif %}>{% translate "4 de março" %}</option></select></p>
-        {% endif %}
+        {% include "importacao/_ordem_das_datas.html" %}
         {% if importacao.fluxo %}
           <input type="hidden" name="com_repetidos" value="1">
           <div class="campo-marcar"><input type="checkbox" id="pular_repetidos" name="pular_repetidos"{% if importacao.escolhas.pular_repetidos %} checked{% endif %}><label for="pular_repetidos">{% translate "Deixar de fora os cards com título que o fluxo já tem" %}</label></div>

@@ -20,6 +20,9 @@
   {% endif %}
   <button type="submit">{% translate "Ler o arquivo" %}</button>
 </form>
+{% if importadores %}
+  <p>{% translate "O arquivo tem outra coisa?" %} {% for codigo, importador in importadores.items %}<a href="{% url 'importacao:de_outro' organizacao.slug codigo %}">{% blocktranslate with o_que=importador.titulo %}Importar: {{ o_que }}{% endblocktranslate %}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+{% endif %}
 <details class="espaco-acima">
   <summary>{% translate "Como tirar os dados de onde estão" %}</summary>
   <ul>

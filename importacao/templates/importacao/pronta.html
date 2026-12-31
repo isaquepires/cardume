@@ -15,7 +15,7 @@
     <h2>{% translate "Desfazer" %}</h2>
     <p>{% blocktranslate count n=apagar %}Desfazer apaga {{ n }} card desta importação, e não dá para voltar atrás.{% plural %}Desfazer apaga {{ n }} cards desta importação, e não dá para voltar atrás.{% endblocktranslate %}
     {% if ficar %}{% blocktranslate count n=ficar %}{{ n }} card fica, porque alguém já o usou.{% plural %}{{ n }} cards ficam, porque alguém já os usou.{% endblocktranslate %}{% endif %}
-    {% translate "O fluxo, as tags e os campos criados com ela também ficam." %}</p>
+    {% translate "O fluxo, as tags, os campos e os contatos criados com ela também ficam." %}</p>
     <form method="post" action="{% url 'importacao:desfazer' organizacao.slug importacao.pk %}">{% csrf_token %}
       <button type="submit" class="botao-apagar">{% blocktranslate count n=apagar %}Desfazer e apagar {{ n }} card{% plural %}Desfazer e apagar {{ n }} cards{% endblocktranslate %}</button>
     </form>

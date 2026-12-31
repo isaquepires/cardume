@@ -379,13 +379,19 @@ def criar_cards_em_lote(organizacao, novos, autor, frase, **valores):
 
 def tabelas_com_cards(cards):
     """The tables, the modules' included, with rows about any of these cards: {"app.Model.field": card ids}."""
+    return tabelas_com(Card, cards)
+
+
+def tabelas_com(modelo, objetos):
+    """The tables, the modules' included, with rows about any of these objects, given by themselves or by their ids:
+    {"app.Model.field": ids}."""
     encontradas = {}
-    for relacao in Card._meta.get_fields(include_hidden=True):
+    for relacao in modelo._meta.get_fields(include_hidden=True):
         # a many-to-many shows through the foreign key of its own table
         if not relacao.auto_created or relacao.concrete or relacao.many_to_many:
             continue
         campo = relacao.field
-        ids = set(campo.model._base_manager.filter(**{f"{campo.name}__in": cards}).values_list(campo.attname, flat=True))
+        ids = set(campo.model._base_manager.filter(**{f"{campo.name}__in": objetos}).values_list(campo.attname, flat=True))
         if ids:
             encontradas[f"{campo.model._meta.label}.{campo.name}"] = ids
     return encontradas

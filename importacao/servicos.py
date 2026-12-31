@@ -13,7 +13,7 @@ from organizacoes import auditoria
 from trabalho import servicos as trabalho
 from trabalho.models import Tag
 
-from . import leitura, plano
+from . import leitura, outros, plano
 from .models import Importacao
 
 # a line in the timeline of each card, after the name of who imported it
@@ -31,16 +31,31 @@ def comecar(envio, membro, *, fluxo=None, nome="", privado=False):
     tabela = leitura.ler(envio.read(), envio.name)
     if fluxo is None:
         nome = nome.strip() or tabela.nome or PurePath(envio.name).stem.replace("_", " ").strip() or _("Cards importados")
+    return _guardar(
+        envio,
+        tabela,
+        membro,
+        fluxo=fluxo,
+        nome_do_fluxo="" if fluxo else nome[:120],
+        privado=privado and fluxo is None,
+        escolhas=plano.escolhas_iniciais(tabela, fluxo, membro),
+    )
+
+
+def comecar_outro(envio, membro, codigo, importador):
+    """The same, for a file with something of the module with this code."""
+    tabela = leitura.ler(envio.read(), envio.name)
+    return _guardar(envio, tabela, membro, o_que=codigo, escolhas=outros.escolhas_iniciais(tabela, importador, membro))
+
+
+def _guardar(envio, tabela, membro, **campos):
     nova = Importacao.objects.create(
         organizacao=membro.organizacao,
         criada_por=membro.usuario,
         arquivo=envio.name[-200:],
         origem=tabela.origem,
-        fluxo=fluxo,
-        nome_do_fluxo="" if fluxo else nome[:120],
-        privado=privado and fluxo is None,
         tabela=tabela.como_json(),
-        escolhas=plano.escolhas_iniciais(tabela, fluxo, membro),
+        **campos,
     )
     rascunhos = Importacao.objects.filter(criada_por=membro.usuario, situacao=Importacao.Situacao.RASCUNHO)
     antigos = list(rascunhos.order_by("-pk").values_list("pk", flat=True)[RASCUNHOS_POR_PESSOA:])
@@ -159,7 +174,8 @@ def dados_pessoais(usuario, organizacoes):
             "arquivo": importacao.arquivo,
             "criada_em": importacao.criada_em,
             "situacao": importacao.situacao,
-            "cards": importacao.total,
+            "o_que": importacao.o_que or "cards",
+            "quantos": importacao.total,
         }
         for importacao in importacoes
     ]

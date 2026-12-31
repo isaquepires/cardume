@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n modulos %}
 {% block titulo %}{% translate "Contatos" %}{% endblock %}
 {% block conteudo %}
 <div class="cabecalho">
   <h1>{% translate "Contatos" %}</h1>
   <div class="acoes">
     {% if membro.permite.contatos.configurar %}<a class="botao botao-secundario" href="{% url 'contatos:campos' organizacao.slug %}">{% translate "Campos" %}</a>{% endif %}
+    {% paineis "contatos" %}
     {% if membro.permite.contatos.gerenciar %}<a class="botao" href="{% url 'contatos:novo' organizacao.slug %}">{% translate "Novo contato" %}</a>{% endif %}
   </div>
 </div>

@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Conferir a importação" %}{% endblock %}
+{% block classe_main %}pagina{% endblock %}
+{% block conteudo %}
+{% url 'importacao:importacao' organizacao.slug importacao.pk as url_desta %}
+<p><a href="{{ endereco }}">{{ importador.titulo }}</a></p>
+<h1>{% translate "Conferir a importação" %}</h1>
+<p class="suave">{% blocktranslate with arquivo=importacao.arquivo %}{{ arquivo }}. Nada foi gravado ainda.{% endblocktranslate %}</p>
+{% for aviso in avisos %}<p class="aviso aviso-warning">{{ aviso }}</p>{% endfor %}
+
+{# every change is checked again right away; without JavaScript, the button does it #}
+<form id="conferencia" method="post" action="{{ url_desta }}" hx-post="{{ url_desta }}" hx-trigger="change" hx-target="#conferencia" hx-select="#conferencia" hx-swap="outerHTML" hx-sync="this:replace">
+  {% csrf_token %}
+  <div class="conferir-importacao">
+    <div>
+      <section class="secao">
+        <h2>{% translate "Para onde vai cada coluna do arquivo" %}</h2>
+        <div class="tabela-rolavel">
+          {% translate "No Cardume" as no_que %}{% include "importacao/_colunas_do_arquivo.html" %}
+        </div>
+      </section>
+      {% if plano.previa.amostra %}
+        <section class="secao">
+          <h2>{% translate "Como vão ficar" %}</h2>
+          <div class="tabela-rolavel">
+            <table>
+              <caption class="oculto">{% translate "Os primeiros do arquivo" %}</caption>
+              <thead><tr>{% for coluna in plano.previa.colunas %}<th scope="col">{{ coluna }}</th>{% endfor %}</tr></thead>
+              <tbody>{% for linha in plano.previa.amostra %}<tr>{% for texto in linha %}<td>{{ texto }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+            </table>
+          </div>
+          {% if plano.previa.total > plano.previa.amostra|length %}<p class="pequeno suave">{% blocktranslate with n=plano.previa.amostra|length total=plano.previa.total %}Os {{ n }} primeiros de {{ total }}.{% endblocktranslate %}</p>{% endif %}
+        </section>
+      {% endif %}
+    </div>
+
+    <div class="lateral">
+      <section class="bloco" aria-live="polite">
+        <h2>{% translate "O que será criado" %}</h2>
+        {% if plano.impedimentos %}
+          <ul class="errorlist">{% for impedimento in plano.impedimentos %}<li>{{ impedimento }}</li>{% endfor %}</ul>
+        {% else %}
+          <p><strong>{{ plano.quantos }}</strong></p>
+          {% for texto in plano.previa.resumo %}<p class="pequeno">{{ texto }}</p>{% endfor %}
+        {% endif %}
+        <div class="botoes">
+          <noscript><button type="submit" name="acao" value="conferir" class="botao-secundario">{% translate "Conferir de novo" %}</button></noscript>
+          {% if not plano.impedimentos %}<button type="submit" name="acao" value="importar">{% blocktranslate with quantos=plano.quantos %}Importar {{ quantos }}{% endblocktranslate %}</button>{% endif %}
+        </div>
+      </section>
+
+      {% if plano.previa.problemas or plano.previa.avisos or plano.de_fora %}
+        <section class="bloco">
+          <h2>{% translate "Vale conferir" %}</h2>
+          <ul class="problemas-da-importacao">
+            {% for problema in plano.previa.problemas %}
+              <li><strong>{{ problema.cabecalho }}:</strong> {{ problema.explicacao }} ({{ problema.total }}). {% translate "Vão para as observações:" %} <span class="suave">{{ problema.exemplos|join:"; " }}{% if problema.valores|length > problema.exemplos|length %}…{% endif %}</span></li>
+            {% endfor %}
+            {% for aviso in plano.previa.avisos %}<li>{{ aviso }}</li>{% endfor %}
+            {% if plano.de_fora %}<li>{% translate "Colunas que não serão importadas:" %} <span class="suave">{{ plano.de_fora|join:", " }}</span></li>{% endif %}
+          </ul>
+        </section>
+      {% endif %}
+
+      {% if plano.opcoes or plano.datas_duvidosas %}
+        <section class="bloco opcoes-da-importacao">
+          <h2>{% translate "Opções" context "configurações" %}</h2>
+          {% for opcao, escolhida in plano.opcoes %}
+            <p><label for="opcao-{{ opcao.codigo }}">{{ opcao.titulo }}</label>
+            <select id="opcao-{{ opcao.codigo }}" name="opcao-{{ opcao.codigo }}">{% for valor, rotulo in opcao.valores %}<option value="{{ valor }}"{% if valor == escolhida %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}</select></p>
+          {% endfor %}
+          {% include "importacao/_ordem_das_datas.html" %}
+        </section>
+      {% endif %}
+    </div>
+  </div>
+</form>
+<form method="post" action="{% url 'importacao:descartar' organizacao.slug importacao.pk %}">{% csrf_token %}<button type="submit" class="botao-texto botao-perigo">{% translate "Descartar este arquivo" %}</button></form>
+{% endblock %}
