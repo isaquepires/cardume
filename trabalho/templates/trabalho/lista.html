@@ -31,6 +31,14 @@
         <button type="submit" name="acao" value="lider" class="botao-secundario">{% translate "Definir líder" %}</button>
       </div>
       <div class="acao">
+        <label class="oculto" for="lote-equipe">{% translate "Pessoa ou equipe" %}</label>
+        <select id="lote-equipe" name="quem">
+          {% if equipes_do_filtro %}<optgroup label="{% translate 'Equipes' %}">{% for equipe in equipes_do_filtro %}<option value="{{ equipe.valor }}">{{ equipe.nome }}</option>{% endfor %}</optgroup>
+          <optgroup label="{% translate 'Pessoas' %}">{% endif %}{% for pessoa in pessoas %}<option value="{{ pessoa.pk }}">{{ pessoa.nome_de_exibicao }}</option>{% endfor %}{% if equipes_do_filtro %}</optgroup>{% endif %}
+        </select>
+        <button type="submit" name="acao" value="por_equipe" class="botao-secundario">{% translate "Pôr na equipe" %}</button>
+      </div>
+      <div class="acao">
         <label class="oculto" for="lote-status">{% translate "Status" %}</label>
         <select id="lote-status" name="status">{% for valor, rotulo in status_opcoes %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}</select>
         <button type="submit" name="acao" value="status" class="botao-secundario">{% translate "Mudar status" %}</button>

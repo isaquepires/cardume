@@ -25,6 +25,7 @@ from django.utils.translation import gettext_lazy as _
 from modulos.registro import acoes_de_automacao, ligado, obter
 from trabalho import servicos, sinais
 from trabalho import status as situacao
+from trabalho.forms import equipes_da_organizacao
 from trabalho.models import Card, Coluna, Tag, Tarefa, Vinculo
 
 from .horario import executar_em
@@ -47,6 +48,7 @@ NOTAS = {
     "sem_varios_fluxos": _("Pulei um passo: pôr um card em outro fluxo está desligado na organização."),
     "sem_cards_filhos": _("Pulei um passo: criar cards filhos está desligado na organização."),
     "sem_cards_secretos": _("Pulei um passo: os cards secretos estão desligados na organização."),
+    "sem_equipes": _("Pulei um passo: as equipes estão desligadas na organização."),
     "sem_aguardando": _("Pulei um passo: o status Aguardando está desligado na organização."),
     "fora_da_coluna": _("O card já não estava na coluna."),
     "sem_status": _("O card não estava com o status pedido."),
@@ -80,6 +82,7 @@ PASSOS = {
     "adicionar_tag": _("a tag para pôr"),
     "lider": _("a pessoa para liderar o card"),
     "equipe_por": _("alguém para pôr na equipe"),
+    "equipes_por": _("uma equipe para pôr no card"),
 }
 
 
@@ -365,11 +368,18 @@ def _acoes(regra, card):
             valores["lider"] = lider
             feito.append(_nota("lider", pessoa=lider.nome_de_exibicao))
 
-    if acoes.get("equipe_por") or acoes.get("equipe_tirar"):
+    if acoes.get("equipe_por") or acoes.get("equipes_por") or acoes.get("equipe_tirar"):
         equipe = {pessoa.pk: pessoa for pessoa in card.equipe.all()}
         entram = [_membro(organizacao, pessoa) for pessoa in acoes.get("equipe_por") or []]
         if None in entram:
             feito.append(_nota("apagado", passo="equipe_por"))
+        if acoes.get("equipes_por"):
+            inteiras = list(equipes_da_organizacao(organizacao).filter(pk__in=acoes["equipes_por"]).prefetch_related("pessoas"))
+            if len(inteiras) < len(acoes["equipes_por"]):
+                feito.append(_nota("apagado", passo="equipes_por") if organizacao.recursos["equipes"] else _nota("sem_equipes"))
+            # besides the ones chosen one by one, and but for the ones the rule takes off
+            ja = {pessoa.pk for pessoa in entram if pessoa is not None} | set(acoes.get("equipe_tirar") or [])
+            entram += {pessoa.pk: pessoa for inteira in inteiras for pessoa in inteira.pessoas.all() if pessoa.pk not in ja}.values()
         entram = [pessoa for pessoa in entram if pessoa is not None and pessoa.pk not in equipe]
         saem = [equipe[pessoa] for pessoa in acoes.get("equipe_tirar") or [] if pessoa in equipe]
         if entram:

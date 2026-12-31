@@ -77,6 +77,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `cronograma`, `Inicio`, `grafico`, `escala`, `sem_prazo` | Gantt view (a schedule), a card's planned start, the chart, the window's length, without a due date | `cronograma/` |
 | `consultas`, `vinculos_visiveis`, `carregar` | queries: the links a member sees in a flow and loading the ones a page shows, shared by the flow's views | `trabalho/consultas.py` |
 | `filtros`, `filtrar`, `aplicar`, `FiltroSalvo`, `consulta`, `compartilhado` | filters (of the flow's views and of the cards page), filter a flow's links, apply them, a saved filter, its query string, shown to everyone | `trabalho/filtros.py` |
+| `Equipe`, `equipes`, `equipe_inteira`, `DA_EQUIPE` | team (people of the organization together under a name), a flow's teams, a whole team (joining a card), what marks a team among people in a filter | `organizacoes/models.py`, `trabalho/` |
 | `aguardando`, `em aberto`, `ABERTOS` | waiting (for someone), open: active or waiting | `trabalho/status.py` |
 | `horas`, `Registro`, `Cronometro`, `Previsao`, `folha` | time tracking, a time entry, timer, a card's expected hours, timesheet | `horas/` |
 | `recorrencia`, `Recorrencia`, `repetir`, `anterior` | recurring tasks, a task's repeat rule, repeat, previous occurrence | `recorrencia/` |
@@ -444,10 +445,15 @@ Notifications in the app and by email, from the `notificacoes` module, which com
 - A single place resolves access: the `com_organizacao` decorator looks up the organization by its slug, checks that the person is a member (otherwise it answers 404, so as not to reveal that the organization exists) and hands `organizacao` and `membro` to the view.
 - Every query starts from objects already filtered by organization (`visiveis_para`), never from an `id` taken from the URL alone.
 - Visibility:
-  - **Private flow:** only admins and the flow's members see it. **Guests** only see the flows they are members of, even public ones.
+  - **Private flow:** only admins, the flow's members and the people on its teams see it. **Guests** only see the flows they are members of, themselves or through a team, even public ones.
   - **Secret card:** only admins and the people taking part (lead, team, creator) see it.
   - **Private task:** only its creator, its assignee and whoever sees everything (`organizacao.ver_tudo`) see it, on the card page, on the board's task count and anywhere else; it leaves no trace in the card's timeline, which everyone who sees the card reads. A task without a card is only seen by its creator and its assignee.
   - A card that is only in flows the person cannot see is invisible to them, unless they take part in it.
+- Teams (`Equipe`):
+  - Admins put people together under a name on the People page; everyone in the organization sees who is on each team. A team says who, never what they may do: that is the profile's.
+  - A flow opened to a team (`Fluxo.equipes`, in the flow's settings) follows it: whoever joins the team sees the flow from then on, and whoever leaves, or leaves the organization, no longer does. Deleting the team closes the flow to those who saw it only through the team.
+  - A card takes people, not teams: adding a whole team to a card (on the card, in bulk from the list or by an automation) adds the people on it at that moment, and they stay whatever becomes of the team. In a comment, `@` and the team's name calls everyone on it, except those who cannot see the card, as with people. The filters find the cards led by someone on a team.
+  - An organization that does not use teams turns them off among the core features; the flows already open to a team stay open to it, and still show it in their settings.
 - Joining:
   - Admins add people on the People page by email. Whoever has an account with a confirmed email joins right away and gets an email saying so; anyone else gets an **invitation** (`Convite`) by email, valid for 14 days, with a link holding a random key.
   - The link's page asks the person to sign in, or sign up, with the invited email, and then to accept; another account sees that the invitation is not for it. Pending invitations also show on the person's home page, once their email is confirmed.
@@ -461,7 +467,7 @@ Notifications in the app and by email, from the `notificacoes` module, which com
   - **Custom profiles:** admins create them in the organization (Access profiles, from the People page) by ticking permissions, among them seeing every flow, card and task, private ones included. A profile in use cannot be deleted.
   - Administration (people, profiles, settings, plans and modules) is not a permission: only admins do it, so nobody can give themselves more than they have.
 - Audit log:
-  - The services write it (`organizacoes.auditoria.registrar`) when someone adds or removes a person, invites one or cancels an invitation, changes a person's profile, creates, changes or deletes a profile, changes the brand, turns modules on or off, creates or configures a flow, or deletes a tag. Each service takes the author as `por=`; without one the line says the system did it, as commands and, later, automations will.
+  - The services write it (`organizacoes.auditoria.registrar`) when someone adds or removes a person, invites one or cancels an invitation, changes a person's profile, creates, changes or deletes a profile or a team (with a line for each person who joins or leaves it), changes the brand, turns modules on or off, creates or configures a flow, or deletes a tag. Each service takes the author as `por=`; without one the line says the system did it, as commands and, later, automations will.
   - It stores the action, its author, the person it was about and what changed (profile names, permission and module codes, old and new values), never a copy of anyone's name or email: people are references, so a deleted account leaves the log as "removed person". It stays as long as the organization.
   - Admins read it, filtered by action, under Settings → Audit log; the installation's operators, read-only, in the Django admin. Day-to-day work on cards stays in each card's timeline.
 

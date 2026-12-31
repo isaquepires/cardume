@@ -3,6 +3,7 @@ import secrets
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
+from django.db.models.functions import Lower
 from django.http.request import validate_host
 from django.utils import timezone
 from django.utils.functional import cached_property
@@ -286,6 +287,27 @@ class Convite(models.Model):
     def vencido(self):
         return self.expira_em <= timezone.now()
 
+class Equipe(models.Model):
+    """A group of the organization's people with a name (Design, Support). A flow opens to all of them at once
+    (`Fluxo.equipes`) and follows who comes in or leaves; they can join a card together and be called by the team's
+    name in a comment. What each one may do is still up to their profile."""
+
+    organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="equipes")
+    nome = models.CharField(_("nome"), max_length=60)
+    pessoas = models.ManyToManyField(
+        settings.AUTH_USER_MODEL, blank=True, related_name="equipes", verbose_name=_("pessoas da equipe")
+    )
+
+    class Meta:
+        verbose_name = _("equipe")
+        verbose_name_plural = _("equipes")
+        ordering = ["nome"]
+        constraints = [models.UniqueConstraint("organizacao", Lower("nome"), name="equipe_unica_por_organizacao")]
+
+    def __str__(self):
+        return self.nome
+
+
 class RegistroDeAuditoria(models.Model):
     """One line of the organization's audit log: who did what to its people, profiles, settings and flows, and when.
     People are kept as references, not names, so their names leave the log with their accounts (organizacoes.auditoria
@@ -310,6 +332,11 @@ class RegistroDeAuditoria(models.Model):
         CONVITE_ENVIADO = "convite_enviado", _("Convite enviado")
         CONVITE_CANCELADO = "convite_cancelado", _("Convite cancelado")
         CONTA_APAGADA = "conta_apagada", _("Conta apagada")
+        EQUIPE_CRIADA = "equipe_criada", _("Equipe criada")
+        EQUIPE_RENOMEADA = "equipe_renomeada", _("Equipe renomeada")
+        EQUIPE_APAGADA = "equipe_apagada", _("Equipe apagada")
+        ENTROU_NA_EQUIPE = "entrou_na_equipe", _("Pessoa posta em uma equipe")
+        SAIU_DA_EQUIPE = "saiu_da_equipe", _("Pessoa tirada de uma equipe")
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="auditoria")
     quando = models.DateTimeField(_("quando"), default=timezone.now)

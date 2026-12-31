@@ -5,6 +5,8 @@ from django.utils import formats
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
 
+from organizacoes.models import Equipe
+
 from .consultas import colunas_a_mao
 from .menu import categorias
 from .models import Coluna, Fluxo, GrupoDeTarefas, Tag, Tarefa
@@ -13,6 +15,11 @@ from .servicos import colunas_padrao
 
 def pessoas_da_organizacao(organizacao):
     return get_user_model().objects.filter(participacoes__organizacao=organizacao).order_by("nome", "email")
+
+
+def equipes_da_organizacao(organizacao):
+    """The teams to choose from: none when the organization turned them off."""
+    return organizacao.equipes.all() if organizacao.recursos["equipes"] else Equipe.objects.none()
 
 
 def com_quem_ja_esta(pessoas, pk):
@@ -108,11 +115,12 @@ class NovoFluxoForm(ComCategoria, forms.Form):
 class FluxoForm(ComCategoria, forms.ModelForm):
     class Meta:
         model = Fluxo
-        fields = ["nome", "descricao", "categoria", "cor", "privado", "membros", "arquivado"]
+        fields = ["nome", "descricao", "categoria", "cor", "privado", "membros", "equipes", "arquivado"]
         widgets = {
             "descricao": forms.Textarea(attrs={"rows": 2}),
             "categoria": CampoComSugestoes,
             "membros": forms.CheckboxSelectMultiple,
+            "equipes": forms.CheckboxSelectMultiple,
         }
         help_texts = {"arquivado": _("Um fluxo arquivado some da lista, mas os cards continuam nele.")}
 
@@ -120,6 +128,13 @@ class FluxoForm(ComCategoria, forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.sugerir_categorias(membro)
         self.fields["membros"].queryset = pessoas_da_organizacao(membro.organizacao)
+        # with teams turned off, the ones the flow is already open to can still be taken out
+        equipes = Equipe.objects.filter(
+            Q(pk__in=equipes_da_organizacao(membro.organizacao).values("pk")) | Q(pk__in=self.instance.equipes.values("pk"))
+        )
+        self.fields["equipes"].queryset = equipes
+        if not equipes.exists():
+            del self.fields["equipes"]
 
 
 class ColunaForm(forms.ModelForm):
@@ -174,6 +189,13 @@ class CardForm(forms.Form):
     equipe = forms.ModelMultipleChoiceField(
         label=_("Equipe"), queryset=None, required=False, widget=forms.CheckboxSelectMultiple
     )
+    equipe_inteira = forms.ModelChoiceField(
+        label=_("Pôr uma equipe inteira"),
+        queryset=None,
+        required=False,
+        empty_label=_("Nenhuma"),
+        help_text=_("As pessoas que estão nela hoje entram no card, além das marcadas."),
+    )
     tags = forms.ModelMultipleChoiceField(
         label=_("Tags"), queryset=None, required=False, widget=forms.CheckboxSelectMultiple
     )
@@ -200,9 +222,19 @@ class CardForm(forms.Form):
         self.fields["lider"].queryset = pessoas
         self.fields["equipe"].queryset = pessoas
         self.fields["tags"].queryset = Tag.objects.filter(organizacao=organizacao)
+        self.fields["equipe_inteira"].queryset = equipes_da_organizacao(organizacao)
+        if not self.fields["equipe_inteira"].queryset.exists():
+            del self.fields["equipe_inteira"]
         # with secret cards turned off, a card's secrecy is left as it is
         if not organizacao.recursos["cards_secretos"]:
             del self.fields["secreto"]
+
+    def clean(self):
+        dados = super().clean()
+        inteira = dados.pop("equipe_inteira", None)
+        if inteira is not None and "equipe" in dados:
+            dados["equipe"] = [*dados["equipe"], *inteira.pessoas.exclude(pk__in=dados["equipe"])]
+        return dados
 
 
 class DuplicarCardForm(forms.Form):

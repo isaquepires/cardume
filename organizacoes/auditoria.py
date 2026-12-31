@@ -30,6 +30,11 @@ FRASES = {
     Acao.CONVITE_ENVIADO: gettext_lazy("convidou %(email)s com o perfil %(perfil)s"),
     Acao.CONVITE_CANCELADO: gettext_lazy("cancelou o convite de %(email)s"),
     Acao.CONTA_APAGADA: gettext_lazy("apagou a própria conta e saiu da organização"),
+    Acao.EQUIPE_CRIADA: gettext_lazy("criou a equipe %(equipe)s"),
+    Acao.EQUIPE_RENOMEADA: gettext_lazy("mudou o nome da equipe %(equipe)s"),
+    Acao.EQUIPE_APAGADA: gettext_lazy("apagou a equipe %(equipe)s"),
+    Acao.ENTROU_NA_EQUIPE: gettext_lazy("pôs %(pessoa)s na equipe %(equipe)s"),
+    Acao.SAIU_DA_EQUIPE: gettext_lazy("tirou %(pessoa)s da equipe %(equipe)s"),
 }
 
 
@@ -41,6 +46,7 @@ CAMPOS_DO_FLUXO = {
     "cor": gettext_lazy("cor"),
     "privado": gettext_lazy("privacidade"),
     "membros": gettext_lazy("membros do fluxo"),
+    "equipes": gettext_lazy("equipes do fluxo"),
     "arquivado": gettext_lazy("arquivamento"),
     "colunas": gettext_lazy("colunas"),
     "modulos": gettext_lazy("módulos do fluxo"),

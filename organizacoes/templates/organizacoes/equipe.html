@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% if equipe %}{{ equipe.nome }}{% else %}{% translate "Nova equipe" %}{% endif %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'membros' organizacao.slug %}">{% translate "Pessoas" %}</a></p>
+<h1>{% if equipe %}{{ equipe.nome }}{% else %}{% translate "Nova equipe" %}{% endif %}</h1>
+
+<form method="post" class="formulario">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">{% translate "Salvar equipe" %}</button>
+</form>
+
+{% if equipe %}
+  <section class="secao espaco-acima">
+    <h2>{% translate "Fluxos abertos à equipe" %}</h2>
+    {% if fluxos %}
+      <ul>{% for fluxo in fluxos %}<li><a href="{% url 'trabalho:configurar_fluxo' organizacao.slug fluxo.pk %}">{{ fluxo.nome }}</a>{% if fluxo.privado %} <span class="suave pequeno">({% translate "privado" %})</span>{% endif %}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="suave">{% translate "Nenhum. Para abrir um fluxo à equipe, marque-a nas configurações do fluxo." %}</p>
+    {% endif %}
+  </section>
+  <section class="secao espaco-acima">
+    <h2>{% translate "Apagar a equipe" %}</h2>
+    <p class="suave">{% translate "As pessoas continuam na organização e nos cards em que estão. Quem via um fluxo só por causa da equipe deixa de vê-lo." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="apagar">
+      <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar a equipe" %}</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

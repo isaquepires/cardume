@@ -9,6 +9,7 @@ from automacoes import motor, resumo
 from automacoes import servicos as automacoes
 from automacoes.models import Automacao, Execucao
 from organizacoes import servicos as organizacoes
+from organizacoes.servicos import salvar_equipe
 from trabalho import servicos
 from trabalho.models import Evento, Tarefa, Vinculo
 from trabalho.tests.fabrica import membro
@@ -66,6 +67,31 @@ class AcoesNoCardTestes(Base):
         edicao = Evento.objects.filter(card=card, tipo=Evento.Tipo.EDITADO, autor=None).get()
         self.assertEqual(set(edicao.dados["campos"]), {"lider", "equipe", "secreto"})
         self.assertEqual(edicao.dados["automacao"], "Fechar a equipe")
+
+    def test_equipes_inteiras(self):
+        caio = membro(self.organizacao, "caio@example.com", nome="Caio Prado")
+        design = salvar_equipe(self.organizacao, "Design", [self.bia, caio])
+        regra = self.regra(self.proposta, equipes_por=[design.pk, 999999], equipe_por=[self.bia.pk])
+        self.assertIn("pôr no card a equipe: Design, (equipe apagada)", resumo.acoes(regra, resumo.Nomes(self.organizacao)))
+        card = self.card()
+        self.mover(card, self.proposta)
+        self.assertCountEqual(card.equipe.all(), [self.bia, caio])
+        self.assertEqual(
+            motor.textos(self.ultima()),
+            ["Pulei um passo: uma equipe para pôr no card já não existe.", "Pôs na equipe: Bia Lima, Caio Prado."],
+        )
+        # who is on the team counts when the rule runs
+        dora = membro(self.organizacao, "dora@example.com", nome="Dora Ramos")
+        salvar_equipe(self.organizacao, "Design", [dora], equipe=design)
+        outro = self.card("Outro")
+        self.mover(outro, self.proposta)
+        self.assertCountEqual(outro.equipe.all(), [self.bia, dora])
+        self.organizacao.recursos_desligados = ["equipes"]
+        self.organizacao.save()
+        terceiro = self.card("Terceiro")
+        self.mover(terceiro, self.proposta)
+        self.assertCountEqual(terceiro.equipe.all(), [self.bia])
+        self.assertIn("Pulei um passo: as equipes estão desligadas na organização.", motor.textos(self.ultima()))
 
     def test_quem_saiu_da_organizacao_fica_de_fora_da_equipe(self):
         self.regra(self.proposta, equipe_por=[999999, self.bia.pk], equipe_tirar=[999999])
@@ -127,6 +153,16 @@ class PaginaTestes(Base):
     def dados(self, **mais):
         return {"nome": "Regra", "coluna": self.proposta.pk, "gatilho": Gatilho.ENTROU, "atraso": 0, "unidade": "minutos",
                 "ativa": "on", **mais}
+
+    def test_equipes_so_quando_ha_alguma(self):
+        self.assertNotContains(self.client.get(self.nova), "Pôr equipes inteiras")
+        design = salvar_equipe(self.organizacao, "Design", [self.bia])
+        self.assertContains(self.client.get(self.nova), "Pôr equipes inteiras")
+        self.client.post(self.nova, self.dados(equipes_por=[design.pk]))
+        regra = Automacao.objects.get()
+        self.assertEqual(regra.acoes["equipes_por"], [design.pk])
+        pagina = self.client.get(reverse("automacoes:automacao", args=[self.slug, regra.pk]))
+        self.assertEqual(pagina.context["form"]["equipes_por"].value(), [design.pk])
 
     def test_salva_e_volta_com_os_grupos_preenchidos_abertos(self):
         self.client.post(

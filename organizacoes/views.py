@@ -1,6 +1,7 @@
 from django import forms
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
@@ -18,7 +19,7 @@ from modulos.registro import disponiveis, instalados, ligado
 from . import auditoria, permissoes, servicos, vocabulario
 from .acesso import com_organizacao
 from .marca import COR_PADRAO, validar_cor, validar_logo
-from .models import Convite, Logo, Membro, Perfil
+from .models import Convite, Equipe, Logo, Membro, Perfil
 from .recursos import RECURSOS
 
 
@@ -45,6 +46,21 @@ class PerfilForm(forms.Form):
         self.fields["permissoes"].choices = [
             (permissao.codigo, permissao.titulo) for _titulo, lista in self.grupos for permissao in lista
         ]
+
+
+class EquipeForm(forms.Form):
+    nome = forms.CharField(
+        label=gettext_lazy("Nome da equipe"), max_length=60, widget=forms.TextInput(attrs={"placeholder": gettext_lazy("Ex.: Comercial")})
+    )
+    pessoas = forms.ModelMultipleChoiceField(
+        label=gettext_lazy("Pessoas da equipe"), queryset=None, required=False, widget=forms.CheckboxSelectMultiple
+    )
+
+    def __init__(self, *args, organizacao, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["pessoas"].queryset = (
+            get_user_model().objects.filter(participacoes__organizacao=organizacao).order_by("nome", "email")
+        )
 
 
 @login_required
@@ -108,6 +124,8 @@ def membros(request, organizacao, membro):
             for convite in organizacao.convites.pendentes().select_related("perfil").order_by("email")
         ]
     contexto = {"membros": lista, "form": form, "papeis": servicos.opcoes_de_acesso(organizacao), "convites": convites}
+    if organizacao.recursos["equipes"]:
+        contexto["equipes"] = organizacao.equipes.prefetch_related("pessoas")
     return render(request, "organizacoes/membros.html", contexto)
 
 
@@ -171,6 +189,28 @@ def alterar_membro(request, organizacao, membro, pk):
     except ValidationError as erro:
         messages.error(request, " ".join(erro.messages))
     return redirect("membros", slug=organizacao.slug)
+
+
+@com_organizacao(admin=True, recurso="equipes")
+def equipe(request, organizacao, membro, pk=None):
+    """Creates (without `pk`), edits or deletes a team."""
+    atual = get_object_or_404(Equipe, pk=pk, organizacao=organizacao) if pk else None
+    if atual and request.method == "POST" and request.POST.get("acao") == "apagar":
+        servicos.apagar_equipe(atual, por=request.user)
+        messages.success(request, _("Equipe %(nome)s apagada.") % {"nome": atual.nome})
+        return redirect("membros", slug=organizacao.slug)
+    inicial = {"nome": atual.nome, "pessoas": atual.pessoas.all()} if atual else {}
+    form = EquipeForm(request.POST or None, initial=inicial, organizacao=organizacao)
+    if form.is_valid():
+        try:
+            salva = servicos.salvar_equipe(organizacao, **form.cleaned_data, equipe=atual, por=request.user)
+        except ValidationError as erro:
+            form.add_error("nome", erro)
+        else:
+            messages.success(request, _("Equipe %(nome)s salva.") % {"nome": salva.nome})
+            return redirect("membros", slug=organizacao.slug)
+    fluxos = atual.fluxos.order_by("nome") if atual else []
+    return render(request, "organizacoes/equipe.html", {"form": form, "equipe": atual, "fluxos": fluxos})
 
 
 def _tabela_de_perfis(organizacao):

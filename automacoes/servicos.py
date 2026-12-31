@@ -62,6 +62,7 @@ def exportar_fluxo(fluxo):
         acoes["vincular_a"] = None
         acoes["lider"] = None
         acoes.pop("equipe_por", None)
+        acoes.pop("equipes_por", None)
         acoes.pop("equipe_tirar", None)
         for chave in ("adicionar_tag", "remover_tag"):
             acoes[chave] = tags.get(acoes.get(chave))

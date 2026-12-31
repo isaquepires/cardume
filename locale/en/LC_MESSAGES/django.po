@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 10:10-0300\n"
+"POT-Creation-Date: 2026-12-31 10:22-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1091,6 +1091,12 @@ msgstr "Make the lead"
 msgid "Pôr na equipe"
 msgstr "Add to the team"
 
+msgid "Pôr equipes inteiras"
+msgstr "Add whole teams"
+
+msgid "Quem estiver na equipe no dia em que a automação rodar."
+msgstr "Whoever is on the team on the day the automation runs."
+
 msgid "Tirar da equipe"
 msgstr "Remove from the team"
 
@@ -1236,6 +1242,9 @@ msgstr "Skipped a step: creating child cards is turned off in the organization."
 msgid "Pulei um passo: os cards secretos estão desligados na organização."
 msgstr "Skipped a step: secret cards are turned off in the organization."
 
+msgid "Pulei um passo: as equipes estão desligadas na organização."
+msgstr "Skipped a step: teams are turned off in the organization."
+
 msgid "Pulei um passo: o status Aguardando está desligado na organização."
 msgstr "Skipped a step: the Waiting status is turned off in the organization."
 
@@ -1344,6 +1353,9 @@ msgstr "the person to lead the card"
 msgid "alguém para pôr na equipe"
 msgstr "someone to add to the team"
 
+msgid "uma equipe para pôr no card"
+msgstr "a team to add to the card"
+
 #, python-format
 msgid "Quando a tarefa “%(tarefa)s” de um card da coluna é concluída"
 msgstr "When the task “%(tarefa)s” of a card in the column is completed"
@@ -1386,6 +1398,9 @@ msgid "depois de %(n)s minuto"
 msgid_plural "depois de %(n)s minutos"
 msgstr[0] "after %(n)s minute"
 msgstr[1] "after %(n)s minutes"
+
+msgid "(equipe apagada)"
+msgstr "(deleted team)"
 
 msgid "(coluna apagada)"
 msgstr "(deleted column)"
@@ -1460,6 +1475,10 @@ msgstr "make %(pessoa)s the lead"
 #, python-format
 msgid "pôr na equipe: %(pessoas)s"
 msgstr "add to the team: %(pessoas)s"
+
+#, python-format
+msgid "pôr no card a equipe: %(equipes)s"
+msgstr "add to the card the team: %(equipes)s"
 
 #, python-format
 msgid "tirar da equipe: %(pessoas)s"
@@ -5217,6 +5236,26 @@ msgstr "canceled the invitation for %(email)s"
 msgid "apagou a própria conta e saiu da organização"
 msgstr "deleted their account and left the organization"
 
+#, python-format
+msgid "criou a equipe %(equipe)s"
+msgstr "created the team %(equipe)s"
+
+#, python-format
+msgid "mudou o nome da equipe %(equipe)s"
+msgstr "renamed the team %(equipe)s"
+
+#, python-format
+msgid "apagou a equipe %(equipe)s"
+msgstr "deleted the team %(equipe)s"
+
+#, python-format
+msgid "pôs %(pessoa)s na equipe %(equipe)s"
+msgstr "added %(pessoa)s to the team %(equipe)s"
+
+#, python-format
+msgid "tirou %(pessoa)s da equipe %(equipe)s"
+msgstr "removed %(pessoa)s from the team %(equipe)s"
+
 msgid "categoria"
 msgstr "category"
 
@@ -5228,6 +5267,9 @@ msgstr "privacy"
 
 msgid "membros do fluxo"
 msgstr "flow members"
+
+msgid "equipes do fluxo"
+msgstr "flow teams"
 
 msgid "arquivamento"
 msgstr "archiving"
@@ -5387,6 +5429,15 @@ msgstr "That profile belongs to another organization."
 msgid "convite"
 msgstr "invitation"
 
+msgid "pessoas da equipe"
+msgstr "people on the team"
+
+msgid "equipe"
+msgstr "team"
+
+msgid "equipes"
+msgstr "teams"
+
 msgid "Organização criada"
 msgstr "Organization created"
 
@@ -5441,6 +5492,21 @@ msgstr "Invitation canceled"
 msgid "Conta apagada"
 msgstr "Account deleted"
 
+msgid "Equipe criada"
+msgstr "Team created"
+
+msgid "Equipe renomeada"
+msgstr "Team renamed"
+
+msgid "Equipe apagada"
+msgstr "Team deleted"
+
+msgid "Pessoa posta em uma equipe"
+msgstr "Person added to a team"
+
+msgid "Pessoa tirada de uma equipe"
+msgstr "Person removed from a team"
+
 msgid "quem"
 msgstr "who"
 
@@ -5488,6 +5554,12 @@ msgstr "Visibility"
 
 msgid "Ver todos os fluxos, cards e tarefas, inclusive os privados"
 msgstr "See every flow, card and task, private ones included"
+
+msgid "Equipes"
+msgstr "Teams"
+
+msgid "Juntar pessoas em equipes com nome, para abrir um fluxo ou pôr num card todas de uma vez."
+msgstr "Put people together in teams with a name, to open a flow to all of them or add them all to a card at once."
 
 msgid "Visão em lista e ações em lote"
 msgstr "List view and bulk actions"
@@ -5609,6 +5681,15 @@ msgid "%(total)s pessoa tem este perfil. Mude o perfil dela antes de apagar."
 msgid_plural "%(total)s pessoas têm este perfil. Mude o perfil delas antes de apagar."
 msgstr[0] "%(total)s person has this profile. Change their profile before deleting it."
 msgstr[1] "%(total)s people have this profile. Change their profile before deleting it."
+
+msgid "Dê um nome à equipe."
+msgstr "Give the team a name."
+
+msgid "Já existe uma equipe com esse nome."
+msgstr "There is already a team with that name."
+
+msgid "Só pessoas da organização podem estar numa equipe."
+msgstr "Only people in the organization can be on a team."
 
 #, python-format
 msgid "Recurso desconhecido: %(codigos)s."
@@ -5773,6 +5854,24 @@ msgstr "You were added to %(organizacao)s on %(produto)s."
 msgid "Para começar, entre por aqui:"
 msgstr "To get started, sign in here:"
 
+msgid "Nova equipe"
+msgstr "New team"
+
+msgid "Salvar equipe"
+msgstr "Save team"
+
+msgid "Fluxos abertos à equipe"
+msgstr "Flows open to the team"
+
+msgid "Nenhum. Para abrir um fluxo à equipe, marque-a nas configurações do fluxo."
+msgstr "None. To open a flow to the team, tick it in the flow's settings."
+
+msgid "Apagar a equipe"
+msgstr "Delete the team"
+
+msgid "As pessoas continuam na organização e nos cards em que estão. Quem via um fluxo só por causa da equipe deixa de vê-lo."
+msgstr "Its people stay in the organization and on the cards they are on. Whoever saw a flow only because of the team no longer sees it."
+
 msgid "Suas organizações"
 msgstr "Your organizations"
 
@@ -5827,6 +5926,15 @@ msgstr "Invitation link for %(email)s"
 
 msgid "Reenviar"
 msgstr "Send again"
+
+msgid "Ninguém ainda"
+msgstr "Nobody yet"
+
+msgid "Junte pessoas numa equipe para abrir um fluxo privado a todas elas, pôr todas num card ou chamar todas num comentário, com @ e o nome da equipe."
+msgstr "Put people together in a team to open a private flow to all of them, add them all to a card or call them all in a comment, with @ and the team's name."
+
+msgid "Criar equipe"
+msgstr "Create team"
 
 msgid "Cuida das pessoas, dos perfis e das configurações, e vê todos os fluxos e cards, mesmo os privados e secretos."
 msgstr "Manages people, profiles and settings, and sees every flow and card, private and secret ones included."
@@ -5905,6 +6013,15 @@ msgstr "Their email"
 msgid "Nome do perfil"
 msgstr "Profile name"
 
+msgid "Nome da equipe"
+msgstr "Team name"
+
+msgid "Ex.: Comercial"
+msgstr "E.g. Sales"
+
+msgid "Pessoas da equipe"
+msgstr "People on the team"
+
 #, python-format
 msgid "Organização %(nome)s criada. Comece criando um fluxo."
 msgstr "Organization %(nome)s created. Start by creating a flow."
@@ -5939,6 +6056,14 @@ msgstr "%(pessoa)s left the organization."
 #, python-format
 msgid "%(pessoa)s agora tem o perfil %(perfil)s."
 msgstr "%(pessoa)s now has the %(perfil)s profile."
+
+#, python-format
+msgid "Equipe %(nome)s apagada."
+msgstr "Team %(nome)s deleted."
+
+#, python-format
+msgid "Equipe %(nome)s salva."
+msgstr "Team %(nome)s saved."
 
 #, python-format
 msgid "Perfil %(nome)s apagado."
@@ -7573,6 +7698,12 @@ msgstr "The flow needs at least one column."
 msgid "Dá para usar *negrito*, _itálico_, ~riscado~ e listas (linhas que começam com - ou 1.). Os links ficam clicáveis."
 msgstr "You can use *bold*, _italics_, ~strikethrough~ and lists (lines starting with - or 1.). Links become clickable."
 
+msgid "Pôr uma equipe inteira"
+msgstr "Add a whole team"
+
+msgid "As pessoas que estão nela hoje entram no card, além das marcadas."
+msgstr "The people on it today join the card, besides the ones ticked."
+
 msgid "Secreto"
 msgstr "Secret"
 
@@ -7628,8 +7759,11 @@ msgstr "Groups the flows in the menu. Type a new one or choose one that exists, 
 msgid "A cor do fluxo no menu."
 msgstr "The flow's color in the menu."
 
-msgid "Só administradores e os membros do fluxo veem um fluxo privado."
-msgstr "Only admins and the flow's members see a private flow."
+msgid "Só administradores, os membros e as equipes do fluxo veem um fluxo privado."
+msgstr "Only admins and the flow's members and teams see a private flow."
+
+msgid "Quem está na equipe vê o fluxo como um membro dele, e quem sair dela deixa de ver."
+msgstr "Whoever is on the team sees the flow like one of its members, and whoever leaves the team no longer does."
 
 msgid "arquivado"
 msgstr "archived"
@@ -7675,9 +7809,6 @@ msgstr "secret"
 
 msgid "Só administradores e quem participa do card (líder, equipe, quem criou) o veem."
 msgstr "Only admins and the people on the card (lead, team, whoever created it) see it."
-
-msgid "equipe"
-msgstr "team"
 
 msgid "tags"
 msgstr "tags"
@@ -8002,6 +8133,9 @@ msgstr "Anyone"
 
 msgid "Eu"
 msgstr "Me"
+
+msgid "Alguém da equipe"
+msgstr "Someone on the team"
 
 msgid "Mostrar cancelados"
 msgstr "Show canceled"
@@ -8373,6 +8507,9 @@ msgstr "On the marked cards:"
 
 msgid "Definir líder"
 msgstr "Set lead"
+
+msgid "Pessoa ou equipe"
+msgstr "Person or team"
 
 msgid "Mudar status"
 msgstr "Change status"

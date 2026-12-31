@@ -80,6 +80,7 @@ def exportar_dados(usuario):
                 "endereco": participacao.organizacao.slug,
                 "perfil": str(participacao.acesso),
                 "desde": _data(participacao.entrou_em),
+                "equipes": [equipe.nome for equipe in usuario.equipes.all() if equipe.organizacao_id == participacao.organizacao_id],
             }
             for participacao in participacoes
         ],

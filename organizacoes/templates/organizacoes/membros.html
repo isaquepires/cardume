@@ -74,7 +74,23 @@
         </ul>
       {% endif %}
     {% endif %}
-    <h2>{% translate "Perfis de acesso" %}</h2>
+    {% if organizacao.recursos.equipes %}
+      <h2{% if membro.e_admin %} class="espaco-acima"{% endif %}>{% translate "Equipes" %}</h2>
+      {% if equipes %}
+        <ul class="lista equipes">
+          {% for equipe in equipes %}
+            <li>
+              {% if membro.e_admin %}<a href="{% url 'equipe' organizacao.slug equipe.pk %}"><strong>{{ equipe.nome }}</strong></a>{% else %}<strong>{{ equipe.nome }}</strong>{% endif %}
+              <div class="pequeno suave">{% for pessoa in equipe.pessoas.all %}{{ pessoa.nome_de_exibicao }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Ninguém ainda" %}{% endfor %}</div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="suave">{% translate "Junte pessoas numa equipe para abrir um fluxo privado a todas elas, pôr todas num card ou chamar todas num comentário, com @ e o nome da equipe." %}</p>
+      {% endif %}
+      {% if membro.e_admin %}<p><a class="botao botao-secundario" href="{% url 'nova_equipe' organizacao.slug %}">{% translate "Criar equipe" %}</a></p>{% endif %}
+    {% endif %}
+    <h2 class="espaco-acima">{% translate "Perfis de acesso" %}</h2>
     <dl>
       <dt><strong>{% translate "Administrador" %}</strong></dt><dd>{% translate "Cuida das pessoas, dos perfis e das configurações, e vê todos os fluxos e cards, mesmo os privados e secretos." %}</dd>
       <dt><strong>{% translate "Membro" %}</strong></dt><dd>{% translate "Cria e edita fluxos, cards e tarefas. Vê os fluxos públicos e os privados de que participa." %}</dd>

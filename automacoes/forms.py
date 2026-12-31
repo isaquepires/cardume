@@ -5,8 +5,9 @@ from django.utils.dates import WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 
 from modulos.registro import acoes_de_automacao
+from organizacoes.models import Equipe
 from trabalho import status as situacao
-from trabalho.forms import pessoas_da_organizacao
+from trabalho.forms import equipes_da_organizacao, pessoas_da_organizacao
 from trabalho.models import Coluna, Fluxo, Tag
 
 from .models import Automacao
@@ -32,7 +33,7 @@ GRUPOS = [
         _("finalizar, adiar, marcar"),
         [["status"], ["prazo_de", "prazo_dias"], ["adicionar_tag", "remover_tag"]],
     ),
-    (_("Pessoas e sigilo"), _("líder, equipe, card secreto"), [["lider"], ["equipe_por"], ["equipe_tirar"], ["sigilo"]]),
+    (_("Pessoas e sigilo"), _("líder, equipe, card secreto"), [["lider"], ["equipe_por"], ["equipes_por"], ["equipe_tirar"], ["sigilo"]]),
     (
         _("Tarefas e cards filhos"),
         _("criar uma tarefa, criar um card"),
@@ -42,7 +43,7 @@ GRUPOS = [
 # what makes the rule do something: the other fields only complete one of these
 ACOES = [
     "mover_para", "vincular_a", "tirar_do_fluxo", "status", "prazo_de", "adicionar_tag", "remover_tag", "lider", "equipe_por",
-    "equipe_tirar", "sigilo", "tarefa_titulo", "filho_titulo",
+    "equipes_por", "equipe_tirar", "sigilo", "tarefa_titulo", "filho_titulo",
 ]
 
 
@@ -121,6 +122,10 @@ class AutomacaoForm(forms.Form):
         label=_("Pôr na equipe"), queryset=get_user_model().objects.none(), required=False,
         widget=forms.CheckboxSelectMultiple,
     )
+    equipes_por = forms.ModelMultipleChoiceField(
+        label=_("Pôr equipes inteiras"), queryset=Equipe.objects.none(), required=False, widget=forms.CheckboxSelectMultiple,
+        help_text=_("Quem estiver na equipe no dia em que a automação rodar."),
+    )
     equipe_tirar = forms.ModelMultipleChoiceField(
         label=_("Tirar da equipe"), queryset=get_user_model().objects.none(), required=False,
         widget=forms.CheckboxSelectMultiple,
@@ -158,6 +163,9 @@ class AutomacaoForm(forms.Form):
             self.fields[nome].queryset = tags
         for nome in ("lider", "equipe_por", "equipe_tirar"):
             self.fields[nome].queryset = pessoas
+        self.fields["equipes_por"].queryset = equipes_da_organizacao(organizacao)
+        if not self.fields["equipes_por"].queryset.exists():
+            del self.fields["equipes_por"]
         for nome in ("se_com_tag", "se_sem_tag", "mover_para", "vincular_a", "adicionar_tag", "remover_tag", "lider"):
             _opcional(self.fields[nome])
         de_agora = (regra.condicoes.get("status", ""), regra.acoes.get("status", "")) if regra else ("", "")
@@ -280,6 +288,7 @@ class AutomacaoForm(forms.Form):
             "prazo": prazo,
             "lider": pk("lider"),
             "equipe_por": pks("equipe_por"),
+            "equipes_por": pks("equipes_por"),
             "equipe_tirar": pks("equipe_tirar"),
             "sigilo": dados.get("sigilo") or "",
             "tirar_do_fluxo": dados.get("tirar_do_fluxo", False),
@@ -341,6 +350,7 @@ class AutomacaoForm(forms.Form):
             "prazo_dias": prazo.get("dias"),
             "lider": acoes.get("lider"),
             "equipe_por": acoes.get("equipe_por"),
+            "equipes_por": acoes.get("equipes_por"),
             "equipe_tirar": acoes.get("equipe_tirar"),
             "sigilo": acoes.get("sigilo", ""),
             "tirar_do_fluxo": acoes.get("tirar_do_fluxo", False),

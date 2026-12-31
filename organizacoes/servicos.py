@@ -17,7 +17,7 @@ from modulos.registro import disponiveis, instalados, ligados, requisitos
 from . import permissoes
 from .auditoria import Acao, registrar
 from .marca import validar_cor, validar_logo
-from .models import Convite, Logo, Membro, Organizacao, Perfil, Plano
+from .models import Convite, Equipe, Logo, Membro, Organizacao, Perfil, Plano
 
 logger = logging.getLogger("cardume.convites")
 DIAS_DO_CONVITE = 14
@@ -262,10 +262,47 @@ def apagar_perfil(perfil, *, por=None):
     registrar(perfil.organizacao, Acao.PERFIL_APAGADO, por, perfil=perfil.nome)
 
 
+@transaction.atomic
+def salvar_equipe(organizacao, nome, pessoas, *, equipe=None, por=None):
+    """Creates the team or, with `equipe`, changes its name and people. The log has a line for each person who comes in
+    or leaves, since a team opens private flows."""
+    nome, pessoas = " ".join(nome.split())[:60], {pessoa.pk: pessoa for pessoa in pessoas}
+    if not nome:
+        raise ValidationError(_("Dê um nome à equipe."))
+    if organizacao.equipes.filter(nome__iexact=nome).exclude(pk=equipe.pk if equipe else None).exists():
+        raise ValidationError(_("Já existe uma equipe com esse nome."))
+    if organizacao.membros.filter(usuario__in=pessoas).count() != len(pessoas):
+        raise ValidationError(_("Só pessoas da organização podem estar numa equipe."))
+    if equipe is None:
+        equipe = Equipe.objects.create(organizacao=organizacao, nome=nome)
+        registrar(organizacao, Acao.EQUIPE_CRIADA, por, equipe=nome)
+    elif equipe.nome != nome:
+        antes, equipe.nome = equipe.nome, nome
+        equipe.save(update_fields=["nome"])
+        registrar(organizacao, Acao.EQUIPE_RENOMEADA, por, equipe=nome, nome_antes=antes)
+    atuais = {pessoa.pk: pessoa for pessoa in equipe.pessoas.all()}
+    equipe.pessoas.set(pessoas.values())
+    for pk in pessoas.keys() - atuais.keys():
+        registrar(organizacao, Acao.ENTROU_NA_EQUIPE, por, pessoa=pessoas[pk], equipe=nome)
+    for pk in atuais.keys() - pessoas.keys():
+        registrar(organizacao, Acao.SAIU_DA_EQUIPE, por, pessoa=atuais[pk], equipe=nome)
+    return equipe
+
+
+@transaction.atomic
+def apagar_equipe(equipe, *, por=None):
+    """Its people stay in the organization and on their cards; what they saw only through the team they no longer do."""
+    equipe.delete()
+    registrar(equipe.organizacao, Acao.EQUIPE_APAGADA, por, equipe=equipe.nome)
+
+
+@transaction.atomic
 def remover_membro(membro, *, por=None):
     if not _sobra_um_admin(membro):
         raise ValidationError(_("A organização precisa de pelo menos um administrador."))
     membro.delete()
+    # coming back one day does not bring back what the teams opened
+    Equipe.pessoas.through.objects.filter(equipe__organizacao=membro.organizacao, usuario=membro.usuario).delete()
     registrar(membro.organizacao, Acao.MEMBRO_REMOVIDO, por, pessoa=membro.usuario)
 
 

@@ -52,6 +52,8 @@
           <option value="eu" {% if filtros.lider == "eu" %}selected{% endif %}>{% translate "Eu" %}</option>
           <option value="sem" {% if filtros.lider == "sem" %}selected{% endif %}>{% translate "Sem líder" %}</option>
           {% if lider_saiu %}<option value="{{ filtros.lider }}" selected>{% translate "(pessoa removida)" %}</option>{% endif %}
+          {% if equipe_apagada %}<option value="{{ filtros.lider }}" selected>{% translate "(equipe apagada)" %}</option>{% endif %}
+          {% if equipes_do_filtro %}<optgroup label="{% translate 'Alguém da equipe' %}">{% for equipe in equipes_do_filtro %}<option value="{{ equipe.valor }}" {% if filtros.lider == equipe.valor %}selected{% endif %}>{{ equipe.nome }}</option>{% endfor %}</optgroup>{% endif %}
           {% for pessoa in lideres %}<option value="{{ pessoa.pk }}" {% if filtros.lider == pessoa.pk|stringformat:"s" %}selected{% endif %}>{{ pessoa.nome_de_exibicao }}</option>{% endfor %}
         </select>
       </div>

@@ -6,7 +6,7 @@ from django.utils import timezone, translation
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from organizacoes.models import Organizacao
+from organizacoes.models import Equipe, Organizacao
 
 
 class Cor(models.TextChoices):
@@ -25,12 +25,15 @@ class Cor(models.TextChoices):
 class FluxoQuerySet(models.QuerySet):
     def visiveis_para(self, membro):
         """Flows the member can see: all of them with "organizacao.ver_tudo" (admins); the public ones and their own
-        with "fluxos.ver_publicos" (members); otherwise only their own (guests)."""
+        with "fluxos.ver_publicos" (members); otherwise only their own (guests). Their own are the ones they are a
+        member of, or one of their teams is."""
         fluxos = self.filter(organizacao_id=membro.organizacao_id)
         if membro.pode("organizacao.ver_tudo"):
             return fluxos
         participa = Exists(
             Fluxo.membros.through.objects.filter(fluxo_id=OuterRef("pk"), usuario_id=membro.usuario_id)
+        ) | Exists(
+            Fluxo.equipes.through.objects.filter(fluxo_id=OuterRef("pk"), equipe__pessoas=membro.usuario_id)
         )
         if not membro.pode("fluxos.ver_publicos"):
             return fluxos.filter(participa)
@@ -60,10 +63,17 @@ class Fluxo(models.Model):
     )
     favoritado_por = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="fluxos_favoritos")
     privado = models.BooleanField(
-        _("privado"), default=False, help_text=_("Só administradores e os membros do fluxo veem um fluxo privado.")
+        _("privado"), default=False, help_text=_("Só administradores, os membros e as equipes do fluxo veem um fluxo privado.")
     )
     membros = models.ManyToManyField(
         settings.AUTH_USER_MODEL, blank=True, related_name="fluxos", verbose_name=_("membros do fluxo")
+    )
+    equipes = models.ManyToManyField(
+        Equipe,
+        blank=True,
+        related_name="fluxos",
+        verbose_name=_("equipes do fluxo"),
+        help_text=_("Quem está na equipe vê o fluxo como um membro dele, e quem sair dela deixa de ver."),
     )
     arquivado = models.BooleanField(_("arquivado"), default=False)
     # codes of the modules turned off in this flow only, while they stay on in the organization's other flows

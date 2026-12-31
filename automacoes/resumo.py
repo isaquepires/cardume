@@ -62,6 +62,11 @@ class Nomes:
             for pessoa in get_user_model().objects.filter(participacoes__organizacao=organizacao)
         }
 
+        self.equipes = dict(organizacao.equipes.values_list("pk", "nome"))
+
+    def equipe(self, pk):
+        return self.equipes.get(pk, _("(equipe apagada)"))
+
     def coluna(self, pk, com_fluxo=False):
         coluna = self.colunas.get(pk)
         if coluna is None:
@@ -130,6 +135,8 @@ def acoes(regra, nomes):
         partes.append(_("pôr %(pessoa)s como líder") % {"pessoa": nomes.pessoa(dados["lider"])})
     if dados.get("equipe_por"):
         partes.append(_("pôr na equipe: %(pessoas)s") % {"pessoas": ", ".join(map(nomes.pessoa, dados["equipe_por"]))})
+    if dados.get("equipes_por"):
+        partes.append(_("pôr no card a equipe: %(equipes)s") % {"equipes": ", ".join(map(nomes.equipe, dados["equipes_por"]))})
     if dados.get("equipe_tirar"):
         partes.append(_("tirar da equipe: %(pessoas)s") % {"pessoas": ", ".join(map(nomes.pessoa, dados["equipe_tirar"]))})
     if dados.get("sigilo"):

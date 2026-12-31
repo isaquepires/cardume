@@ -14,6 +14,7 @@ from django.db import transaction
 from django.utils import timezone
 
 from organizacoes.models import Membro, Organizacao
+from organizacoes.servicos import salvar_equipe
 from trabalho import servicos
 from trabalho.models import Card, Cor, Evento, Fluxo, Tag, Tarefa
 
@@ -75,6 +76,9 @@ INTERNOS = [
         [("Redação: Renata Dias", 0, None), ("Redação: Paulo Nery", 1, 4), ("Atendimento: Lia Moura", 1, 7)],
     ),
 ]
+
+# the agency's teams; Management also sees the Finance flow
+EQUIPES_DA_AGENCIA = [("Criação", ["Bia Lima", "Caio Prado"]), ("Direção", ["Ana Souza", "Bia Lima"])]
 
 # finished work of the last three months, for the reports: title, whether it went through Comercial first, lead, tags
 HISTORICO = [
@@ -208,6 +212,7 @@ No answer in 2 days? Call them.""",
     "Produção": "Production",
     "Briefing": "Briefing",
     "Criação": "Design",
+    "Direção": "Management",
     "Revisão do cliente": "Client review",
     "Entregue": "Delivered",
     "Padaria Pão Quente: site novo": "Warm Loaf Bakery: new website",
@@ -321,10 +326,13 @@ class Command(BaseCommand):
     def _internos(self, organizacao, ana):
         """The flows of the agency's own work, last so that the clients' cards keep the first numbers."""
         t, hoje = self.t, timezone.localdate()
+        direcao = organizacao.equipes.filter(nome=t("Direção")).first()
         for nome, cor, colunas, cards in INTERNOS:
             fluxo = servicos.criar_fluxo(
                 organizacao, t(nome), ana, colunas=[t(coluna) for coluna in colunas], categoria=t("Interno"), cor=cor, privado=True
             )
+            if direcao is not None and nome == "Financeiro":
+                fluxo.equipes.add(direcao)
             etapas = list(fluxo.colunas.all())
             for titulo, etapa, prazo in cards:
                 card = servicos.criar_card(organizacao, t(titulo), ana, coluna=etapas[etapa])
@@ -344,6 +352,8 @@ class Command(BaseCommand):
             Membro.objects.create(organizacao=organizacao, usuario=usuario, papel=papel)
             pessoas[nome] = usuario
         ana = pessoas["Ana Souza"]
+        for nome, da_equipe in EQUIPES_DA_AGENCIA:
+            salvar_equipe(organizacao, t(nome), [pessoas[pessoa] for pessoa in da_equipe], por=ana)
         tags = {nome: servicos.criar_tag(organizacao, t(nome), cor) for nome, cor in TAGS}
 
         comercial = servicos.criar_fluxo(

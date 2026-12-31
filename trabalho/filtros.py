@@ -13,10 +13,11 @@ from django.utils.translation import gettext_lazy
 
 from . import status as situacao
 from .busca import filtro_de_cards
-from .forms import pessoas_da_organizacao
+from .forms import equipes_da_organizacao, pessoas_da_organizacao
 from .models import Card, FiltroSalvo, Fluxo, Tag
 
 EU, SEM = "eu", "sem"
+DA_EQUIPE = "equipe-"  # before a team's id, where a person's could be
 ATRASADOS, SEMANA = "atrasados", "semana"
 PRAZOS = [
     (ATRASADOS, gettext_lazy("Atrasados")),
@@ -42,7 +43,7 @@ def ler(dados, de_todos=False):
         filtros["status"] = (TODOS if filtros["status"] == TODOS else situacao.EM_ABERTO) if de_todos else ""
     if filtros["prazo"] not in dict(PRAZOS):
         filtros["prazo"] = ""
-    if filtros["lider"] not in (EU, SEM) and _pk(filtros["lider"]) is None:
+    if filtros["lider"] not in (EU, SEM) and _pk(filtros["lider"].removeprefix(DA_EQUIPE)) is None:
         filtros["lider"] = ""
     if _pk(filtros["tag"]) is None:
         filtros["tag"] = ""
@@ -83,6 +84,9 @@ def aplicar(filtros, consulta, membro, card=""):
         consulta = consulta.filter(q(tags=_pk(filtros["tag"])))
     if filtros["lider"] == SEM:
         consulta = consulta.filter(q(lider__isnull=True))
+    elif filtros["lider"].startswith(DA_EQUIPE):
+        equipe = equipes_da_organizacao(membro.organizacao).filter(pk=_pk(filtros["lider"].removeprefix(DA_EQUIPE)))
+        consulta = consulta.filter(q(lider__in=equipe.values("pessoas")))
     elif filtros["lider"]:
         consulta = consulta.filter(q(lider=membro.usuario_id if filtros["lider"] == EU else _pk(filtros["lider"])))
     if filtros["prazo"] == ATRASADOS:
@@ -108,19 +112,24 @@ def para_a_pagina(membro, filtros, fluxo=None, manter=()):
     """What the filters' form and the menu of saved ones show, for the page's context. `manter` are the (name, value)
     pairs of the address that the view needs besides the filters (the list's order, the chart's window)."""
     organizacao, de_todos = membro.organizacao, fluxo is None
-    lideres = pessoas_da_organizacao(organizacao)
+    lideres, equipes = pessoas_da_organizacao(organizacao), list(equipes_da_organizacao(organizacao))
+    for equipe in equipes:
+        equipe.valor = f"{DA_EQUIPE}{equipe.pk}"
+    escolhido, da_equipe = filtros["lider"], filtros["lider"].startswith(DA_EQUIPE)
     pagina = {
         "filtros": filtros,
         "filtrando": filtrando(filtros, de_todos),
         "filtros_em_uso": filtrando({**filtros, "q": ""}, de_todos) or filtros["cancelados"],
         "tags": Tag.objects.filter(organizacao=organizacao),
         "lideres": lideres,
+        "equipes_do_filtro": equipes,
         "status_do_filtro": situacao.para_procurar(organizacao, filtros["status"]),
         "prazos_do_filtro": PRAZOS,
         "manter": manter,
         # chosen before it was deleted, or before the person left: the form says so instead of seeming to have no filter
         "tag_apagada": bool(filtros["tag"]) and not Tag.objects.filter(organizacao=organizacao, pk=_pk(filtros["tag"])).exists(),
-        "lider_saiu": filtros["lider"] not in ("", EU, SEM) and not lideres.filter(pk=_pk(filtros["lider"])).exists(),
+        "lider_saiu": escolhido not in ("", EU, SEM) and not da_equipe and not lideres.filter(pk=_pk(escolhido)).exists(),
+        "equipe_apagada": da_equipe and escolhido not in [equipe.valor for equipe in equipes],
     }
     if de_todos:
         pagina["fluxos_do_filtro"] = Fluxo.objects.visiveis_para(membro).order_by("arquivado", "nome")

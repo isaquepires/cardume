@@ -15,6 +15,7 @@ class Recurso:
 
 
 RECURSOS = [
+    Recurso("equipes", _("Equipes"), _("Juntar pessoas em equipes com nome, para abrir um fluxo ou pôr num card todas de uma vez.")),
     Recurso("lista", _("Visão em lista e ações em lote"), _("Ver cada fluxo como tabela e mudar vários cards de uma vez.")),
     Recurso("filtros_salvos", _("Filtros salvos"), _("Guardar um filtro com nome, só para si ou para todos que veem o fluxo.")),
     Recurso("varios_fluxos", _("Um card em vários fluxos"), _("Colocar um card em outros fluxos além do seu.")),

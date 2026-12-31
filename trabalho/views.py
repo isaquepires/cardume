@@ -37,6 +37,7 @@ from .forms import (
     TarefaDoCardForm,
     TarefaForm,
     VirarCardForm,
+    equipes_da_organizacao,
     pessoas_da_organizacao,
 )
 from .models import Card, Coluna, Evento, FiltroSalvo, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
@@ -504,7 +505,7 @@ def planilha_da_lista(request, organizacao, membro, pk, formato="csv"):
 @require_POST
 @com_organizacao(permissao="cards.editar", recurso="lista")
 def lote(request, organizacao, membro, pk):
-    """Moves, tags, sets the lead or the status of the cards marked in the flow's list, through the same services as
+    """Moves, tags, sets the lead, the team or the status of the cards marked in the flow's list, through the same services as
     one card at a time, so each change reaches the timeline and the automations."""
     fluxo = _fluxo_visivel(membro, pk)
     voltar = _voltar(request, reverse("trabalho:lista", args=[organizacao.slug, fluxo.pk]))
@@ -512,7 +513,7 @@ def lote(request, organizacao, membro, pk):
     vinculos = list(
         Vinculo.objects.filter(fluxo=fluxo, pk__in=marcados, card__in=Card.objects.visiveis_para(membro))
         .select_related("card", "coluna")
-        .prefetch_related("card__tags")
+        .prefetch_related("card__tags", "card__equipe")
     )
     if not vinculos:
         messages.error(request, _("Marque pelo menos um card."))
@@ -535,6 +536,11 @@ def lote(request, organizacao, membro, pk):
                 if request.POST.get("lider"):
                     lider = get_object_or_404(pessoas_da_organizacao(organizacao), pk=_id(request.POST.get("lider")))
                 alterados = sum(1 for vinculo in vinculos if servicos.editar_card(vinculo.card, request.user, lider=lider))
+            elif acao == "por_equipe":
+                entram = _pessoa_ou_equipe(organizacao, request.POST.get("quem", ""))
+                for vinculo in vinculos:
+                    da_equipe = {pessoa.pk: pessoa for pessoa in (*vinculo.card.equipe.all(), *entram)}
+                    alterados += bool(servicos.editar_card(vinculo.card, request.user, equipe=list(da_equipe.values())))
             elif acao == "status" and request.POST.get("status") in Card.Status.values:
                 status = request.POST["status"]
                 alterados = sum(1 for vinculo in vinculos if servicos.alterar_status(vinculo.card, status, request.user))
@@ -548,6 +554,14 @@ def lote(request, organizacao, membro, pk):
         request, ngettext("%(total)s card alterado.", "%(total)s cards alterados.", alterados) % {"total": alterados}
     )
     return voltar
+
+
+def _pessoa_ou_equipe(organizacao, valor):
+    """The people a choice of the list's bulk actions stands for: one, or everyone on a team ("equipe-<id>")."""
+    if valor.startswith(filtros.DA_EQUIPE):
+        equipe = get_object_or_404(equipes_da_organizacao(organizacao), pk=_id(valor.removeprefix(filtros.DA_EQUIPE)))
+        return list(equipe.pessoas.all())
+    return [get_object_or_404(pessoas_da_organizacao(organizacao), pk=_id(valor))]
 
 
 @require_POST
@@ -695,7 +709,8 @@ def card(request, organizacao, membro, numero):
             **(_lote_de_tarefas(request, organizacao) if tarefas and membro.pode("tarefas.gerenciar") else {}),
             # who can be called with an @ in a comment
             "nomes_para_mencionar": sorted(
-                {
+                set(equipes_da_organizacao(organizacao).values_list("nome", flat=True))
+                | {
                     outro.usuario.nome_de_exibicao
                     for outro in Membro.objects.filter(organizacao=organizacao, usuario__is_active=True)
                     .exclude(pk=membro.pk)
