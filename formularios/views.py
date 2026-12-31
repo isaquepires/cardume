@@ -2,6 +2,7 @@ from dataclasses import replace
 
 from django.contrib import messages
 from django.contrib.auth.views import redirect_to_login
+from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -12,10 +13,12 @@ from modulos import ligado
 from organizacoes.acesso import com_organizacao
 from organizacoes.marca import marca_da
 from organizacoes.models import Membro
+from trabalho import planilhas
 from trabalho.models import Fluxo
 
 from . import servicos
 from .forms import FormularioForm, PerguntasFormSet, RespostaForm
+from .lugares import Lugares
 from .models import Formulario
 
 PERMISSAO = "formularios.gerenciar"
@@ -51,18 +54,42 @@ def formulario(request, organizacao, membro, pk=None):
     instancia = formulario or Formulario(organizacao=organizacao)
     dados = request.POST if request.method == "POST" else None
     form = FormularioForm(dados, instance=instancia, membro=membro)
-    perguntas = PerguntasFormSet(dados, instance=instancia, prefix="perguntas")
+    # the places for the answers are those of the flow the form points to, or will
+    fluxo = instancia.coluna.fluxo if formulario else None
+    if dados is not None and form.is_valid():
+        fluxo = form.cleaned_data["coluna"].fluxo
+    lugares = Lugares(organizacao, fluxo)
+    perguntas = PerguntasFormSet(
+        dados, instance=instancia, prefix="perguntas", form_kwargs={"lugares": lugares, "membro": membro}
+    )
     if dados is not None and form.is_valid() and perguntas.is_valid():
         formulario = servicos.salvar_formulario(form, perguntas, por=request.user)
         messages.success(request, _("Formulário %(nome)s salvo.") % {"nome": formulario.nome})
         return redirect("formularios:formulario", slug=organizacao.slug, pk=formulario.pk)
-    respostas = formulario.respostas.select_related("card")[:30] if formulario else []
+    respostas = list(formulario.respostas.select_related("card")[:30]) if formulario else []
+    visiveis = servicos.cards_visiveis(respostas, membro)
     link = request.build_absolute_uri(formulario_url(organizacao, formulario)) if formulario else ""
     return render(
         request,
         "formularios/formulario.html",
-        {"formulario": formulario, "form": form, "perguntas": perguntas, "respostas": respostas, "link": link},
+        {
+            "formulario": formulario,
+            "form": form,
+            "perguntas": perguntas,
+            "respostas": [(resposta, resposta.card_id in visiveis) for resposta in respostas],
+            "link": link,
+            "sem_fluxo": fluxo is None,
+        },
     )
+
+
+@com_organizacao(modulo="formularios", permissao=PERMISSAO)
+def exportar(request, organizacao, membro, pk, formato):
+    """Every answer the form has kept, as a spreadsheet."""
+    if formato not in planilhas.FORMATOS:
+        raise Http404
+    tabela = servicos.tabela_de_respostas(_formulario(organizacao, membro, pk), membro, por=request.user)
+    return planilhas.resposta(tabela, formato)
 
 
 def formulario_url(organizacao, formulario):
@@ -104,15 +131,24 @@ def responder(request, slug, chave):
     }
     if not formulario.ativo:
         return render(request, "formularios/responder.html", {**contexto, "fechado": True})
-    form = RespostaForm(request.POST or None, formulario=formulario)
+    lugares = Lugares(organizacao, formulario.coluna.fluxo)
+    form = RespostaForm(request.POST or None, request.FILES or None, formulario=formulario, lugares=lugares)
     if request.method == "POST" and form.is_valid():
         if form.cleaned_data["site"]:
             # a robot: it is told the answer went, and nothing is kept
             return render(request, "formularios/responder.html", {**contexto, "enviado": True})
         if not servicos.pode_receber(formulario):
             form.add_error(None, _("Muitas respostas agora. Tente de novo em um minuto."))
+        elif membro is None and not servicos.cabem_os_arquivos(formulario, form.arquivos()):
+            form.add_error(None, _("Muitos arquivos agora. Tente mais tarde ou envie arquivos menores."))
         else:
-            servicos.receber(formulario, form.respostas(), request.user if membro else None)
-            return render(request, "formularios/responder.html", {**contexto, "enviado": True})
+            try:
+                servicos.receber(
+                    formulario, form.respostas(), request.user if membro else None, lugares=lugares, valores=form.para_os_modulos()
+                )
+            except ValidationError as erro:
+                form.add_error(None, erro)
+            else:
+                return render(request, "formularios/responder.html", {**contexto, "enviado": True})
     return render(request, "formularios/responder.html", {**contexto, "form": form})
 

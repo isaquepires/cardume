@@ -10,7 +10,7 @@
   <p class="vazio">{% translate "Este formulário não está recebendo respostas agora." %}</p>
 {% else %}
   {% if formulario.descricao %}<div class="descricao">{{ formulario.descricao|formatar }}</div>{% endif %}
-  <form method="post" class="formulario" novalidate>
+  <form method="post" class="formulario" novalidate{% if form.is_multipart %} enctype="multipart/form-data"{% endif %}>
     {% csrf_token %}
     {{ form.non_field_errors }}
     {{ form.aberto_em.errors }}{{ form.aberto_em }}

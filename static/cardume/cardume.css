@@ -559,6 +559,12 @@ tr:has(+ .mais-da-coluna) td { padding-bottom: .2rem; border-bottom: 0; }
 .pergunta { border: 1px solid var(--linha); border-radius: var(--raio); padding: .75rem; margin-bottom: .75rem; background: var(--papel); }
 .pergunta p { margin: .5rem 0; }
 .pergunta .ordem { flex: 0 0 6rem; }
+.pergunta .linha-form { align-items: flex-start; }
+.pergunta .linha-form + .linha-form { margin-top: .75rem; }
+.pergunta .destino { flex: 1 1 16rem; }
+/* only a list has choices, and files always go to the card's files; what has an error always shows */
+.pergunta:not(:has(option[value="lista"]:checked)) .opcoes:not(:has(.errorlist)),
+.pergunta:has(option[value="arquivo"]:checked) :is(.destino, .vira-titulo):not(:has(.errorlist)) { display: none; }
 .formulario-publico h1 { margin-bottom: .75rem; }
 
 /* A card's emails */

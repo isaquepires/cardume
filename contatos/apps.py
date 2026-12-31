@@ -23,6 +23,7 @@ class ContatosConfig(AppConfig):
         ),
         paineis={"card": "contatos/painel_do_card.html", "apagar_card": "contatos/ao_apagar_o_card.html"},
         urls="contatos.urls",
+        respostas_de_formulario="contatos.respostas.receptor",
         busca="contatos.busca.buscar",
         copiar_card="contatos.servicos.copiar_card",
         detalhes_da_capa="contatos.servicos.detalhes_da_capa",

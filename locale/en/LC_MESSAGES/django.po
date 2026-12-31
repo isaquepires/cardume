@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 10:26-0300\n"
+"POT-Creation-Date: 2026-12-31 10:39-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -721,6 +721,16 @@ msgstr "Delete files uploaded by other people"
 msgid "arquivo"
 msgstr "file"
 
+msgid "Não deu para receber os arquivos agora. Tente mais tarde ou avise quem mandou o formulário."
+msgstr "The files could not be received now. Try later, or tell whoever sent you the form."
+
+msgid "Arquivos do card"
+msgstr "Card's files"
+
+#, python-format
+msgid "%(nome)s passa do tamanho máximo de %(limite)s."
+msgstr "%(nome)s is over the maximum size of %(limite)s."
+
 msgid "Imagem de capa"
 msgstr "Cover picture"
 
@@ -729,10 +739,6 @@ msgstr "The organization's files"
 
 msgid "O card é de outra organização."
 msgstr "The card belongs to another organization."
-
-#, python-format
-msgid "%(nome)s passa do tamanho máximo de %(limite)s."
-msgstr "%(nome)s is over the maximum size of %(limite)s."
 
 #, python-format
 msgid "Não há espaço para %(nome)s: a organização tem %(livre)s livres."
@@ -2245,6 +2251,22 @@ msgstr "message"
 msgid "mensagens"
 msgstr "messages"
 
+msgid "Nome do contato"
+msgstr "Contact's name"
+
+msgid "Empresa do contato"
+msgstr "Contact's company"
+
+msgid "Email do contato"
+msgstr "Contact's email"
+
+msgid "Telefone do contato"
+msgstr "Contact's phone"
+
+#, python-format
+msgid "Num formulário, disse ser da empresa %(empresa)s. Confira antes de ligar os dois."
+msgstr "On a form, they said they are from %(empresa)s. Check before linking the two."
+
 #, python-format
 msgid "enviou um e-mail aos contatos: “%(assunto)s”."
 msgstr "emailed the contacts: “%(assunto)s”."
@@ -2933,14 +2955,48 @@ msgstr "Form deleted"
 msgid "apagou o formulário %(formulario)s"
 msgstr "deleted the form %(formulario)s"
 
+msgid "Respostas exportadas"
+msgstr "Answers exported"
+
+#, python-format
+msgid "exportou as respostas do formulário %(formulario)s"
+msgstr "exported the answers to the form %(formulario)s"
+
+msgid "A resposta também vai para"
+msgstr "The answer also goes to"
+
+msgid "Este lugar não existe no fluxo da coluna escolhida. Escolha outro."
+msgstr "The chosen column's flow does not have this place. Choose another one."
+
+msgid "Só a descrição do card"
+msgstr "The card's description only"
+
+msgid "Um arquivo não dá nome ao card."
+msgstr "A file cannot name the card."
+
+#, python-format
+msgid "“%(lugar)s” não recebe respostas do tipo “%(tipo)s”."
+msgstr "“%(lugar)s” does not take answers of the type “%(tipo)s”."
+
+#, python-format
+msgid "“%(lugar)s” não tem estas opções: %(opcoes)s."
+msgstr "“%(lugar)s” does not have these choices: %(opcoes)s."
+
 msgid "Escreva as opções da lista, uma por linha."
 msgstr "Write the list's choices, one per line."
+
+msgid "Outra pergunta já vai para este lugar."
+msgstr "Another question already goes to this place."
 
 msgid "O formulário precisa de pelo menos uma pergunta."
 msgstr "The form needs at least one question."
 
 msgid "Só uma pergunta pode dar o título ao card."
 msgstr "Only one question can give the card its title."
+
+#, python-format
+msgid "Mande até %(total)s arquivos."
+msgstr "Send up to %(total)s files."
 
 msgid "O formulário ficou aberto tempo demais. Recarregue a página e envie de novo."
 msgstr "The form stayed open too long. Reload the page and send it again."
@@ -3011,9 +3067,24 @@ msgstr "becomes the card's title"
 msgid "A resposta a esta pergunta dá nome ao card."
 msgstr "The answer to this question names the card."
 
+msgid "a resposta também vai para"
+msgstr "the answer also goes to"
+
+msgid "ordem"
+msgstr "order"
+
 #, python-format
 msgid "Resposta ao formulário %(nome)s:"
 msgstr "Answer to the form %(nome)s:"
+
+msgid "Respostas"
+msgstr "Answers"
+
+msgid "Recebida em"
+msgstr "Received on"
+
+msgid "Título do card"
+msgstr "Card title"
 
 msgid "Novo formulário"
 msgstr "New form"
@@ -3040,11 +3111,20 @@ msgstr "Questions"
 msgid "Para mais perguntas, salve e volte: aparecem novas em branco."
 msgstr "For more questions, save and come back: new blank ones show up."
 
+msgid "Depois de salvar, as respostas também podem ir para os campos personalizados do fluxo."
+msgstr "After you save, the answers can also go to the flow's custom fields."
+
 msgid "Salvar formulário"
 msgstr "Save form"
 
 msgid "Últimas respostas"
 msgstr "Latest answers"
+
+msgid "Baixar todas em Excel"
+msgstr "Download all as Excel"
+
+msgid "Baixar em CSV"
+msgstr "Download as CSV"
 
 msgid "Apagar a resposta"
 msgstr "Delete the answer"
@@ -3098,6 +3178,9 @@ msgstr "Answer deleted. Its card stays."
 
 msgid "Muitas respostas agora. Tente de novo em um minuto."
 msgstr "Too many answers right now. Try again in a minute."
+
+msgid "Muitos arquivos agora. Tente mais tarde ou envie arquivos menores."
+msgstr "Too many files right now. Try later, or send smaller ones."
 
 msgid "Registro de horas"
 msgstr "Time tracking"
@@ -3236,9 +3319,6 @@ msgstr "Timesheet"
 
 msgid "Baixar os registros em Excel"
 msgstr "Download the entries as Excel"
-
-msgid "Baixar em CSV"
-msgstr "Download as CSV"
 
 msgid "Período"
 msgstr "Period"
@@ -4459,6 +4539,9 @@ msgstr "Tell us what you need and we will get in touch."
 msgid "O que você precisa?"
 msgstr "What do you need?"
 
+msgid "Arquivos que ajudem a entender o pedido"
+msgstr "Files that help us understand the request"
+
 msgid "Projetos de clientes"
 msgstr "Client projects"
 
@@ -4545,6 +4628,9 @@ msgstr "Describe your request. We reply by email."
 
 msgid "Descreva o pedido"
 msgstr "Describe the request"
+
+msgid "Imagens ou arquivos do problema"
+msgstr "Pictures or files of the problem"
 
 msgid "Conteúdo"
 msgstr "Content"
@@ -7782,9 +7868,6 @@ msgstr "Intake"
 
 msgid "Andamento"
 msgstr "In progress"
-
-msgid "ordem"
-msgstr "order"
 
 msgid "limite de WIP"
 msgstr "WIP limit"

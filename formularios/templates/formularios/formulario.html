@@ -14,7 +14,7 @@
   </section>
 {% endif %}
 
-<form method="post" class="formulario">
+<form method="post" class="formulario{% if formulario %} espaco-acima{% endif %}">
   {% csrf_token %}
   {{ form.non_field_errors }}
   {% for campo in form %}
@@ -37,15 +37,18 @@
           <div>{{ pergunta.tipo.label_tag }} {{ pergunta.tipo }}</div>
           <div class="ordem">{{ pergunta.ordem.label_tag }} {{ pergunta.ordem }}</div>
         </div>
-        <p>{{ pergunta.opcoes.errors }}{{ pergunta.opcoes.label_tag }} {{ pergunta.opcoes }}<span class="ajuda">{{ pergunta.opcoes.help_text }}</span></p>
+        <div class="linha-form">
+          <div class="opcoes">{{ pergunta.opcoes.errors }}{{ pergunta.opcoes.label_tag }} {{ pergunta.opcoes }}<span class="ajuda">{{ pergunta.opcoes.help_text }}</span></div>
+          <div class="destino">{{ pergunta.destino.errors }}{{ pergunta.destino.label_tag }} {{ pergunta.destino }}</div>
+        </div>
         <div class="linha-form">
           <div class="campo-marcar">{{ pergunta.obrigatoria }}{{ pergunta.obrigatoria.label_tag }}</div>
-          <div class="campo-marcar">{{ pergunta.titulo }}{{ pergunta.titulo.label_tag }}</div>
+          <div class="campo-marcar vira-titulo">{{ pergunta.titulo.errors }}{{ pergunta.titulo }}{{ pergunta.titulo.label_tag }}</div>
           {% if pergunta.instance.pk %}<div class="campo-marcar">{{ pergunta.DELETE }}<label for="{{ pergunta.DELETE.id_for_label }}">{% translate "Apagar" %}</label></div>{% endif %}
         </div>
       </div>
     {% endfor %}
-    <p class="ajuda">{% translate "Para mais perguntas, salve e volte: aparecem novas em branco." %}</p>
+    <p class="ajuda">{% translate "Para mais perguntas, salve e volte: aparecem novas em branco." %}{% if sem_fluxo %} {% translate "Depois de salvar, as respostas também podem ir para os campos personalizados do fluxo." %}{% endif %}</p>
   </fieldset>
   <button type="submit">{% translate "Salvar formulário" %}</button>
 </form>
@@ -54,11 +57,15 @@
   <section class="secao espaco-acima" aria-labelledby="titulo-respostas">
     <h2 id="titulo-respostas">{% translate "Últimas respostas" %}</h2>
     {% if respostas %}
+      <p class="acoes">
+        <a class="botao botao-secundario" href="{% url 'formularios:exportar' organizacao.slug formulario.pk 'xlsx' %}" download>{% translate "Baixar todas em Excel" %}</a>
+        <a class="botao botao-texto" href="{% url 'formularios:exportar' organizacao.slug formulario.pk 'csv' %}" download>{% translate "Baixar em CSV" %}</a>
+      </p>
       <ul class="lista">
-        {% for resposta in respostas %}
+        {% for resposta, ve_o_card in respostas %}
           <li>
             <span class="pequeno suave">{{ resposta.recebida_em|date:"SHORT_DATETIME_FORMAT" }}</span>
-            {% if resposta.card %}<a href="{% url 'trabalho:card' organizacao.slug resposta.card.numero %}">#{{ resposta.card.numero }} {{ resposta.card.titulo }}</a>{% endif %}
+            {% if ve_o_card %}<a href="{% url 'trabalho:card' organizacao.slug resposta.card.numero %}">#{{ resposta.card.numero }} {{ resposta.card.titulo }}</a>{% endif %}
             <form method="post" action="{% url 'formularios:apagar_resposta' organizacao.slug resposta.pk %}" class="direita">
               {% csrf_token %}<input type="hidden" name="formulario" value="{{ formulario.pk }}">
               <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar a resposta" %}</button>

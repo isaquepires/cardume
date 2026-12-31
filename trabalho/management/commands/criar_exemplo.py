@@ -3,7 +3,7 @@
 Only runs with DEBUG=True: the example accounts have a known password and must never exist in a real installation.
 """
 
-from datetime import timedelta
+from datetime import time, timedelta
 from email.utils import make_msgid
 
 from django.apps import apps
@@ -141,6 +141,7 @@ EM_INGLES = {
     "Empresa": "Company",
     "Email": "Email",
     "Telefone": "Phone",
+    "Arquivos que ajudem a entender o pedido": "Files that help us understand the request",
     "O que você precisa?": "What do you need?",
     "Site\nCampanha\nIdentidade visual\nRedes sociais": "Website\nCampaign\nBrand identity\nSocial media",
     "Detalhes": "Details",
@@ -417,7 +418,7 @@ class Command(BaseCommand):
         )
         servicos.criar_tarefa(
             organizacao, t("Aprovar o layout com o cliente"), ana, card=site, responsavel=pessoas["Bia Lima"],
-            prazo=hoje + timedelta(days=1), grupo=no_site, marco=True,
+            prazo=hoje + timedelta(days=1), hora=time(15), grupo=no_site, marco=True,
         )
         feita = servicos.criar_tarefa(
             organizacao, t("Reunião de briefing"), ana, card=site, responsavel=ana, grupo=briefing
@@ -828,19 +829,20 @@ class Command(BaseCommand):
             descricao=t("Conte o que você precisa e respondemos em até um dia útil."),
             coluna=colunas_comercial[0],
         )
-        for ordem, (rotulo, tipo, obrigatoria, opcoes, titulo) in enumerate(
+        for ordem, (rotulo, tipo, obrigatoria, opcoes, titulo, destino) in enumerate(
             (
-                ("Seu nome", Tipo.TEXTO, True, "", True),
-                ("Empresa", Tipo.TEXTO, False, "", False),
-                ("Email", Tipo.EMAIL, True, "", False),
-                ("Telefone", Tipo.TELEFONE, False, "", False),
-                ("O que você precisa?", Tipo.LISTA, True, "Site\nCampanha\nIdentidade visual\nRedes sociais", False),
-                ("Detalhes", Tipo.PARAGRAFO, False, "", False),
+                ("Seu nome", Tipo.TEXTO, True, "", True, "contatos.nome"),
+                ("Empresa", Tipo.TEXTO, False, "", False, "contatos.empresa"),
+                ("Email", Tipo.EMAIL, True, "", False, "contatos.email"),
+                ("Telefone", Tipo.TELEFONE, False, "", False, "contatos.telefone"),
+                ("O que você precisa?", Tipo.LISTA, True, "Site\nCampanha\nIdentidade visual\nRedes sociais", False, ""),
+                ("Detalhes", Tipo.PARAGRAFO, False, "", False, ""),
+                ("Arquivos que ajudem a entender o pedido", Tipo.ARQUIVO, False, "", False, ""),
             )
         ):
             Pergunta.objects.create(
                 formulario=formulario, rotulo=t(rotulo), tipo=tipo, obrigatoria=obrigatoria,
-                opcoes=t(opcoes) if opcoes else "", titulo=titulo, ordem=ordem,
+                opcoes=t(opcoes) if opcoes else "", titulo=titulo, destino=destino, ordem=ordem,
             )
 
     def _atendimento(self, organizacao, colunas_comercial):

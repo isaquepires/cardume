@@ -41,17 +41,26 @@ def _regra(nome, coluna, *, atraso=0, condicoes=None, status="", tarefa=None, pr
     }
 
 
-def _formulario(nome, descricao, perguntas):
+def _formulario(nome, descricao, perguntas, contato=()):
     """A public form that drops its answers in the flow's first column. Each question: (label, type, required,
-    names the card), plus a list's choices."""
+    names the card), plus a list's choices. `contato` says what the first questions tell of the contact who answers, in
+    order (None for nothing)."""
+    destinos = [f"contatos.{campo}" if campo else "" for campo in contato]
     return {
         "nome": nome,
         "descricao": descricao,
         "coluna": 0,
         "publico": True,
         "perguntas": [
-            {"rotulo": rotulo, "tipo": tipo, "obrigatoria": obrigatoria, "titulo": titulo, "opcoes": list(opcoes)}
-            for rotulo, tipo, obrigatoria, titulo, *opcoes in perguntas
+            {
+                "rotulo": rotulo,
+                "tipo": tipo,
+                "obrigatoria": obrigatoria,
+                "titulo": titulo,
+                "opcoes": list(opcoes),
+                "destino": destinos[i] if i < len(destinos) else "",
+            }
+            for i, (rotulo, tipo, obrigatoria, titulo, *opcoes) in enumerate(perguntas)
         ],
     }
 
@@ -117,7 +126,9 @@ EMBUTIDOS = [
                             (_("Email"), "email", True, False),
                             (_("Telefone"), "telefone", False, False),
                             (_("O que você precisa?"), "paragrafo", True, False),
+                            (_("Arquivos que ajudem a entender o pedido"), "arquivo", False, False),
                         ),
+                        contato=("nome", "empresa", "email", "telefone"),
                     )
                 ]
             },
@@ -184,7 +195,9 @@ EMBUTIDOS = [
                             (_("Seu nome"), "texto", True, False),
                             (_("Email"), "email", True, False),
                             (_("Descreva o pedido"), "paragrafo", True, False),
+                            (_("Imagens ou arquivos do problema"), "arquivo", False, False),
                         ),
+                        contato=(None, "nome", "email"),
                     )
                 ]
             },
@@ -250,7 +263,8 @@ EMBUTIDOS = [
                             (_("Email"), "email", True, False),
                             (_("Telefone"), "telefone", False, False),
                             (_("Vaga"), "texto", True, False),
-                            (_("Link do currículo ou do LinkedIn"), "texto", True, False),
+                            (_("Currículo"), "arquivo", False, False),
+                            (_("Link do currículo ou do LinkedIn"), "texto", False, False),
                             (_("Por que você quer trabalhar conosco?"), "paragrafo", False, False),
                         ),
                     )

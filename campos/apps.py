@@ -16,6 +16,7 @@ class CamposConfig(AppConfig):
         ),
         paineis={"card": "campos/painel_do_card.html", "configurar_fluxo": "campos/painel_do_fluxo.html"},
         urls="campos.urls",
+        respostas_de_formulario="campos.respostas.receptor",
         por_fluxo=True,
         detalhes_da_capa="campos.regras.detalhes_da_capa",
         resumos_das_colunas="campos.regras.resumos_das_colunas",

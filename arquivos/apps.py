@@ -23,6 +23,7 @@ class ArquivosConfig(AppConfig):
         ),
         paineis={"card": "arquivos/painel_do_card.html", "apagar_card": "arquivos/ao_apagar_o_card.html"},
         urls="arquivos.urls",
+        respostas_de_formulario="arquivos.respostas.receptor",
         busca="arquivos.servicos.buscar",
         permissoes=(
             Permissao("arquivos.ver", _("Ver os arquivos da organização (os dos cards seguem quem vê o card)")),

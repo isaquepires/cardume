@@ -3,9 +3,15 @@ import secrets
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from modulos.respostas import ARQUIVO
+
 
 def _chave():
     return secrets.token_urlsafe(12)
+
+
+def separar_opcoes(texto):
+    return [linha.strip() for linha in texto.splitlines() if linha.strip()]
 
 
 class Formulario(models.Model):
@@ -50,6 +56,7 @@ class Pergunta(models.Model):
         DATA = "data", _("Data")
         LISTA = "lista", _("Uma opção de uma lista")
         SIM_NAO = "sim_nao", _("Sim ou não")
+        ARQUIVO = ARQUIVO, _("Arquivos")
 
     formulario = models.ForeignKey(Formulario, on_delete=models.CASCADE, related_name="perguntas")
     rotulo = models.CharField(_("pergunta"), max_length=200)
@@ -59,7 +66,9 @@ class Pergunta(models.Model):
     titulo = models.BooleanField(
         _("vira o título do card"), default=False, help_text=_("A resposta a esta pergunta dá nome ao card.")
     )
-    ordem = models.PositiveSmallIntegerField(default=0)
+    # the code of a place a module offers (`modulos.respostas.DestinoDaResposta`)
+    destino = models.CharField(_("a resposta também vai para"), max_length=80, blank=True)
+    ordem = models.PositiveSmallIntegerField(_("ordem"), default=0)
 
     class Meta:
         ordering = ["ordem", "pk"]
@@ -68,7 +77,7 @@ class Pergunta(models.Model):
         return self.rotulo
 
     def lista_de_opcoes(self):
-        return [linha.strip() for linha in self.opcoes.splitlines() if linha.strip()]
+        return separar_opcoes(self.opcoes)
 
 
 class Resposta(models.Model):

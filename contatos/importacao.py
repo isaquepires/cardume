@@ -224,7 +224,7 @@ class ImportarContatos(Importador):
             grupos[chave] = servicos.criar_grupo(organizacao, nome)
 
         # the companies first, for the people to point at them
-        empresas = _empresas(organizacao)
+        empresas = empresas_por_nome(organizacao)
         contatos = {}
         for tipo in (Tipo.EMPRESA, Tipo.PESSOA):
             posicoes = [i for i, novo in enumerate(previa.novos) if novo.tipo == tipo]
@@ -372,7 +372,7 @@ def _aceito(codigo, texto):
 # Settling what is new
 
 
-def _empresas(organizacao):
+def empresas_por_nome(organizacao):
     """The organization's companies by name; of two with the same name, the first one created."""
     empresas = Contato.objects.filter(organizacao=organizacao, tipo=Tipo.EMPRESA).order_by("-pk")
     return {normalizar(empresa.nome): empresa for empresa in empresas}
@@ -417,7 +417,7 @@ def _escolher(previa, lidos, opcoes, organizacao):
         if conhecidos is not None:
             conhecidos.anotar(novo.tipo, novo.nome, novo.empresa, novo.email)
         ficam.append(novo)
-    existentes = set(_empresas(organizacao)) | {normalizar(novo.nome) for novo in ficam if novo.tipo == Tipo.EMPRESA}
+    existentes = set(empresas_por_nome(organizacao)) | {normalizar(novo.nome) for novo in ficam if novo.tipo == Tipo.EMPRESA}
     citadas = {}
     for novo in ficam:
         if novo.empresa and normalizar(novo.empresa) not in existentes:

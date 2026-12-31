@@ -125,6 +125,8 @@ class Modulo:
       `modulos.importacao.Destino` objects that know how to save it (custom fields);
     - `importador`: dotted path of a `modulos.importacao.Importador`, for the import module to bring from files what
       belongs to this one, besides cards (contacts);
+    - `respostas_de_formulario`: dotted path of a `modulos.respostas.ReceptorDeRespostas`, for what the module does with
+      the answers of the forms, besides the card (the contact who answered, custom fields, files);
     - `acoes_de_automacao`: dotted paths, in a tuple, of `modulos.automacao.AcaoDeAutomacao`s, something the module can do for a rule
       of the automations (fill in custom fields, email the contacts);
     - `busca`: dotted path of a function that receives the `Membro` searching, the text and the most results to show,
@@ -166,6 +168,7 @@ class Modulo:
     importar_fluxo: str | None = None
     destinos_de_importacao: str | None = None
     importador: str | None = None
+    respostas_de_formulario: str | None = None
     acoes_de_automacao: tuple[str, ...] = ()
     busca: str | None = None
     copiar_card: str | None = None
@@ -353,6 +356,14 @@ def importadores(membro):
         if modulo.importador and (importador := import_string(modulo.importador)).pode(membro):
             feitos[modulo.codigo] = importador
     return feitos
+
+
+def receptores_de_respostas(organizacao, fluxo):
+    """What the modules do with the answers of a form that fills the flow, as (module, ReceptorDeRespostas) pairs.
+    `fluxo` is None for a form without a column yet."""
+    for modulo in ligados_no_fluxo(fluxo) if fluxo is not None else ligados(organizacao):
+        if modulo.respostas_de_formulario:
+            yield modulo, import_string(modulo.respostas_de_formulario)
 
 
 def acoes_de_automacao(fluxo):

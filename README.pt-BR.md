@@ -9,7 +9,7 @@
 
 <p align="center"><em>"Feito com vibe coding, como peixe no rio: só segue o fluxo."</em></p>
 
-![O quadro do fluxo Comercial, ao lado do menu com os fluxos por categoria: cada coluna é uma etapa, e a coluna "Proposta enviada" está amarela porque tem 4 cards para um limite de 3. Os cards que pedem atenção ficam amarelos e os que pedem ação, vermelhos, com o motivo escrito neles: atrasado, parado há 8 dias, vence em 2 dias. Cada card mostra as pessoas e o prazo no alto, o valor da proposta, um campo personalizado deste fluxo, os contatos e as tags, e alguns têm uma imagem de capa](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/board.png)
+![O quadro do fluxo Comercial, ao lado do menu com os fluxos por categoria: cada coluna é uma etapa, e a coluna "Proposta enviada" está amarela porque tem 4 cards para um limite de 3. Abaixo do nome das duas últimas colunas está a soma das propostas. Os cards que pedem atenção ficam amarelos e os que pedem ação, vermelhos, com o motivo escrito neles: atrasado, parado há 8 dias, vence em 2 dias. Cada card mostra as pessoas e o prazo no alto, o valor da proposta, um campo personalizado deste fluxo, os contatos e as tags; um está marcado como aguardando, e alguns têm uma imagem de capa](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/board.png)
 
 No Cardume, cada projeto, cliente, chamado ou pedido é um **card**, e o mesmo card pode estar em **vários fluxos ao mesmo tempo**: o projeto de um cliente passa pelo fluxo de vendas, pelo de produção e pelo de cobrança, cada um na sua etapa, sem cópias. Tudo o que acontece com um card fica na linha do tempo dele.
 
@@ -46,7 +46,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Modelos de fluxo:** comece um fluxo de um modelo pronto ou de um seu; o modelo guarda as colunas, os limites e os tempos previstos e também os campos personalizados, as automações e os limites dos sinais de cor do fluxo. Os grupos de tarefas prontos fazem o mesmo dentro do card: guarde uma vez as tarefas de um briefing ou de uma entrega e ponha todas com um clique.
 - **Só o que você usa:** cada organização pode desligar recursos do núcleo de que não precisa (a visão em lista, um card em vários fluxos, cards filhos, grupos de tarefas, várias tarefas de uma vez, tags em tarefas, marcos de entrega, transformar tarefas em cards, tarefas privadas, cards secretos), para as telas ficarem simples.
 - **Contatos:** clientes, fornecedores e parceiros, pessoas e empresas, em grupos, com os campos que a sua empresa precisar, e ligados aos cards; a página de cada contato junta todos os cards e e-mails dele, cada card manda e-mails aos seus contatos e guarda a conversa, e os dados de um contato podem ser baixados ou apagados quando a pessoa pedir.
-- **Formulários:** páginas com perguntas, públicas ou para a equipe, cujas respostas viram cards num fluxo, como um pedido de orçamento; protegidas contra robôs sem rastrear ninguém.
+- **Formulários:** páginas com perguntas, públicas ou para a equipe, cujas respostas viram cards num fluxo, como um pedido de orçamento. Quem responde pode anexar arquivos, e as respostas podem criar o contato e preencher os campos personalizados do card. Baixe todas em Excel ou CSV. Protegidas contra robôs sem rastrear ninguém.
 - **Arquivos** nos cards e da organização, guardados no banco junto com todo o resto, então um só backup guarda tudo; com limite por arquivo e cota de espaço por organização. Uma imagem do card pode ir na capa dele no quadro.
 - **Agenda:** compromissos de um card ou da equipe, privados se for preciso, num calendário do mês com os prazos de cards e tarefas; cada pessoa acompanha a sua no Google Agenda, no Outlook ou no celular por um link só dela.
 - **Caixa de atendimento:** um endereço de e-mail da organização; cada conversa nova vira um card na coluna que você escolher, com o remetente como contato, e as respostas, de um lado e do outro, ficam no card.
@@ -70,7 +70,7 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 **O mesmo card em outro fluxo.** O fluxo Produção tem alguns dos mesmos cards do fluxo Comercial, cada um na sua etapa. O card #3 está vermelho porque está há 5 dias na coluna "Revisão do cliente", mais que o dobro das 48 horas previstas para ela. A linha "Aprovado pelo cliente" é um campo personalizado deste fluxo.
 
-![O quadro do fluxo Produção com quatro colunas, de Briefing a Entregue: um card que vence em 2 dias e outro muito acima do tempo previsto](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/production.png)
+![O quadro do fluxo Produção com quatro colunas, de Briefing a Entregue: a Revisão do cliente tem uma responsável e instruções para abrir, um card vence em 2 dias e outro está muito acima do tempo previsto](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/production.png)
 
 **A visão em lista.** O mesmo fluxo Comercial como uma tabela que se ordena por qualquer coluna, com os sinais de cor e o valor da proposta. Os cards marcados podem ser movidos, receber tags, um líder ou um status de uma vez, e a lista sai em Excel ou CSV.
 
@@ -78,7 +78,7 @@ Estas telas usam os dados inventados do comando `criar_exemplo`.
 
 **A página do card.** As pessoas, o prazo, o status, os marcos de entrega e os fluxos no alto, e as tarefas em grupos abaixo. A conversa fica ao lado: os comentários e cada mudança registrada, inclusive os e-mails com o cliente, ou só os comentários.
 
-![A página do card #1: o líder, a equipe, o prazo e o status, um marco de entrega, os dois fluxos em que ele está, as tarefas em dois grupos e, ao lado, a linha do tempo, com a caixa para um comentário novo e um comentário da Bia Lima](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
+![A página do card #1: o líder, a equipe, o prazo e o status, um marco de entrega com a hora, os dois fluxos em que ele está, as tarefas em dois grupos e, ao lado, a linha do tempo, com a caixa para um comentário novo e um comentário da Bia Lima](https://raw.githubusercontent.com/isaquepires/cardume/main/docs/images/pt-BR/card.png)
 
 Embaixo das tarefas ficam os detalhes, cada um de um módulo que pode ser desligado: os compromissos e arquivos do card, os campos personalizados de cada fluxo, os cards filhos, os contatos, as horas e o portal do cliente.
 

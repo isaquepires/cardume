@@ -36,5 +36,6 @@ class FormulariosConfig(AppConfig):
                 "formulario_criado": (_("Formulário criado"), _("criou o formulário %(formulario)s em %(fluxo)s")),
                 "formulario_alterado": (_("Formulário alterado"), _("alterou o formulário %(formulario)s em %(fluxo)s")),
                 "formulario_apagado": (_("Formulário apagado"), _("apagou o formulário %(formulario)s")),
+                "respostas_exportadas": (_("Respostas exportadas"), _("exportou as respostas do formulário %(formulario)s")),
             }
         )

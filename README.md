@@ -11,7 +11,7 @@
 
 <p align="center"><em>"Vibe coded, like fish in a river: it just goes with the flow."</em></p>
 
-![The Sales flow board, beside the menu with the flows by category: each column is a stage, and the "Proposal sent" column is yellow because it holds 4 cards against a limit of 3. Cards that need attention are yellow and those that need action are red, with the reason written on them: overdue, idle for 8 days, due in 2 days. Each card shows its people and due date on top, its proposal value, a custom field of this flow, its contacts and its tags, and some have a cover picture](docs/images/board.png)
+![The Sales flow board, beside the menu with the flows by category: each column is a stage, and the "Proposal sent" column is yellow because it holds 4 cards against a limit of 3. Under the names of the last two columns is the total of their proposals. Cards that need attention are yellow and those that need action are red, with the reason written on them: overdue, idle for 8 days, due in 2 days. Each card shows its people and due date on top, its proposal value, a custom field of this flow, its contacts and its tags; one is marked as waiting, and some have a cover picture](docs/images/board.png)
 
 In Cardume, every project, client, ticket or request is a **card**, and the same card can live in **several flows at once**: a client's project moves through the sales flow, the production flow and the billing flow, each at its own stage, with no copies. Everything that happens to a card is kept in its timeline.
 
@@ -48,7 +48,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Flow templates:** start a flow from a ready-made one or from one of your own; a template keeps the columns, limits and expected times and also the flow's custom fields, automations and color signal limits. Ready-made groups of tasks work the same way inside a card: keep a briefing's or a delivery's tasks once and add them all with one click.
 - **Only what you use:** each organization can turn off core features it does not need (the list view, one card in several flows, child cards, task groups, bulk actions on tasks, tags on tasks, delivery milestones, turning tasks into cards, private tasks, secret cards), so its screens stay simple.
 - **Contacts:** clients, suppliers and partners, people and companies, in groups, with the fields your business needs, and linked to cards; each contact's page gathers all their cards and emails, each card emails its contacts and keeps the conversation, and a contact's data can be downloaded or deleted when the person asks.
-- **Forms:** pages with questions, public or for your team, whose answers become cards in a flow, like a quote request; protected against robots without tracking anyone.
+- **Forms:** pages with questions, public or for your team, whose answers become cards in a flow, like a quote request. People can attach files, and the answers can create the contact and fill in the card's custom fields. Download them all as Excel or CSV. Protected against robots without tracking anyone.
 - **Files** on cards and of the organization, kept in the database with everything else, so one backup holds it all; a size limit per file and a storage quota per organization. A card's picture can go on its face on the board.
 - **Calendar:** events of a card or of the team, private if need be, on a month calendar with the due dates of cards and tasks; anyone follows theirs in Google Calendar, Outlook or on their phone through a private link.
 - **Service inbox:** an email address for the organization; each new conversation becomes a card in the column you choose, with the sender as a contact, and the replies, both ways, stay on the card.
@@ -72,7 +72,7 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
 **The same card in another flow.** The Production flow holds some of the same cards as the Sales flow, each at its own stage. Card #3 is red because it has been in the "Client review" column for 5 days, more than twice the 48 hours expected there. The "Approved by the client" line is a custom field of this flow.
 
-![The Production flow board with four columns, from Briefing to Delivered: one card due in 2 days and one far over its expected time](docs/images/production.png)
+![The Production flow board with four columns, from Briefing to Delivered: Client review has an owner and instructions to open, one card is due in 2 days and one is far over its expected time](docs/images/production.png)
 
 **The list view.** The same Sales flow as a table that sorts by any column, with the color signals and the proposal value. Marked cards can be moved, tagged, given a lead or a status at once, and the list downloads as Excel or CSV.
 
@@ -80,7 +80,7 @@ These screens use the made-up data from `manage.py criar_exemplo --idioma en`.
 
 **The card page.** The people, due date, status, delivery milestones and flows on top, and the tasks in groups below. The conversation stays alongside: comments and every recorded change, including the emails with the client, or the comments only.
 
-![The page of card #1: its lead, team, due date and status, a delivery milestone, the two flows it belongs to, the tasks in two groups, and beside them the timeline, with a box for a new comment and a comment from Bia Lima](docs/images/card.png)
+![The page of card #1: its lead, team, due date and status, a delivery milestone with its time, the two flows it belongs to, the tasks in two groups, and beside them the timeline, with a box for a new comment and a comment from Bia Lima](docs/images/card.png)
 
 Under the tasks are the details, each from a module that can be turned off: the card's events and files, the custom fields of each flow, its child cards, contacts, hours and client portal.
 
