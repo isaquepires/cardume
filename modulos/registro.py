@@ -108,6 +108,9 @@ class Modulo:
       card page of organizations that have the module on;
     - `detalhes_da_capa`: the same, yielding `(vinculo, Detalhe)` pairs, for the lines the card faces on the board
       show under the title;
+    - `resumos_das_colunas`: dotted path of a function that receives a flow and the query of its links on the board (the
+      ones the member sees, after the filters, in no need of loading: a flow piles up thousands) and yields `(column id,
+      Detalhe)` pairs, for a line at the top of the column that sums up its cards (the total of a number);
     - `imagens_da_capa`: dotted path of a function that receives the organization and flow links and yields
       `(vinculo, address)` pairs, for a picture on top of the card faces;
     - `preparar_tarefas`: dotted path of a function that receives a list of tasks and sets on them, in one go, what
@@ -156,6 +159,7 @@ class Modulo:
     periodicas: tuple[str, ...] = ()
     sinais_de_cor: str | None = None
     detalhes_da_capa: str | None = None
+    resumos_das_colunas: str | None = None
     imagens_da_capa: str | None = None
     preparar_tarefas: str | None = None
     exportar_fluxo: str | None = None
@@ -274,6 +278,17 @@ def detalhes_da_capa(organizacao, vinculos):
             vinculos_do_modulo = _nos_fluxos_ligados(modulo, vinculos)
             if vinculos_do_modulo:
                 yield from import_string(modulo.detalhes_da_capa)(vinculos_do_modulo)
+
+
+def resumos_das_colunas(fluxo, vinculos):
+    """What the modules on in the flow say of all the cards of each column, as {column id: [Detalhe, ...]}. `vinculos`
+    is the query of the links on the board."""
+    resumos = {}
+    for modulo in ligados_no_fluxo(fluxo):
+        if modulo.resumos_das_colunas:
+            for coluna, detalhe in import_string(modulo.resumos_das_colunas)(fluxo, vinculos):
+                resumos.setdefault(coluna, []).append(detalhe)
+    return resumos
 
 
 def imagens_da_capa(organizacao, vinculos):

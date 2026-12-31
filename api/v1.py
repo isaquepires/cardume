@@ -46,7 +46,7 @@ def _pessoa_do_filtro(texto, membro):
 
 
 def _fluxos(membro):
-    return Fluxo.objects.visiveis_para(membro).select_related("organizacao").prefetch_related("colunas")
+    return Fluxo.objects.visiveis_para(membro).select_related("organizacao").prefetch_related("colunas__responsavel")
 
 
 def _ids_dos_fluxos(membro):

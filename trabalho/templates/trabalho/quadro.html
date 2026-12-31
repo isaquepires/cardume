@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static i18n modulos %}
+{% load static i18n modulos textos %}
 {% block titulo %}{{ fluxo.nome }}{% endblock %}
 {% block classe_main %}pagina-quadro{% endblock %}
 
@@ -11,7 +11,7 @@
 
 {# texts the board script needs, with {placeholders} it fills in #}
 {# data-ao-vivo says what a region shows, for whoever keeps it up to date (the aovivo module) #}
-<div class="quadro" id="quadro" data-ao-vivo="fluxo-{{ fluxo.pk }}" {% if pode_arrastar %}data-quadro{% endif %}
+<div class="quadro" id="quadro" data-ao-vivo="fluxo-{{ fluxo.pk }}" {% if pode_arrastar %}data-quadro{% endif %}{% if tem_resumos %} data-com-resumos{% endif %}
      data-texto-contagem="{% blocktranslate with total='{total}' limite='{limite}' %}{{ total }} de {{ limite }}{% endblocktranslate %}"
      data-texto-movido="{% blocktranslate with card='{card}' coluna='{coluna}' %}{{ card }} está em {{ coluna }}.{% endblocktranslate %}"
      data-texto-erro="{% translate 'Não deu para mover o card. A página vai recarregar com a posição salva.' %}">
@@ -20,9 +20,14 @@
       <header class="raia-topo">
         <h2 id="raia-{{ coluna.pk }}">{{ coluna.nome }}</h2>
         {% if coluna.tipo != "andamento" %}<span class="raia-tipo">{{ coluna.get_tipo_display }}</span>{% endif %}
+        {% if coluna.responsavel %}{% blocktranslate with nome=coluna.responsavel.nome_de_exibicao asvar quem %}Responsável: {{ nome }}{% endblocktranslate %}<span class="avatar cor-{{ coluna.responsavel.cor }}" role="img" aria-label="{{ quem }}" title="{{ quem }}">{{ coluna.responsavel.iniciais }}</span>{% endif %}
         <span class="raia-contagem" data-contagem
               title="{% if coluna.limite_wip %}{% translate 'Cards na coluna e o limite de WIP' %}{% else %}{% translate 'Cards na coluna' %}{% endif %}">{% if coluna.limite_wip %}{% blocktranslate with total=coluna.total limite=coluna.limite_wip %}{{ total }} de {{ limite }}{% endblocktranslate %}{% else %}{{ coluna.total }}{% endif %}</span>
       </header>
+      <dl class="raia-resumo" id="resumo-{{ coluna.pk }}"{% if not coluna.resumo %} hidden{% endif %}>{% for detalhe in coluna.resumo %}<div><dt>{{ detalhe.rotulo }}</dt><dd>{{ detalhe.texto }}</dd></div>{% endfor %}</dl>
+      {% if coluna.instrucoes %}
+        <details class="raia-instrucoes"><summary>{% translate "Instruções" %}</summary><div>{{ coluna.instrucoes|formatar }}</div></details>
+      {% endif %}
       {% if coluna.sem_entrada_a_mao %}
         <p class="raia-sozinha">{% icone "cadeado" %}{% translate "Os cards chegam aqui sozinhos" %}</p>
       {% elif membro.permite.cards.criar %}

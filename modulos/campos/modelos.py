@@ -23,6 +23,11 @@ class Tipo(models.TextChoices):
     PESSOA = "pessoa", _("Pessoa da organização")
 
 
+def numero_curto(numero):
+    """A number as people read it, with no cents when it has none."""
+    return number_format(numero, decimal_pos=0 if numero == numero.to_integral_value() else 2, force_grouping=True)
+
+
 class CampoBase(models.Model):
     """What the field is called and what kind of value it takes."""
 
@@ -91,8 +96,7 @@ class ValorBase(models.Model):
                 return urlsplit(self.texto).netloc or self.texto
             return self.texto
         if tipo == Tipo.NUMERO:
-            casas = 0 if self.numero == self.numero.to_integral_value() else 2
-            return number_format(self.numero, decimal_pos=casas, force_grouping=True)
+            return numero_curto(self.numero)
         if tipo == Tipo.DATA:
             return date_format(self.data, "SHORT_DATE_FORMAT")
         if tipo == Tipo.SIM_NAO:

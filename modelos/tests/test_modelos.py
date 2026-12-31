@@ -41,6 +41,7 @@ class ModelosTestes(TestCase):
         producao = fluxo(self.organizacao, self.ana, nome="Produção", colunas=("Briefing", "Criação", "Entregue"))
         criacao = producao.colunas.get(nome="Criação")
         criacao.limite_wip, criacao.tempo_estimado_horas, criacao.sem_entrada_a_mao = 4, 30, True
+        criacao.instrucoes = "Confira o briefing"
         criacao.save()
         configuracao = self.client.get(reverse("trabalho:configurar_fluxo", args=[self.slug, producao.pk]))
         self.assertContains(configuracao, "Salvar como modelo")
@@ -49,7 +50,7 @@ class ModelosTestes(TestCase):
         modelo = Modelo.objects.get()
         self.assertEqual(str(modelo), "Produção da agência")
         self.assertEqual(modelo.colunas[1], {
-            "nome": "Criação", "tipo": "andamento", "limite_wip": 4, "tempo_estimado_horas": 30, "sem_entrada_a_mao": True,
+            "nome": "Criação", "tipo": "andamento", "limite_wip": 4, "tempo_estimado_horas": 30, "sem_entrada_a_mao": True, "instrucoes": "Confira o briefing",
         })
         self.assertContains(self.client.get(self.lista), "Modelos de Agência Maré")
 
@@ -57,6 +58,7 @@ class ModelosTestes(TestCase):
         copia = Fluxo.objects.get(nome="Produção 2")
         igual = copia.colunas.get(nome="Criação")
         self.assertEqual((igual.limite_wip, igual.tempo_estimado_horas, igual.sem_entrada_a_mao), (4, 30, True))
+        self.assertEqual(igual.instrucoes, "Confira o briefing")
 
         self.client.post(reverse("modelos:salvar", args=[self.slug, producao.pk]), {"nome": ""})
         self.assertTrue(Modelo.objects.filter(nome="Produção").exists())

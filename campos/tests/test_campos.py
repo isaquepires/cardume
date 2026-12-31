@@ -2,6 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
+from unittest import mock
 
 from django.test import TestCase
 from django.urls import reverse
@@ -388,3 +389,68 @@ class BuscaPelosCamposTestes(Base):
         self.assertEqual(len(self.achados(self.ana, "ct-2027")), 1)
         self.card.vinculos.filter(fluxo=self.comercial).delete()
         self.assertEqual(self.achados(self.ana, "ct-2027"), [])
+
+
+class SomaNasColunasTestes(Base):
+    def setUp(self):
+        super().setUp()
+        self.valor = self.campo("Proposta", Tipo.NUMERO, somar=True)
+        self.proposta = self.comercial.colunas.order_by("ordem")[1]
+        self.client.force_login(self.ana)
+        self.quadro = reverse("trabalho:quadro", args=[self.slug, self.comercial.pk])
+
+    def novo(self, titulo, coluna, numero, **valores):
+        card = trabalho.criar_card(self.organizacao, titulo, self.ana, coluna=coluna)
+        trabalho.editar_card(card, self.ana, **valores)
+        servicos.salvar_valores(card, {self.valor: Decimal(numero)}, self.ana)
+        return card
+
+    def somas(self, consulta=""):
+        """{column: what its total says} on the board."""
+        colunas = self.client.get(self.quadro + consulta).context["colunas"]
+        return {coluna.nome: [(d.rotulo, d.texto) for d in coluna.resumo] for coluna in colunas if coluna.resumo}
+
+    def test_soma_os_cards_da_coluna_que_a_pessoa_ve(self):
+        self.assertEqual(self.somas(), {})
+        self.novo("Um", self.entrada, "1000")
+        dois = self.novo("Dois", self.entrada, "250.50", lider=self.ana)
+        self.novo("Três", self.proposta, "90")
+        self.novo("Segredo", self.proposta, "10000", secreto=True)
+        # the same card in another flow does not count twice
+        outro = fluxo(self.organizacao, self.ana, "Produção")
+        trabalho.vincular_card(dois, outro.colunas.first(), self.ana)
+        self.assertEqual(self.somas(), {"Entrada": [("Proposta", "1.250,50")], "Proposta": [("Proposta", "10.090")]})
+        self.assertContains(self.client.get(self.quadro), "data-com-resumos")
+        # what the filters leave out does not count, and a tag does not make a card count twice
+        tags = [trabalho.criar_tag(self.organizacao, nome) for nome in ("Site", "Novo")]
+        trabalho.editar_card(dois, self.ana, tags=tags)
+        self.assertEqual(self.somas("?lider=eu"), {"Entrada": [("Proposta", "250,50")]})
+        self.assertEqual(self.somas(f"?tag={tags[0].pk}"), {"Entrada": [("Proposta", "250,50")]})
+        self.assertEqual(self.somas("?q=um"), {"Entrada": [("Proposta", "1.000")]})
+        self.client.force_login(self.bia)
+        self.assertEqual(self.somas()["Proposta"], [("Proposta", "90")])
+
+    def test_soma_tambem_os_cards_que_nao_cabem_na_tela(self):
+        self.novo("Um", self.entrada, "1")
+        self.novo("Dois", self.entrada, "2")
+        with mock.patch("trabalho.views.CARDS_POR_COLUNA", 1):
+            self.assertEqual(self.somas(), {"Entrada": [("Proposta", "3")]})
+
+    def test_desligado_no_fluxo_nao_soma(self):
+        self.novo("Um", self.entrada, "1")
+        trabalho.escolher_modulos_do_fluxo(self.comercial, ["campos"])
+        self.assertEqual(self.somas(), {})
+
+    def test_so_campo_de_numero_e_vai_no_modelo(self):
+        novo = reverse("campos:novo", args=[self.slug, self.comercial.pk])
+        dados = {"nome": "Origem", "tipo": "texto", "ordem": "2", "somar": "on", "opcoes-TOTAL_FORMS": "0", "opcoes-INITIAL_FORMS": "0"}
+        self.assertContains(self.client.post(novo, dados), "Só dá para somar um campo de número.")
+        self.assertRedirects(
+            self.client.post(novo, dados | {"nome": "Custo", "tipo": "numero"}), reverse("campos:fluxo", args=[self.slug, self.comercial.pk])
+        )
+        self.assertContains(self.client.get(reverse("campos:fluxo", args=[self.slug, self.comercial.pk])), "Somado nas colunas", count=2)
+        outro = fluxo(self.organizacao, self.ana, "Outro")
+        servicos.importar_fluxo(outro, servicos.exportar_fluxo(self.comercial))
+        self.assertEqual(list(outro.campos.filter(somar=True).values_list("nome", flat=True)), ["Proposta", "Custo"])
+        servicos.importar_fluxo(outro, {"campos": [{"nome": "Texto", "tipo": "texto", "somar": True}]})
+        self.assertFalse(outro.campos.get(nome="Texto").somar)

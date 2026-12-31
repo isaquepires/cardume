@@ -81,6 +81,7 @@ def exportar_fluxo(fluxo):
             "nome": campo.nome,
             "tipo": campo.tipo,
             "no_quadro": campo.no_quadro,
+            "somar": campo.somar,
             "ordem": campo.ordem,
             "opcoes": [opcao.nome for opcao in campo.opcoes.all()],
         }
@@ -105,6 +106,7 @@ def importar_fluxo(fluxo, dados, por=None):
             nome=nome,
             tipo=tipo,
             no_quadro=bool(item.get("no_quadro")),
+            somar=tipo == Campo.Tipo.NUMERO and bool(item.get("somar")),
             ordem=ordem if isinstance(ordem, int) and 0 <= ordem < 32768 else len(existentes) + 1,
         )
         if campo.tem_opcoes:

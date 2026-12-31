@@ -100,8 +100,8 @@ def proxima_cor(organizacao):
 @transaction.atomic
 def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado=False, categoria="", cor=""):
     """Creates the flow with the columns in the given order. `colunas` are names, or dicts with `nome` and optionally
-    `tipo`, `limite_wip`, `tempo_estimado_horas` and `sem_entrada_a_mao` (as flow templates give them); a column without a type is the
-    intake one when it comes first, the done one when it comes last and an in-progress one otherwise. Without a
+    `tipo`, `limite_wip`, `tempo_estimado_horas`, `sem_entrada_a_mao` and `instrucoes` (as flow templates give them); a column
+    without a type is the intake one when it comes first, the done one when it comes last and an in-progress one otherwise. Without a
     `cor`, the flow gets the next one (see `proxima_cor`)."""
     colunas = [coluna if isinstance(coluna, dict) else {"nome": coluna} for coluna in (colunas or colunas_padrao())]
     colunas = [{**coluna, "nome": str(coluna["nome"]).strip()} for coluna in colunas if str(coluna["nome"]).strip()]
@@ -135,6 +135,7 @@ def criar_fluxo(organizacao, nome, autor, *, colunas=None, descricao="", privado
             limite_wip=coluna.get("limite_wip"),
             tempo_estimado_horas=coluna.get("tempo_estimado_horas"),
             sem_entrada_a_mao=coluna.get("sem_entrada_a_mao") is True,
+            instrucoes=str(coluna.get("instrucoes") or "")[:3000],
         )
     if privado and autor is not None:
         fluxo.membros.add(autor)

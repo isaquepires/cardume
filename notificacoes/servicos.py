@@ -38,7 +38,7 @@ GUARDAR = timedelta(days=90)
 NA_LISTA = 100
 
 TAREFA, LIDER, EQUIPE, MENCAO = "tarefa", "lider", "equipe", "mencao"
-COMENTARIO, MEUS_CARDS = "comentario", "meus_cards"
+COMENTARIO, MEUS_CARDS, COLUNA = "comentario", "meus_cards", "coluna"
 
 # what the core tells people about; modules add theirs (Modulo.avisos)
 DO_NUCLEO = (
@@ -71,6 +71,11 @@ DO_NUCLEO = (
         MEUS_CARDS,
         gettext_lazy("Mudanças de coluna e de status nos cards que lidero"),
         gettext_noop("%(autor)s moveu o card #%(numero)s “%(card)s” para %(coluna)s."),
+    ),
+    Aviso(
+        COLUNA,
+        gettext_lazy("Cards que chegam às colunas de que sou responsável"),
+        gettext_noop("%(autor)s pôs o card #%(numero)s “%(card)s” em %(coluna)s, a coluna de que você é responsável."),
     ),
 )
 MUDOU_O_STATUS = gettext_noop("%(autor)s mudou o status do card #%(numero)s “%(card)s” para %(status)s.")
@@ -189,6 +194,10 @@ def card_entrou_na_coluna(sender, card, vinculo, de_coluna, autor, **kwargs):
     # only moves: a card entering a flow is the flow's news, not its lead's
     if de_coluna is not None and card.lider_id:
         notificar(card.organizacao, [card.lider], MEUS_CARDS, autor, card=card, dados={"coluna": vinculo.coluna.nome})
+    # whoever leads the card and looks after the column hears of the move once
+    responsavel = vinculo.coluna.responsavel
+    if responsavel is not None and (de_coluna is None or responsavel.pk != card.lider_id):
+        notificar(card.organizacao, [responsavel], COLUNA, autor, card=card, dados={"coluna": vinculo.coluna.nome})
 
 
 def status_alterado(sender, card, de, para, autor, **kwargs):

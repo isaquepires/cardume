@@ -80,6 +80,9 @@
                   <button type="submit" class="botao-texto botao-perigo" aria-label="{% blocktranslate with fluxo=vinculo.fluxo.nome %}Tirar o card de {{ fluxo }}{% endblocktranslate %}">{% translate "Tirar" %}</button>
                 </form>
               {% endif %}
+              {% if vinculo.coluna.instrucoes %}
+                <details class="instrucoes-da-coluna"><summary>{% blocktranslate with coluna=vinculo.coluna.nome %}Instruções de {{ coluna }}{% endblocktranslate %}</summary><div>{{ vinculo.coluna.instrucoes|formatar }}</div></details>
+              {% endif %}
             </li>
           {% endfor %}
         </ul>

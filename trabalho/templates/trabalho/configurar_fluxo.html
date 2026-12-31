@@ -30,12 +30,24 @@
           <td><label class="oculto" for="{{ f.sem_entrada_a_mao.id_for_label }}">{% translate "Sem entrada à mão" %}</label>{{ f.sem_entrada_a_mao }}</td>
           <td>{% if f.instance.pk %}<label class="oculto" for="{{ f.DELETE.id_for_label }}">{% translate "Apagar" %}</label>{{ f.DELETE }}{% else %}<span class="suave pequeno">{% translate "nova" context "coluna" %}</span>{% endif %}</td>
         </tr>
+        <tr class="mais-da-coluna">
+          <td colspan="7">
+            <details{% if f.instrucoes.errors or f.responsavel.errors %} open{% endif %}>
+              <summary>{% if f.instance.pk %}{% blocktranslate with coluna=f.instance.nome %}Responsável e instruções de {{ coluna }}{% endblocktranslate %}{% else %}{% translate "Responsável e instruções da coluna nova" %}{% endif %}{% if f.instance.responsavel %} <span class="selo selo-neutro">{{ f.instance.responsavel.nome_de_exibicao }}</span>{% endif %}{% if f.instance.instrucoes %} <span class="selo selo-neutro">{% translate "com instruções" %}</span>{% endif %}</summary>
+              <div class="linha-form">
+                <div>{{ f.responsavel.errors }}<label for="{{ f.responsavel.id_for_label }}">{% translate "Responsável pela coluna" %}</label>{{ f.responsavel }}</div>
+                <div class="cresce">{{ f.instrucoes.errors }}<label for="{{ f.instrucoes.id_for_label }}">{% translate "Instruções" %}</label>{{ f.instrucoes }}</div>
+              </div>
+            </details>
+          </td>
+        </tr>
       {% endfor %}
     </tbody>
   </table>
   </div>
   <p class="ajuda">{% translate "A última linha em branco cria uma coluna nova. Para mais de uma, salve e repita." %}</p>
   <p class="ajuda">{% translate "Sem entrada à mão: ninguém põe cards na coluna, só o que chega sozinho, por uma automação, um formulário, um e-mail ou uma importação. Tirar os cards de lá continua livre." %}</p>
+  <p class="ajuda">{% translate "O responsável aparece no alto da coluna e recebe um aviso quando um card chega nela. As instruções ficam no quadro e na página dos cards que estão na coluna: o que conferir, o que falta para seguir adiante." %}</p>
   <p><button type="submit">{% translate "Salvar fluxo" %}</button></p>
 </form>
 

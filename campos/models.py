@@ -20,6 +20,11 @@ class Campo(CampoBase):
     no_quadro = models.BooleanField(
         _("mostrar no quadro"), default=False, help_text=_("O valor aparece na capa do card, abaixo das tags.")
     )
+    somar = models.BooleanField(
+        _("somar nas colunas do quadro"),
+        default=False,
+        help_text=_("Só para os campos de número: o total dos cards de cada coluna aparece no alto dela."),
+    )
 
     objects = CampoQuerySet.as_manager()
 

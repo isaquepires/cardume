@@ -215,6 +215,11 @@ class LeituraTestes(Base):
         self.assertEqual([coluna["nome"] for coluna in dados["resultados"][0]["colunas"]], ["Entrada", "Fazendo", "Feito"])
         self.assertEqual(len(self.pedir("get", "fluxos", arquivados=1).json()["resultados"]), 2)
         self.assertEqual(self.pedir("get", "fluxo", self.quadro.pk).json()["colunas"][2]["tipo"], "finalizado")
+        fazendo = self.quadro.colunas.get(nome="Fazendo")
+        fazendo.responsavel, fazendo.instrucoes = self.ana, "Um por vez"
+        fazendo.save()
+        coluna = self.pedir("get", "fluxo", self.quadro.pk).json()["colunas"][1]
+        self.assertEqual((coluna["responsavel"], coluna["instrucoes"]), ({"id": self.ana.pk, "nome": "Ana Souza"}, "Um por vez"))
         self.assertEqual(self.pedir("get", "fluxo", privado.pk).status_code, 404)
         # the admin sees the private flow
         nomes = [item["nome"] for item in self.pedir("get", "fluxos", texto=self.texto_da_ana).json()["resultados"]]

@@ -18,6 +18,7 @@ class CamposConfig(AppConfig):
         urls="campos.urls",
         por_fluxo=True,
         detalhes_da_capa="campos.regras.detalhes_da_capa",
+        resumos_das_colunas="campos.regras.resumos_das_colunas",
         dados_pessoais="campos.regras.dados_pessoais",
         exportar_fluxo="campos.servicos.exportar_fluxo",
         importar_fluxo="campos.servicos.importar_fluxo",

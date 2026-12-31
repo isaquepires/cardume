@@ -70,6 +70,38 @@ class NotificacoesTestes(TestCase):
         self.assertEqual(caio.subject, "Ana Souza incluiu você na equipe do card #1 “Site da padaria”.")
         self.assertNotIn("comentou", caio.body, "nobody hears of what they did themselves")
 
+    def test_quem_e_responsavel_pela_coluna_sabe_do_que_chega(self):
+        coluna = self.colunas[1]
+        coluna.responsavel = self.bia
+        coluna.save()
+        vinculo = self.card.vinculos.get()
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.mover_card(vinculo, coluna, self.ana)
+        [aviso] = Notificacao.objects.filter(destinatario=self.bia)
+        self.assertEqual(aviso.tipo, servicos.COLUNA)
+        [(_aviso, linha)] = servicos.lista(Membro.objects.get(usuario=self.bia))
+        self.assertEqual(
+            linha["texto"], "Ana Souza pôs o card #1 “Site da padaria” em Proposta, a coluna de que você é responsável."
+        )
+        # nobody hears of what they did, nor twice of the same move when they also lead the card
+        Notificacao.objects.all().delete()
+        with self.captureOnCommitCallbacks(execute=True):
+            trabalho.mover_card(vinculo, self.colunas[0], self.ana)
+            trabalho.mover_card(vinculo, coluna, self.bia)
+            trabalho.editar_card(self.card, self.bia, lider=self.bia)
+            trabalho.mover_card(vinculo, self.colunas[0], self.bia)
+            trabalho.mover_card(vinculo, coluna, self.ana)
+        self.assertEqual([aviso.tipo for aviso in Notificacao.objects.filter(destinatario=self.bia)], [servicos.MEUS_CARDS])
+        # a new card in the column counts too, and one they cannot see is left out
+        Notificacao.objects.all().delete()
+        with self.captureOnCommitCallbacks(execute=True):
+            novo = trabalho.criar_card(self.organizacao, "Cardápio", self.ana, coluna=coluna)
+            segredo = trabalho.criar_card(self.organizacao, "Segredo", self.ana, coluna=coluna)
+            trabalho.editar_card(segredo, self.ana, secreto=True)
+        linhas = [linha["texto"] for _aviso, linha in servicos.lista(Membro.objects.get(usuario=self.bia))]
+        self.assertEqual(len(linhas), 1)
+        self.assertIn(novo.titulo, linhas[0])
+
     def test_movimentos_e_status_dos_cards_que_lidera(self):
         self.editar(lider=self.bia)
         Notificacao.objects.all().delete()

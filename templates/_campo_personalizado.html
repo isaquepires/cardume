@@ -24,6 +24,11 @@
     <legend>{% translate "Onde aparece" %}</legend>
     <p class="campo-marcar">{{ form.onde }}{{ form.onde.label_tag }}</p>
     <p class="ajuda">{{ form.onde.help_text }}</p>
+    {% if form.somar %}
+      <p class="campo-marcar">{{ form.somar }}{{ form.somar.label_tag }}</p>
+      {{ form.somar.errors }}
+      <p class="ajuda">{{ form.somar.help_text }}</p>
+    {% endif %}
     <p>{{ form.ordem.errors }}{{ form.ordem.label_tag }} {{ form.ordem }}</p>
     <p class="ajuda">{{ form.ordem.help_text }}</p>
   </fieldset>

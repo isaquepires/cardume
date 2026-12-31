@@ -46,6 +46,12 @@ CARDS = [
     ("Mercado Bom Preço: encarte", 3, 0, "Ana Souza", ["Urgente"], 6),
 ]
 
+INSTRUCOES_DA_REVISAO = """Antes de mandar ao cliente:
+- confira os textos e os preços
+- junte tudo num link só
+
+Sem resposta em 2 dias, ligue."""
+
 # who else is on the team of a card, besides its lead
 EQUIPES = {
     "Padaria Pão Quente: site novo": ["Ana Souza", "Caio Prado"],
@@ -176,6 +182,11 @@ EM_INGLES = {
         "Hi, Ana!\n\nI love the colors. I'd just like the bread photo bigger on the home page. Can we do the briefing here at the bakery?"
     ),
     "Proposta (R$)": "Proposal (US$)",
+    INSTRUCOES_DA_REVISAO: """Before it goes to the client:
+- check the copy and the prices
+- put everything in a single link
+
+No answer in 2 days? Call them.""",
     "Origem": "Source",
     "Indicação": "Referral",
     "Segmento": "Industry",
@@ -359,6 +370,8 @@ class Command(BaseCommand):
         reuniao.save()
         revisao = colunas_producao[2]
         revisao.tempo_estimado_horas = 48
+        revisao.responsavel = pessoas["Bia Lima"]
+        revisao.instrucoes = t(INSTRUCOES_DA_REVISAO)
         revisao.save()
 
         hoje = timezone.localdate()
@@ -574,7 +587,7 @@ class Command(BaseCommand):
             criado = Campo.objects.create(organizacao=organizacao, fluxo=fluxo, nome=t(nome), tipo=tipo, **outros)
             return criado, {opcao: Opcao.objects.create(campo=criado, nome=t(opcao)) for opcao in opcoes}
 
-        valor, _ = campo(comercial, "Proposta (R$)", Campo.Tipo.NUMERO, no_quadro=True, ordem=1)
+        valor, _ = campo(comercial, "Proposta (R$)", Campo.Tipo.NUMERO, no_quadro=True, somar=True, ordem=1)
         origem, origens = campo(
             comercial, "Origem", Campo.Tipo.LISTA, ("Indicação", "Site", "Instagram"), ordem=2
         )

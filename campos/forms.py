@@ -13,7 +13,7 @@ class CampoForm(CampoFormBase):
 
     class Meta:
         model = Campo
-        fields = ["nome", "tipo", "no_quadro", "ordem"]
+        fields = ["nome", "tipo", "no_quadro", "somar", "ordem"]
 
     def __init__(self, *args, fluxo, **kwargs):
         self.fluxo = fluxo
@@ -23,6 +23,12 @@ class CampoForm(CampoFormBase):
 
     def irmaos(self):
         return self.fluxo.campos.all()
+
+    def clean(self):
+        dados = super().clean()
+        if dados.get("somar") and dados.get("tipo") not in (None, Campo.Tipo.NUMERO):
+            self.add_error("somar", _("Só dá para somar um campo de número."))
+        return dados
 
     @property
     def onde(self):

@@ -21,6 +21,7 @@ def salvar_como_modelo(fluxo, nome, *, por=None):
             "limite_wip": coluna.limite_wip,
             "tempo_estimado_horas": coluna.tempo_estimado_horas,
             "sem_entrada_a_mao": coluna.sem_entrada_a_mao,
+            "instrucoes": coluna.instrucoes,
         }
         for coluna in fluxo.colunas.order_by("ordem", "pk")
     ]

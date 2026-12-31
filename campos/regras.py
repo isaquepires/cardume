@@ -3,12 +3,13 @@ person's data export."""
 
 from decimal import Decimal
 
-from django.db.models import F
+from django.db.models import F, Sum
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from modulos import Detalhe
 from modulos.busca import Achado, filtro, grupo
+from modulos.campos.modelos import numero_curto
 from trabalho.models import Card
 
 from .models import Campo, Valor
@@ -31,6 +32,24 @@ def detalhes_da_capa(vinculos):
             texto = valor.mostrar(curto=True) if valor and campo.fluxo_id == vinculo.fluxo_id else ""
             if texto:
                 yield vinculo, Detalhe(campo.nome, texto, _na_planilha(valor))
+
+
+def resumos_das_colunas(fluxo, vinculos):
+    """The sum, in each column, of the fields marked to be added up. A column where no card has a value gets none."""
+    campos = list(Campo.objects.filter(fluxo=fluxo, somar=True, tipo=Campo.Tipo.NUMERO))
+    if not campos:
+        return
+    somas = (
+        Valor.objects.filter(campo__in=campos, card__vinculos__in=vinculos)
+        .order_by()
+        .values_list("card__vinculos__coluna", "campo")
+        .annotate(total=Sum("numero"))
+    )
+    totais = {(coluna, campo): total for coluna, campo, total in somas}
+    for coluna in dict.fromkeys(coluna for coluna, _campo in totais):
+        for campo in campos:
+            if (total := totais.get((coluna, campo.pk))) is not None:
+                yield coluna, Detalhe(campo.nome, numero_curto(total))
 
 
 def _na_planilha(valor):

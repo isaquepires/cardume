@@ -17,7 +17,7 @@
       <li>
         <a href="{% url 'campos:campo' organizacao.slug campo.pk %}">{{ campo.nome }}</a>
         <span class="suave pequeno">{{ campo.get_tipo_display }}{% if campo.tem_opcoes %}: {{ campo.opcoes.all|join:", " }}{% endif %}</span>
-        {% if campo.no_quadro %}<span class="selo selo-neutro direita">{% translate "No quadro" %}</span>{% endif %}
+        {% if campo.no_quadro or campo.somar %}<span class="direita">{% if campo.somar %}<span class="selo selo-neutro">{% translate "Somado nas colunas" %}</span> {% endif %}{% if campo.no_quadro %}<span class="selo selo-neutro">{% translate "No quadro" %}</span>{% endif %}</span>{% endif %}
       </li>
     {% endfor %}
   </ul>

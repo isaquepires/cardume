@@ -23,8 +23,8 @@ def _textos(valor):
     return str(valor) if isinstance(valor, Promise) else valor
 
 
-def _campo(nome, tipo, *, no_quadro=False, opcoes=()):
-    return {"nome": nome, "tipo": tipo, "no_quadro": no_quadro, "opcoes": list(opcoes)}
+def _campo(nome, tipo, *, no_quadro=False, somar=False, opcoes=()):
+    return {"nome": nome, "tipo": tipo, "no_quadro": no_quadro, "somar": somar, "opcoes": list(opcoes)}
 
 
 def _regra(nome, coluna, *, atraso=0, condicoes=None, status="", tarefa=None, prazo_em_dias=0):
@@ -91,7 +91,7 @@ EMBUTIDOS = [
         {
             "campos": {
                 "campos": [
-                    _campo(_("Valor"), "numero", no_quadro=True),
+                    _campo(_("Valor"), "numero", no_quadro=True, somar=True),
                     _campo(_("Origem"), "lista", opcoes=(_("Indicação"), _("Site"), _("Redes sociais"), _("Outro"))),
                     _campo(_("Produto ou serviço"), "texto"),
                 ]

@@ -1,5 +1,6 @@
 from django import forms
 from django.contrib.auth import get_user_model
+from django.db.models import Q
 from django.utils import formats
 from django.utils.html import format_html, format_html_join
 from django.utils.translation import gettext_lazy as _
@@ -12,6 +13,14 @@ from .servicos import colunas_padrao
 
 def pessoas_da_organizacao(organizacao):
     return get_user_model().objects.filter(participacoes__organizacao=organizacao).order_by("nome", "email")
+
+
+def com_quem_ja_esta(pessoas, pk):
+    """The people to choose from, with the one chosen before, who may have left the organization: they stay until someone
+    chooses another."""
+    if pk is None:
+        return pessoas
+    return get_user_model().objects.filter(Q(pk__in=pessoas.values("pk")) | Q(pk=pk)).order_by("nome", "email")
 
 
 class CampoDeData(forms.DateInput):
@@ -116,8 +125,16 @@ class FluxoForm(ComCategoria, forms.ModelForm):
 class ColunaForm(forms.ModelForm):
     class Meta:
         model = Coluna
-        fields = ["nome", "tipo", "ordem", "limite_wip", "tempo_estimado_horas", "sem_entrada_a_mao"]
+        fields = [
+            "nome", "tipo", "ordem", "limite_wip", "tempo_estimado_horas", "sem_entrada_a_mao", "responsavel", "instrucoes",
+        ]
         labels = {"limite_wip": _("Limite"), "tempo_estimado_horas": _("Horas previstas")}
+        widgets = {"instrucoes": forms.Textarea(attrs={"rows": 4})}
+
+    def __init__(self, *args, pessoas, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["responsavel"].queryset = com_quem_ja_esta(pessoas, self.instance.responsavel_id)
+        self.fields["responsavel"].empty_label = _("Ninguém")
 
 
 class ColunasBaseFormSet(forms.BaseInlineFormSet):
@@ -274,11 +291,7 @@ class EditarTarefaForm(TarefaDoCardForm):
         super().__init__(*args, card=tarefa.card, **kwargs)
         self.fields["descricao"].widget.attrs["rows"] = 6
         self.fields["descricao"].help_text = DICA_DO_TEXTO
-        # an assignee who left the organization stays until someone chooses another
-        if tarefa.responsavel_id:
-            pessoas = self.fields["responsavel"].queryset
-            ids = [*pessoas.values_list("pk", flat=True), tarefa.responsavel_id]
-            self.fields["responsavel"].queryset = get_user_model().objects.filter(pk__in=ids).order_by("nome", "email")
+        self.fields["responsavel"].queryset = com_quem_ja_esta(self.fields["responsavel"].queryset, tarefa.responsavel_id)
         # what the organization turned off, or makes no sense without a card, is left as it is
         recursos = tarefa.organizacao.recursos
         if tarefa.card is None or not recursos["marcos"]:

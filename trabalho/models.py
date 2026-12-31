@@ -103,6 +103,16 @@ class Coluna(models.Model):
     )
     # people may take cards out of it and put them in order, but only what comes on its own puts one in
     sem_entrada_a_mao = models.BooleanField(_("sem entrada à mão"), default=False)
+    # who looks after the stage, whoever leads each card: shown at its top and told when a card gets there
+    responsavel = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name=_("responsável pela coluna"),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    instrucoes = models.TextField(_("instruções"), blank=True, max_length=3000)
 
     class Meta:
         ordering = ["ordem", "id"]

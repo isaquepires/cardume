@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 09:04-0300\n"
+"POT-Creation-Date: 2026-12-31 09:54-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1681,6 +1681,9 @@ msgstr "This flow already has a field with that name."
 msgid "Este campo já tem valores nos cards. Para usar outro tipo, crie um campo novo."
 msgstr "This field already has values on cards. To use another type, create a new field."
 
+msgid "Só dá para somar um campo de número."
+msgstr "Only a number field can be added up."
+
 msgid "Campo novo, com o nome da coluna"
 msgstr "New field, named after the column"
 
@@ -1689,6 +1692,12 @@ msgstr "show on the board"
 
 msgid "O valor aparece na capa do card, abaixo das tags."
 msgstr "The value shows on the card face, under the tags."
+
+msgid "somar nas colunas do quadro"
+msgstr "add up in the board's columns"
+
+msgid "Só para os campos de número: o total dos cards de cada coluna aparece no alto dela."
+msgstr "Only for number fields: the total of each column's cards shows at its top."
 
 msgid "Novo campo"
 msgstr "New field"
@@ -1715,6 +1724,9 @@ msgstr "Create field"
 
 msgid "Os campos deste fluxo aparecem na página de cada card dele, para quem vê o card preencher. Os marcados para o quadro aparecem também na capa do card."
 msgstr "This flow's fields show on the page of each of its cards, for whoever sees the card to fill in. The ones marked for the board also show on the card face."
+
+msgid "Somado nas colunas"
+msgstr "Added up in the columns"
 
 msgid "No quadro"
 msgstr "On the board"
@@ -5039,6 +5051,13 @@ msgstr "Column and status changes on the cards I lead"
 msgid "%(autor)s moveu o card #%(numero)s “%(card)s” para %(coluna)s."
 msgstr "%(autor)s moved card #%(numero)s “%(card)s” to %(coluna)s."
 
+msgid "Cards que chegam às colunas de que sou responsável"
+msgstr "Cards that arrive in the columns I own"
+
+#, python-format
+msgid "%(autor)s pôs o card #%(numero)s “%(card)s” em %(coluna)s, a coluna de que você é responsável."
+msgstr "%(autor)s put card #%(numero)s “%(card)s” in %(coluna)s, a column you own."
+
 #, python-format
 msgid "%(autor)s mudou o status do card #%(numero)s “%(card)s” para %(status)s."
 msgstr "%(autor)s changed the status of card #%(numero)s “%(card)s” to %(status)s."
@@ -7603,6 +7622,12 @@ msgstr "How long a card should stay in the column."
 msgid "sem entrada à mão"
 msgstr "no cards by hand"
 
+msgid "responsável pela coluna"
+msgstr "column owner"
+
+msgid "instruções"
+msgstr "instructions"
+
 msgid "Ativo"
 msgstr "Active"
 
@@ -8086,6 +8111,10 @@ msgstr "Move"
 msgid "Tirar o card de %(fluxo)s"
 msgstr "Remove the card from %(fluxo)s"
 
+#, python-format
+msgid "Instruções de %(coluna)s"
+msgstr "Instructions for %(coluna)s"
+
 msgid "O card não está em nenhum fluxo."
 msgstr "The card is not in any flow."
 
@@ -8230,11 +8259,30 @@ msgctxt "coluna"
 msgid "nova"
 msgstr "new"
 
+#, python-format
+msgid "Responsável e instruções de %(coluna)s"
+msgstr "Owner and instructions of %(coluna)s"
+
+msgid "Responsável e instruções da coluna nova"
+msgstr "Owner and instructions of the new column"
+
+msgid "com instruções"
+msgstr "with instructions"
+
+msgid "Responsável pela coluna"
+msgstr "Column owner"
+
+msgid "Instruções"
+msgstr "Instructions"
+
 msgid "A última linha em branco cria uma coluna nova. Para mais de uma, salve e repita."
 msgstr "The blank last row creates a new column. For more than one, save and repeat."
 
 msgid "Sem entrada à mão: ninguém põe cards na coluna, só o que chega sozinho, por uma automação, um formulário, um e-mail ou uma importação. Tirar os cards de lá continua livre."
 msgstr "No cards by hand: nobody puts cards in the column, only what arrives on its own does, from an automation, a form, an email or an import. Taking cards out of it stays free."
+
+msgid "O responsável aparece no alto da coluna e recebe um aviso quando um card chega nela. As instruções ficam no quadro e na página dos cards que estão na coluna: o que conferir, o que falta para seguir adiante."
+msgstr "The owner shows at the top of the column and is told when a card arrives in it. The instructions stay on the board and on the page of the cards in the column: what to check, what is missing before moving on."
 
 msgid "Salvar fluxo"
 msgstr "Save flow"
@@ -8349,6 +8397,10 @@ msgstr "%(card)s is in %(coluna)s."
 
 msgid "Não deu para mover o card. A página vai recarregar com a posição salva."
 msgstr "The card could not be moved. The page will reload with the saved position."
+
+#, python-format
+msgid "Responsável: %(nome)s"
+msgstr "Owner: %(nome)s"
 
 msgid "Cards na coluna e o limite de WIP"
 msgstr "Cards in the column and the WIP limit"

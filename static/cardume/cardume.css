@@ -410,6 +410,24 @@ button:hover, .botao:hover { background: var(--agua-funda); border-color: var(--
 .raia-contagem { margin-left: auto; font-size: var(--t-1); color: var(--tinta-suave); white-space: nowrap; }
 .raia.excedida .raia-contagem { color: #7a5a00; font-weight: 700; }
 .raia-tipo { font-size: 0.7rem; color: var(--tinta-suave); }
+.raia-topo .avatar { width: 1.35rem; height: 1.35rem; font-size: .55rem; align-self: center; flex: none; }
+.raia-resumo { display: flex; flex-wrap: wrap; gap: .1rem .9rem; margin: 0; padding: 0 .8rem .4rem; font-size: var(--t-1); }
+.raia-resumo[hidden] { display: none; }
+.raia-resumo div { display: flex; gap: .35rem; }
+.raia-resumo dt { color: var(--tinta-suave); }
+.raia-resumo dt::after { content: ":"; }
+.raia-resumo dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.raia-instrucoes { padding: 0 .8rem .45rem; font-size: var(--t-1); }
+.raia-instrucoes summary, .instrucoes-da-coluna summary, .mais-da-coluna summary { cursor: pointer; width: fit-content; color: var(--agua); font-weight: 600; }
+.raia-instrucoes > div { max-height: 14rem; overflow-y: auto; margin-top: .35rem; padding: .5rem .65rem; border-radius: var(--raio); background: var(--papel); overflow-wrap: anywhere; }
+.raia-instrucoes > div > :first-child, .instrucoes-da-coluna > div > :first-child { margin-top: 0; }
+.raia-instrucoes > div > :last-child, .instrucoes-da-coluna > div > :last-child { margin-bottom: 0; }
+.instrucoes-da-coluna { flex: 1 0 100%; font-size: var(--t-1); }
+.instrucoes-da-coluna > div { margin: .35rem 0 .25rem; padding: .5rem .75rem; border-left: 3px solid var(--linha); overflow-wrap: anywhere; }
+tr:has(+ .mais-da-coluna) td { padding-bottom: .2rem; border-bottom: 0; }
+.mais-da-coluna td { padding-top: 0; }
+.mais-da-coluna .linha-form { margin: .6rem 0 .9rem; align-items: flex-start; flex-wrap: wrap; max-width: min(100%, calc(100vw - 4.5rem)); }
+.mais-da-coluna .cresce { flex: 1 1 24rem; }
 
 .raia-lista {
   list-style: none; margin: 0; padding: 0.25rem 0.5rem 0.5rem;
@@ -726,9 +744,9 @@ a.repeticao:hover { text-decoration: underline; }
 .bloco { background: var(--papel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 0.9rem 1rem; }
 
 .fluxos-do-card { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.fluxos-do-card li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
-.fluxos-do-card a { font-weight: 600; color: var(--tinta); text-decoration: none; }
-.fluxos-do-card a:hover { text-decoration: underline; }
+.fluxos-do-card > li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; }
+.fluxos-do-card > li > a { font-weight: 600; color: var(--tinta); text-decoration: none; }
+.fluxos-do-card > li > a:hover { text-decoration: underline; }
 .fluxos-do-card form:first-of-type { margin-left: auto; }
 .linha-form { display: flex; gap: 0.5rem; align-items: flex-end; flex-wrap: wrap; }
 .linha-form > * { flex: 1 1 8rem; }

@@ -45,6 +45,18 @@
     window.history.replaceState(window.history.state, "", endereco);
   }
 
+  // the totals at the top of the lanes are the server's to add up: the page may show only some of the cards
+  async function atualizarResumos() {
+    if (!("comResumos" in quadro.dataset)) return;
+    const resposta = await fetch(window.location.href, { credentials: "same-origin" }).catch(() => null);
+    if (!resposta || !resposta.ok) return;
+    const nova = new DOMParser().parseFromString(await resposta.text(), "text/html");
+    for (const resumo of quadro.querySelectorAll(".raia-resumo")) {
+      const novo = nova.getElementById(resumo.id);
+      if (novo && !novo.isEqualNode(resumo)) resumo.replaceWith(document.importNode(novo, true));
+    }
+  }
+
   async function salvar(capa) {
     const lista = capa.parentElement;
     const vizinha = capa.nextElementSibling;
@@ -63,6 +75,7 @@
       });
       if (!resposta.ok) throw new Error(String(resposta.status));
       anunciar(texto("textoMovido", { card: capa.dataset.titulo, coluna: lista.dataset.nome }));
+      atualizarResumos();
     } catch {
       anunciar(texto("textoErro"));
       window.location.reload();

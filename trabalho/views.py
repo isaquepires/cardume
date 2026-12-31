@@ -18,7 +18,7 @@ from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
 from modulos import busca as buscador
-from modulos.registro import buscar_nos_modulos, ligados, preparar_tarefas
+from modulos.registro import buscar_nos_modulos, ligados, preparar_tarefas, resumos_das_colunas
 from organizacoes.acesso import com_organizacao
 from organizacoes.models import Membro
 
@@ -302,13 +302,15 @@ def quadro(request, organizacao, membro, pk):
     todos = {}
     for chave, coluna_pk, entrou_em in vinculos.values_list("pk", "coluna_id", "entrou_na_coluna_em"):
         todos.setdefault(coluna_pk, []).append((chave, entrou_em))
-    colunas = list(fluxo.colunas.all())
+    colunas = list(fluxo.colunas.select_related("responsavel"))
     na_tela = [chave for coluna in colunas for chave in _parte_da_coluna(request, coluna, todos.get(coluna.pk, []))]
+    resumos = resumos_das_colunas(fluxo, vinculos)
     por_coluna = {}
     for vinculo in capas.preparar(organizacao, consultas.carregar(na_tela, membro), membro):
         por_coluna.setdefault(vinculo.coluna_id, []).append(vinculo)
     for coluna in colunas:
         coluna.lista = por_coluna.get(coluna.pk, [])
+        coluna.resumo = resumos.get(coluna.pk, [])
     return render(
         request,
         "trabalho/quadro.html",
@@ -317,6 +319,7 @@ def quadro(request, organizacao, membro, pk):
             "colunas": colunas,
             "filtros": filtros,
             "filtrando": filtrando,
+            "tem_resumos": bool(resumos),
             "pode_arrastar": membro.pode("cards.editar"),
             "tags": Tag.objects.filter(organizacao=organizacao),
             "hoje": timezone.localdate(),
@@ -535,7 +538,8 @@ def configurar_fluxo(request, organizacao, membro, pk):
         messages.success(request, _("Módulos do fluxo salvos."))
         return redirect("trabalho:configurar_fluxo", slug=organizacao.slug, pk=fluxo.pk)
     form = FluxoForm(request.POST or None, instance=fluxo, membro=membro, prefix="fluxo")
-    colunas = ColunasFormSet(request.POST or None, instance=fluxo, prefix="colunas")
+    pessoas = pessoas_da_organizacao(organizacao)
+    colunas = ColunasFormSet(request.POST or None, instance=fluxo, prefix="colunas", form_kwargs={"pessoas": pessoas})
     if request.method == "POST" and form.is_valid() and colunas.is_valid():
         servicos.configurar_fluxo(form, colunas, por=request.user)
         messages.success(request, _("Fluxo salvo."))

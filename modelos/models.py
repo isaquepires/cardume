@@ -11,7 +11,7 @@ class Modelo(models.Model):
     organizacao = models.ForeignKey("organizacoes.Organizacao", on_delete=models.CASCADE, related_name="+")
     nome = models.CharField(_("nome"), max_length=120)
     descricao = models.TextField(_("descrição"), blank=True)
-    # [{"nome", "tipo", "limite_wip", "tempo_estimado_horas"}], in order, as trabalho.servicos.criar_fluxo takes them
+    # [{"nome", "tipo", "limite_wip", "tempo_estimado_horas", "sem_entrada_a_mao", "instrucoes"}], in order, as trabalho.servicos.criar_fluxo takes them
     colunas = models.JSONField(default=list)
     # {module code: its setup of the flow}, as modulos.registro.exportar_fluxo gives it (custom fields, automations...)
     modulos = models.JSONField(default=dict, blank=True)
