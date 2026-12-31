@@ -887,6 +887,7 @@ tr:last-child td { border-bottom: 0; }
 .fluxo .etapas span.finalizado { background: var(--agua); }
 
 .paginacao { display: flex; gap: 1rem; margin-top: 1rem; align-items: center; }
+#tarefas .paginacao { margin-bottom: 2rem; }
 
 @media (max-width: 68rem) {
   /* one column: the card, its conversation and then the rest */

@@ -531,7 +531,7 @@ Delivered cards stay in their flow, so a team that finishes 20 a week has a thou
 
 - **Two steps** (`trabalho/consultas.py`): a page first reads only the ids of the links the person sees, with the filters, which is quick for thousands of them. It counts them, chooses the ones it shows and loads just those, with what a card face needs (`carregar`).
 - **The board** shows 50 cards per column: the first ones or, in a done column, the ones that got there last, wherever they sit in it. The link at the column's foot brings 100 more, in the address (`ate-<column>=150`), so a reload, a shared link and a live update keep them. The count and the WIP limit are always about every card. A card dropped or created at the end of a column that has more goes right after the ones on the screen, where the person left it.
-- **The list** comes in pages of 100, and the spreadsheets have every card. **The Gantt view** leaves out old finished work.
+- **The list** comes in pages of 100, and the spreadsheets have every card. **My tasks** also comes in pages of 100, in the order of its groups, with the finished ones on the first page. **The Gantt view** leaves out old finished work.
 - **Moving a card** does not renumber the column. Positions leave gaps (`ESPACO`), the card takes one in the middle, and only when there is none do the cards after it step forward, in one query. Moves in the same flow happen one at a time.
 - **PostgreSQL's JIT** is off for Cardume's connections (`trabalho/apps.py`): it took over 100 ms to compile a query that runs in a few.
 

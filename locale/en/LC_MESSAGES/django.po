@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 10:39-0300\n"
+"POT-Creation-Date: 2026-12-31 10:54-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -8795,6 +8795,10 @@ msgstr "Nothing pending for you."
 
 msgid "Concluídas nos últimos 7 dias"
 msgstr "Completed in the last 7 days"
+
+#, python-format
+msgid "Só as %(total)s mais recentes."
+msgstr "Only the %(total)s most recent."
 
 msgid "Tarefas soltas, sem card. Para uma tarefa de um card, crie-a na página do card."
 msgstr "Standalone tasks, with no card. For a card's task, create it on the card's page."

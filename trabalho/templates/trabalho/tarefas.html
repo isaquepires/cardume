@@ -20,6 +20,7 @@
         </section>
       {% endif %}
     {% endfor %}
+    {% include "trabalho/_paginas.html" %}
     {% if nenhuma_aberta %}
       <p class="vazio">{% if tag_escolhida %}{% blocktranslate with nome=tag_escolhida.nome %}Nada pendente com a tag {{ nome }}.{% endblocktranslate %}{% else %}{% translate "Nada pendente com você." %}{% endif %}</p>
     {% endif %}
@@ -27,6 +28,7 @@
       <section class="secao">
         <h2>{% translate "Concluídas nos últimos 7 dias" %}</h2>
         <ul class="lista">{% for tarefa in concluidas %}{% include "trabalho/_tarefa.html" %}{% endfor %}</ul>
+        {% if ha_mais_concluidas %}<p class="suave pequeno">{% blocktranslate with total=concluidas|length %}Só as {{ total }} mais recentes.{% endblocktranslate %}</p>{% endif %}
       </section>
     {% endif %}
   </div>

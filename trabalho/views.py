@@ -1,4 +1,5 @@
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -46,6 +47,7 @@ from .models import Card, Coluna, Evento, FiltroSalvo, Fluxo, GrupoDeTarefas, Ta
 CARDS_POR_COLUNA = 50
 MAIS_CARDS = 100
 CARDS_POR_PAGINA = 100
+TAREFAS_POR_PAGINA = 100
 # how many results the search shows of each kind, and how many when the person asks for more of one of them
 RESULTADOS_POR_GRUPO = 8
 RESULTADOS_DO_GRUPO = 100
@@ -262,16 +264,20 @@ def tarefas(request, organizacao, membro):
     tag = Tag.objects.filter(organizacao=organizacao, pk=_id(request.GET.get("tag"))).first() if tags else None
     if tag is not None:
         minhas = minhas.filter(tags=tag)
-    abertas = preparar_tarefas(organizacao, minhas.filter(concluida_em__isnull=True).select_related("card"))
+    # the order of the tasks is the order of the groups, so a page never skips from one to another
+    em_ordem = minhas.filter(concluida_em__isnull=True).order_by(*Tarefa._meta.ordering, "pk").select_related("card")
+    pagina = Paginator(em_ordem, TAREFAS_POR_PAGINA).get_page(request.GET.get("pagina"))
+    abertas = preparar_tarefas(organizacao, pagina)
     grupos = [
         (_("Atrasadas"), [t for t in abertas if t.venceu]),
         (_("Hoje"), [t for t in abertas if t.prazo == hoje and not t.venceu]),
         (_("Próximos dias"), [t for t in abertas if t.prazo and t.prazo > hoje]),
         (_("Sem prazo"), [t for t in abertas if not t.prazo]),
     ]
-    concluidas = (
-        minhas.filter(concluida_em__gte=timezone.now() - timedelta(days=7)).select_related("card").order_by("-concluida_em")
-    )
+    concluidas = []
+    if pagina.number == 1:
+        concluidas = minhas.filter(concluida_em__gte=timezone.now() - timedelta(days=7)).select_related("card")
+        concluidas = list(concluidas.order_by("-concluida_em")[: TAREFAS_POR_PAGINA + 1])
     return render(
         request,
         "trabalho/tarefas.html",
@@ -279,10 +285,13 @@ def tarefas(request, organizacao, membro):
             "form": form,
             "grupos": grupos,
             "nenhuma_aberta": not abertas,
+            "pagina": pagina,
+            "consulta": urlencode({"tag": tag.pk}) if tag else "",
             "tags": tags,
             "tag_escolhida": tag,
             **_lote_de_tarefas(request, organizacao),
-            "concluidas": preparar_tarefas(organizacao, concluidas),
+            "concluidas": preparar_tarefas(organizacao, concluidas[:TAREFAS_POR_PAGINA]),
+            "ha_mais_concluidas": len(concluidas) > TAREFAS_POR_PAGINA,
         },
     )
 
