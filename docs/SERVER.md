@@ -44,7 +44,7 @@ cd /srv/cardume
 sudo sh deploy/preparar.sh cardume.example.com
 ```
 
-This follows `main`. To stay on a fixed version, pick one from the [releases](https://github.com/isaquepires/cardume/releases) and run `sudo git checkout v0.5.0` (with its name) before `preparar.sh`.
+This follows `main`. To stay on a fixed version, pick one from the [releases](https://github.com/isaquepires/cardume/releases) and run `sudo git checkout v0.6.0` (with its name) before `preparar.sh`.
 
 `deploy/preparar.sh` writes `.env` with the address, HTTPS, random keys and **sign-up by invitation only** (`CADASTRO_ABERTO=False`). Without that, anyone who finds the address can create an account.
 
@@ -87,7 +87,7 @@ Sign in with it at your address and create your organization. From then on, brin
 
 - Schedule the daily backup and copy it off the server: [BACKUP.md](BACKUP.md).
 - Go through "Running Cardume safely" in [SECURITY.md](../SECURITY.md).
-- Update often, with a backup first: `cd /srv/cardume && sudo git pull && sudo docker compose --profile https up -d --build --wait`. On a release, use `sudo git fetch --tags && sudo git checkout v0.5.0`, with the new version's name, instead of `git pull`. Going back to an older version means restoring the backup, because the migrations have already changed the database.
+- Update often, with a backup first: `cd /srv/cardume && sudo git pull && sudo docker compose --profile https up -d --build --wait`. On a release, use `sudo git fetch --tags && sudo git checkout v0.6.0`, with the new version's name, instead of `git pull`. Going back to an older version means restoring the backup, because the migrations have already changed the database.
 
 ## What to try
 
