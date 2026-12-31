@@ -24,6 +24,7 @@ class AgendaConfig(AppConfig):
         ),
         paineis={"card": "agenda/painel_do_card.html", "painel_colunas": "agenda/painel_do_painel.html"},
         urls="agenda.urls",
+        busca="agenda.servicos.buscar",
         permissoes=(
             Permissao("agenda.ver", _("Ver a agenda da organização")),
             Permissao("agenda.criar", _("Marcar compromissos e mudar os que marcou")),

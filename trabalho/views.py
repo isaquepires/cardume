@@ -4,7 +4,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Count, F, Prefetch, Q
+from django.db.models import Count, F, Q
 from django.db.models.functions import Lower
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -17,11 +17,14 @@ from django.utils.translation import gettext_lazy as _l
 from django.utils.translation import ngettext
 from django.views.decorators.http import require_POST
 
-from modulos.registro import ligados, preparar_tarefas
+from modulos import busca as buscador
+from modulos.registro import buscar_nos_modulos, ligados, preparar_tarefas
 from organizacoes.acesso import com_organizacao
 from organizacoes.models import Membro
 
+from . import busca as busca_do_nucleo
 from . import capas, consultas, menu, planilhas, servicos
+from .busca import com_vinculos_visiveis, filtro_de_cards
 from .forms import (
     CardForm,
     ColunasFormSet,
@@ -41,6 +44,9 @@ from .models import Card, Coluna, Evento, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vi
 CARDS_POR_COLUNA = 50
 MAIS_CARDS = 100
 CARDS_POR_PAGINA = 100
+# how many results the search shows of each kind, and how many when the person asks for more of one of them
+RESULTADOS_POR_GRUPO = 8
+RESULTADOS_DO_GRUPO = 100
 # how many tasks each list of the dashboard shows; the rest are in My tasks
 TAREFAS_NO_PAINEL = 8
 
@@ -87,12 +93,6 @@ def _tarefa_visivel(membro, pk):
 # Dashboard and lists
 
 
-def _com_vinculos_visiveis(membro):
-    """For lists of cards: loads the flows and columns each card is in, only those the person sees."""
-    visiveis = Vinculo.objects.filter(fluxo__in=Fluxo.objects.visiveis_para(membro)).select_related("fluxo", "coluna")
-    return Prefetch("vinculos", queryset=visiveis)
-
-
 @com_organizacao()
 def painel(request, organizacao, membro):
     eu = request.user
@@ -119,7 +119,7 @@ def painel(request, organizacao, membro):
         Card.objects.visiveis_para(membro)
         .filter(Q(lider=eu) | Q(equipe=eu), status=Card.Status.ATIVO)
         .distinct()
-        .prefetch_related(_com_vinculos_visiveis(membro))
+        .prefetch_related(com_vinculos_visiveis(membro))
         .order_by("prazo", "-atualizado_em")[:12]
     )
     return render(
@@ -152,21 +152,38 @@ def fluxos(request, organizacao, membro):
 
 
 @com_organizacao()
+def busca(request, organizacao, membro):
+    """The one search: what the core and each module find, in groups. `em` shows more of a single group."""
+    texto = request.GET.get("q", "").strip()[: buscador.MAXIMO]
+    if texto.startswith("#") and (numero := busca_do_nucleo.numero(texto)) is not None:
+        # a card's number leads straight to it
+        if Card.objects.visiveis_para(membro).filter(numero=numero).exists():
+            return redirect("trabalho:card", slug=organizacao.slug, numero=numero)
+    so_o_grupo, grupos = request.GET.get("em", ""), []
+    if buscador.palavras(texto):
+        limite = RESULTADOS_DO_GRUPO if so_o_grupo else RESULTADOS_POR_GRUPO
+        grupos = [*busca_do_nucleo.buscar(membro, texto, limite), *buscar_nos_modulos(membro, texto, limite)]
+        grupos = [grupo for grupo in grupos if grupo.achados and so_o_grupo in ("", grupo.codigo)]
+    return render(
+        request,
+        "trabalho/busca.html",
+        {"busca": texto, "grupos": grupos, "so_o_grupo": so_o_grupo, "total": sum(grupo.total for grupo in grupos)},
+    )
+
+
+@com_organizacao()
 def cards(request, organizacao, membro):
     busca = request.GET.get("q", "").strip()
     status = request.GET.get("status", Card.Status.ATIVO)
     lista = (
         Card.objects.visiveis_para(membro)
         .select_related("lider")
-        .prefetch_related("tags", _com_vinculos_visiveis(membro))
+        .prefetch_related("tags", com_vinculos_visiveis(membro))
     )
     if status in Card.Status.values:
         lista = lista.filter(status=status)
     if busca:
-        filtro = Q(titulo__icontains=busca) | Q(descricao__icontains=busca)
-        if busca.lstrip("#").isdigit():
-            filtro |= Q(numero=int(busca.lstrip("#")))
-        lista = lista.filter(filtro)
+        lista = lista.filter(filtro_de_cards(busca, "titulo", "descricao"))
     pagina = Paginator(lista.order_by("-atualizado_em"), 50).get_page(request.GET.get("pagina"))
     return render(
         request,

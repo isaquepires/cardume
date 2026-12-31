@@ -3,6 +3,7 @@ member sees, with what a card face shows, and the board's filters."""
 
 from django.db.models import Count, Q
 
+from .busca import filtro_de_cards
 from .models import Card, Coluna, Fluxo, Vinculo, privacidade_das_tarefas
 
 # finished work: the card sits in a done column of the flow, or was closed
@@ -68,10 +69,7 @@ def filtrar(request, vinculos):
         "cancelados": request.GET.get("cancelados") == "1",
     }
     if filtros["q"]:
-        busca = Q(card__titulo__icontains=filtros["q"])
-        if filtros["q"].lstrip("#").isdigit():
-            busca |= Q(card__numero=int(filtros["q"].lstrip("#")))
-        vinculos = vinculos.filter(busca)
+        vinculos = vinculos.filter(filtro_de_cards(filtros["q"], "titulo", card="card__"))
     if filtros["tag"].isdigit():
         vinculos = vinculos.filter(card__tags=int(filtros["tag"]))
     if filtros["lider"] == "eu":

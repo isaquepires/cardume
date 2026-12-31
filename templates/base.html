@@ -31,9 +31,9 @@
       {% endif %}
     </a>
     {% if organizacao %}
-      <form class="busca-rapida" action="{% url 'trabalho:cards' organizacao.slug %}" method="get" role="search">
-        <label class="oculto" for="busca-topo">{% translate "Buscar cards" %}</label>
-        <input id="busca-topo" type="search" name="q" placeholder="{% translate 'Buscar card ou #número' %}">
+      <form class="busca-rapida" action="{% url 'trabalho:busca' organizacao.slug %}" method="get" role="search">
+        <label class="oculto" for="busca-topo">{% translate "Buscar em tudo" %}</label>
+        <input id="busca-topo" type="search" name="q" maxlength="200" value="{% block busca %}{% endblock %}" placeholder="{% translate 'Buscar em tudo ou #número' %}">
       </form>
     {% endif %}
     <div class="topo-lado">

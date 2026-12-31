@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 13:52-0300\n"
+"POT-Creation-Date: 2026-12-31 08:39-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -720,6 +720,9 @@ msgstr "file"
 
 msgid "Imagem de capa"
 msgstr "Cover picture"
+
+msgid "Arquivos da organização"
+msgstr "The organization's files"
 
 msgid "O card é de outra organização."
 msgstr "The card belongs to another organization."
@@ -7166,11 +7169,11 @@ msgstr "List of flows"
 msgid "Menu"
 msgstr "Menu"
 
-msgid "Buscar cards"
-msgstr "Search cards"
+msgid "Buscar em tudo"
+msgstr "Search everything"
 
-msgid "Buscar card ou #número"
-msgstr "Search cards or #number"
+msgid "Buscar em tudo ou #número"
+msgstr "Search everything or #number"
 
 msgid "Menu da conta"
 msgstr "Account menu"
@@ -7178,6 +7181,12 @@ msgstr "Account menu"
 #, python-format
 msgid "Software livre (AGPL): <a href=\"%(url)s\">código-fonte</a>."
 msgstr "Free software (AGPL): <a href=\"%(url)s\">source code</a>."
+
+msgid "Arquivado"
+msgstr "Archived"
+
+msgid "Concluída"
+msgstr "Completed"
 
 #, python-format
 msgid "Atrasado, %(data)s"
@@ -7460,9 +7469,6 @@ msgstr "Not everyone sees this task, and the organization turned off secret card
 msgid "A tag precisa de um nome."
 msgstr "The tag needs a name."
 
-msgid "Arquivado"
-msgstr "Archived"
-
 msgid "Como ver o fluxo"
 msgstr "How to see the flow"
 
@@ -7735,6 +7741,30 @@ msgstr "If the work is just not going to happen anymore, change the status to Ca
 
 msgid "Apagar para sempre"
 msgstr "Delete for good"
+
+#, python-format
+msgid "Busca por “%(busca)s”"
+msgstr "Search for “%(busca)s”"
+
+msgid "Busca"
+msgstr "Search"
+
+msgid "Ver todos os resultados"
+msgstr "See all the results"
+
+#, python-format
+msgid "Os %(n)s primeiros de %(total)s. Escreva mais uma palavra para chegar mais perto."
+msgstr "The first %(n)s of %(total)s. Add another word to narrow it down."
+
+#, python-format
+msgid "Ver os %(total)s"
+msgstr "See all %(total)s"
+
+msgid "Nada com essas palavras no que você pode ver. Tente só uma parte de uma palavra."
+msgstr "Nothing with these words in what you can see. Try just part of a word."
+
+msgid "Escreva no campo de busca, no alto da página. Valem partes de palavras, em qualquer ordem e sem acento, e #número leva direto ao card."
+msgstr "Type in the search box at the top of the page. Parts of words work, in any order and without accents, and #number goes straight to the card."
 
 #, python-format
 msgid "Card filho de <a href=\"%(url)s\">#%(numero)s %(titulo)s</a>"
@@ -8068,9 +8098,6 @@ msgstr "New tag"
 
 msgid "Criar tag"
 msgstr "Create tag"
-
-msgid "Concluída"
-msgstr "Completed"
 
 msgid "Tarefa solta, sem card"
 msgstr "On its own, without a card"

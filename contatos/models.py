@@ -1,7 +1,14 @@
+import re
+
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Func, Q, Value
 from django.utils.translation import gettext_lazy as _
+
+from modulos.busca import filtro
+
+# with fewer digits, a text is more likely to be a number in a name than a phone
+MINIMO_DE_DIGITOS = 4
 
 
 class GrupoDeContatos(models.Model):
@@ -21,13 +28,16 @@ class GrupoDeContatos(models.Model):
 
 class ContatoQuerySet(models.QuerySet):
     def buscar(self, texto):
-        texto = texto.strip()
-        if not texto:
-            return self
-        return self.filter(
-            Q(nome__icontains=texto) | Q(email__icontains=texto) | Q(telefone__icontains=texto)
-            | Q(empresa__nome__icontains=texto)
-        )
+        """The contacts with every word of the text in their name, company, email or notes, or with this phone number,
+        however it was written."""
+        condicao = filtro(texto, "nome", "empresa__nome", "cargo", "email", "telefone", "observacoes")
+        digitos = re.sub(r"\D", "", texto)
+        if len(digitos) >= MINIMO_DE_DIGITOS and not any(letra.isalpha() for letra in texto):
+            so_digitos = Func(F("telefone"), Value(r"\D"), Value(""), Value("g"), function="regexp_replace")
+            return self.alias(digitos_do_telefone=so_digitos).filter(
+                condicao | Q(digitos_do_telefone__contains=digitos)
+            )
+        return self.filter(condicao)
 
 
 class Contato(models.Model):

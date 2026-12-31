@@ -2,7 +2,7 @@
 timeline lines, notifies the same people and sets off the same automations."""
 
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import F
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
@@ -12,6 +12,7 @@ from django.utils.translation import gettext as _
 
 from organizacoes.models import Membro
 from trabalho import consultas, servicos
+from trabalho.busca import filtro_de_cards
 from trabalho.forms import CardForm, TarefaDoCardForm
 from trabalho.models import Card, Coluna, Evento, Fluxo, Tag, Tarefa, Vinculo
 
@@ -145,8 +146,7 @@ def _filtrar_cards(request, membro, consulta):
             quando = timezone.make_aware(quando)
         consulta = consulta.filter(atualizado_em__gte=quando)
     if busca := filtros.get("busca", "").strip():
-        por_numero = Q(numero=int(busca.lstrip("#"))) if busca.lstrip("#").isdigit() else Q()
-        consulta = consulta.filter(Q(titulo__icontains=busca) | por_numero)
+        consulta = consulta.filter(filtro_de_cards(busca, "titulo"))
     return consulta.distinct()
 
 

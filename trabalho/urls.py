@@ -18,6 +18,7 @@ urlpatterns = [
     path("fluxos/<int:pk>/colunas/<int:coluna_pk>/novo-card/", views.novo_card, name="novo_card"),
     path("vinculos/<int:pk>/mover/", views.mover, name="mover"),
     path("vinculos/<int:pk>/desvincular/", views.desvincular, name="desvincular"),
+    path("busca/", views.busca, name="busca"),
     path("cards/", views.cards, name="cards"),
     path("c/<int:numero>/", views.card, name="card"),
     path("c/<int:numero>/editar/", views.editar_card, name="editar_card"),

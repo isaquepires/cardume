@@ -37,7 +37,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `lider`, `equipe`, `prazo` | lead, team, due date | `Card` |
 | `quadro`, `raia`, `capa` | board, lane, card face (the card as shown on the board) | views, templates and CSS |
 | `lista`, `lote`, `ordem` | list (the flow as a table), bulk (actions on marked cards), sort order | views and templates |
-| `painel`, `busca` | dashboard, search | views |
+| `painel`, `busca`, `achado`, `trecho` | dashboard, search, a result, the piece of text that matched | views, `modulos/busca.py` |
 | `entrada`, `andamento`, `finalizado` | intake, in progress, done (column types) | `Coluna.Tipo` |
 | `criar`, `mover`, `vincular`, `concluir`, `comentar` | create, move, link, complete, comment | service function names |
 | `modulos`, `Modulo`, `ligado`, `paineis` | modules, module, turned on, panels | `modulos/` |
@@ -164,6 +164,7 @@ The **core** is what every installation has: organizations and people, flows, ca
   - *the board's query:* a module's own view of a flow starts from the board's links and filters (`trabalho/consultas.py`: `vinculos_visiveis` and `filtrar`), loads the ones it shows with `carregar` and paints them with `capas.preparar`, so it shows the same cards with the same signals (see [Flows with many cards](#flows-with-many-cards));
   - *tasks:* `Modulo.preparar_tarefas` loads in one go, for a list of tasks, what the module's `tarefa` panel shows; the views that list tasks call it through `modulos.registro.preparar_tarefas`;
   - *a card's copy:* `Modulo.copiar_card` copies to a card's copy what the module keeps that makes sense in another card (custom fields, contacts, planned hours), leaving out what the person copying may not see;
+  - *search:* `Modulo.busca` finds what the module has for a text, only what the member may see, as groups of results for the organization's one search page (contacts, files and events do it; see [Search](#search));
   - *a flow's setup:* `Modulo.exportar_fluxo` gives the module's setup of a flow (custom fields, rules, limits) as JSON, with columns by position, tags by name and nothing that points to people or other flows (custom fields, automations, color signals and forms do it, a form getting a new address in the new flow); `Modulo.importar_fluxo` sets a new flow up with it, leaving out what does not fit. Flow templates and use kits go through `modulos.registro.exportar_fluxo` and `importar_fluxo`, so a module that is off, or not installed, simply has its part left out;
   - *imported files:* `Modulo.destinos_de_importacao` gives the places in the module where a column of an imported file may go, for a flow, each one a `modulos.importacao.Destino` that knows how to read a cell and how to save the column's values on many new cards at once (the custom fields give the flow's fields and a new one made from the column); the core's reader of cells (`modulos.importacao.Leitor`) understands dates, numbers, people and yes or no however they were written;
   - *personal data:* `Modulo.dados_pessoais` returns what the module keeps about a person, which goes into their data export under the module's code (see [Personal data](#personal-data));
@@ -195,6 +196,15 @@ The first module, `automacoes`, comes with Cardume and can be left out (`MODULOS
   - *flow templates* puts a ready-made group of tasks on the card, once.
 
   In the email and in the portal's message, words in braces (`{card}`, `{number}`, `{flow}`, `{column}`, `{due date}`, `{lead}`, or the Portuguese ones) turn into what the card has (`modulos.automacao.preencher`).
+
+## Search
+
+The box at the top of every page searches everything the person sees: the core's flows, cards and tasks (`trabalho/busca.py`) and what each module that is on finds (`Modulo.busca`), today contacts, files and events.
+
+- **Words, not phrases:** each word has to be somewhere in the item, whole or in part, in any order and in any of its fields, without accents or case: "orcamento acme" finds the card "Fachada da Acme" whose description says "Orçamento". A phone number is found however it was written. `#12` goes straight to card 12.
+- **How:** `modulos.busca.filtro(text, *fields)` turns each word into a regular expression that takes every letter with or without accents, so it needs no PostgreSQL extension and reads 10,000 cards with long descriptions in about a second. The cards page, the filters of the board and of the list, the contacts, the files and the API's `busca` use the same.
+- **The page:** a group for each kind of thing, the ones whose name matches first, with the first 8 results of each and up to 100 of the one the person opens. What matched outside the name shows as a piece of the text.
+- **Visibility:** each group starts from what the member may see (`visiveis_para`, the module's permission), so a private flow, a secret card or somebody else's private task shows neither as a result nor as where another result is.
 
 ## Side menu
 

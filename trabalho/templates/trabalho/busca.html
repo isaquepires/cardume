@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% if busca %}{% blocktranslate %}Busca por “{{ busca }}”{% endblocktranslate %}{% else %}{% translate "Busca" %}{% endif %}{% endblock %}
+{% block busca %}{{ busca }}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+{% url 'trabalho:busca' organizacao.slug as url_busca %}
+<h1>{% if busca %}{% blocktranslate %}Busca por “{{ busca }}”{% endblocktranslate %}{% else %}{% translate "Busca" %}{% endif %}</h1>
+{% if so_o_grupo %}<p><a href="{{ url_busca }}?q={{ busca|urlencode }}">{% translate "Ver todos os resultados" %}</a></p>{% endif %}
+{% for grupo in grupos %}
+  <section class="secao" aria-labelledby="busca-{{ grupo.codigo }}">
+    <h2 id="busca-{{ grupo.codigo }}">{{ grupo.titulo }} <span class="suave pequeno">{{ grupo.total }}</span></h2>
+    <ul class="lista resultados">
+      {% for achado in grupo.achados %}
+        <li>
+          <div>
+            <a href="{{ achado.url }}">{{ achado.titulo }}</a>
+            {% if achado.selo %}<span class="selo selo-neutro">{{ achado.selo }}</span>{% endif %}
+            {% if achado.trecho %}<div class="pequeno">{{ achado.trecho }}</div>{% endif %}
+            {% if achado.onde %}<div class="pequeno suave">{% if achado.url_de_onde %}<a href="{{ achado.url_de_onde }}">{{ achado.onde }}</a>{% else %}{{ achado.onde }}{% endif %}</div>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+    {% if grupo.total > grupo.achados|length %}
+      {% if so_o_grupo %}
+        <p class="pequeno suave">{% blocktranslate with n=grupo.achados|length total=grupo.total %}Os {{ n }} primeiros de {{ total }}. Escreva mais uma palavra para chegar mais perto.{% endblocktranslate %}</p>
+      {% else %}
+        <p><a href="{{ url_busca }}?q={{ busca|urlencode }}&amp;em={{ grupo.codigo }}">{% blocktranslate with total=grupo.total %}Ver os {{ total }}{% endblocktranslate %}</a></p>
+      {% endif %}
+    {% endif %}
+  </section>
+{% empty %}
+  {% if busca %}
+    <p class="vazio">{% translate "Nada com essas palavras no que você pode ver. Tente só uma parte de uma palavra." %}</p>
+  {% else %}
+    <p class="vazio">{% translate "Escreva no campo de busca, no alto da página. Valem partes de palavras, em qualquer ordem e sem acento, e #número leva direto ao card." %}</p>
+  {% endif %}
+{% endfor %}
+{% endblock %}

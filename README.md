@@ -35,7 +35,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - A **timeline** on every card, with comments and an automatic record of each change: creation, moves, flow links, status, edits and tasks. In a comment, an @ calls people by name, with suggestions while you type; a comment can be edited or deleted.
 - **Links and simple formatting** in descriptions, comments and messages: links are clickable, and `*bold*`, `_italics_`, `~strikethrough~` and lists work as in chat apps.
 - A **side menu** with the flows by category, each with its color, and your favorites on top.
-- A personal **dashboard** and card **search** by text or number.
+- A personal **dashboard**, and one **search** for flows, cards, tasks, contacts, files and events, that needs no accents or exact phrases.
 - The whole interface in **Portuguese and English**, dates included, ready for more languages.
 - **White-label:** your product name, color and logo for the whole installation, and each organization's own color, logo and domain, with automatic HTTPS.
 - **Your own words:** each organization can call its cards and flows what its work calls them (tickets, deals, candidates; pipelines), in Portuguese and English, on every screen.

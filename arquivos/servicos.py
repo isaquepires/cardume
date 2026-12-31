@@ -3,13 +3,15 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Sum
+from django.db.models import Q, Sum
 from django.template.defaultfilters import filesizeformat
 from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
+from modulos.busca import Achado, filtro, grupo
 from trabalho import servicos as trabalho
+from trabalho.models import Card
 
 from . import imagens
 from .models import Arquivo, Capa, Conteudo
@@ -25,6 +27,27 @@ def cota(organizacao):
     plano = organizacao.plano
     megas = plano.cota_de_arquivos_mb if plano is not None and plano.cota_de_arquivos_mb is not None else settings.ARQUIVOS_COTA_MB
     return megas * MB
+
+
+def buscar(membro, texto, limite):
+    """What the organization's search finds among the files: those of the cards the person sees and, with
+    "arquivos.ver", the organization's own."""
+    slug = membro.organizacao.slug
+    ao_alcance = Q(card__in=Card.objects.visiveis_para(membro))
+    if membro.pode("arquivos.ver"):
+        ao_alcance |= Q(card__isnull=True)
+    arquivos = Arquivo.objects.filter(filtro(texto, "nome"), ao_alcance, organizacao=membro.organizacao)
+
+    def achado(arquivo):
+        card = arquivo.card
+        return Achado(
+            arquivo.nome,
+            reverse("arquivos:baixar", args=[slug, arquivo.pk]),
+            onde=f"#{card.numero} {card.titulo}" if card else _("Arquivos da organização"),
+            url_de_onde=reverse("trabalho:card", args=[slug, card.numero]) if card else reverse("arquivos:lista", args=[slug]),
+        )
+
+    yield grupo("arquivos", _("Arquivos"), arquivos.select_related("card"), limite, achado)
 
 
 def usado(organizacao):

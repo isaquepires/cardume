@@ -33,7 +33,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - Uma **linha do tempo** em cada card, com comentários e o registro automático de cada mudança: criação, movimentações, vínculos com fluxos, status, edições e tarefas. Num comentário, o @ chama pessoas pelo nome, com sugestões enquanto você digita; um comentário pode ser editado ou apagado.
 - **Links e formatação simples** nas descrições, nos comentários e nas mensagens: os links são clicáveis, e `*negrito*`, `_itálico_`, `~riscado~` e listas funcionam como nos aplicativos de conversa.
 - Um **menu lateral** com os fluxos por categoria, cada um com a sua cor, e os seus favoritos no alto.
-- Um **painel** pessoal e **busca** de cards por texto ou número.
+- Um **painel** pessoal e uma só **busca** para fluxos, cards, tarefas, contatos, arquivos e compromissos, sem precisar de acento nem da frase exata.
 - A interface inteira em **português e inglês**, datas incluídas, pronta para mais idiomas.
 - **Marca branca:** o nome, a cor e o logo do seu produto em toda a instalação, e a cor, o logo e o domínio próprios de cada organização, com HTTPS automático.
 - **As palavras do seu trabalho:** cada organização pode chamar os cards e os fluxos como o seu trabalho chama (chamados, negócios, candidatos; funis), em português e em inglês, em todas as telas.

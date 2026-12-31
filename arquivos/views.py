@@ -6,6 +6,7 @@ from django.utils.http import content_disposition_header, url_has_allowed_host_a
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from modulos.busca import filtro
 from organizacoes.acesso import com_organizacao
 from trabalho.models import Card
 
@@ -37,7 +38,7 @@ def lista(request, organizacao, membro):
     busca = request.GET.get("q", "").strip()
     arquivos = Arquivo.objects.filter(organizacao=organizacao, card__isnull=True).select_related("enviado_por")
     if busca:
-        arquivos = arquivos.filter(nome__icontains=busca)
+        arquivos = arquivos.filter(filtro(busca, "nome"))
     usado, cota = servicos.usado(organizacao), servicos.cota(organizacao)
     return render(
         request,

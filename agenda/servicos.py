@@ -3,10 +3,13 @@
 from datetime import datetime
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Case, F, Q, Value, When
 from django.urls import reverse
+from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.utils.translation import gettext_noop
 
+from modulos.busca import Achado, filtro, grupo, trecho
 from trabalho import servicos as trabalho
 from trabalho import sinais
 
@@ -14,6 +17,31 @@ from .models import Assinatura, Compromisso, nova_chave
 
 # the timeline keeps the interface's own word, and shows it in each reader's language
 AGENDA = gettext_noop("Agenda")
+
+
+def buscar(membro, texto, limite):
+    """What the organization's search finds among the events: the next ones first, then the past ones, the latest
+    first."""
+    from .templatetags.agenda import quando
+
+    if not membro.pode("agenda.ver"):
+        return
+    slug, por_vir = membro.organizacao.slug, Q(fim__gt=timezone.now())
+    compromissos = (
+        Compromisso.objects.visiveis_para(membro)
+        .filter(filtro(texto, "titulo", "local", "descricao"))
+        .annotate(passou=Case(When(por_vir, then=Value(0)), default=Value(1)), proximo=Case(When(por_vir, then=F("inicio"))))
+        .order_by("passou", "proximo", "-inicio")
+    )
+    yield grupo(
+        "agenda", _("Agenda"), compromissos, limite,
+        lambda compromisso: Achado(
+            compromisso.titulo,
+            reverse("agenda:compromisso", args=[slug, compromisso.pk]),
+            onde=", ".join(filter(None, (quando(compromisso), compromisso.local))),
+            trecho="" if trecho(compromisso.titulo, texto) else trecho(compromisso.descricao, texto),
+        ),
+    )
 
 
 def pode_editar(membro, compromisso):

@@ -122,6 +122,8 @@ class Modulo:
       `modulos.importacao.Destino` objects that know how to save it (custom fields);
     - `acao_de_automacao`: dotted path of a `modulos.automacao.AcaoDeAutomacao`, something the module can do for a rule
       of the automations (fill in custom fields, email the contacts);
+    - `busca`: dotted path of a function that receives the `Membro` searching, the text and the most results to show,
+      and yields what the module found as `modulos.busca.Grupo`s (contacts, files), only what the member may see;
     - `copiar_card`: dotted path of a function that receives a card, the copy just made of it, the `Membro` copying and
       `prazos=` (whether dates are copied too), and copies what the module keeps about the card that makes sense in
       another one (custom fields, contacts), leaving out what the member may not see;
@@ -158,6 +160,7 @@ class Modulo:
     importar_fluxo: str | None = None
     destinos_de_importacao: str | None = None
     acao_de_automacao: str | None = None
+    busca: str | None = None
     copiar_card: str | None = None
     avisos: tuple[Aviso, ...] = ()
     urls_gerais: str | None = None
@@ -243,6 +246,13 @@ def _nos_fluxos_ligados(modulo, vinculos):
         return vinculos
     desligados = fluxos_com_o_modulo_desligado(modulo.codigo, {vinculo.fluxo_id for vinculo in vinculos})
     return [vinculo for vinculo in vinculos if vinculo.fluxo_id not in desligados]
+
+
+def buscar_nos_modulos(membro, texto, limite):
+    """What the organization's modules find for this text, as `modulos.busca.Grupo`s."""
+    for modulo in ligados(membro.organizacao):
+        if modulo.busca:
+            yield from import_string(modulo.busca)(membro, texto, limite)
 
 
 def sinais_de_cor(organizacao, vinculos):
