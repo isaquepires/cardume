@@ -66,6 +66,17 @@ class ServicosTestes(Base):
 
 
 class PaginasTestes(Base):
+    def test_diz_quem_enviou(self):
+        servicos.enviar(self.organizacao, envio(), self.bia, card=self.card)
+        self.client.force_login(self.ana)
+        url = reverse("trabalho:card", args=[self.slug, self.card.numero])
+        self.assertContains(self.client.get(url), "enviado por Bia Lima em")
+        # what a visitor, an email or WhatsApp brings has no sender
+        Arquivo.objects.update(enviado_por=None)
+        resposta = self.client.get(url)
+        self.assertContains(resposta, "bytes, recebido em")
+        self.assertNotContains(resposta, "alguém que saiu")
+
     def test_enviar_baixar_e_apagar(self):
         self.client.force_login(self.bia)
         card_url = reverse("trabalho:card", args=[self.slug, self.card.numero])

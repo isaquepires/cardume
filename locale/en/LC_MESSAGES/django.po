@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 10:54-0300\n"
+"POT-Creation-Date: 2026-12-31 11:30-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -761,6 +761,10 @@ msgstr "Upload"
 #, python-format
 msgid "%(tamanho)s, enviado por %(nome)s em %(data)s"
 msgstr "%(tamanho)s, uploaded by %(nome)s on %(data)s"
+
+#, python-format
+msgid "%(tamanho)s, recebido em %(data)s"
+msgstr "%(tamanho)s, received on %(data)s"
 
 #, python-format
 msgid "Tirar %(nome)s da capa"

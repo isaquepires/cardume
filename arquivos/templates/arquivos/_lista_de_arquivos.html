@@ -3,8 +3,8 @@
     <li>
       <div>
         <a href="{% url 'arquivos:baixar' organizacao.slug arquivo.pk %}">{{ arquivo.nome }}</a>
-        {% translate "alguém que saiu" as alguem_que_saiu %}
-        <div class="pequeno suave">{% blocktranslate with tamanho=arquivo.tamanho|filesizeformat nome=arquivo.enviado_por.nome_de_exibicao|default:alguem_que_saiu data=arquivo.enviado_em|date:"SHORT_DATE_FORMAT" %}{{ tamanho }}, enviado por {{ nome }} em {{ data }}{% endblocktranslate %}</div>
+        {# without a sender, it came from outside (a form, an email, WhatsApp) or from somebody whose account is gone #}
+        <div class="pequeno suave">{% if arquivo.enviado_por %}{% blocktranslate with tamanho=arquivo.tamanho|filesizeformat nome=arquivo.enviado_por.nome_de_exibicao data=arquivo.enviado_em|date:"SHORT_DATE_FORMAT" %}{{ tamanho }}, enviado por {{ nome }} em {{ data }}{% endblocktranslate %}{% else %}{% blocktranslate with tamanho=arquivo.tamanho|filesizeformat data=arquivo.enviado_em|date:"SHORT_DATE_FORMAT" %}{{ tamanho }}, recebido em {{ data }}{% endblocktranslate %}{% endif %}</div>
       </div>
       <div class="direita">
         {% if arquivo.serve_de_capa and membro.permite.cards.editar %}
