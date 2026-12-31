@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% if campo %}{{ campo.nome }}{% else %}{% translate "Novo campo" %}{% endif %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'contatos:campos' organizacao.slug %}">{% translate "Campos dos contatos" %}</a></p>
+<h1>{% if campo %}{{ campo.nome }}{% else %}{% translate "Novo campo" %}{% endif %}</h1>
+
+{% include "_campo_personalizado.html" %}
+
+{% if campo %}
+  <section class="secao espaco-acima">
+    <h2>{% translate "Apagar o campo" %}</h2>
+    <p class="suave">{% translate "Os valores dele saem de todos os contatos, sem volta." %}</p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="apagar">
+      <button type="submit" class="botao-texto botao-perigo">{% translate "Apagar o campo" %}</button>
+    </form>
+  </section>
+{% endif %}
+{% endblock %}

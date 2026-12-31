@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:39-0300\n"
+"POT-Creation-Date: 2026-12-31 08:47-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1681,45 +1681,8 @@ msgstr "This flow already has a field with that name."
 msgid "Este campo já tem valores nos cards. Para usar outro tipo, crie um campo novo."
 msgstr "This field already has values on cards. To use another type, create a new field."
 
-#, python-format
-msgid "A opção %(nome)s aparece duas vezes."
-msgstr "The choice %(nome)s shows up twice."
-
-msgid "Uma lista precisa de pelo menos uma opção."
-msgstr "A list needs at least one choice."
-
 msgid "Campo novo, com o nome da coluna"
 msgstr "New field, named after the column"
-
-msgid "Texto curto"
-msgstr "Short text"
-
-msgid "Texto longo"
-msgstr "Long text"
-
-msgid "Número"
-msgstr "Number"
-
-msgid "Data"
-msgstr "Date"
-
-msgid "Uma opção de uma lista"
-msgstr "One choice from a list"
-
-msgid "Várias opções de uma lista"
-msgstr "Several choices from a list"
-
-msgid "Sim ou não"
-msgstr "Yes or no"
-
-msgid "Link"
-msgstr "Link"
-
-msgid "Pessoa da organização"
-msgstr "Person in the organization"
-
-msgid "tipo"
-msgstr "type"
 
 msgid "mostrar no quadro"
 msgstr "show on the board"
@@ -1727,39 +1690,12 @@ msgstr "show on the board"
 msgid "O valor aparece na capa do card, abaixo das tags."
 msgstr "The value shows on the card face, under the tags."
 
-msgid "posição"
-msgstr "position"
-
-msgid "Os campos aparecem em ordem crescente."
-msgstr "Fields show in ascending order."
-
-msgid "opção"
-msgstr "choice"
-
 msgid "Novo campo"
 msgstr "New field"
 
 #, python-format
 msgid "Campos de %(nome)s"
 msgstr "Fields of %(nome)s"
-
-msgid "Opções"
-msgstr "Choices"
-
-msgid "Só para os campos de lista. Uma opção apagada sai dos cards que a tinham; para corrigir um nome, mude-o aqui."
-msgstr "Only for list fields. A deleted choice leaves the cards that had it; to fix a name, change it here."
-
-msgid "Opção"
-msgstr "Choice"
-
-msgid "Para mais opções, salve e volte: aparecem novas linhas em branco."
-msgstr "For more choices, save and come back: new blank rows show up."
-
-msgid "Onde aparece"
-msgstr "Where it shows"
-
-msgid "Salvar campo"
-msgstr "Save field"
 
 msgid "Apagar o campo"
 msgstr "Delete the field"
@@ -1944,6 +1880,9 @@ msgstr "Create, change and delete contacts and contact groups"
 msgid "Mandar e-mails aos contatos dos cards"
 msgstr "Email the cards' contacts"
 
+msgid "Criar, mudar e apagar os campos próprios dos contatos"
+msgstr "Create, change and delete the contacts' own fields"
+
 msgid "Contato apagado"
 msgstr "Contact deleted"
 
@@ -1957,6 +1896,27 @@ msgstr "Contact data exported"
 #, python-format
 msgid "exportou os dados do contato número %(contato)s"
 msgstr "exported the data of contact number %(contato)s"
+
+msgid "Campo dos contatos criado"
+msgstr "Contact field created"
+
+#, python-format
+msgid "criou o campo %(campo)s dos contatos"
+msgstr "created the contact field %(campo)s"
+
+msgid "Campo dos contatos alterado"
+msgstr "Contact field changed"
+
+#, python-format
+msgid "mudou o campo %(campo)s dos contatos"
+msgstr "changed the contact field %(campo)s"
+
+msgid "Campo dos contatos apagado"
+msgstr "Contact field deleted"
+
+#, python-format
+msgid "apagou o campo %(campo)s dos contatos"
+msgstr "deleted the contact field %(campo)s"
 
 msgid "Assunto"
 msgstr "Subject"
@@ -1997,6 +1957,12 @@ msgstr "None"
 msgid "Só para pessoas: a empresa onde a pessoa trabalha, se for um contato."
 msgstr "For people only: the company where the person works, if it is a contact."
 
+msgid "Os contatos já têm um campo com esse nome."
+msgstr "The contacts already have a field with this name."
+
+msgid "Este campo já tem valores nos contatos. Para usar outro tipo, crie um campo novo."
+msgstr "This field already has values on contacts. To use another type, create a new field."
+
 msgid "Email"
 msgstr "Email"
 
@@ -2014,6 +1980,9 @@ msgstr "Person"
 
 msgid "Empresa"
 msgstr "Company"
+
+msgid "tipo"
+msgstr "type"
 
 msgid "empresa"
 msgstr "company"
@@ -2038,6 +2007,15 @@ msgstr "groups"
 
 msgid "contato"
 msgstr "contact"
+
+msgid "mostrar na lista"
+msgstr "show in the list"
+
+msgid "O valor ganha uma coluna na lista de contatos."
+msgstr "The value gets a column in the list of contacts."
+
+msgid "campo dos contatos"
+msgstr "contact field"
 
 msgid "Enviada"
 msgstr "Sent"
@@ -2099,6 +2077,21 @@ msgid "%(total)s e-mail com os contatos"
 msgid_plural "%(total)s e-mails com os contatos"
 msgstr[0] "%(total)s email with the contacts"
 msgstr[1] "%(total)s emails with the contacts"
+
+msgid "Campos dos contatos"
+msgstr "Contact fields"
+
+msgid "Os valores dele saem de todos os contatos, sem volta."
+msgstr "Its values leave every contact, for good."
+
+msgid "Aparecem na página de cada contato, para quem pode mudar os contatos preencher. Os marcados para a lista ganham uma coluna nela."
+msgstr "They show on each contact's page, for whoever can change contacts to fill in. The ones marked for the list get a column in it."
+
+msgid "Na lista"
+msgstr "In the list"
+
+msgid "Nenhum campo ainda. Crie um para guardar o que a sua empresa precisa saber de cada contato, como o CNPJ, o segmento ou o aniversário."
+msgstr "No fields yet. Create one to keep what your company needs to know about each contact, such as a tax number, the industry or a birthday."
 
 msgid "Novo contato"
 msgstr "New contact"
@@ -2776,6 +2769,24 @@ msgstr "Empty: “We got your answer. Thank you!”"
 
 msgid "formulário"
 msgstr "form"
+
+msgid "Texto curto"
+msgstr "Short text"
+
+msgid "Texto longo"
+msgstr "Long text"
+
+msgid "Número"
+msgstr "Number"
+
+msgid "Data"
+msgstr "Date"
+
+msgid "Uma opção de uma lista"
+msgstr "One choice from a list"
+
+msgid "Sim ou não"
+msgstr "Yes or no"
 
 msgid "pergunta"
 msgstr "question"
@@ -4692,6 +4703,31 @@ msgstr "Kit %(kit)s applied. Flows created: %(fluxos)s."
 #, python-format
 msgid "Alguns módulos do kit não estão no plano da organização e ficaram de fora: %(modulos)s."
 msgstr "Some of the kit's modules are not in the organization's plan and were left out: %(modulos)s."
+
+#, python-format
+msgid "A opção %(nome)s aparece duas vezes."
+msgstr "The choice %(nome)s shows up twice."
+
+msgid "Uma lista precisa de pelo menos uma opção."
+msgstr "A list needs at least one choice."
+
+msgid "Várias opções de uma lista"
+msgstr "Several choices from a list"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "Pessoa da organização"
+msgstr "Person in the organization"
+
+msgid "posição"
+msgstr "position"
+
+msgid "Os campos aparecem em ordem crescente."
+msgstr "Fields show in ascending order."
+
+msgid "opção"
+msgstr "choice"
 
 msgid "Não encontrei esse endereço."
 msgstr "That address could not be found."
@@ -7132,6 +7168,24 @@ msgstr "It worked: the provider recognized %(nome)s, with the email %(email)s."
 
 msgid "Nenhuma empresa com esse domínio de e-mail entra por aqui. Use e-mail e senha."
 msgstr "No company with that email domain signs in this way. Use your email and password."
+
+msgid "Opções"
+msgstr "Choices"
+
+msgid "Só para os campos de lista. Uma opção apagada sai de onde estava; para corrigir um nome, mude-o aqui."
+msgstr "Only for list fields. A deleted choice leaves wherever it was; to fix a name, change it here."
+
+msgid "Opção"
+msgstr "Choice"
+
+msgid "Para mais opções, salve e volte: aparecem novas linhas em branco."
+msgstr "For more choices, save and come back: new blank rows show up."
+
+msgid "Onde aparece"
+msgstr "Where it shows"
+
+msgid "Salvar campo"
+msgstr "Save field"
 
 msgid "(privado)"
 msgstr "(private)"

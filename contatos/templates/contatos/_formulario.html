@@ -4,5 +4,8 @@
   {% for campo in form %}
     <p>{{ campo.errors }}{{ campo.label_tag }} {{ campo }}{% if campo.help_text %}<span class="ajuda">{{ campo.help_text }}</span>{% endif %}</p>
   {% endfor %}
+  {% for campo in proprios %}
+    <p>{{ campo.errors }}{{ campo.label_tag }} {{ campo }}</p>
+  {% endfor %}
   <button type="submit">{% translate "Salvar contato" %}</button>
 </form>

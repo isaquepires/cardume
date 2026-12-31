@@ -178,6 +178,11 @@ EM_INGLES = {
     "Proposta (R$)": "Proposal (US$)",
     "Origem": "Source",
     "Indicação": "Referral",
+    "Segmento": "Industry",
+    "Alimentação": "Food",
+    "Saúde": "Health",
+    "Animais": "Pets",
+    "Fim do contrato": "Contract ends",
     "Instagram": "Instagram",
     "Link dos arquivos": "Files link",
     "Aprovado pelo cliente": "Approved by the client",
@@ -722,19 +727,32 @@ class Command(BaseCommand):
         if not apps.is_installed("contatos"):
             return
         from contatos import servicos as contatos
-        from contatos.models import Contato, Mensagem
+        from contatos.models import CampoDeContato, Contato, Mensagem, OpcaoDeContato
 
         t = self.t
+        # the agency's own fields for its clients
+        segmento = CampoDeContato.objects.create(
+            organizacao=organizacao, nome=t("Segmento"), tipo=CampoDeContato.Tipo.LISTA, na_lista=True, ordem=1
+        )
+        contrato = CampoDeContato.objects.create(
+            organizacao=organizacao, nome=t("Fim do contrato"), tipo=CampoDeContato.Tipo.DATA, ordem=2
+        )
+        segmentos = {
+            nome: OpcaoDeContato.objects.create(campo=segmento, nome=t(nome)) for nome in ("Alimentação", "Saúde", "Animais")
+        }
         clientes = contatos.criar_grupo(organizacao, t("Clientes"))
         fornecedores = contatos.criar_grupo(organizacao, t("Fornecedores"))
         cards = {card.numero: card for card in organizacao.cards.filter(numero__in=[1, 2, 5, 10])}
-        for empresa, pessoa, cargo, email, numero in (
-            ("Padaria Pão Quente", "Marta Lopes", "Proprietária", "marta@paoquente.example", 1),
-            ("Clínica Sorriso", "Renato Alves", "Gerente de marketing", "renato@clinicasorriso.example", 2),
-            ("Pet Shop Patas", "Júlia Prado", "Sócia", "julia@petshoppatas.example", 5),
-            ("Café Grão", "Davi Rocha", "Sócio", "davi@cafegrao.example", 10),
+        for empresa, ramo, meses, pessoa, cargo, email, numero in (
+            ("Padaria Pão Quente", "Alimentação", 11, "Marta Lopes", "Proprietária", "marta@paoquente.example", 1),
+            ("Clínica Sorriso", "Saúde", 5, "Renato Alves", "Gerente de marketing", "renato@clinicasorriso.example", 2),
+            ("Pet Shop Patas", "Animais", 8, "Júlia Prado", "Sócia", "julia@petshoppatas.example", 5),
+            ("Café Grão", "Alimentação", 3, "Davi Rocha", "Sócio", "davi@cafegrao.example", 10),
         ):
-            da_empresa = contatos.criar_contato(organizacao, {"tipo": Contato.Tipo.EMPRESA, "nome": t(empresa)}, [clientes])
+            da_empresa = contatos.criar_contato(
+                organizacao, {"tipo": Contato.Tipo.EMPRESA, "nome": t(empresa)}, [clientes],
+                {segmento: segmentos[ramo], contrato: timezone.localdate() + timedelta(days=30 * meses)},
+            )
             alguem = contatos.criar_contato(
                 organizacao, {"nome": pessoa, "empresa": da_empresa, "cargo": t(cargo), "email": email}, [clientes]
             )

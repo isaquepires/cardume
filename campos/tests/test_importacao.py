@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from campos import importacao
 from campos.models import Campo, Valor
+from modulos.campos.leitura import ler_novo
 from modulos.importacao import Leitor, NaoEntendido
 from organizacoes.models import Membro
 from trabalho import servicos as trabalho
@@ -96,4 +97,4 @@ class ImportacaoTestes(Base):
         convidado = Membro.objects.get(usuario__email="caio@example.com")
         self.assertEqual(importacao.destinos(None, convidado), [])
         with self.assertRaises(NaoEntendido):
-            importacao._ler_novo("x" * 5001, self.leitor)
+            ler_novo("x" * 5001, self.leitor)

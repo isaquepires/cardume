@@ -58,13 +58,17 @@ def _expressao(palavra):
     return "".join(partes)
 
 
-def filtro(texto, *campos):
-    """The condition for every word of the text to be in one of these fields. With no words, everything matches."""
+def filtro(texto, *campos, tambem=None):
+    """The condition for every word of the text to be in one of these fields. With no words, everything matches.
+    `tambem` gives one more condition a word may meet, from its regular expression (for `__regex`), such as being in a
+    row of another table."""
     condicao = Q()
     for palavra in palavras(texto):
         expressao, em_algum = _expressao(palavra), Q()
         for campo in campos:
             em_algum |= Q(**{f"{campo}__regex": expressao})
+        if tambem is not None:
+            em_algum |= tambem(expressao)
         condicao &= em_algum
     return condicao
 

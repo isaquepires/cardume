@@ -21,6 +21,7 @@
       {% if contato.email %}<div><dt>{% translate "Email" %}</dt><dd><a href="mailto:{{ contato.email }}">{{ contato.email }}</a></dd></div>{% endif %}
       {% if contato.telefone %}<div><dt>{% translate "Telefone" %}</dt><dd>{{ contato.telefone }}</dd></div>{% endif %}
       {% if contato.site %}<div><dt>{% translate "Site" %}</dt><dd><a href="{{ contato.site }}" rel="noopener noreferrer" target="_blank">{{ contato.site }}</a></dd></div>{% endif %}
+      {% for valor in valores %}<div><dt>{{ valor.campo.nome }}</dt><dd>{% if valor.campo.tipo == "link" %}<a href="{{ valor.texto }}" rel="noopener noreferrer" target="_blank">{{ valor.mostrar }}</a>{% elif valor.campo.tipo == "paragrafo" %}{{ valor.texto|linebreaksbr }}{% else %}{{ valor.mostrar }}{% endif %}</dd></div>{% endfor %}
     </dl>
     {% if contato.observacoes %}<div class="descricao">{{ contato.observacoes|formatar }}</div>{% endif %}
 
@@ -84,7 +85,7 @@
     {% endif %}
     {% if pode_gerenciar %}
       <section class="bloco">
-        <details class="editar-campos"{% if form.errors %} open{% endif %}>
+        <details class="editar-campos"{% if form.errors or proprios.errors %} open{% endif %}>
           <summary>{% translate "Editar o contato" %}</summary>
           {% include "contatos/_formulario.html" %}
         </details>

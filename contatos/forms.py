@@ -1,7 +1,9 @@
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
-from .models import Contato, GrupoDeContatos
+from modulos.campos.formularios import CampoFormBase, formset_de_opcoes
+
+from .models import CampoDeContato, Contato, GrupoDeContatos, OpcaoDeContato
 
 
 class ContatoForm(forms.ModelForm):
@@ -24,6 +26,33 @@ class ContatoForm(forms.ModelForm):
         dados = dict(self.cleaned_data)
         dados.pop("grupos")
         return dados
+
+
+class CampoForm(CampoFormBase):
+    """Defines a custom field of the contacts."""
+
+    NOME_REPETIDO = _("Os contatos já têm um campo com esse nome.")
+    TIPO_EM_USO = _("Este campo já tem valores nos contatos. Para usar outro tipo, crie um campo novo.")
+
+    class Meta:
+        model = CampoDeContato
+        fields = ["nome", "tipo", "na_lista", "ordem"]
+
+    def __init__(self, *args, organizacao, **kwargs):
+        self.organizacao = organizacao
+        super().__init__(*args, **kwargs)
+        self.instance.organizacao = organizacao
+
+    def irmaos(self):
+        return self.organizacao.campos_de_contato.all()
+
+    @property
+    def onde(self):
+        """The field that says where the value shows, for the page shared with the cards' fields."""
+        return self["na_lista"]
+
+
+OpcoesFormSet = formset_de_opcoes(CampoDeContato, OpcaoDeContato)
 
 
 class ContatoRapidoForm(forms.Form):

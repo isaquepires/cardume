@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Campos dos contatos" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'contatos:lista' organizacao.slug %}">{% translate "Contatos" %}</a></p>
+<div class="cabecalho">
+  <h1>{% translate "Campos dos contatos" %}</h1>
+  <div class="acoes"><a class="botao" href="{% url 'contatos:novo_campo' organizacao.slug %}">{% translate "Criar campo" %}</a></div>
+</div>
+<p class="suave">{% translate "Aparecem na página de cada contato, para quem pode mudar os contatos preencher. Os marcados para a lista ganham uma coluna nela." %}</p>
+
+{% if campos %}
+  <ul class="lista">
+    {% for campo in campos %}
+      <li>
+        <a href="{% url 'contatos:campo' organizacao.slug campo.pk %}">{{ campo.nome }}</a>
+        <span class="suave pequeno">{{ campo.get_tipo_display }}{% if campo.tem_opcoes %}: {{ campo.opcoes.all|join:", " }}{% endif %}</span>
+        {% if campo.na_lista %}<span class="selo selo-neutro direita">{% translate "Na lista" %}</span>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="vazio">{% translate "Nenhum campo ainda. Crie um para guardar o que a sua empresa precisa saber de cada contato, como o CNPJ, o segmento ou o aniversário." %}</p>
+{% endif %}
+{% endblock %}

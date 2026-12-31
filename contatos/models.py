@@ -6,6 +6,7 @@ from django.db.models import F, Func, Q, Value
 from django.utils.translation import gettext_lazy as _
 
 from modulos.busca import filtro
+from modulos.campos.modelos import CampoBase, OpcaoBase, ValorBase
 
 # with fewer digits, a text is more likely to be a number in a name than a phone
 MINIMO_DE_DIGITOS = 4
@@ -28,9 +29,14 @@ class GrupoDeContatos(models.Model):
 
 class ContatoQuerySet(models.QuerySet):
     def buscar(self, texto):
-        """The contacts with every word of the text in their name, company, email or notes, or with this phone number,
-        however it was written."""
-        condicao = filtro(texto, "nome", "empresa__nome", "cargo", "email", "telefone", "observacoes")
+        """The contacts with every word of the text in their name, company, email, notes or custom fields, or with this
+        phone number, however it was written."""
+
+        def num_campo(expressao):
+            valores = ValorDeContato.objects.filter(Q(texto__regex=expressao) | Q(opcoes__nome__regex=expressao))
+            return Q(pk__in=valores.values("contato_id"))
+
+        condicao = filtro(texto, "nome", "empresa__nome", "cargo", "email", "telefone", "observacoes", tambem=num_campo)
         digitos = re.sub(r"\D", "", texto)
         if len(digitos) >= MINIMO_DE_DIGITOS and not any(letra.isalpha() for letra in texto):
             so_digitos = Func(F("telefone"), Value(r"\D"), Value(""), Value("g"), function="regexp_replace")
@@ -80,6 +86,32 @@ class Contato(models.Model):
 
     def __str__(self):
         return self.nome
+
+
+class CampoDeContato(CampoBase):
+    """A custom field of the organization's contacts, such as a document number or the segment of a company."""
+
+    organizacao = models.ForeignKey("organizacoes.Organizacao", on_delete=models.CASCADE, related_name="campos_de_contato")
+    na_lista = models.BooleanField(
+        _("mostrar na lista"), default=False, help_text=_("O valor ganha uma coluna na lista de contatos.")
+    )
+
+    class Meta(CampoBase.Meta):
+        verbose_name = _("campo dos contatos")
+        constraints = [models.UniqueConstraint(fields=["organizacao", "nome"], name="um_nome_por_organizacao")]
+
+
+class OpcaoDeContato(OpcaoBase):
+    campo = models.ForeignKey(CampoDeContato, on_delete=models.CASCADE, related_name="opcoes")
+
+
+class ValorDeContato(ValorBase):
+    contato = models.ForeignKey(Contato, on_delete=models.CASCADE, related_name="valores")
+    campo = models.ForeignKey(CampoDeContato, on_delete=models.CASCADE, related_name="valores")
+    opcoes = models.ManyToManyField(OpcaoDeContato, blank=True, related_name="+")
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["contato", "campo"], name="um_valor_por_campo_do_contato")]
 
 
 class Mensagem(models.Model):

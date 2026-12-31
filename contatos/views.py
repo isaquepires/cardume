@@ -11,12 +11,14 @@ from django.utils.text import slugify
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
+from modulos.campos.formularios import ValoresForm
 from organizacoes.acesso import com_organizacao
 from trabalho.models import Card, Evento
 
+from . import campos as campos_proprios
 from . import servicos
-from .forms import ContatoForm, ContatoRapidoForm, EmailForm
-from .models import Contato, GrupoDeContatos, Mensagem
+from .forms import CampoForm, ContatoForm, ContatoRapidoForm, EmailForm, OpcoesFormSet
+from .models import CampoDeContato, Contato, GrupoDeContatos, Mensagem
 
 
 def _contato(organizacao, pk):
@@ -40,11 +42,22 @@ def lista(request, organizacao, membro):
     if filtros["tipo"] in Contato.Tipo.values:
         contatos = contatos.filter(tipo=filtros["tipo"])
     pagina = Paginator(contatos, 50).get_page(request.GET.get("pagina"))
+    colunas = [campo for campo in campos_proprios.campos(organizacao) if campo.na_lista]
+    valores = campos_proprios.valores(pagina.object_list, colunas)
+    for contato in pagina.object_list:
+        contato.nas_colunas = [valores[contato.pk].get(campo.pk) for campo in colunas]
     grupos = GrupoDeContatos.objects.filter(organizacao=organizacao).annotate(total=Count("contatos"))
     return render(
         request,
         "contatos/lista.html",
-        {"pagina": pagina, "filtros": filtros, "grupos": grupos, "tipos": Contato.Tipo.choices, "filtrando": any(filtros.values())},
+        {
+            "pagina": pagina,
+            "filtros": filtros,
+            "grupos": grupos,
+            "tipos": Contato.Tipo.choices,
+            "filtrando": any(filtros.values()),
+            "colunas": colunas,
+        },
     )
 
 
@@ -56,23 +69,28 @@ def contato(request, organizacao, membro, pk=None):
     pode_gerenciar = membro.pode("contatos.gerenciar")
     if contato is None and not pode_gerenciar:
         raise PermissionDenied
+    campos = campos_proprios.campos(organizacao)
+    valores = campos_proprios.valores([contato], campos)[contato.pk] if contato else {}
     form = ContatoForm(request.POST or None, instance=contato, organizacao=organizacao)
+    proprios = ValoresForm(request.POST or None, campos=campos, valores=valores, organizacao=organizacao)
     if request.method == "POST":
         if not pode_gerenciar:
             raise PermissionDenied
-        if form.is_valid():
+        if form.is_valid() & proprios.is_valid():
+            dados = (form.campos(), form.cleaned_data["grupos"], proprios.valores())
             try:
                 if contato is None:
-                    contato = servicos.criar_contato(organizacao, form.campos(), form.cleaned_data["grupos"])
+                    contato = servicos.criar_contato(organizacao, *dados)
                 else:
-                    servicos.alterar_contato(contato, form.campos(), form.cleaned_data["grupos"])
+                    servicos.alterar_contato(contato, *dados)
             except ValidationError as erro:
                 form.add_error(None, erro)
             else:
                 messages.success(request, _("Contato %(nome)s salvo.") % {"nome": contato.nome})
                 return redirect("contatos:contato", slug=organizacao.slug, pk=contato.pk)
     if contato is None:
-        return render(request, "contatos/contato.html", {"contato": None, "form": form, "pode_gerenciar": True})
+        contexto = {"contato": None, "form": form, "proprios": proprios, "pode_gerenciar": True}
+        return render(request, "contatos/contato.html", contexto)
 
     visiveis = Card.objects.visiveis_para(membro)
     do_contato = Q(contatos=contato)
@@ -96,6 +114,8 @@ def contato(request, organizacao, membro, pk=None):
     contexto = {
         "contato": contato,
         "form": form,
+        "proprios": proprios,
+        "valores": [valor for campo in campos if (valor := valores.get(campo.pk)) and valor.mostrar()],
         "pode_gerenciar": pode_gerenciar,
         "cards": cards,
         "eventos": eventos,
@@ -141,6 +161,34 @@ def grupos(request, organizacao, membro):
         else:
             messages.success(request, _("Grupo %(nome)s criado.") % {"nome": grupo.nome})
     return redirect("contatos:lista", slug=organizacao.slug)
+
+
+@com_organizacao(modulo="contatos", permissao="contatos.configurar")
+def campos(request, organizacao, membro):
+    """The custom fields of the organization's contacts."""
+    return render(request, "contatos/campos.html", {"campos": campos_proprios.campos(organizacao)})
+
+
+@com_organizacao(modulo="contatos", permissao="contatos.configurar")
+def campo(request, organizacao, membro, pk=None):
+    """Creates, changes or deletes a custom field of the contacts."""
+    campo = get_object_or_404(CampoDeContato, organizacao=organizacao, pk=pk) if pk is not None else None
+    voltar = redirect("contatos:campos", slug=organizacao.slug)
+    if request.method == "POST" and campo is not None and request.POST.get("acao") == "apagar":
+        campos_proprios.apagar_campo(campo, por=request.user)
+        messages.success(request, _("Campo %(nome)s apagado.") % {"nome": campo.nome})
+        return voltar
+
+    dados = request.POST if request.method == "POST" else None
+    form = CampoForm(dados, instance=campo, organizacao=organizacao)
+    opcoes = OpcoesFormSet(dados, instance=campo or CampoDeContato(), prefix="opcoes")
+    if dados is not None and form.is_valid():
+        opcoes.exigir = form.cleaned_data["tipo"] in CampoDeContato.COM_OPCOES
+        if not opcoes.exigir or opcoes.is_valid():
+            campo = campos_proprios.salvar_campo(form, opcoes, por=request.user)
+            messages.success(request, _("Campo %(nome)s salvo.") % {"nome": campo.nome})
+            return voltar
+    return render(request, "contatos/campo.html", {"campo": campo, "form": form, "opcoes": opcoes})
 
 
 @require_POST

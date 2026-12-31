@@ -22,6 +22,7 @@ class CamposConfig(AppConfig):
         exportar_fluxo="campos.servicos.exportar_fluxo",
         importar_fluxo="campos.servicos.importar_fluxo",
         copiar_card="campos.servicos.copiar_card",
+        busca="campos.regras.buscar",
         destinos_de_importacao="campos.importacao.destinos",
         acao_de_automacao="campos.automacao.acao",
     )

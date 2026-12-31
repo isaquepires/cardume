@@ -49,7 +49,7 @@ The code names the domain in Portuguese. These are the words you will meet most 
 | `sinalizacao`, `Configuracao`, `parado` | color signals (the module), settings, idle | `sinalizacao/` |
 | `menu`, `grupos_de_fluxos`, `categoria`, `favoritar` | menu, groups of flows, category, add to the favorites | `trabalho/menu.py`, `templates/_menu.html` |
 | `Detalhe`, `capas` | detail (a line a module adds to a card face), card faces | `modulos/registro.py`, `trabalho/capas.py` |
-| `campos`, `Campo`, `Opcao`, `Valor`, `no_quadro` | custom fields, field, choice, value, show on the board | `campos/` |
+| `campos`, `Campo`, `Opcao`, `Valor`, `no_quadro` | custom fields, field, choice, value, show on the board | `campos/`, `modulos/campos/` |
 | `agenda`, `Compromisso`, `Assinatura`, `participantes`, `dia_inteiro` | calendar, event, subscription (the secret address), participants, all day | `agenda/` |
 | `notificacoes`, `Notificacao`, `Preferencia`, `aviso`, `Aviso` | notifications, notification, preference, notice (the signal), notice (what a module declares) | `notificacoes/`, `trabalho/sinais.py`, `modulos/registro.py` |
 | `mencoes`, `mencionados` | mentions (names called with an @ in a comment), who they call | `trabalho/mencoes.py` |
@@ -199,7 +199,7 @@ The first module, `automacoes`, comes with Cardume and can be left out (`MODULOS
 
 ## Search
 
-The box at the top of every page searches everything the person sees: the core's flows, cards and tasks (`trabalho/busca.py`) and what each module that is on finds (`Modulo.busca`), today contacts, files and events.
+The box at the top of every page searches everything the person sees: the core's flows, cards and tasks (`trabalho/busca.py`) and what each module that is on finds (`Modulo.busca`), today contacts, files, events and the values of the cards' custom fields.
 
 - **Words, not phrases:** each word has to be somewhere in the item, whole or in part, in any order and in any of its fields, without accents or case: "orcamento acme" finds the card "Fachada da Acme" whose description says "Orçamento". A phone number is found however it was written. `#12` goes straight to card 12.
 - **How:** `modulos.busca.filtro(text, *fields)` turns each word into a regular expression that takes every letter with or without accents, so it needs no PostgreSQL extension and reads 10,000 cards with long descriptions in about a second. The cards page, the filters of the board and of the list, the contacts, the files and the API's `busca` use the same.
@@ -256,6 +256,7 @@ Each flow can keep on its cards what its work needs beyond the built-in fields: 
 - **Settings:** each flow's fields are on their own page, reached from the panel under the flow settings, for whoever may configure flows (`fluxos.configurar`); creating, changing and deleting fields goes to the audit log. Deleting a field deletes its values on every card.
 - **Numbers** are typed and shown in the reader's language, with or without thousand separators ("1.234,50" or "1,234.50").
 - **Personal data:** a person field points to someone in the organization. When that person's account goes, the value empties; while it exists, the cards that name the person go into their data export.
+- **What is shared:** the types, the abstract models, the forms, saving values and reading them from a file live in the core (`modulos/campos/`), so another module can have custom fields with its own tables and without this module, as the [contacts](#contacts) do.
 
 ## Recurring tasks
 
@@ -298,6 +299,7 @@ A use kit sets an organization up for a kind of work in one step, so that being 
 The organization's clients, suppliers and partners, kept by the `contatos` module, which comes with Cardume and can be left out (`MODULOS`).
 
 - **A contact** (`Contato`) is a person or a company, with email, phone, website and notes; a person may belong to a company that is also a contact, with a job title. Contacts go in groups (`GrupoDeContatos`), such as clients or suppliers.
+- **Fields of their own** (`contatos/campos.py`): whoever has `contatos.configurar` (admins) gives the contacts the fields the business needs, such as a tax number, the industry or the end of the contract, of the same types as the cards' [custom fields](#custom-fields). They are part of the contact's form and page, take part in the search and in the download of the contact's data, and the ones marked for it get a column in the list.
 - **On cards:** the card page lists the card's contacts; whoever may edit the card links an existing contact or creates one with a name and an email, and unlinks one. Each change writes "changed Contacts" in the card's timeline.
 - **The contact's page** gathers the cards about the contact (for a company, also those about its people) that the reader may see, with their flows and columns, their emails and their latest timeline lines.
 - **Emails from a card:** the card's Emails page holds its conversation with its contacts (`Mensagem`) and writes a new email to any of the card's contacts who have an email address, never to an address typed in, so the page cannot become a spam relay; an organization sends at most 60 an hour. The email goes from the installation's address (`DEFAULT_FROM_EMAIL`) under the sender's and the organization's names, replies go to the organization's service inbox when it has one working (the `contatos.sinais.endereco_de_resposta` signal) and to the sender otherwise, who gets a copy if they want, and each new email answers the previous one (`In-Reply-To`), so mail apps keep the conversation together. Sending writes a line in the card's timeline through `registrar_no_card`, the core's way for a module to write its own timeline lines. An email stays with the card, like a comment, when a contact is deleted.

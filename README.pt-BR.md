@@ -45,7 +45,7 @@ A interface está em português do Brasil e em inglês. Ela segue o idioma do na
 - **Kits de uso:** uma escolha prepara a organização para um tipo de trabalho (agência de comunicação, atendimento ao cliente, vendas, equipe de conteúdo, recrutamento ou só tarefas): liga os módulos que esse trabalho usa, pode desligar os outros e cria as tags e os fluxos, prontos com colunas, campos personalizados, automações e sinais de cor.
 - **Modelos de fluxo:** comece um fluxo de um modelo pronto ou de um seu; o modelo guarda as colunas, os limites e os tempos previstos e também os campos personalizados, as automações e os limites dos sinais de cor do fluxo. Os grupos de tarefas prontos fazem o mesmo dentro do card: guarde uma vez as tarefas de um briefing ou de uma entrega e ponha todas com um clique.
 - **Só o que você usa:** cada organização pode desligar recursos do núcleo de que não precisa (a visão em lista, um card em vários fluxos, cards filhos, grupos de tarefas, várias tarefas de uma vez, tags em tarefas, marcos de entrega, transformar tarefas em cards, tarefas privadas, cards secretos), para as telas ficarem simples.
-- **Contatos:** clientes, fornecedores e parceiros, pessoas e empresas, em grupos e ligados aos cards; a página de cada contato junta todos os cards e e-mails dele, cada card manda e-mails aos seus contatos e guarda a conversa, e os dados de um contato podem ser baixados ou apagados quando a pessoa pedir.
+- **Contatos:** clientes, fornecedores e parceiros, pessoas e empresas, em grupos, com os campos que a sua empresa precisar, e ligados aos cards; a página de cada contato junta todos os cards e e-mails dele, cada card manda e-mails aos seus contatos e guarda a conversa, e os dados de um contato podem ser baixados ou apagados quando a pessoa pedir.
 - **Formulários:** páginas com perguntas, públicas ou para a equipe, cujas respostas viram cards num fluxo, como um pedido de orçamento; protegidas contra robôs sem rastrear ninguém.
 - **Arquivos** nos cards e da organização, guardados no banco junto com todo o resto, então um só backup guarda tudo; com limite por arquivo e cota de espaço por organização. Uma imagem do card pode ir na capa dele no quadro.
 - **Agenda:** compromissos de um card ou da equipe, privados se for preciso, num calendário do mês com os prazos de cards e tarefas; cada pessoa acompanha a sua no Google Agenda, no Outlook ou no celular por um link só dela.
@@ -232,7 +232,7 @@ Os nomes no código são em português, como a interface; o [glossário](https:/
 | Pasta | O que tem |
 |---|---|
 | `contas/` | O usuário, com entrada por e-mail (django-allauth), e os dados dele: exportação e exclusão (`servicos.py`) |
-| `modulos/` | O registro de módulos: instalação, liga e desliga por organização, rotas, itens de menu, painéis e o processo de fundo (`manage.py trabalhador`) |
+| `modulos/` | O registro de módulos: instalação, liga e desliga por organização, rotas, itens de menu, painéis, a busca pelos módulos, o que os campos personalizados têm em comum e o processo de fundo (`manage.py trabalhador`) |
 | `automacoes/` | O módulo de automações: regras nas colunas, o motor (`motor.py`) e as páginas dele |
 | `sinalizacao/` | O módulo de sinais de cor: quando os cards ficam amarelos ou vermelhos, e os limites de cada fluxo |
 | `campos/` | O módulo de campos personalizados: os campos de cada fluxo, os valores dos cards e o que o quadro mostra |
@@ -242,7 +242,7 @@ Os nomes no código são em português, como a interface; o [glossário](https:/
 | `notificacoes/` | O módulo de notificações: a lista do sino, o e-mail único por pessoa e as escolhas de cada uma |
 | `formularios/` | O módulo de formulários: as perguntas, a página pública e os cards que as respostas viram |
 | `atendimento/` | O módulo da caixa de atendimento: a leitura da caixa, as conversas novas como cards e as respostas nos seus |
-| `contatos/` | O módulo de contatos: pessoas e empresas, os grupos, as ligações com os cards e os e-mails dos cards para eles |
+| `contatos/` | O módulo de contatos: pessoas e empresas, os grupos e os campos próprios, as ligações com os cards e os e-mails dos cards para eles |
 | `relatorios/` | O módulo de relatórios: as métricas refeitas a partir da linha do tempo (`metricas.py`), a página do relatório de cada fluxo e o download dela |
 | `indicadores/` | O módulo dos painéis de indicadores: os painéis, os indicadores e o cálculo deles (`calculo.py`) |
 | `api/` | O módulo da API REST: as chaves de acesso e as páginas delas, a verificação de cada pedido (`acesso.py`) e os endereços da versão 1 (`v1.py`) |

@@ -31,7 +31,9 @@ class ContatosConfig(AppConfig):
             Permissao("contatos.ver", _("Ver os contatos da organização")),
             Permissao("contatos.gerenciar", _("Criar, alterar e apagar contatos e grupos de contatos")),
             Permissao("contatos.enviar_email", _("Mandar e-mails aos contatos dos cards")),
+            Permissao("contatos.configurar", _("Criar, mudar e apagar os campos próprios dos contatos"), membros=False),
         ),
+        dados_pessoais="contatos.campos.dados_pessoais",
     )
 
     def ready(self):
@@ -41,5 +43,8 @@ class ContatosConfig(AppConfig):
             {
                 "contato_apagado": (_("Contato apagado"), _("apagou o contato número %(contato)s")),
                 "contato_exportado": (_("Dados de contato exportados"), _("exportou os dados do contato número %(contato)s")),
+                "campo_de_contato_criado": (_("Campo dos contatos criado"), _("criou o campo %(campo)s dos contatos")),
+                "campo_de_contato_alterado": (_("Campo dos contatos alterado"), _("mudou o campo %(campo)s dos contatos")),
+                "campo_de_contato_apagado": (_("Campo dos contatos apagado"), _("apagou o campo %(campo)s dos contatos")),
             }
         )

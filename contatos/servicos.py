@@ -18,6 +18,7 @@ from modulos import Detalhe
 from organizacoes import auditoria
 from trabalho import servicos as trabalho
 
+from . import campos as campos_proprios
 from . import sinais
 from .models import Contato, GrupoDeContatos, Mensagem
 
@@ -49,15 +50,18 @@ def _validar(organizacao, campos, grupos):
 
 
 @transaction.atomic
-def criar_contato(organizacao, campos, grupos=()):
+def criar_contato(organizacao, campos, grupos=(), valores=None):
+    """Creates a contact. `valores` are its custom fields', as {field: value}."""
     _validar(organizacao, campos, grupos)
     contato = Contato.objects.create(organizacao=organizacao, **campos)
     contato.grupos.set(grupos)
+    if valores:
+        campos_proprios.salvar_valores(contato, valores)
     return contato
 
 
 @transaction.atomic
-def alterar_contato(contato, campos, grupos=()):
+def alterar_contato(contato, campos, grupos=(), valores=None):
     _validar(contato.organizacao, campos, grupos)
     if campos.get("empresa") is not None and campos["empresa"].pk == contato.pk:
         raise ValidationError(_("Um contato não pode ser a própria empresa."))
@@ -67,6 +71,8 @@ def alterar_contato(contato, campos, grupos=()):
         contato.empresa, contato.cargo = None, ""
     contato.save()
     contato.grupos.set(grupos)
+    if valores:
+        campos_proprios.salvar_valores(contato, valores)
     return contato
 
 
@@ -90,6 +96,7 @@ def exportar_contato(contato, *, por=None):
         "site": contato.site,
         "observacoes": contato.observacoes,
         "grupos": [grupo.nome for grupo in contato.grupos.all()],
+        "campos": campos_proprios.exportar(contato),
         "emails": [
             {
                 "direcao": mensagem.direcao,

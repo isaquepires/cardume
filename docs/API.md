@@ -135,7 +135,7 @@ A card has:
 | `tag` | A tag's id |
 | `lider` | A person's id, `eu` (the key's person) or `nenhum` |
 | `atualizados_desde` | Changed since this moment (ISO 8601; encode `+` as `%2B`) |
-| `busca` | Text in the title, or a number, such as `#42` (`%2342`) |
+| `busca` | Words in the title, whole or in part, in any order and without accents, or a number, such as `#42` (`%2342`) |
 
 `POST /cards/` takes `titulo` (required), `descricao`, `coluna` (the card goes in at the end of it; without it, the card is in no flow), `card_pai` (a card's number), `prazo`, `lider`, `equipe`, `tags` and `secreto`. `PATCH` takes those same fields but `coluna` and `card_pai`, plus `status`; the fields not sent stay as they are, and `equipe` and `tags` replace the whole list. `secreto` and `card_pai` answer `recurso_desligado` when the organization turned that feature off.
 

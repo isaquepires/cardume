@@ -47,7 +47,7 @@ The interface is in Brazilian Portuguese and English. It follows the browser's l
 - **Use kits:** one choice sets an organization up for a kind of work (communication agency, customer support, sales, content team, hiring, or just tasks): it turns on the modules that work needs, can turn off the others, and creates its tags and flows, ready with columns, custom fields, automations and color signals.
 - **Flow templates:** start a flow from a ready-made one or from one of your own; a template keeps the columns, limits and expected times and also the flow's custom fields, automations and color signal limits. Ready-made groups of tasks work the same way inside a card: keep a briefing's or a delivery's tasks once and add them all with one click.
 - **Only what you use:** each organization can turn off core features it does not need (the list view, one card in several flows, child cards, task groups, bulk actions on tasks, tags on tasks, delivery milestones, turning tasks into cards, private tasks, secret cards), so its screens stay simple.
-- **Contacts:** clients, suppliers and partners, people and companies, in groups and linked to cards; each contact's page gathers all their cards and emails, each card emails its contacts and keeps the conversation, and a contact's data can be downloaded or deleted when the person asks.
+- **Contacts:** clients, suppliers and partners, people and companies, in groups, with the fields your business needs, and linked to cards; each contact's page gathers all their cards and emails, each card emails its contacts and keeps the conversation, and a contact's data can be downloaded or deleted when the person asks.
 - **Forms:** pages with questions, public or for your team, whose answers become cards in a flow, like a quote request; protected against robots without tracking anyone.
 - **Files** on cards and of the organization, kept in the database with everything else, so one backup holds it all; a size limit per file and a storage quota per organization. A card's picture can go on its face on the board.
 - **Calendar:** events of a card or of the team, private if need be, on a month calendar with the due dates of cards and tasks; anyone follows theirs in Google Calendar, Outlook or on their phone through a private link.
@@ -234,7 +234,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | Folder | What's inside |
 |---|---|
 | `contas/` | The user, with email sign-in (django-allauth), and their own data: export and erasure (`servicos.py`) |
-| `modulos/` | The module registry: installation, per-organization switches, routes, menu items, panels, and the worker (`manage.py trabalhador`) |
+| `modulos/` | The module registry: installation, per-organization switches, routes, menu items, panels, the search across modules, what custom fields have in common, and the worker (`manage.py trabalhador`) |
 | `automacoes/` | The automations module: rules on columns, the engine (`motor.py`) and its pages |
 | `sinalizacao/` | The color signals module: when cards turn yellow or red, and each flow's limits |
 | `campos/` | The custom fields module: each flow's fields, the cards' values and what the board shows |
@@ -244,7 +244,7 @@ Names in the code are in Portuguese, like the interface; the [glossary](docs/ARC
 | `notificacoes/` | The notifications module: the list under the bell, the single email per person and each person's choices |
 | `formularios/` | The forms module: questions, the public page and the cards answers become |
 | `atendimento/` | The service inbox module: reading the mailbox, new conversations as cards and replies on theirs |
-| `contatos/` | The contacts module: people and companies, their groups, their links to cards and the cards' emails to them |
+| `contatos/` | The contacts module: people and companies, their groups and custom fields, their links to cards and the cards' emails to them |
 | `relatorios/` | The reports module: the metrics rebuilt from the timeline (`metricas.py`), each flow's report page and its download |
 | `indicadores/` | The metrics dashboards module: dashboards and their metrics, and computing them (`calculo.py`) |
 | `api/` | The REST API module: access keys and their pages, checking each request (`acesso.py`) and the addresses of version 1 (`v1.py`) |

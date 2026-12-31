@@ -1,8 +1,15 @@
-"""What the custom fields add to the core: lines on the card faces of the board and a part of a person's data export."""
+"""What the custom fields add to the core: lines on the card faces of the board, results in the search and a part of a
+person's data export."""
 
 from decimal import Decimal
 
+from django.db.models import F
+from django.urls import reverse
+from django.utils.translation import gettext as _
+
 from modulos import Detalhe
+from modulos.busca import Achado, filtro, grupo
+from trabalho.models import Card
 
 from .models import Campo, Valor
 
@@ -33,6 +40,26 @@ def _na_planilha(valor):
     if valor.campo.tipo == Campo.Tipo.DATA:
         return valor.data
     return valor.mostrar()
+
+
+def buscar(membro, texto, limite):
+    """The cards with the text in a field of one of the flows they are in, among the cards and flows the member sees."""
+    slug = membro.organizacao.slug
+    achados = Valor.objects.filter(
+        filtro(texto, "texto", "opcoes__nome"),
+        campo__in=Campo.objects.visiveis_para(membro).exclude(fluxo__modulos_desligados__contains=["campos"]),
+        campo__fluxo__vinculos__card=F("card"),
+        card__in=Card.objects.visiveis_para(membro),
+    ).values("pk")
+    valores = Valor.objects.filter(pk__in=achados).select_related("card", "campo", "pessoa").prefetch_related("opcoes")
+    yield grupo(
+        "campos", _("Campos personalizados"), valores.order_by("-alterado_em", "-pk"), limite,
+        lambda valor: Achado(
+            f"#{valor.card.numero} {valor.card.titulo}",
+            reverse("trabalho:card", args=[slug, valor.card.numero]),
+            onde=f"{valor.campo.nome}: {valor.mostrar(curto=True)}",
+        ),
+    )
 
 
 def dados_pessoais(usuario, organizacoes):

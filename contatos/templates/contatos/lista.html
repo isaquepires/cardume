@@ -4,7 +4,10 @@
 {% block conteudo %}
 <div class="cabecalho">
   <h1>{% translate "Contatos" %}</h1>
-  {% if membro.permite.contatos.gerenciar %}<div class="acoes"><a class="botao" href="{% url 'contatos:novo' organizacao.slug %}">{% translate "Novo contato" %}</a></div>{% endif %}
+  <div class="acoes">
+    {% if membro.permite.contatos.configurar %}<a class="botao botao-secundario" href="{% url 'contatos:campos' organizacao.slug %}">{% translate "Campos" %}</a>{% endif %}
+    {% if membro.permite.contatos.gerenciar %}<a class="botao" href="{% url 'contatos:novo' organizacao.slug %}">{% translate "Novo contato" %}</a>{% endif %}
+  </div>
 </div>
 
 <div class="contatos">
@@ -31,7 +34,7 @@
     {% if pagina.object_list %}
       <div class="tabela-rolavel">
         <table>
-          <thead><tr><th scope="col">{% translate "Nome" %}</th><th scope="col">{% translate "Empresa" %}</th><th scope="col">{% translate "Email" %}</th><th scope="col">{% translate "Telefone" %}</th><th scope="col">{% translate "Cards" %}</th></tr></thead>
+          <thead><tr><th scope="col">{% translate "Nome" %}</th><th scope="col">{% translate "Empresa" %}</th><th scope="col">{% translate "Email" %}</th><th scope="col">{% translate "Telefone" %}</th>{% for campo in colunas %}<th scope="col">{{ campo.nome }}</th>{% endfor %}<th scope="col">{% translate "Cards" %}</th></tr></thead>
           <tbody>
             {% for contato in pagina.object_list %}
               <tr>
@@ -39,6 +42,7 @@
                 <td>{{ contato.empresa.nome|default:"—" }}</td>
                 <td>{% if contato.email %}<a href="mailto:{{ contato.email }}">{{ contato.email }}</a>{% else %}—{% endif %}</td>
                 <td>{{ contato.telefone|default:"—" }}</td>
+                {% for valor in contato.nas_colunas %}<td>{% if not valor %}—{% elif valor.campo.tipo == "link" %}<a href="{{ valor.texto }}" rel="noopener noreferrer" target="_blank">{{ valor.mostrar_curto }}</a>{% else %}{{ valor.mostrar_curto|default:"—" }}{% endif %}</td>{% endfor %}
                 <td>{{ contato.total_de_cards }}</td>
               </tr>
             {% endfor %}

@@ -360,3 +360,31 @@ class DesligadoNoFluxoTestes(Base):
         lista = self.client.get(reverse("campos:fluxo", args=[self.slug, self.comercial.pk]))
         self.assertContains(lista, "estão desligados neste fluxo")
         self.assertTrue(Valor.objects.filter(campo=origem).exists(), "the values stay")
+
+
+class BuscaPelosCamposTestes(Base):
+    def achados(self, usuario, texto):
+        grupos = regras.buscar(membro_de(self.organizacao, usuario), texto, 10)
+        return [(achado.titulo, achado.onde) for grupo in grupos for achado in grupo.achados]
+
+    def test_acha_o_card_pelo_valor_de_um_campo(self):
+        origem = self.campo("Origem", Tipo.LISTA, ["Indicação", "Indicação do site"])
+        contrato = self.campo("Contrato")
+        servicos.salvar_valores(self.card, {origem: self.opcao(origem, "Indicação"), contrato: "CT-2027/15"}, self.ana)
+        titulo = f"#{self.card.numero} {self.card.titulo}"
+        self.assertEqual(self.achados(self.ana, "indicacao"), [(titulo, "Origem: Indicação")])
+        self.assertEqual(self.achados(self.ana, "ct-2027"), [(titulo, "Contrato: CT-2027/15")])
+
+    def test_nem_o_fluxo_privado_nem_o_desligado_nem_o_que_o_card_deixou(self):
+        contrato = self.campo("Contrato")
+        servicos.salvar_valores(self.card, {contrato: "CT-2027"}, self.ana)
+        bia = membro(self.organizacao, "bia.busca@example.com")
+        self.assertEqual(len(self.achados(bia, "ct-2027")), 1)
+        type(self.comercial).objects.filter(pk=self.comercial.pk).update(privado=True)
+        self.assertEqual(self.achados(bia, "ct-2027"), [])
+        trabalho.escolher_modulos_do_fluxo(self.comercial, ["campos"])
+        self.assertEqual(self.achados(self.ana, "ct-2027"), [])
+        trabalho.escolher_modulos_do_fluxo(self.comercial, [])
+        self.assertEqual(len(self.achados(self.ana, "ct-2027")), 1)
+        self.card.vinculos.filter(fluxo=self.comercial).delete()
+        self.assertEqual(self.achados(self.ana, "ct-2027"), [])
