@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 08:59-0300\n"
+"POT-Creation-Date: 2026-12-31 09:04-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1965,6 +1965,36 @@ msgstr "Didn't send the email: none of the card's contacts has one."
 msgid "Mandou o e-mail “%(assunto)s” a %(contatos)s."
 msgstr "Sent the email “%(assunto)s” to %(contatos)s."
 
+msgid "Pôr no card o contato"
+msgstr "Put this contact on the card"
+
+msgid "O contato que participa de todos os cards que chegam aqui, como o cliente deste fluxo ou um fornecedor."
+msgstr "The contact who takes part in every card that arrives here, such as this flow's client or a supplier."
+
+msgid "Contato do card"
+msgstr "Card contact"
+
+msgid "ligar um contato ao card"
+msgstr "link a contact to the card"
+
+#, python-format
+msgid "pôr no card o contato %(contato)s"
+msgstr "put the contact %(contato)s on the card"
+
+msgid "(contato apagado)"
+msgstr "(deleted contact)"
+
+msgid "O contato que ia para o card já não existe."
+msgstr "The contact meant for the card no longer exists."
+
+#, python-format
+msgid "O card já tinha o contato %(contato)s."
+msgstr "The card already had the contact %(contato)s."
+
+#, python-format
+msgid "Pôs no card o contato %(contato)s."
+msgstr "Put the contact %(contato)s on the card."
+
 msgid "Nenhuma"
 msgstr "None"
 
@@ -2212,6 +2242,19 @@ msgstr "The organization has sent too many emails in the last hour. Try again la
 msgid "O e-mail não saiu: o servidor de e-mail não aceitou. Tente de novo em instantes."
 msgstr "The email did not go out: the mail server did not accept it. Try again in a moment."
 
+#, python-format
+msgid "Ligar %(nome)s ao card"
+msgstr "Link %(nome)s to the card"
+
+msgid "Ligar"
+msgstr "Link"
+
+msgid "Há mais contatos assim: escreva mais um pouco do nome."
+msgstr "There are more contacts like this: type a little more of the name."
+
+msgid "Nenhum contato encontrado."
+msgstr "No contacts found."
+
 msgid "Salvar contato"
 msgstr "Save contact"
 
@@ -2380,8 +2423,8 @@ msgstr "Email the contacts"
 msgid "Ligar um contato"
 msgstr "Link a contact"
 
-msgid "Ligar"
-msgstr "Link"
+msgid "Procurar"
+msgstr "Look up"
 
 msgid "Criar e ligar"
 msgstr "Create and link"

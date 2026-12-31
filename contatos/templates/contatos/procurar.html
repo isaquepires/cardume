@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block titulo %}{% translate "Ligar um contato" %}{% endblock %}
+{% block classe_main %}pagina pagina-estreita{% endblock %}
+{% block conteudo %}
+<p><a href="{% url 'trabalho:card' organizacao.slug card.numero %}">#{{ card.numero }} {{ card.titulo }}</a></p>
+<h1>{% translate "Ligar um contato" %}</h1>
+<form method="get" class="linha-form">
+  <div><label for="procurar-contato">{% translate "Procurar" %}</label><input id="procurar-contato" type="search" name="q" value="{{ busca }}" placeholder="{% translate "Nome, email, telefone ou empresa" %}"></div>
+  <button type="submit" class="botao-secundario">{% translate "Procurar" %}</button>
+</form>
+{% include "contatos/_achados.html" %}
+{% endblock %}

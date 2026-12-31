@@ -23,7 +23,7 @@ class ModelosConfig(AppConfig):
             "novo_grupo": "modelos/painel_do_novo_grupo.html",
             "grupo_de_tarefas": "modelos/painel_do_grupo.html",
         },
-        acao_de_automacao="modelos.automacao.acao",
+        acoes_de_automacao=("modelos.automacao.acao",),
         urls="modelos.urls",
     )
 

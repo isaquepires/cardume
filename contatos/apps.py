@@ -26,7 +26,7 @@ class ContatosConfig(AppConfig):
         busca="contatos.busca.buscar",
         copiar_card="contatos.servicos.copiar_card",
         detalhes_da_capa="contatos.servicos.detalhes_da_capa",
-        acao_de_automacao="contatos.automacao.acao",
+        acoes_de_automacao=("contatos.automacao.enviar_email", "contatos.automacao.ligar"),
         importador="contatos.importacao.importador",
         destinos_de_importacao="contatos.importacao.destinos",
         permissoes=(

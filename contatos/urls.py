@@ -13,5 +13,6 @@ urlpatterns = [
     path("campos/novo/", views.campo, name="novo_campo"),
     path("campos/<int:pk>/", views.campo, name="campo"),
     path("cards/<int:numero>/", views.do_card, name="do_card"),
+    path("cards/<int:numero>/procurar/", views.procurar, name="procurar"),
     path("cards/<int:numero>/emails/", views.emails, name="emails"),
 ]

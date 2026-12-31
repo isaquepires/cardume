@@ -283,7 +283,8 @@ def _acoes_dos_modulos(regra, card):
         return []
     fluxo = regra.coluna.fluxo
     ligadas = acoes_de_automacao(fluxo)
-    notas = [_nota("sem_o_modulo", modulo=codigo) for codigo in guardadas if codigo not in ligadas]
+    desligados = dict.fromkeys(codigo.partition(".")[0] for codigo in guardadas if codigo not in ligadas)
+    notas = [_nota("sem_o_modulo", modulo=codigo) for codigo in desligados]
     for codigo in sorted(guardadas.keys() & ligadas.keys(), key=lambda codigo: (ligadas[codigo].no_trabalhador, codigo)):
         notas.extend(ligadas[codigo].fazer(guardadas[codigo], card, fluxo))
     return notas

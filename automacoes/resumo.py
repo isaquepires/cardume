@@ -92,7 +92,7 @@ def acoes_dos_modulos(fluxo, acoes):
     partes, guardadas = [], acoes.get("modulos") or {}
     ligadas = registro.acoes_de_automacao(fluxo) if guardadas else {}
     for codigo, acao in guardadas.items():
-        modulo = registro.obter(codigo)
+        modulo = registro.modulo_da_acao(codigo)
         if codigo in ligadas:
             partes.extend(ligadas[codigo].em_palavras(acao, fluxo))
         elif modulo is not None:

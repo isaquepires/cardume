@@ -390,3 +390,61 @@ class ConferenciaTestes(ComModulos):
         self.mover(card, self.proposta)
         self.assertEqual(Valor.objects.get(card=card).numero, Decimal("1500.50"))
         self.assertEqual(Card.objects.get(pk=card.pk).status, "ativo")
+
+
+class ContatoTestes(ComModulos):
+    def setUp(self):
+        super().setUp()
+        self.marta = contatos.criar_contato(self.organizacao, {"nome": "Marta Lopes", "email": "marta@example.com"})
+
+    def test_da_pagina_ao_card(self):
+        self.client.force_login(self.bia)
+        self.assertContains(self.client.get(self.nova), "Pôr no card o contato")
+        self.assertRedirects(
+            self.client.post(self.nova, self.dados(**{"contatos.ligar-contato": self.marta.pk})),
+            reverse("automacoes:fluxo", args=[self.slug, self.comercial.pk]),
+        )
+        regra = Automacao.objects.get()
+        self.assertEqual(regra.acoes["modulos"], {"contatos.ligar": {"contato": self.marta.pk}})
+        self.assertEqual(self.frases(regra), ["pôr no card o contato Marta Lopes"])
+        card = self.card()
+        self.mover(card, self.proposta)
+        self.assertEqual(list(card.contatos.all()), [self.marta])
+        self.assertEqual(motor.textos(self.ultima()), ["Pôs no card o contato Marta Lopes."])
+        # the page shows it filled in
+        self.assertContains(self.client.get(reverse("automacoes:automacao", args=[self.slug, regra.pk])), "Marta Lopes</option>")
+
+    def test_junto_com_o_email_o_contato_vem_antes(self):
+        self.regra(
+            self.proposta, nome="Avisar",
+            modulos={"contatos": {"assunto": "Oi", "corpo": "Chegou."}, "contatos.ligar": {"contato": self.marta.pk}},
+        )
+        card = self.card()
+        self.mover(card, self.proposta)
+        call_command("trabalhador", "--uma-vez")
+        self.assertEqual([mensagem.to for mensagem in mail.outbox], [["Marta Lopes <marta@example.com>"]])
+        self.assertEqual(self.ultima().estado, Estado.FEITA)
+
+    def test_contato_que_ja_estava_ou_foi_apagado(self):
+        regra = self.regra(self.proposta, nome="Ligar", modulos={"contatos.ligar": {"contato": self.marta.pk}})
+        card = self.card()
+        contatos.vincular(card, self.marta, self.ana)
+        self.mover(card, self.proposta)
+        self.assertEqual(motor.textos(self.ultima()), ["O card já tinha o contato Marta Lopes."])
+        contatos.apagar_contato(self.marta)
+        self.mover(self.card(), self.proposta)
+        self.assertEqual(motor.textos(self.ultima()), ["O contato que ia para o card já não existe."])
+        self.assertEqual(self.frases(regra), ["pôr no card o contato (contato apagado)"])
+
+    def test_nao_vai_no_modelo_nem_roda_com_o_modulo_desligado(self):
+        regra = self.regra(self.proposta, nome="Ligar", adicionar_tag=self.vip.pk, modulos={"contatos.ligar": {"contato": self.marta.pk}})
+        exportada = automacoes.exportar_fluxo(self.comercial)
+        self.assertNotIn("Marta", str(exportada))
+        self.assertNotIn(str(self.marta.pk), str(exportada["regras"][0]["acoes"].get("modulos")))
+        self.organizacao.estado_dos_modulos = {**self.organizacao.estado_dos_modulos, "contatos": False}
+        self.organizacao.save()
+        card = self.card()
+        self.mover(card, self.proposta)
+        self.assertFalse(card.contatos.exists())
+        self.assertIn("Pulei um passo: Contatos está desligado.", motor.textos(self.ultima()))
+        self.assertIn("algo de Contatos, que está desligado", self.frases(Automacao.objects.get(pk=regra.pk)))

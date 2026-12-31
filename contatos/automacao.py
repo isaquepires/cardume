@@ -1,4 +1,4 @@
-"""An email to the card's contacts as something the automations do."""
+"""What the automations do with contacts: emailing the card's, and putting one on the card."""
 
 from django import forms
 from django.core.exceptions import ValidationError
@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy, gettext_noop
 from modulos.automacao import AcaoDeAutomacao, nota, palavras, preencher
 
 from . import servicos
+from .models import Contato
 
 MAXIMO_DE_LETRAS = 5000
 
@@ -68,4 +69,57 @@ class EnviarEmail(AcaoDeAutomacao):
         return {"assunto": assunto, "corpo": corpo} if assunto and corpo else {}
 
 
-acao = EnviarEmail()
+class ContatoDaAutomacaoForm(forms.Form):
+    contato = forms.ModelChoiceField(
+        label=gettext_lazy("Pôr no card o contato"), queryset=Contato.objects.none(), required=False, empty_label="—",
+        help_text=gettext_lazy("O contato que participa de todos os cards que chegam aqui, como o cliente deste fluxo ou um fornecedor."),
+    )
+
+    def __init__(self, *args, organizacao, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["contato"].queryset = Contato.objects.filter(organizacao=organizacao).select_related("empresa")
+        self.fields["contato"].label_from_instance = lambda c: f"{c.nome} ({c.empresa.nome})" if c.empresa else c.nome
+
+
+class LigarContato(AcaoDeAutomacao):
+    """Keeps {"contato": id}. It does not go in flow templates: a contact is someone's personal data."""
+
+    codigo = "ligar"
+    titulo = gettext_lazy("Contato do card")
+    resumo = gettext_lazy("ligar um contato ao card")
+    permissao = "contatos.ver"
+
+    def formulario(self, fluxo, membro, **opcoes):
+        if not Contato.objects.filter(organizacao=fluxo.organizacao_id).exists():
+            return None
+        return ContatoDaAutomacaoForm(organizacao=fluxo.organizacao, **opcoes)
+
+    def para_guardar(self, form):
+        contato = form.cleaned_data["contato"]
+        return {"contato": contato.pk} if contato else {}
+
+    def _contato(self, acao, fluxo):
+        return Contato.objects.filter(organizacao=fluxo.organizacao_id, pk=acao["contato"]).first()
+
+    def em_palavras(self, acao, fluxo):
+        contato = self._contato(acao, fluxo)
+        return [_("pôr no card o contato %(contato)s") % {"contato": contato.nome if contato else _("(contato apagado)")}]
+
+    def fazer(self, acao, card, fluxo):
+        contato = self._contato(acao, fluxo)
+        if contato is None:
+            return [nota(gettext_noop("O contato que ia para o card já não existe."))]
+        if card.contatos.filter(pk=contato.pk).exists():
+            return [nota(gettext_noop("O card já tinha o contato %(contato)s."), contato=contato.nome)]
+        servicos.vincular(card, contato, None)
+        return [nota(gettext_noop("Pôs no card o contato %(contato)s."), contato=contato.nome)]
+
+    def exportar(self, acao, fluxo):
+        return {}
+
+    def importar(self, acao, fluxo):
+        return {}
+
+
+enviar_email = EnviarEmail()
+ligar = LigarContato()

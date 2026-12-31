@@ -34,7 +34,7 @@ class PortalConfig(AppConfig):
         periodicas=("portal.servicos.rodada",),
         exportar_fluxo="portal.servicos.exportar_fluxo",
         importar_fluxo="portal.servicos.importar_fluxo",
-        acao_de_automacao="portal.automacao.acao",
+        acoes_de_automacao=("portal.automacao.acao",),
         avisos=(
             Aviso(
                 "portal.recado",

@@ -1,0 +1,16 @@
+{% load i18n %}{% if contatos %}
+  <ul class="lista">
+    {% for contato in contatos %}
+      <li>
+        <div>{{ contato.nome }}{% if contato.empresa %} <span class="pequeno suave">{{ contato.empresa.nome }}</span>{% endif %}{% if contato.email %}<div class="pequeno suave">{{ contato.email }}</div>{% endif %}</div>
+        <form method="post" action="{% url 'contatos:do_card' organizacao.slug card.numero %}" class="direita">
+          {% csrf_token %}<input type="hidden" name="contato" value="{{ contato.pk }}">
+          <button type="submit" class="botao-texto" aria-label="{% blocktranslate with nome=contato.nome %}Ligar {{ nome }} ao card{% endblocktranslate %}">{% translate "Ligar" %}</button>
+        </form>
+      </li>
+    {% endfor %}
+  </ul>
+  {% if mais %}<p class="pequeno suave">{% translate "Há mais contatos assim: escreva mais um pouco do nome." %}</p>{% endif %}
+{% elif busca %}
+  <p class="vazio pequeno">{% translate "Nenhum contato encontrado." %}</p>
+{% endif %}

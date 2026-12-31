@@ -24,7 +24,7 @@ class CamposConfig(AppConfig):
         copiar_card="campos.servicos.copiar_card",
         busca="campos.regras.buscar",
         destinos_de_importacao="campos.importacao.destinos",
-        acao_de_automacao="campos.automacao.acao",
+        acoes_de_automacao=("campos.automacao.acao",),
     )
 
     def ready(self):

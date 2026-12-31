@@ -28,11 +28,19 @@
   {% endif %}
   {% if membro.permite.cards.editar %}
     {% contatos_para_ligar organizacao card as opcoes %}
-    {% if opcoes %}
+    {% if opcoes.muitos %}
+      {% url 'contatos:procurar' organizacao.slug card.numero as procurar %}
+      <form method="get" action="{{ procurar }}" class="linha-form" hx-get="{{ procurar }}" hx-trigger="submit, input changed delay:300ms from:#procurar-contato" hx-target="#contatos-achados" hx-sync="this:replace">
+        <div><label for="procurar-contato">{% translate "Ligar um contato" %}</label>
+          <input id="procurar-contato" type="search" name="q" placeholder="{% translate "Nome, email, telefone ou empresa" %}" autocomplete="off"></div>
+        <button type="submit" class="botao-secundario">{% translate "Procurar" %}</button>
+      </form>
+      <div id="contatos-achados" aria-live="polite"></div>
+    {% elif opcoes.lista %}
       <form method="post" action="{% url 'contatos:do_card' organizacao.slug card.numero %}" class="linha-form">
         {% csrf_token %}
         <div><label for="ligar-contato">{% translate "Ligar um contato" %}</label>
-          <select id="ligar-contato" name="contato">{% for contato in opcoes %}<option value="{{ contato.pk }}">{{ contato.nome }}{% if contato.empresa %} ({{ contato.empresa.nome }}){% endif %}</option>{% endfor %}</select>
+          <select id="ligar-contato" name="contato">{% for contato in opcoes.lista %}<option value="{{ contato.pk }}">{{ contato.nome }}{% if contato.empresa %} ({{ contato.empresa.nome }}){% endif %}</option>{% endfor %}</select>
         </div>
         <button type="submit" class="botao-secundario">{% translate "Ligar" %}</button>
       </form>

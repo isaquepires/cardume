@@ -218,6 +218,24 @@ def do_card(request, organizacao, membro, numero):
     return voltar
 
 
+ACHADOS = 8
+
+
+@com_organizacao(modulo="contatos", permissao="cards.editar")
+def procurar(request, organizacao, membro, numero):
+    """The contacts that match a text and the card does not have yet, to link one when they are too many to list."""
+    if not membro.pode("contatos.ver"):
+        raise PermissionDenied
+    card = get_object_or_404(Card.objects.visiveis_para(membro), numero=numero)
+    busca = request.GET.get("q", "").strip()
+    achados = []
+    if busca:
+        outros = Contato.objects.filter(organizacao=organizacao).exclude(cards=card).select_related("empresa")
+        achados = list(outros.buscar(busca)[: ACHADOS + 1])
+    contexto = {"card": card, "busca": busca, "contatos": achados[:ACHADOS], "mais": len(achados) > ACHADOS}
+    return render(request, "contatos/_achados.html" if request.htmx else "contatos/procurar.html", contexto)
+
+
 @com_organizacao(modulo="contatos", permissao="contatos.ver")
 def emails(request, organizacao, membro, numero):
     """A card's email conversation with its contacts, and a new email for whoever may send them."""

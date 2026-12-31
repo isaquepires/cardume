@@ -10,6 +10,7 @@ from django.utils import translation
 from contatos import servicos
 from contatos.models import Contato, GrupoDeContatos
 from organizacoes import servicos as organizacoes
+from organizacoes.models import Membro
 from trabalho import servicos as trabalho
 from trabalho.models import Card, Evento
 from trabalho.tests.fabrica import fluxo, membro, membro_de, organizacao_com_admin
@@ -201,3 +202,38 @@ class CardTestes(Base):
         organizacoes.alterar_papel(membro_de(self.organizacao, self.bia), f"perfil:{perfil.pk}")
         self.assertNotContains(self.client.get(pagina), "Criar e ligar")
         self.assertEqual(self.client.post(do_card, {"acao": "novo", "nome": "X"}).status_code, 403)
+
+
+class MuitosContatosTestes(TestCase):
+    """With hundreds of contacts, the card's page looks one up instead of listing them all."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.org, cls.ana = organizacao_com_admin()
+        cls.card = trabalho.criar_card(cls.org, "Site", cls.ana)
+        Contato.objects.bulk_create(Contato(organizacao=cls.org, nome=f"Pessoa {n}") for n in range(100))
+        cls.marta = servicos.criar_contato(cls.org, {"nome": "Marta Lópes", "telefone": "(11) 98888-0001"})
+        cls.pagina = reverse("trabalho:card", args=[cls.org.slug, cls.card.numero])
+        cls.procurar = reverse("contatos:procurar", args=[cls.org.slug, cls.card.numero])
+
+    def setUp(self):
+        self.client.force_login(self.ana)
+
+    def test_procura_em_vez_de_listar(self):
+        pagina = self.client.get(self.pagina)
+        self.assertContains(pagina, self.procurar)
+        self.assertNotContains(pagina, "Pessoa 7")
+        achados = self.client.get(self.procurar, {"q": "lopes"}, headers={"HX-Request": "true"})
+        self.assertContains(achados, "Marta Lópes")
+        self.assertNotContains(achados, "<html")
+        self.assertContains(self.client.get(self.procurar, {"q": "pessoa"}), "Há mais contatos assim")
+        self.assertContains(self.client.get(self.procurar, {"q": "ninguém"}), "Nenhum contato encontrado.")
+        # one the card has is not offered again, and with 100 left they fit in the list
+        servicos.vincular(self.card, self.marta, self.ana)
+        self.assertNotContains(self.client.get(self.procurar, {"q": "lopes"}), "Marta Lópes")
+        self.assertContains(self.client.get(self.pagina), "Pessoa 7")
+
+    def test_so_para_quem_edita_cards_e_ve_contatos(self):
+        convidado = membro(self.org, "zeca@example.com", papel=Membro.Papel.CONVIDADO)
+        self.client.force_login(convidado)
+        self.assertEqual(self.client.get(self.procurar, {"q": "lopes"}).status_code, 403)

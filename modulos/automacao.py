@@ -1,4 +1,4 @@
-"""What it takes for a module to give the automations something to do (`Modulo.acao_de_automacao`): filling in custom
+"""What it takes for a module to give the automations something to do (`Modulo.acoes_de_automacao`): filling in custom
 fields, sending an email, posting in the client portal. The automations module knows none of them by name: it asks the
 registry which ones the flow has, shows their forms in the rule's page and runs them."""
 
@@ -11,16 +11,19 @@ from trabalho.models import Vinculo
 
 
 class AcaoDeAutomacao:
-    """An action of a module. The module's `acao_de_automacao` is the dotted path of an instance of a subclass.
+    """An action of a module. The module's `acoes_de_automacao` has the dotted path of an instance of a subclass.
 
     What a rule keeps about it is a dict ready for JSON, made and read only by these methods; an empty one means the
     rule does not use it.
 
+    - `codigo` tells it apart from the module's other actions; the rules keep it, so it never changes. A module's first
+      action goes without one;
     - `titulo` and `resumo` name its group of fields in the rule's page, and say what it is about;
     - `permissao`: the permission it takes to put it in a rule or change it there; the rule then acts as the system;
     - `no_trabalhador`: whether it takes long (sending an email) and has to be left to the worker, so nobody waits
       for it: the whole rule then runs in the worker's next round."""
 
+    codigo = ""
     titulo = ""
     resumo = ""
     permissao = ""

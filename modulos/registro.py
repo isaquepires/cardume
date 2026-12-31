@@ -122,7 +122,7 @@ class Modulo:
       `modulos.importacao.Destino` objects that know how to save it (custom fields);
     - `importador`: dotted path of a `modulos.importacao.Importador`, for the import module to bring from files what
       belongs to this one, besides cards (contacts);
-    - `acao_de_automacao`: dotted path of a `modulos.automacao.AcaoDeAutomacao`, something the module can do for a rule
+    - `acoes_de_automacao`: dotted paths, in a tuple, of `modulos.automacao.AcaoDeAutomacao`s, something the module can do for a rule
       of the automations (fill in custom fields, email the contacts);
     - `busca`: dotted path of a function that receives the `Membro` searching, the text and the most results to show,
       and yields what the module found as `modulos.busca.Grupo`s (contacts, files), only what the member may see;
@@ -162,7 +162,7 @@ class Modulo:
     importar_fluxo: str | None = None
     destinos_de_importacao: str | None = None
     importador: str | None = None
-    acao_de_automacao: str | None = None
+    acoes_de_automacao: tuple[str, ...] = ()
     busca: str | None = None
     copiar_card: str | None = None
     avisos: tuple[Aviso, ...] = ()
@@ -313,7 +313,7 @@ def importar_fluxo(organizacao, fluxo, dados, por=None):
     part was left out because they are not installed or not on in the organization."""
     deixados = []
     # the ones that give the automations something to do go first, so the rules find what they name (a custom field)
-    partes = sorted((dados or {}).items(), key=lambda parte: getattr(obter(parte[0]), "acao_de_automacao", None) is None)
+    partes = sorted((dados or {}).items(), key=lambda parte: not getattr(obter(parte[0]), "acoes_de_automacao", ()))
     for codigo, parte in partes:
         modulo = obter(codigo)
         if modulo is None or not modulo.importar_fluxo or not ligado(organizacao, codigo):
@@ -341,12 +341,19 @@ def importadores(membro):
 
 
 def acoes_de_automacao(fluxo):
-    """What the modules on in the flow can do for its automations, as {module code: AcaoDeAutomacao}."""
-    return {
-        modulo.codigo: import_string(modulo.acao_de_automacao)
-        for modulo in ligados_no_fluxo(fluxo)
-        if modulo.acao_de_automacao
-    }
+    """What the modules on in the flow can do for its automations, as {code: AcaoDeAutomacao}. The code is the module's
+    or, for an action with a code of its own, both: "contatos.ligar"."""
+    acoes = {}
+    for modulo in ligados_no_fluxo(fluxo):
+        for caminho in modulo.acoes_de_automacao:
+            acao = import_string(caminho)
+            acoes[f"{modulo.codigo}.{acao.codigo}" if acao.codigo else modulo.codigo] = acao
+    return acoes
+
+
+def modulo_da_acao(codigo):
+    """The module an action's code belongs to, or None when it is not installed."""
+    return obter(codigo.partition(".")[0])
 
 
 def copiar_card(card, copia, membro, *, prazos=False):
