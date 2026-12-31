@@ -24,6 +24,7 @@ from django.utils.translation import gettext_lazy as _
 
 from modulos.registro import acoes_de_automacao, ligado, obter
 from trabalho import servicos, sinais
+from trabalho import status as situacao
 from trabalho.models import Card, Coluna, Tag, Tarefa, Vinculo
 
 from .horario import executar_em
@@ -46,6 +47,7 @@ NOTAS = {
     "sem_varios_fluxos": _("Pulei um passo: pôr um card em outro fluxo está desligado na organização."),
     "sem_cards_filhos": _("Pulei um passo: criar cards filhos está desligado na organização."),
     "sem_cards_secretos": _("Pulei um passo: os cards secretos estão desligados na organização."),
+    "sem_aguardando": _("Pulei um passo: o status Aguardando está desligado na organização."),
     "fora_da_coluna": _("O card já não estava na coluna."),
     "sem_status": _("O card não estava com o status pedido."),
     "sem_a_tag": _("O card não tinha a tag pedida."),
@@ -96,7 +98,7 @@ def textos(execucao):
         if "passo" in dados:
             dados["passo"] = PASSOS.get(dados["passo"], dados["passo"])
         if "status" in dados:
-            dados["status"] = dict(Card.Status.choices).get(dados["status"], dados["status"])
+            dados["status"] = situacao.nome(dados["status"])
         if "modulo" in dados:
             dados["modulo"] = obter(dados["modulo"]).titulo if obter(dados["modulo"]) else dados["modulo"]
         if "data" in dados:
@@ -260,7 +262,7 @@ def executar(execucao):
 
 def _condicao_que_falha(regra, card):
     condicoes = regra.condicoes
-    if condicoes.get("status") and card.status != condicoes["status"]:
+    if condicoes.get("status") and not situacao.combina(card, condicoes["status"]):
         return _nota("sem_status")
     tags = set(card.tags.values_list("pk", flat=True))
     if condicoes.get("com_tag") and condicoes["com_tag"] not in tags:
@@ -325,7 +327,9 @@ def _acoes(regra, card):
             servicos.vincular_card(card, coluna, None)
             feito.append(_nota("vinculou", fluxo=coluna.fluxo.nome, coluna=coluna.nome))
 
-    if acoes.get("status") and servicos.alterar_status(card, acoes["status"], None):
+    if acoes.get("status") == Card.Status.AGUARDANDO and not organizacao.recursos["aguardando"]:
+        feito.append(_nota("sem_aguardando"))
+    elif acoes.get("status") and servicos.alterar_status(card, acoes["status"], None):
         feito.append(_nota("status", status=acoes["status"]))
 
     # what changes in the card itself goes in one edit, and so in one line of its timeline

@@ -136,6 +136,32 @@ class Tag(models.Model):
         return self.nome
 
 
+class FiltroSalvoQuerySet(models.QuerySet):
+    def de(self, membro):
+        """The ones the member has at hand: their own and those shown to everybody."""
+        return self.filter(Q(dono=None) | Q(dono=membro.usuario_id))
+
+
+class FiltroSalvo(models.Model):
+    """The filters of a flow's views, or of the page of all the cards (no flow), kept with a name (trabalho/filtros.py).
+    It belongs to someone or, with no `dono`, to everybody who sees the flow."""
+
+    organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="filtros_salvos")
+    fluxo = models.ForeignKey(Fluxo, null=True, on_delete=models.CASCADE, related_name="filtros_salvos")
+    dono = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.CASCADE, related_name="+")
+    nome = models.CharField(_("nome"), max_length=60)
+    # a query string with the filters and nothing else
+    consulta = models.CharField(max_length=500)
+
+    objects = FiltroSalvoQuerySet.as_manager()
+
+    class Meta:
+        ordering = ["nome", "pk"]
+
+    def __str__(self):
+        return self.nome
+
+
 class CardQuerySet(models.QuerySet):
     def visiveis_para(self, membro):
         """Cards the member can see. Whoever takes part in a card (lead, team, creator) always sees it. Everyone else
@@ -159,8 +185,13 @@ class Card(models.Model):
 
     class Status(models.TextChoices):
         ATIVO = "ativo", _("Ativo")
+        # open, but it is somebody else's turn: the due date goes on counting, the time standing still does not
+        AGUARDANDO = "aguardando", _("Aguardando")
         FINALIZADO = "finalizado", _("Finalizado")
         CANCELADO = "cancelado", _("Cancelado")
+
+    # work not over yet
+    ABERTOS = (Status.ATIVO, Status.AGUARDANDO)
 
     organizacao = models.ForeignKey(Organizacao, on_delete=models.CASCADE, related_name="cards")
     numero = models.PositiveIntegerField(_("número"), editable=False)
@@ -205,8 +236,12 @@ class Card(models.Model):
         return f"#{self.numero} {self.titulo}"
 
     @property
+    def aberto(self):
+        return self.status in self.ABERTOS
+
+    @property
     def atrasado(self):
-        return self.status == self.Status.ATIVO and self.prazo is not None and self.prazo < timezone.localdate()
+        return self.aberto and self.prazo is not None and self.prazo < timezone.localdate()
 
     def participa(self, usuario):
         return (

@@ -23,8 +23,9 @@ from organizacoes.acesso import com_organizacao
 from organizacoes.models import Membro
 
 from . import busca as busca_do_nucleo
-from . import capas, consultas, menu, planilhas, servicos
-from .busca import com_vinculos_visiveis, filtro_de_cards
+from . import capas, consultas, filtros, menu, planilhas, servicos
+from . import status as situacao
+from .busca import com_vinculos_visiveis
 from .forms import (
     CardForm,
     ColunasFormSet,
@@ -38,7 +39,7 @@ from .forms import (
     VirarCardForm,
     pessoas_da_organizacao,
 )
-from .models import Card, Coluna, Evento, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
+from .models import Card, Coluna, Evento, FiltroSalvo, Fluxo, GrupoDeTarefas, Tag, Tarefa, Vinculo
 
 # how many cards each column of the board shows at first, how many more come in at a time, and the size of a list page
 CARDS_POR_COLUNA = 50
@@ -117,7 +118,7 @@ def painel(request, organizacao, membro):
     preparar_tarefas(organizacao, [tarefa for lista in listas.values() for tarefa in lista])
     meus_cards = (
         Card.objects.visiveis_para(membro)
-        .filter(Q(lider=eu) | Q(equipe=eu), status=Card.Status.ATIVO)
+        .filter(Q(lider=eu) | Q(equipe=eu), status__in=Card.ABERTOS)
         .distinct()
         .prefetch_related(com_vinculos_visiveis(membro))
         .order_by("prazo", "-atualizado_em")[:12]
@@ -173,23 +174,62 @@ def busca(request, organizacao, membro):
 
 @com_organizacao()
 def cards(request, organizacao, membro):
-    busca = request.GET.get("q", "").strip()
-    status = request.GET.get("status", Card.Status.ATIVO)
-    lista = (
-        Card.objects.visiveis_para(membro)
-        .select_related("lider")
+    """All the cards the member sees, whatever their flow, with the same filters as the board and the flow as one more."""
+    pedidos = filtros.ler(request.GET, de_todos=True)
+    lista = filtros.aplicar(pedidos, Card.objects.visiveis_para(membro), membro)
+    chaves = lista.order_by("-atualizado_em", "-pk").values_list("pk", flat=True)
+    pagina = Paginator(chaves, 50).get_page(request.GET.get("pagina"))
+    achados = (
+        Card.objects.select_related("lider")
         .prefetch_related("tags", com_vinculos_visiveis(membro))
+        .in_bulk(list(pagina.object_list))
     )
-    if status in Card.Status.values:
-        lista = lista.filter(status=status)
-    if busca:
-        lista = lista.filter(filtro_de_cards(busca, "titulo", "descricao"))
-    pagina = Paginator(lista.order_by("-atualizado_em"), 50).get_page(request.GET.get("pagina"))
     return render(
         request,
         "trabalho/cards.html",
-        {"pagina": pagina, "busca": busca, "status": status, "status_opcoes": Card.Status.choices},
+        {
+            "pagina": pagina,
+            "cards": [achados[chave] for chave in pagina.object_list],
+            "consulta": filtros.consulta(pedidos, de_todos=True),
+            **filtros.para_a_pagina(membro, pedidos),
+        },
     )
+
+
+@require_POST
+@com_organizacao(recurso="filtros_salvos")
+def salvar_filtro(request, organizacao, membro):
+    """Keeps the filters in use with a name, for whoever is asking or, for those who may set flows up, for everybody."""
+    fluxo = _fluxo_visivel(membro, _id(request.POST["fluxo"])) if request.POST.get("fluxo") else None
+    compartilhado = request.POST.get("compartilhado") == "1"
+    if compartilhado and not membro.pode("fluxos.configurar"):
+        raise PermissionDenied
+    try:
+        filtro = filtros.salvar(membro, fluxo, request.POST.get("nome", ""), request.POST.get("consulta", ""), compartilhado)
+    except ValidationError as erro:
+        messages.error(request, _mensagem(erro))
+    else:
+        messages.success(request, _("Filtro %(nome)s salvo.") % {"nome": filtro.nome})
+    return _voltar(request, _onde_filtra(organizacao, fluxo))
+
+
+@require_POST
+@com_organizacao(recurso="filtros_salvos")
+def apagar_filtro(request, organizacao, membro, pk):
+    filtro = get_object_or_404(FiltroSalvo.objects.filter(organizacao=organizacao).de(membro).select_related("fluxo"), pk=pk)
+    if filtro.dono_id is None and not membro.pode("fluxos.configurar"):
+        raise PermissionDenied
+    if filtro.fluxo_id is not None:
+        _fluxo_visivel(membro, filtro.fluxo_id)
+    filtro.delete()
+    messages.success(request, _("Filtro %(nome)s apagado.") % {"nome": filtro.nome})
+    return _voltar(request, _onde_filtra(organizacao, filtro.fluxo))
+
+
+def _onde_filtra(organizacao, fluxo):
+    if fluxo is None:
+        return reverse("trabalho:cards", args=[organizacao.slug])
+    return reverse("trabalho:quadro", args=[organizacao.slug, fluxo.pk])
 
 
 @com_organizacao()
@@ -297,7 +337,7 @@ def quadro(request, organizacao, membro, pk):
     """The flow's board. Each column shows its first cards or, when it is a done one, which only grows, the ones that
     got there last; the others come in with the link at its foot."""
     fluxo = _fluxo_visivel(membro, pk)
-    vinculos, filtros, filtrando = consultas.filtrar(request, consultas.vinculos_visiveis(fluxo, membro))
+    vinculos, pedidos = filtros.filtrar(request, consultas.vinculos_visiveis(fluxo, membro), membro)
 
     todos = {}
     for chave, coluna_pk, entrou_em in vinculos.values_list("pk", "coluna_id", "entrou_na_coluna_em"):
@@ -317,11 +357,9 @@ def quadro(request, organizacao, membro, pk):
         {
             "fluxo": fluxo,
             "colunas": colunas,
-            "filtros": filtros,
-            "filtrando": filtrando,
+            **filtros.para_a_pagina(membro, pedidos, fluxo),
             "tem_resumos": bool(resumos),
             "pode_arrastar": membro.pode("cards.editar"),
-            "tags": Tag.objects.filter(organizacao=organizacao),
             "hoje": timezone.localdate(),
         },
     )
@@ -375,7 +413,7 @@ def _cards_da_lista(request, organizacao, membro, fluxo, por_pagina=None):
     """The flow's links with the board's filters, in the list's order, all of them or one page (`pagina`), painted, each
     with `extras`: the text of the modules' card face lines, one per label in `rotulos`, and `extras_na_planilha`: their
     values for a spreadsheet."""
-    vinculos, filtros, filtrando = consultas.filtrar(request, consultas.vinculos_visiveis(fluxo, membro))
+    vinculos, pedidos = filtros.filtrar(request, consultas.vinculos_visiveis(fluxo, membro), membro)
     ordem = request.GET.get("ordem", "coluna")
     chave = ordem.removeprefix("-") if ordem.removeprefix("-") in ORDENS_DA_LISTA else "coluna"
     decrescente = ordem.startswith("-") and chave == ordem[1:]
@@ -389,7 +427,7 @@ def _cards_da_lista(request, organizacao, membro, fluxo, por_pagina=None):
         vinculo.extras_na_planilha = [
             _na_planilha(por_rotulo[rotulo]) if rotulo in por_rotulo else "" for rotulo in rotulos
         ]
-    return vinculos, rotulos, pagina, filtros, filtrando, ordem, chave, decrescente
+    return vinculos, rotulos, pagina, pedidos, ordem, chave, decrescente
 
 
 @com_organizacao(recurso="lista")
@@ -397,7 +435,7 @@ def lista(request, organizacao, membro, pk):
     """The flow's cards as a table, with the board's filters, sortable by column. The modules' card face lines
     (custom fields shown on the board...) become columns of their own."""
     fluxo = _fluxo_visivel(membro, pk)
-    vinculos, rotulos, pagina, filtros, filtrando, ordem, chave, decrescente = _cards_da_lista(
+    vinculos, rotulos, pagina, pedidos, ordem, chave, decrescente = _cards_da_lista(
         request, organizacao, membro, fluxo, por_pagina=CARDS_POR_PAGINA
     )
     consulta = request.GET.copy()
@@ -415,16 +453,13 @@ def lista(request, organizacao, membro, pk):
             "fluxo": fluxo,
             "vinculos": vinculos,
             "pagina": pagina,
-            "filtros": filtros,
-            "filtrando": filtrando,
-            "ordem": ordem if ordem != "coluna" else "",
+            **filtros.para_a_pagina(membro, pedidos, fluxo, [("ordem", ordem)] if ordem != "coluna" else []),
             "consulta": sem_pagina,
             "cabecalhos": {cabecalho["chave"]: cabecalho for cabecalho in cabecalhos},
             "rotulos": rotulos,
-            "tags": Tag.objects.filter(organizacao=organizacao),
             "colunas": fluxo.colunas.all(),
             "pessoas": pessoas_da_organizacao(organizacao),
-            "status_opcoes": Card.Status.choices,
+            "status_opcoes": situacao.para_dar(organizacao),
         },
     )
 
@@ -655,7 +690,7 @@ def card(request, organizacao, membro, numero):
             "form_tarefa": TarefaDoCardForm(organizacao=organizacao, card=card, prefix="tarefa"),
             "form_duplicar": _form_de_duplicar(membro, card) if pode_duplicar else None,
             "pode_apagar": servicos.pode_apagar_card(membro, card),
-            "status_opcoes": Card.Status.choices,
+            "status_opcoes": situacao.para_dar(organizacao, card.status),
             "hoje": timezone.localdate(),
             **(_lote_de_tarefas(request, organizacao) if tarefas and membro.pode("tarefas.gerenciar") else {}),
             # who can be called with an @ in a comment

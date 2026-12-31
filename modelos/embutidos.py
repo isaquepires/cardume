@@ -99,7 +99,7 @@ EMBUTIDOS = [
             "automacoes": {
                 "regras": [
                     _regra(
-                        _("Proposta: cobrar o retorno"), 2, atraso=3 * DIA, condicoes={"status": "ativo"},
+                        _("Proposta: cobrar o retorno"), 2, atraso=3 * DIA, condicoes={"status": "aberto"},
                         tarefa=_("Cobrar o retorno da proposta"),
                     ),
                     _regra(_("Fechado: finalizar o card"), 4, status="finalizado"),
@@ -145,7 +145,7 @@ EMBUTIDOS = [
             "automacoes": {
                 "regras": [
                     _regra(
-                        _("Revisão: cobrar o retorno do cliente"), 2, atraso=2 * DIA, condicoes={"status": "ativo"},
+                        _("Revisão: cobrar o retorno do cliente"), 2, atraso=2 * DIA, condicoes={"status": "aberto"},
                         tarefa=_("Cobrar o retorno do cliente"),
                     ),
                 ]

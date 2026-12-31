@@ -19,12 +19,13 @@ def do_nucleo(vinculos):
     hoje = timezone.localdate()
     for vinculo in vinculos:
         card = vinculo.card
-        if card.status != Card.Status.ATIVO:
+        if not card.aberto:
             continue
         if card.prazo is not None and card.prazo < hoje:
             texto = _("Atrasado, %(data)s") % {"data": date_format(card.prazo, "MONTH_DAY_FORMAT")}
             yield vinculo, SinalDeCor("prazo", VERMELHO, texto, _("Passou do prazo"))
-        if vinculo.tempo_estourado:
+        # a card waiting for somebody is not late in its column
+        if vinculo.tempo_estourado and card.status == Card.Status.ATIVO:
             yield vinculo, SinalDeCor("coluna", AMARELO, _("Tempo estourado"), _("Passou do tempo previsto para a coluna"))
 
 

@@ -16,7 +16,9 @@ class Recurso:
 
 RECURSOS = [
     Recurso("lista", _("Visão em lista e ações em lote"), _("Ver cada fluxo como tabela e mudar vários cards de uma vez.")),
+    Recurso("filtros_salvos", _("Filtros salvos"), _("Guardar um filtro com nome, só para si ou para todos que veem o fluxo.")),
     Recurso("varios_fluxos", _("Um card em vários fluxos"), _("Colocar um card em outros fluxos além do seu.")),
+    Recurso("aguardando", _("Status Aguardando"), _("Dizer que o card espera por alguém: o prazo continua contando, mas ele não aparece como parado.")),
     Recurso("cards_filhos", _("Cards filhos"), _("Criar cards dentro de um card, para dividir o trabalho.")),
     Recurso("grupos_de_tarefas", _("Grupos de tarefas"), _("Juntar as tarefas de um card em grupos com nome e progresso.")),
     Recurso("tarefas_em_lote", _("Várias tarefas de uma vez"), _("Marcar várias tarefas e mudar o prazo, o responsável ou outra coisa de todas.")),

@@ -1,0 +1,91 @@
+{% load i18n modulos %}{# the filters of a flow's views and of the page of all the cards, with the saved ones: see trabalho/filtros.py #}
+<form class="filtros" id="filtros" method="get" role="search" aria-label="{% if fluxo %}{% translate 'Filtrar cards do fluxo' %}{% else %}{% translate 'Filtrar cards' %}{% endif %}">
+  <label class="oculto" for="filtro-q">{% if fluxo %}{% translate "Buscar no fluxo" %}{% else %}{% translate "Buscar" %}{% endif %}</label>
+  <input id="filtro-q" type="search" name="q" value="{{ filtros.q }}" placeholder="{% if fluxo %}{% translate 'Buscar neste fluxo' %}{% else %}{% translate 'Título, descrição ou #número' %}{% endif %}">
+  {% for nome, valor in manter %}<input type="hidden" name="{{ nome }}" value="{{ valor }}">{% endfor %}
+  {% if filtrando or filtros.cancelados %}<a class="botao-texto" href="{{ request.path }}">{% translate "Limpar" %}</a>{% endif %}
+</form>
+<details class="suspenso menu-de-filtros">
+  <summary class="botao botao-secundario{% if filtros_em_uso or filtro_em_uso %} em-uso{% endif %}">{% icone "filtro" %}{% if filtro_em_uso %}<span class="oculto">{% translate "Filtro salvo em uso:" %} </span><span class="nome-do-filtro">{{ filtro_em_uso.nome }}</span>{% else %}{% translate "Filtros" %}{% if filtros_em_uso %}<span class="oculto"> {% translate "(em uso)" %}</span>{% endif %}{% endif %}</summary>
+  <div class="menu-suspenso">
+    {% if filtros_salvos %}
+      <h2>{% translate "Filtros salvos" %}</h2>
+      <ul class="filtros-salvos">
+        {% for salvo in filtros_salvos %}
+          <li>
+            <a href="{{ salvo.endereco }}" {% if salvo.em_uso %}aria-current="page"{% endif %}>{{ salvo.nome }}{% if not salvo.dono_id %} <span class="suave pequeno">{% translate "de todos" %}</span>{% endif %}</a>
+            {% if salvo.pode_apagar %}
+              <form method="post" action="{% url 'trabalho:apagar_filtro' organizacao.slug salvo.pk %}">{% csrf_token %}
+                <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+                <button type="submit" class="botao-texto" title="{% translate 'Apagar' %}" aria-label="{% blocktranslate with nome=salvo.nome %}Apagar o filtro {{ nome }}{% endblocktranslate %}">{% icone "fechar" %}</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    <div class="opcoes-do-filtro">
+      {% if not fluxo %}
+        <div>
+          <label for="filtro-fluxo">{% translate "Fluxo" %}</label>
+          <select id="filtro-fluxo" name="fluxo" form="filtros">
+            <option value="">{% translate "Todos os fluxos" %}</option>
+            <option value="sem" {% if filtros.fluxo == "sem" %}selected{% endif %}>{% translate "Fora dos fluxos" %}</option>
+            {% for opcao in fluxos_do_filtro %}<option value="{{ opcao.pk }}" {% if filtros.fluxo == opcao.pk|stringformat:"s" %}selected{% endif %}>{{ opcao.nome }}{% if opcao.arquivado %} ({% translate "arquivado" %}){% endif %}</option>{% endfor %}
+          </select>
+        </div>
+      {% endif %}
+      {% if tags or tag_apagada %}
+        <div>
+          <label for="filtro-tag">{% translate "Tag" %}</label>
+          <select id="filtro-tag" name="tag" form="filtros">
+            <option value="">{% translate "Todas as tags" %}</option>
+            {% if tag_apagada %}<option value="{{ filtros.tag }}" selected>{% translate "(tag apagada)" %}</option>{% endif %}
+            {% for tag in tags %}<option value="{{ tag.pk }}" {% if filtros.tag == tag.pk|stringformat:"s" %}selected{% endif %}>{{ tag.nome }}</option>{% endfor %}
+          </select>
+        </div>
+      {% endif %}
+      <div>
+        <label for="filtro-lider">{% translate "Líder" %}</label>
+        <select id="filtro-lider" name="lider" form="filtros">
+          <option value="">{% translate "Qualquer pessoa" %}</option>
+          <option value="eu" {% if filtros.lider == "eu" %}selected{% endif %}>{% translate "Eu" %}</option>
+          <option value="sem" {% if filtros.lider == "sem" %}selected{% endif %}>{% translate "Sem líder" %}</option>
+          {% if lider_saiu %}<option value="{{ filtros.lider }}" selected>{% translate "(pessoa removida)" %}</option>{% endif %}
+          {% for pessoa in lideres %}<option value="{{ pessoa.pk }}" {% if filtros.lider == pessoa.pk|stringformat:"s" %}selected{% endif %}>{{ pessoa.nome_de_exibicao }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="filtro-status">{% translate "Status" %}</label>
+        <select id="filtro-status" name="status" form="filtros">
+          {% if fluxo %}<option value="">{% translate "Qualquer status" %}</option>{% endif %}
+          {% for valor, rotulo in status_do_filtro %}<option value="{{ valor }}" {% if valor == filtros.status %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+          {% if not fluxo %}<option value="todos" {% if filtros.status == "todos" %}selected{% endif %}>{% translate "Todos" %}</option>{% endif %}
+        </select>
+      </div>
+      <div>
+        <label for="filtro-prazo">{% translate "Prazo" %}</label>
+        <select id="filtro-prazo" name="prazo" form="filtros">
+          <option value="">{% translate "Qualquer prazo" %}</option>
+          {% for valor, rotulo in prazos_do_filtro %}<option value="{{ valor }}" {% if valor == filtros.prazo %}selected{% endif %}>{{ rotulo }}</option>{% endfor %}
+        </select>
+      </div>
+      {% if fluxo %}<label><input type="checkbox" name="cancelados" form="filtros" value="1" {% if filtros.cancelados %}checked{% endif %}> {% translate "Mostrar cancelados" %}</label>{% endif %}
+      <button type="submit" form="filtros">{% translate "Filtrar" %}</button>
+    </div>
+    {% if filtro_a_salvar %}
+      <details class="salvar-filtro">
+        <summary>{% translate "Salvar este filtro" %}</summary>
+        <form method="post" action="{% url 'trabalho:salvar_filtro' organizacao.slug %}">{% csrf_token %}
+          <input type="hidden" name="consulta" value="{{ filtro_a_salvar }}">
+          {% if fluxo %}<input type="hidden" name="fluxo" value="{{ fluxo.pk }}">{% endif %}
+          <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+          <label for="nome-do-filtro">{% translate "Nome" %}</label>
+          <input type="text" id="nome-do-filtro" name="nome" maxlength="60" required placeholder="{% translate 'Ex.: atrasados sem líder' %}">
+          {% if pode_compartilhar_filtro %}<label><input type="checkbox" name="compartilhado" value="1"> {% if fluxo %}{% translate "Mostrar a todos que veem o fluxo" %}{% else %}{% translate "Mostrar a toda a organização" %}{% endif %}</label>{% endif %}
+          <button type="submit" class="botao-secundario">{% translate "Salvar" %}</button>
+        </form>
+      </details>
+    {% endif %}
+  </div>
+</details>

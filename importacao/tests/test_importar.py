@@ -112,6 +112,18 @@ class PlanilhaTestes(Base):
         self.assertEqual([c.nome for c in novo.colunas.order_by("ordem")], trabalho.colunas_padrao())
         self.assertEqual(list(Card.objects.order_by("numero").values_list("status", flat=True)), ["finalizado", "ativo", "ativo"])
 
+    def test_o_que_espera_por_alguem_vem_aguardando(self):
+        importacao = self.rascunho("Título,Status\nSite,Em espera\nLogo,Aberto\nCartaz,On hold\n", fluxo=self.quadro.pk)
+        status = lambda: [linha.status for linha in self.plano(importacao).linhas]  # noqa: E731
+        self.assertEqual(status(), ["aguardando", "ativo", "aguardando"])
+        self.organizacao.recursos_desligados = ["aguardando"]
+        self.organizacao.save()
+        self.assertEqual(status(), ["ativo", "ativo", "ativo"])
+        self.organizacao.recursos_desligados = []
+        self.organizacao.save()
+        self.importar()
+        self.assertEqual(Card.objects.filter(status="aguardando", finalizado_em=None).count(), 2)
+
     def test_status_que_diz_a_etapa_vira_coluna(self):
         importacao = self.rascunho("Título,Status\nA,Ativo\nB,Cancelado\n")
         self.assertEqual(importacao.escolhas["destinos"][1], "status")

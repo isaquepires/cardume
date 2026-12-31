@@ -10,6 +10,7 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 
 from relatorios import graficos, metricas
+from trabalho import status as situacao
 from trabalho.models import Card, Fluxo, Tag, Vinculo
 
 from .models import Indicador
@@ -40,7 +41,9 @@ class Resultado:
 
 
 STATUS_NO_PLURAL = {
+    situacao.EM_ABERTO: gettext_lazy("em aberto"),
     Card.Status.ATIVO: gettext_lazy("ativos"),
+    Card.Status.AGUARDANDO: gettext_lazy("aguardando"),
     Card.Status.FINALIZADO: gettext_lazy("finalizados"),
     Card.Status.CANCELADO: gettext_lazy("cancelados"),
 }
@@ -97,10 +100,10 @@ def cards(indicador, membro, hoje=None):
     if indicador.por_periodo:
         return resultado
     if indicador.status:
-        resultado = resultado.filter(status=indicador.status)
+        resultado = resultado.filter(situacao.filtro(indicador.status))
     if indicador.prazo == Indicador.Prazo.ATRASADOS:
-        # only active cards are late
-        resultado = resultado.filter(prazo__lt=hoje, status=Card.Status.ATIVO)
+        # only open cards are late
+        resultado = resultado.filter(prazo__lt=hoje, status__in=Card.ABERTOS)
     elif indicador.prazo == Indicador.Prazo.SEMANA:
         resultado = resultado.filter(prazo__range=(hoje, hoje + timedelta(days=7)))
     elif indicador.prazo == Indicador.Prazo.SEM:
@@ -187,7 +190,10 @@ def _barras(indicador, membro, selecionados):
         return _escala(linhas)
     if por == Indicador.Agrupar.STATUS:
         contagem = dict(selecionados.values("status").annotate(total=Count("pk")).values_list("status", "total"))
-        return _escala([{"nome": rotulo, "total": contagem.get(valor, 0)} for valor, rotulo in Card.Status.choices])
+        # a status the organization turned off still shows while there are cards with it
+        em_uso = dict(situacao.para_dar(membro.organizacao))
+        situacoes = [opcao for opcao in Card.Status.choices if opcao[0] in em_uso or contagem.get(opcao[0])]
+        return _escala([{"nome": rotulo, "total": contagem.get(valor, 0)} for valor, rotulo in situacoes])
     if por == Indicador.Agrupar.LIDER:
         contagem = dict(selecionados.values("lider").annotate(total=Count("pk")).values_list("lider", "total"))
         pessoas = get_user_model().objects.in_bulk([pk for pk in contagem if pk])

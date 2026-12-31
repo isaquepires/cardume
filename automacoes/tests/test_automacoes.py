@@ -110,6 +110,21 @@ class MotorTestes(Base):
         card.refresh_from_db()
         self.assertEqual(card.status, Card.Status.CANCELADO)
 
+    def test_condicao_em_aberto_vale_para_o_que_espera_por_alguem(self):
+        self.regra(self.proposta, condicoes={"status": "aberto"}, status="aguardando")
+        self.regra(self.fechado, condicoes={"status": "ativo"}, adicionar_tag=self.vip.pk)
+        card = self.card()
+        self.mover(card, self.proposta)
+        self.assertEqual(motor.textos(self.ultima()), ["Mudou o status para Aguardando."])
+        self.mover(card, self.entrada)
+        self.mover(card, self.proposta)
+        self.assertEqual((self.ultima().estado, motor.textos(self.ultima())), (Estado.FEITA, ["Nada precisou mudar."]))
+        self.mover(card, self.fechado)
+        self.assertEqual(motor.textos(self.ultima()), ["O card não estava com o status pedido."])
+        servicos.alterar_status(card, Card.Status.FINALIZADO, self.ana)
+        self.mover(card, self.proposta)
+        self.assertEqual(motor.textos(self.ultima()), ["O card não estava com o status pedido."])
+
     def test_com_espera_o_trabalhador_roda_depois(self):
         self.regra(self.proposta, atraso=60, adicionar_tag=self.vip.pk)
         card = self.card()
@@ -383,7 +398,18 @@ class RecursosDesligadosTestes(Base):
             ],
         )
         self.assertFalse(Card.objects.filter(card_pai=card).exists())
+        de_espera = self.regra(self.fechado, status="aguardando", condicoes={"status": "ativo"})
+        self.mover(card, self.fechado)
+        self.assertEqual(motor.textos(self.ultima()), ["Pulei um passo: o status Aguardando está desligado na organização."])
         self.client.force_login(self.ana)
+        editar = self.client.get(reverse("automacoes:automacao", args=[self.slug, de_espera.pk])).context["form"]
+        self.assertIn("aguardando", dict(editar.fields["status"].choices), "a rule keeps what it had")
+        self.assertIn("ativo", dict(editar.fields["se_status"].choices))
         formulario = self.client.get(reverse("automacoes:nova", args=[self.slug, self.comercial.pk]))
         self.assertNotIn("vincular_a", formulario.context["form"].fields)
         self.assertNotIn("filho_titulo", formulario.context["form"].fields)
+        self.assertNotIn("aguardando", dict(formulario.context["form"].fields["status"].choices))
+        self.assertEqual(
+            [valor for valor, _nome in formulario.context["form"].fields["se_status"].choices],
+            ["", "aberto", "finalizado", "cancelado"],
+        )

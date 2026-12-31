@@ -249,6 +249,7 @@ No answer in 2 days? Call them.""",
     "Ótica Visão: posts de novembro": "Clear View Optics: November posts",
     "Café Grão: relatório de novembro": "Bean Café: November report",
     "Livraria Página: vitrine de Natal": "Page Bookshop: Christmas window",
+    "Proposta enviada. O Renato responde até sexta.": "Proposal sent. Renato will answer by Friday.",
     "Cobrar o retorno do cliente": "Chase the client's feedback",
     "Briefing aprovado: começa a criação": "Briefing approved: design starts",
     "Reunião com o cliente": "Meeting with the client",
@@ -414,6 +415,9 @@ class Command(BaseCommand):
         servicos.concluir_tarefa(feita, ana)
         servicos.criar_card(organizacao, t("Página de contato"), ana, card_pai=site)
 
+        clinica = cards["Clínica Sorriso: campanha de verão"]
+        servicos.comentar(clinica, ana, t("Proposta enviada. O Renato responde até sexta."))
+        servicos.alterar_status(clinica, Card.Status.AGUARDANDO, ana)
         petshop = cards["Pet Shop Patas: loja virtual"]
         servicos.criar_tarefa(
             organizacao,
@@ -539,7 +543,7 @@ class Command(BaseCommand):
                 nome=t("Cobrar o retorno do cliente"),
                 atraso_em_minutos=2 * 24 * 60,
                 contagem=Automacao.Contagem.DIAS_UTEIS,
-                condicoes={"status": "ativo"},
+                condicoes={"status": "aberto"},
                 acoes={
                     "tarefa": {"titulo": t("Cobrar o retorno do cliente"), "responsavel": "lider", "prazo_em_dias": 0}
                 },

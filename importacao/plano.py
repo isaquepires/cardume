@@ -117,6 +117,11 @@ STATUS = {
         Card.Status.ATIVO,
     ),
     **dict.fromkeys(
+        ("aguardando", "em espera", "a espera", "pausado", "pausada", "bloqueado", "bloqueada", "waiting", "waiting for", "on hold",
+         "paused", "blocked"),
+        Card.Status.AGUARDANDO,
+    ),
+    **dict.fromkeys(
         ("finalizado", "finalizada", "finished", "concluido", "concluida", "completed", "complete", "done", "feito", "feita",
          "pronto", "fechado", "fechada", "closed", "resolvido", "resolvida", "resolved", "entregue", "delivered", "ganho",
          "won", "100", *SIM),
@@ -130,7 +135,7 @@ STATUS = {
 # a column called "Status" with anything beyond these is telling the stage of the work
 SO_STATUS = {
     "ativo", "ativa", "active", "aberto", "aberta", "open", "finalizado", "finalizada", "finished", "fechado", "fechada", "closed",
-    "cancelado", "cancelada", "canceled", "cancelled", *SIM, *NAO,
+    "cancelado", "cancelada", "canceled", "cancelled", "aguardando", "em espera", "waiting", "on hold", *SIM, *NAO,
 }  # fmt: skip
 # stages that end the work, and the ones that begin it, when the import creates the flow
 FINAIS = {
@@ -392,8 +397,10 @@ def _ler_linhas(plano, tabela, escolhas, membro, fluxo):
         for autor, dia, texto in extra.get("comentarios", []):
             quem = " · ".join(filter(None, (autor, mostrar(dia))))
             linha.comentarios.append(f"{quem}\n{texto}" if quem else texto)
-        if extra.get("arquivado") and linha.status == Card.Status.ATIVO:
+        if extra.get("arquivado") and linha.status in Card.ABERTOS:
             linha.status = Card.Status.FINALIZADO
+        elif linha.status == Card.Status.AGUARDANDO and not organizacao.recursos["aguardando"]:
+            linha.status = Card.Status.ATIVO
         linha.equipe = [pessoa for pessoa in dict.fromkeys(linha.equipe) if pessoa != linha.lider]
         linha.descricao = "\n\n".join(filter(None, (linha.descricao, "\n".join(linha.notas))))
         plano.linhas.append(linha)

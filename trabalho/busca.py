@@ -58,9 +58,9 @@ def buscar(membro, texto, limite):
         .prefetch_related(com_vinculos_visiveis(membro))
         .annotate(
             pelo_titulo=_primeiro(filtro_de_cards(texto, "titulo")),
-            aberto=_primeiro(Q(status=Card.Status.ATIVO)),
+            em_aberto=_primeiro(Q(status__in=Card.ABERTOS)),
         )
-        .order_by("pelo_titulo", "aberto", "-atualizado_em")
+        .order_by("pelo_titulo", "em_aberto", "-atualizado_em")
     )
     yield grupo(
         "cards", _("Cards"), cards, limite,

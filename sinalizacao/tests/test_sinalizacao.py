@@ -76,6 +76,17 @@ class RegrasTestes(Base):
         Card.objects.filter(pk=self.card.pk).update(status=Card.Status.CANCELADO)
         self.assertEqual(self.sinais(), {})
 
+    def test_o_que_espera_por_alguem_so_tem_o_sinal_do_prazo(self):
+        self.entrada.tempo_estimado_horas = 1
+        self.entrada.save()
+        self.parado_ha(30)
+        Vinculo.objects.update(entrou_na_coluna_em=timezone.now() - timedelta(days=3))
+        self.assertEqual(set(self.sinais()), {"coluna", "parado"})
+        Card.objects.update(status=Card.Status.AGUARDANDO)
+        self.assertEqual(self.sinais(), {})
+        self.prazo_em(1)
+        self.assertEqual(set(self.sinais()), {"prazo"})
+
     def test_muito_tempo_na_coluna(self):
         self.entrada.tempo_estimado_horas = 4
         self.entrada.save()

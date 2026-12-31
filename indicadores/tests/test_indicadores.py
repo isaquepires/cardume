@@ -60,10 +60,13 @@ class CalculoTestes(Base):
 
     def test_numero(self):
         contar = lambda **campos: self.calcular(self.indicador(**campos)).total  # noqa: E731
-        self.assertEqual(contar(), 5, "active cards in any flow and outside one")
+        self.assertEqual(contar(), 5, "open cards in any flow and outside one")
         self.assertEqual(contar(fluxo=self.quadro), 4)
         self.assertEqual(contar(status=""), 6)
         self.assertEqual(contar(status=Card.Status.FINALIZADO), 1)
+        # a card waiting for somebody is open, and late when its date passes
+        trabalho.alterar_status(self.atrasado, Card.Status.AGUARDANDO, self.ana)
+        self.assertEqual((contar(), contar(status="ativo"), contar(status="aguardando")), (5, 4, 1))
         # late means active: the finished card past its date does not count
         self.assertEqual(contar(status="", prazo=Indicador.Prazo.ATRASADOS), 1)
         self.assertEqual(contar(prazo=Indicador.Prazo.SEMANA), 1)
@@ -82,7 +85,11 @@ class CalculoTestes(Base):
             for barra in self.calcular(self.indicador(tipo=Indicador.Tipo.AGRUPADO, agrupar_por=agrupar_por, **campos)).barras
         ]
         self.assertEqual(por(Indicador.Agrupar.COLUNA, fluxo=self.quadro), [("Entrada", 2), ("Fazendo", 2), ("Feito", 0)])
-        self.assertEqual(por(Indicador.Agrupar.STATUS, status=""), [("Ativo", 5), ("Finalizado", 1), ("Cancelado", 0)])
+        self.assertEqual(por(Indicador.Agrupar.STATUS, status=""), [("Ativo", 5), ("Aguardando", 0), ("Finalizado", 1), ("Cancelado", 0)])
+        self.organizacao.recursos_desligados = ["aguardando"]
+        self.organizacao.save()
+        self.painel.refresh_from_db()
+        self.assertEqual([nome for nome, _total in por(Indicador.Agrupar.STATUS)], ["Ativo", "Finalizado", "Cancelado"])
         self.assertEqual(por(Indicador.Agrupar.LIDER), [("Sem líder", 3), ("Ana Souza", 1), ("Bia Lima", 1)])
         self.assertEqual(por(Indicador.Agrupar.TAG), [("Sem tag", 4), ("Urgente", 1)])
         self.assertEqual(por(Indicador.Agrupar.FLUXO), [("Comercial", 4)])
@@ -146,7 +153,8 @@ class CalculoTestes(Base):
 
     def test_descricao(self):
         descrever = lambda **campos: calculo.descricao(self.indicador(**campos))  # noqa: E731
-        self.assertEqual(descrever(), "Em todos os fluxos, ativos")
+        self.assertEqual(descrever(), "Em todos os fluxos, em aberto")
+        self.assertEqual(descrever(status="aguardando"), "Em todos os fluxos, aguardando")
         self.assertEqual(
             descrever(fluxo=self.quadro, status="", prazo=Indicador.Prazo.SEMANA, tag=self.urgente, lider="eu"),
             "Em Comercial, que vencem nos próximos 7 dias, com a tag Urgente, liderados por você",

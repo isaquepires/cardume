@@ -14,6 +14,7 @@ from .models import Publicacao, Recado
 # the client's words for each status
 SITUACOES = {
     Card.Status.ATIVO: _("Em andamento"),
+    Card.Status.AGUARDANDO: _("Aguardando"),
     Card.Status.FINALIZADO: _("Concluído"),
     Card.Status.CANCELADO: _("Cancelado"),
 }
@@ -42,7 +43,7 @@ class Assunto:
 
     @property
     def em_andamento(self):
-        return self.card.status == Card.Status.ATIVO
+        return self.card.aberto
 
     @property
     def situacao(self):

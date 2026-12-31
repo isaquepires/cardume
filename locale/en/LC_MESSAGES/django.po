@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Cardume\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 09:54-0300\n"
+"POT-Creation-Date: 2026-12-31 10:10-0300\n"
 "PO-Revision-Date: 2026-12-09 10:14-0300\n"
 "Last-Translator: Cardume contributors\n"
 "Language-Team: English\n"
@@ -1049,9 +1049,6 @@ msgstr "Count working hours only"
 msgid "Se o status for"
 msgstr "If the status is"
 
-msgid "Qualquer status"
-msgstr "Any status"
-
 msgid "Se tiver a tag"
 msgstr "If it has the tag"
 
@@ -1123,6 +1120,9 @@ msgstr "The child card gets the same lead."
 
 msgid "Automação ligada"
 msgstr "Automation on"
+
+msgid "Qualquer status"
+msgstr "Any status"
 
 msgid "O líder do card"
 msgstr "The card's lead"
@@ -1235,6 +1235,9 @@ msgstr "Skipped a step: creating child cards is turned off in the organization."
 
 msgid "Pulei um passo: os cards secretos estão desligados na organização."
 msgstr "Skipped a step: secret cards are turned off in the organization."
+
+msgid "Pulei um passo: o status Aguardando está desligado na organização."
+msgstr "Skipped a step: the Waiting status is turned off in the organization."
 
 msgid "O card já não estava na coluna."
 msgstr "The card was no longer in the column."
@@ -3993,8 +3996,14 @@ msgstr "Metrics dashboard deleted"
 msgid "apagou o painel de indicadores %(painel)s"
 msgstr "deleted the metrics dashboard %(painel)s"
 
+msgid "em aberto"
+msgstr "open"
+
 msgid "ativos"
 msgstr "active"
+
+msgid "aguardando"
+msgstr "waiting"
 
 msgid "finalizados"
 msgstr "finished"
@@ -5486,11 +5495,23 @@ msgstr "List view and bulk actions"
 msgid "Ver cada fluxo como tabela e mudar vários cards de uma vez."
 msgstr "See each flow as a table and change several cards at once."
 
+msgid "Filtros salvos"
+msgstr "Saved filters"
+
+msgid "Guardar um filtro com nome, só para si ou para todos que veem o fluxo."
+msgstr "Keep a filter with a name, just for oneself or for everyone who sees the flow."
+
 msgid "Um card em vários fluxos"
 msgstr "One card in several flows"
 
 msgid "Colocar um card em outros fluxos além do seu."
 msgstr "Put a card in other flows besides its own."
+
+msgid "Status Aguardando"
+msgstr "Waiting status"
+
+msgid "Dizer que o card espera por alguém: o prazo continua contando, mas ele não aparece como parado."
+msgstr "Say that a card is waiting for someone: its due date still counts, but it does not show as idle."
 
 msgid "Cards filhos"
 msgstr "Child cards"
@@ -6098,6 +6119,9 @@ msgstr "show the card's due date"
 
 msgid "Em andamento"
 msgstr "In progress"
+
+msgid "Aguardando"
+msgstr "Waiting"
 
 msgid "Cancelado"
 msgstr "Canceled"
@@ -7512,6 +7536,18 @@ msgstr "Over time"
 msgid "Passou do tempo previsto para a coluna"
 msgstr "Past the column's expected time"
 
+msgid "Dê um nome ao filtro."
+msgstr "Give the filter a name."
+
+msgid "Escolha pelo menos um filtro antes de salvar."
+msgstr "Choose at least one filter before saving."
+
+msgid "A busca é longa demais para salvar."
+msgstr "The search is too long to save."
+
+msgid "Há filtros salvos demais aqui. Apague um que não usa mais."
+msgstr "There are too many saved filters here. Delete one you no longer use."
+
 msgid "Categoria"
 msgstr "Category"
 
@@ -7757,6 +7793,9 @@ msgstr "The card needs a title."
 msgid "Status inválido."
 msgstr "Invalid status."
 
+msgid "O status Aguardando está desligado na organização."
+msgstr "The Waiting status is turned off in the organization."
+
 msgid "O comentário está vazio."
 msgstr "The comment is empty."
 
@@ -7791,30 +7830,6 @@ msgstr "How to see the flow"
 
 msgid "Quadro"
 msgstr "Board"
-
-msgid "Filtrar cards do fluxo"
-msgstr "Filter the flow's cards"
-
-msgid "Buscar no fluxo"
-msgstr "Search the flow"
-
-msgid "Buscar neste fluxo"
-msgstr "Search this flow"
-
-msgid "Filtros"
-msgstr "Filters"
-
-msgid "(em uso)"
-msgstr "(in use)"
-
-msgid "Todas as tags"
-msgstr "All tags"
-
-msgid "Liderados por mim"
-msgstr "Led by me"
-
-msgid "Mostrar cancelados"
-msgstr "Show canceled"
 
 msgid "Configurar fluxo"
 msgstr "Set up flow"
@@ -7944,6 +7959,64 @@ msgstr "Add to favorites"
 #, python-format
 msgid "%(nome)s nos favoritos"
 msgstr "%(nome)s in favorites"
+
+msgid "Filtrar cards do fluxo"
+msgstr "Filter the flow's cards"
+
+msgid "Filtrar cards"
+msgstr "Filter cards"
+
+msgid "Buscar no fluxo"
+msgstr "Search the flow"
+
+msgid "Buscar neste fluxo"
+msgstr "Search this flow"
+
+msgid "Título, descrição ou #número"
+msgstr "Title, description or #number"
+
+msgid "Filtro salvo em uso:"
+msgstr "Saved filter in use:"
+
+msgid "Filtros"
+msgstr "Filters"
+
+msgid "(em uso)"
+msgstr "(in use)"
+
+msgid "de todos"
+msgstr "shared"
+
+#, python-format
+msgid "Apagar o filtro %(nome)s"
+msgstr "Delete the filter %(nome)s"
+
+msgid "Fora dos fluxos"
+msgstr "Outside the flows"
+
+msgid "Todas as tags"
+msgstr "All tags"
+
+msgid "Qualquer pessoa"
+msgstr "Anyone"
+
+msgid "Eu"
+msgstr "Me"
+
+msgid "Mostrar cancelados"
+msgstr "Show canceled"
+
+msgid "Salvar este filtro"
+msgstr "Save this filter"
+
+msgid "Ex.: atrasados sem líder"
+msgstr "E.g. late, no lead"
+
+msgid "Mostrar a todos que veem o fluxo"
+msgstr "Show to everyone who sees the flow"
+
+msgid "Mostrar a toda a organização"
+msgstr "Show to the whole organization"
 
 #, python-format
 msgid "%(total)s card"
@@ -8224,21 +8297,14 @@ msgstr "Created by %(nome)s on %(data)s."
 msgid "Criado em %(data)s."
 msgstr "Created on %(data)s."
 
-msgid "Título, descrição ou #número"
-msgstr "Title, description or #number"
-
 msgid "Onde está"
 msgstr "Where it is"
 
 msgid "fora dos fluxos"
 msgstr "not in any flow"
 
-#, python-format
-msgid "Nenhum card encontrado para \"%(busca)s\"."
-msgstr "No cards found for \"%(busca)s\"."
-
-msgid "Nenhum card com esse status."
-msgstr "No cards with this status."
+msgid "Nenhum card em aberto."
+msgstr "No open cards."
 
 msgid "Voltar ao quadro"
 msgstr "Back to the board"
@@ -8500,6 +8566,14 @@ msgstr "Standalone tasks, with no card. For a card's task, create it on the card
 
 msgid "Criar tarefa"
 msgstr "Create task"
+
+#, python-format
+msgid "Filtro %(nome)s salvo."
+msgstr "Filter %(nome)s saved."
+
+#, python-format
+msgid "Filtro %(nome)s apagado."
+msgstr "Filter %(nome)s deleted."
 
 msgid "Tarefa criada."
 msgstr "Task created."

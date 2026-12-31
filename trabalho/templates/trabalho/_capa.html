@@ -32,6 +32,7 @@
   {% endif %}
   <div class="capa-rodape">
     <span class="capa-numero">#{{ card.numero }}</span>
+    {% if card.status == "aguardando" %}<span class="selo selo-aguardando">{{ card.get_status_display }}</span>{% endif %}
     {% if vinculo.total_de_tarefas %}
       <span title="{% translate 'Tarefas concluídas' %}">{% blocktranslate with feitas=vinculo.tarefas_feitas total=vinculo.total_de_tarefas %}{{ feitas }}/{{ total }} tarefas{% endblocktranslate %}</span>
     {% endif %}

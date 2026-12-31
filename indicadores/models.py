@@ -3,7 +3,7 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
-from trabalho.models import Card
+from trabalho import status as situacao
 
 # indicators in one dashboard
 MAXIMO_DE_INDICADORES = 24
@@ -75,8 +75,8 @@ class Indicador(models.Model):
     tag = models.ForeignKey("trabalho.Tag", null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
     tag_nome = models.CharField(max_length=60, blank=True)
     status = models.CharField(
-        _("status"), max_length=12, blank=True, default=Card.Status.ATIVO,
-        choices=[("", _("Qualquer status")), *Card.Status.choices],
+        _("status"), max_length=12, blank=True, default=situacao.EM_ABERTO,
+        choices=[("", _("Qualquer status")), *situacao.PARA_PROCURAR],
     )
     lider = models.CharField(_("líder"), max_length=3, blank=True, choices=Lider)
     prazo = models.CharField(_("prazo"), max_length=10, blank=True, choices=Prazo)

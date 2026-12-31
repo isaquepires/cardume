@@ -255,7 +255,7 @@ def _card(conta, conversa, citada, texto):
     atual = conversa.card
     if atual is not None:
         recente = conversa.ultima_em is not None and conversa.ultima_em > timezone.now() - DEPOIS_DE_PRONTO
-        if atual.status == atual.Status.ATIVO or recente:
+        if atual.aberto or recente:
             return atual, False
     coluna, lider = servicos.destino(conta)
     if coluna is None:

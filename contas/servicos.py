@@ -10,7 +10,7 @@ from django.utils.translation import gettext as _
 from modulos import registro as registro_de_modulos
 from organizacoes import auditoria
 from organizacoes.models import Convite, Membro, Organizacao, RegistroDeAuditoria
-from trabalho.models import Card, Evento, Tarefa
+from trabalho.models import Card, Evento, FiltroSalvo, Tarefa
 
 
 def _data(valor):
@@ -94,6 +94,18 @@ def exportar_dados(usuario):
             {"organizacao": fluxo.organizacao.slug, "fluxo": fluxo.nome}
             for fluxo in usuario.fluxos_favoritos.filter(organizacao_id__in=organizacoes)
             .select_related("organizacao")
+            .order_by("organizacao__slug", "nome")
+        ],
+        # the filters of the board and of the cards page they keep with a name
+        "filtros_salvos": [
+            {
+                "organizacao": filtro.organizacao.slug,
+                "fluxo": filtro.fluxo.nome if filtro.fluxo else None,
+                "nome": filtro.nome,
+                "filtros": filtro.consulta,
+            }
+            for filtro in FiltroSalvo.objects.filter(dono=usuario, organizacao_id__in=organizacoes)
+            .select_related("organizacao", "fluxo")
             .order_by("organizacao__slug", "nome")
         ],
         "cards": [

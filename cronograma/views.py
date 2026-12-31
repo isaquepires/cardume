@@ -13,8 +13,8 @@ from django.views.decorators.http import require_POST
 
 from modulos.registro import ligado_no_fluxo
 from organizacoes.acesso import com_organizacao
-from trabalho import capas, consultas
-from trabalho.models import Card, Fluxo, Tag
+from trabalho import capas, consultas, filtros
+from trabalho.models import Card, Fluxo
 
 from . import grafico, servicos
 from .forms import DatasForm
@@ -39,7 +39,7 @@ def fluxo(request, organizacao, membro, fluxo):
     """The flow as a Gantt chart, with the board's filters, a window of a few weeks and its navigation. Finished work that
     ended before the window, or never had a due date, is only counted: it piles up, and nobody plans it any more."""
     fluxo = _fluxo(membro, fluxo)
-    vinculos, filtros, filtrando = consultas.filtrar(request, consultas.vinculos_visiveis(fluxo, membro))
+    vinculos, pedidos = filtros.filtrar(request, consultas.vinculos_visiveis(fluxo, membro), membro)
     escala = request.GET.get("escala") if request.GET.get("escala") in grafico.ESCALAS else grafico.PADRAO
     hoje = timezone.localdate()
     de = grafico.segunda_de(_dia(request.GET.get("de")) or hoje - timedelta(weeks=1))
@@ -61,9 +61,10 @@ def fluxo(request, organizacao, membro, fluxo):
             "fluxo": fluxo,
             "grafico": dados,
             "antigos": vinculos.filter(antigos).count(),
-            "filtros": filtros,
-            "filtrando": filtrando,
-            "tags": Tag.objects.filter(organizacao=organizacao),
+            # the filters' form and the saved ones keep the window and the scale
+            **filtros.para_a_pagina(
+                membro, pedidos, fluxo, [(chave, request.GET[chave]) for chave in ("escala", "de") if request.GET.get(chave)]
+            ),
             "anterior": endereco(de=(dados.de - passo).isoformat()),
             "seguinte": endereco(de=(dados.de + passo).isoformat()),
             "hoje": endereco(de=(hoje - timedelta(weeks=1)).isoformat()),
@@ -72,8 +73,6 @@ def fluxo(request, organizacao, membro, fluxo):
                 for codigo, rotulo in (("mes", _("5 semanas")), ("trimestre", _("3 meses")), ("semestre", _("6 meses")))
             ],
             "pode_editar": membro.pode("cards.editar"),
-            # the board's filter form keeps the window and the scale
-            "manter": [(chave, request.GET[chave]) for chave in ("escala", "de") if request.GET.get(chave)],
             "voltar": request.get_full_path(),
         },
     )

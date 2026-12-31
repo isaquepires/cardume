@@ -5,14 +5,14 @@ from django.utils.dates import WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 
 from modulos.registro import acoes_de_automacao
+from trabalho import status as situacao
 from trabalho.forms import pessoas_da_organizacao
-from trabalho.models import Card, Coluna, Fluxo, Tag
+from trabalho.models import Coluna, Fluxo, Tag
 
 from .models import Automacao
 from .resumo import acoes_dos_modulos
 
 UNIDADES = {"minutos": 1, "horas": 60, "dias": 60 * 24}
-STATUS = [("", _("Não mudar")), *Card.Status.choices]
 PRAZOS = [
     ("", _("Não mudar")),
     ("hoje", _("Contar os dias a partir de hoje")),
@@ -96,7 +96,7 @@ class AutomacaoForm(forms.Form):
     so_no_horario = forms.BooleanField(label=_("Contar só o horário de trabalho"), required=False)
     # conditions
     se_status = forms.ChoiceField(
-        label=_("Se o status for"), choices=[("", _("Qualquer status")), *Card.Status.choices], required=False
+        label=_("Se o status for"), required=False
     )
     se_com_tag = forms.ModelChoiceField(label=_("Se tiver a tag"), queryset=Tag.objects.none())
     se_sem_tag = forms.ModelChoiceField(label=_("Se não tiver a tag"), queryset=Tag.objects.none())
@@ -108,7 +108,7 @@ class AutomacaoForm(forms.Form):
         label=_("Tirar o card deste fluxo"), required=False,
         help_text=_("Depois de todas as outras ações. O card continua existindo, com o que tem dentro."),
     )
-    status = forms.ChoiceField(label=_("Mudar o status para"), choices=STATUS, required=False)
+    status = forms.ChoiceField(label=_("Mudar o status para"), required=False)
     prazo_de = forms.ChoiceField(label=_("Prazo do card"), choices=PRAZOS, required=False)
     prazo_dias = forms.IntegerField(
         label=_("Dias"), min_value=0, max_value=3650, required=False,
@@ -160,6 +160,11 @@ class AutomacaoForm(forms.Form):
             self.fields[nome].queryset = pessoas
         for nome in ("se_com_tag", "se_sem_tag", "mover_para", "vincular_a", "adicionar_tag", "remover_tag", "lider"):
             _opcional(self.fields[nome])
+        de_agora = (regra.condicoes.get("status", ""), regra.acoes.get("status", "")) if regra else ("", "")
+        self.fields["se_status"].choices = [
+            ("", _("Qualquer status")), *situacao.para_procurar(organizacao, de_agora[0])
+        ]
+        self.fields["status"].choices = [("", _("Não mudar")), *situacao.para_dar(organizacao, de_agora[1])]
         self.fields["tarefa_responsavel"].choices = [
             ("", _("Ninguém")),
             ("lider", _("O líder do card")),

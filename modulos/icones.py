@@ -23,4 +23,5 @@ ICONES = {
     "cadeado": "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
     "mais": "M12 5v14M5 12h14",
     "filtro": "M4 7h16M7 12h10M10 17h4",
+    "fechar": "M7 7l10 10M17 7 7 17",
 }

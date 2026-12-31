@@ -8,7 +8,6 @@ from django.utils import timezone
 from modulos import ligado
 from organizacoes.models import Membro
 from trabalho import servicos as trabalho
-from trabalho.models import Card
 
 from .models import Recorrencia
 
@@ -39,12 +38,12 @@ def parar(tarefa):
 @transaction.atomic
 def criar_a_proxima(regra, autor):
     """Creates the next occurrence of the rule's task, which was just completed, and moves the rule to it. The series
-    ends, and the rule goes, after its last date or when the task's card is no longer active. Returns the new task,
+    ends, and the rule goes, after its last date or when the task's card is no longer open. Returns the new task,
     or None when the series ended."""
     tarefa = regra.tarefa
     card = tarefa.card
     quando = regra.proxima(tarefa.prazo or regra.inicio, timezone.localdate())
-    if (card is not None and card.status != Card.Status.ATIVO) or (regra.termina_em and quando > regra.termina_em):
+    if (card is not None and not card.aberto) or (regra.termina_em and quando > regra.termina_em):
         regra.delete()
         return None
     responsavel = tarefa.responsavel

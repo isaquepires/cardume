@@ -58,7 +58,7 @@ def itens(membro, primeiro, ultimo, *, so_meus=False):
             dia += timedelta(days=1)
 
     hoje = timezone.localdate()
-    cards = Card.objects.visiveis_para(membro).filter(status=Card.Status.ATIVO, prazo__range=(primeiro, ultimo))
+    cards = Card.objects.visiveis_para(membro).filter(status__in=Card.ABERTOS, prazo__range=(primeiro, ultimo))
     if so_meus:
         na_equipe = Card.equipe.through.objects.filter(usuario_id=usuario.pk).values("card_id")
         cards = cards.filter(Q(lider_id=usuario.pk) | Q(pk__in=na_equipe))

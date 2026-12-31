@@ -7,7 +7,8 @@ from django.utils.translation import get_language, ngettext
 from django.utils.translation import gettext as _
 
 from modulos import registro
-from trabalho.models import Card, Coluna, Tag
+from trabalho import status as situacao
+from trabalho.models import Coluna, Tag
 
 
 def quando(regra):
@@ -77,7 +78,7 @@ class Nomes:
 def condicoes(regra, nomes):
     dados, partes = regra.condicoes, []
     if dados.get("status"):
-        partes.append(_("o status for %(status)s") % {"status": dict(Card.Status.choices).get(dados["status"], "")})
+        partes.append(_("o status for %(status)s") % {"status": situacao.nome(dados["status"])})
     if dados.get("com_tag"):
         partes.append(_("tiver a tag %(tag)s") % {"tag": nomes.tag(dados["com_tag"])})
     if dados.get("sem_tag"):
@@ -118,7 +119,7 @@ def acoes(regra, nomes):
     if dados.get("vincular_a"):
         partes.append(_("colocar em %(coluna)s") % {"coluna": nomes.coluna(dados["vincular_a"], com_fluxo=True)})
     if dados.get("status"):
-        partes.append(_("mudar o status para %(status)s") % {"status": dict(Card.Status.choices).get(dados["status"], "")})
+        partes.append(_("mudar o status para %(status)s") % {"status": situacao.nome(dados["status"])})
     if dados.get("adicionar_tag"):
         partes.append(_("pôr a tag %(tag)s") % {"tag": nomes.tag(dados["adicionar_tag"])})
     if dados.get("remover_tag"):

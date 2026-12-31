@@ -1,13 +1,12 @@
 """The board's queries, which the list and the modules' views of a flow (the Gantt view...) share: the flow links a
-member sees, with what a card face shows, and the board's filters."""
+member sees, with what a card face shows. The filters they also share are in trabalho/filtros.py."""
 
 from django.db.models import Count, Q
 
-from .busca import filtro_de_cards
 from .models import Card, Coluna, Fluxo, Vinculo, privacidade_das_tarefas
 
 # finished work: the card sits in a done column of the flow, or was closed
-FEITO = Q(coluna__tipo=Coluna.Tipo.FINALIZADO) | ~Q(card__status=Card.Status.ATIVO)
+FEITO = Q(coluna__tipo=Coluna.Tipo.FINALIZADO) | ~Q(card__status__in=Card.ABERTOS)
 
 
 def vinculos_visiveis(fluxo, membro):
@@ -57,23 +56,3 @@ def colunas_do_card(membro, card):
         abertas = [vinculo.coluna] if not vinculo.coluna.sem_entrada_a_mao else colunas_a_mao(vinculo.fluxo)
         colunas.extend(abertas[:1])
     return colunas
-
-
-def filtrar(request, vinculos):
-    """The board's and the list's filters, from the query string: the filtered links, the filters and whether any
-    of them narrows the cards."""
-    filtros = {
-        "q": request.GET.get("q", "").strip(),
-        "tag": request.GET.get("tag", ""),
-        "lider": request.GET.get("lider", ""),
-        "cancelados": request.GET.get("cancelados") == "1",
-    }
-    if filtros["q"]:
-        vinculos = vinculos.filter(filtro_de_cards(filtros["q"], "titulo", card="card__"))
-    if filtros["tag"].isdigit():
-        vinculos = vinculos.filter(card__tags=int(filtros["tag"]))
-    if filtros["lider"] == "eu":
-        vinculos = vinculos.filter(card__lider=request.user)
-    if not filtros["cancelados"]:
-        vinculos = vinculos.exclude(card__status=Card.Status.CANCELADO)
-    return vinculos, filtros, bool(filtros["q"] or filtros["tag"] or filtros["lider"])

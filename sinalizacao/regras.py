@@ -20,20 +20,23 @@ def configuracoes(fluxos):
 
 
 def sinais_de_cor(vinculos):
-    ativos = [vinculo for vinculo in vinculos if vinculo.card.status == Card.Status.ATIVO]
-    if not ativos:
+    abertos = [vinculo for vinculo in vinculos if vinculo.card.aberto]
+    if not abertos:
         return
-    regras_por_fluxo = configuracoes({vinculo.fluxo_id for vinculo in ativos})
+    regras_por_fluxo = configuracoes({vinculo.fluxo_id for vinculo in abertos})
     agora = timezone.now()
     ultima_atividade = dict(
-        Evento.objects.filter(card_id__in={vinculo.card_id for vinculo in ativos})
+        Evento.objects.filter(card_id__in={vinculo.card_id for vinculo in abertos})
         .values("card_id")
         .annotate(ultima=Max("quando"))
         .values_list("card_id", "ultima")
     )
-    for vinculo in ativos:
+    for vinculo in abertos:
         regras = regras_por_fluxo[vinculo.fluxo_id]
         yield from _prazo(vinculo, regras)
+        # one that waits for somebody only has its due date to look after
+        if vinculo.card.status == Card.Status.AGUARDANDO:
+            continue
         yield from _coluna(vinculo, regras, agora)
         # a card in a done column has finished its course in the flow: nothing new on it is expected
         if vinculo.coluna.tipo != Coluna.Tipo.FINALIZADO:

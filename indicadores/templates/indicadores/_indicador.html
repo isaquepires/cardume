@@ -46,7 +46,7 @@
         {% for card in resultado.cards %}
           <li>
             <a href="{% url 'trabalho:card' organizacao.slug card.numero %}">#{{ card.numero }} {{ card.titulo }}</a>
-            <span class="suave pequeno">{% if card.prazo %}<span{% if card.prazo < hoje and card.status == "ativo" %} class="atrasado"{% endif %}>{{ card.prazo|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}{% if card.lider %} {{ card.lider.nome_de_exibicao }}{% endif %}</span>
+            <span class="suave pequeno">{% if card.prazo %}<span{% if card.atrasado %} class="atrasado"{% endif %}>{{ card.prazo|date:"SHORT_DATE_FORMAT" }}</span>{% endif %}{% if card.lider %} {{ card.lider.nome_de_exibicao }}{% endif %}</span>
           </li>
         {% endfor %}
       </ul>

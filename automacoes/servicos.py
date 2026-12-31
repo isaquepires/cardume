@@ -7,6 +7,7 @@ from django.db import transaction
 from modulos import registro
 from organizacoes import auditoria
 from trabalho import servicos as trabalho
+from trabalho import status as situacao
 from trabalho.models import Card, Tag
 
 from .models import Automacao, HorarioDeTrabalho
@@ -118,8 +119,9 @@ def importar_fluxo(fluxo, dados, por=None):
         de_coluna = coluna(item.get("coluna"))
         if de_coluna is None or item.get("gatilho") not in Automacao.Gatilho.values:
             continue
+        status = item.get("condicoes", {}).get("status")
         condicoes = {
-            "status": item.get("condicoes", {}).get("status") or "",
+            "status": status if status in dict(situacao.PARA_PROCURAR) else "",
             "com_tag": getattr(_tag(organizacao, item.get("condicoes", {}).get("com_tag")), "pk", None),
             "sem_tag": getattr(_tag(organizacao, item.get("condicoes", {}).get("sem_tag")), "pk", None),
             "sem_lider": bool(item.get("condicoes", {}).get("sem_lider")),

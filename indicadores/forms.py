@@ -2,6 +2,7 @@ from django import forms
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
+from trabalho import status as situacao
 from trabalho.models import Fluxo, Tag
 
 from .models import Indicador
@@ -58,6 +59,8 @@ class IndicadorForm(forms.ModelForm):
         self.fields["fluxo"].empty_label = _("Todos os fluxos")
         self.fields["tag"].queryset = Tag.objects.filter(organizacao=membro.organizacao)
         self.fields["tag"].empty_label = _("Qualquer tag")
+        do_status = situacao.para_procurar(membro.organizacao, self.instance.status)
+        self.fields["status"].choices = [("", _("Qualquer status")), *do_status]
         # a type is always chosen, so the page shows its fields from the start
         self.fields["tipo"].choices = Indicador.Tipo.choices
         self.fields["agrupar_por"].choices = Indicador.Agrupar.choices

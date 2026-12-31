@@ -297,7 +297,7 @@ def criar_cards_em_lote(organizacao, novos, autor, frase, **valores):
             titulo=novo.titulo.strip()[:200],
             descricao=novo.descricao,
             status=novo.status,
-            finalizado_em=None if novo.status == Card.Status.ATIVO else agora,
+            finalizado_em=None if novo.status in Card.ABERTOS else agora,
             prazo=novo.prazo,
             lider=novo.lider,
             criado_por=autor,
@@ -488,11 +488,13 @@ def registrar_edicao(card, autor, campos):
 def alterar_status(card, status, autor):
     if status not in Card.Status.values:
         raise ValidationError(_("Status inválido."))
+    if status == Card.Status.AGUARDANDO != card.status and not card.organizacao.recursos["aguardando"]:
+        raise ValidationError(_("O status Aguardando está desligado na organização."))
     antigo = card.status
     if antigo == status:
         return False
     card.status = status
-    card.finalizado_em = None if status == Card.Status.ATIVO else timezone.now()
+    card.finalizado_em = None if card.aberto else timezone.now()
     card.save(update_fields=["status", "finalizado_em", "atualizado_em"])
     _registrar(card, Evento.Tipo.STATUS, autor, dados={"de": antigo, "para": status})
     _avisar_depois_do_commit(sinais.status_alterado, card=card, de=antigo, para=status, autor=autor)

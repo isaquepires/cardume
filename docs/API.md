@@ -116,7 +116,7 @@ A card has:
 |---|---|
 | `numero` | Its number in the organization, as on the pages; the addresses use it |
 | `titulo`, `descricao` | Title and description |
-| `status` | `ativo`, `finalizado` or `cancelado` |
+| `status` | `ativo`, `aguardando` (open, but waiting for somebody), `finalizado` or `cancelado` |
 | `prazo` | Due date, or `null` |
 | `secreto` | Whether only admins and the people taking part see it |
 | `lider`, `equipe` | The lead (`{"id", "nome"}` or `null`) and the team |
@@ -131,7 +131,7 @@ A card has:
 | Parameter | |
 |---|---|
 | `fluxo`, `coluna` | Cards in that flow or column |
-| `status` | `ativo`, `finalizado` or `cancelado` |
+| `status` | `ativo`, `aguardando` (open, but waiting for somebody), `finalizado` or `cancelado` |
 | `tag` | A tag's id |
 | `lider` | A person's id, `eu` (the key's person) or `nenhum` |
 | `atualizados_desde` | Changed since this moment (ISO 8601; encode `+` as `%2B`) |
@@ -177,7 +177,7 @@ Admins manage the webhooks, and so does a custom profile with the "Create, chang
 | `card.editado` | A card's fields changed | `card`, `campos` (the names of the fields that changed) |
 | `card.movido` | A card entered a flow or changed columns | `card`, `fluxo`, `de_coluna` (`null` when it entered the flow), `para_coluna` |
 | `card.saiu_do_fluxo` | A card left a flow | `card`, `fluxo`, `de_coluna` |
-| `card.status` | A card's status changed | `card`, `de`, `para` (`ativo`, `finalizado` or `cancelado`) |
+| `card.status` | A card's status changed | `card`, `de`, `para` (`ativo`, `aguardando`, `finalizado` or `cancelado`) |
 | `card.comentado` | Someone commented on a card | `card`, `comentario` |
 | `card.apagado` | A card is gone for good | `card` (as it was) |
 | `tarefa.criada` | A task was created | `tarefa`, `card` (or `null`) |
